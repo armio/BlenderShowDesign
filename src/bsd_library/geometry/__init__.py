@@ -1,11 +1,14 @@
 """Mesh generators in plain Python. All lengths are in metres."""
 
+import math
 from dataclasses import dataclass
 
 from ..model import Series
 from .mesh import MeshData, Vec3, bounds
 
 SIZE_TOLERANCE_M = 0.001
+# One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
+_ROUNDING_M = 1e-9
 
 
 @dataclass(frozen=True)
@@ -28,13 +31,20 @@ class Generated:
 
 
 def size_errors(gen: Generated) -> list[str]:
-    """Where either mesh's bounding box differs from the expected box by more than the tolerance."""
+    """Why either mesh does not fill the expected box to within the tolerance."""
     errors = []
     for label, mesh in (("standard", gen.standard), ("simple", gen.simple)):
+        # Neither has a bounding box: min and max pass over a NaN.
+        if not mesh.vertices:
+            errors.append(f"{label} mesh: has no vertices")
+            continue
+        if not all(math.isfinite(c) for vertex in mesh.vertices for c in vertex):
+            errors.append(f"{label} mesh: has a coordinate that is not a finite number")
+            continue
         lo, hi = bounds(mesh)
         for end, actual, expected in (("min", lo, gen.expected_lo), ("max", hi, gen.expected_hi)):
             for axis, got, want in zip("xyz", actual, expected):
-                if abs(got - want) > SIZE_TOLERANCE_M:
+                if abs(got - want) > SIZE_TOLERANCE_M + _ROUNDING_M:
                     errors.append(f"{label} mesh: {axis} {end} is {got:.4f} m, expected {want:.4f} m")
     return errors
 

@@ -1,9 +1,11 @@
+import collections
 import dataclasses
+import math
 
 import pytest
 
 from bsd_library.geometry import size_errors
-from bsd_library.geometry.mesh import bounds, digest
+from bsd_library.geometry.mesh import MeshData, bounds, digest
 from bsd_library.geometry.truss_box import generate_straight
 
 
@@ -64,3 +66,144 @@ def test_size_errors_catches_two_millimetres(fixture_catalog):
     g = generate_straight(product)
     bad = dataclasses.replace(g, expected_hi=(g.expected_hi[0] + 0.002, g.expected_hi[1], g.expected_hi[2]))
     assert size_errors(bad) != []
+
+
+MESHES = ("standard", "simple")
+
+
+def _moved(mesh, axis, end, by):
+    """`mesh` with its min (end 0) or max (end 1) side on one axis moved outwards by `by` metres."""
+    side = bounds(mesh)[end][axis]
+    step = by if end else -by
+    return MeshData(
+        tuple(
+            tuple(c + step if k == axis and math.isclose(c, side, abs_tol=1e-9) else c for k, c in enumerate(vertex))
+            for vertex in mesh.vertices
+        ),
+        mesh.faces,
+    )
+
+
+def _with_coordinate(mesh, value):
+    """`mesh` with one coordinate of its last vertex replaced."""
+    *rest, (x, _, z) = mesh.vertices
+    return MeshData((*rest, (x, value, z)), mesh.faces)
+
+
+@pytest.mark.parametrize("name", MESHES)
+def test_size_errors_reports_a_mesh_without_vertices(fixture_catalog, name):
+    g = generate_straight(_product(fixture_catalog))
+    errors = size_errors(dataclasses.replace(g, **{name: MeshData((), ())}))
+    assert len(errors) == 1 and errors[0].startswith(f"{name} mesh:") and "no vertices" in errors[0]
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+@pytest.mark.parametrize("name", MESHES)
+def test_size_errors_reports_a_coordinate_that_is_not_finite(fixture_catalog, name, value):
+    g = generate_straight(_product(fixture_catalog))
+    errors = size_errors(dataclasses.replace(g, **{name: _with_coordinate(getattr(g, name), value)}))
+    assert len(errors) == 1 and errors[0].startswith(f"{name} mesh:") and "finite" in errors[0]
+
+
+@pytest.mark.parametrize("end", [0, 1], ids=["min", "max"])
+@pytest.mark.parametrize("axis", [0, 1, 2], ids=["x", "y", "z"])
+@pytest.mark.parametrize("name", MESHES)
+def test_size_errors_allows_one_millimetre_and_no_more(fixture_catalog, name, axis, end):
+    g = generate_straight(_product(fixture_catalog))
+    mesh = getattr(g, name)
+    assert size_errors(dataclasses.replace(g, **{name: _moved(mesh, axis, end, 0.001)})) == []
+    assert size_errors(dataclasses.replace(g, **{name: _moved(mesh, axis, end, 0.00101)})) != []
+
+
+@pytest.mark.parametrize("end", [0, 1], ids=["min", "max"])
+@pytest.mark.parametrize("axis", [0, 1, 2], ids=["x", "y", "z"])
+@pytest.mark.parametrize("name", MESHES)
+def test_size_errors_checks_every_side_of_both_meshes(fixture_catalog, name, axis, end):
+    g = generate_straight(_product(fixture_catalog))
+    bad = dataclasses.replace(g, **{name: _moved(getattr(g, name), axis, end, 0.002)})
+    errors = size_errors(bad)
+    assert len(errors) == 1 and errors[0].startswith(f"{name} mesh: {'xyz'[axis]} {('min', 'max')[end]} ")
+
+
+# test.box.3000: 3 m long, 300 mm square outside, 50 mm chords and 25 mm braces.
+NODE_START, NODE_END = 0.0125, 2.9875
+CHORD_YZ = 0.125
+
+
+def _nodes(panels):
+    return [NODE_START + i * (NODE_END - NODE_START) / panels for i in range(panels + 1)]
+
+
+def _segment(p0, p1):
+    """A centre line, the same whichever end is given first."""
+    return frozenset(tuple(round(c, 6) for c in point) for point in (p0, p1))
+
+
+def _brace_lines(mesh):
+    """The centre line of every 8-sided tube in `mesh`, read from the centres of its two end caps."""
+    shell = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while shell[i] != i:
+            i = shell[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            shell[root(i)] = root(face[0])
+    ends = collections.defaultdict(list)
+    for face in mesh.faces:
+        if len(face) == 8:
+            centre = tuple(sum(axis) / 8 for axis in zip(*(mesh.vertices[i] for i in face)))
+            ends[root(face[0])].append(centre)
+    return collections.Counter(_segment(*pair) for pair in ends.values())
+
+
+@pytest.mark.parametrize(
+    ("diagonal_faces", "with_diagonals"),
+    [("all", {"top", "bottom", "left", "right"}), ("sides", {"left", "right"}), ("top-bottom", {"top", "bottom"})],
+)
+def test_the_mesh_braces_the_faces_the_series_names(fixture_catalog, diagonal_faces, with_diagonals):
+    product = _product(fixture_catalog)
+    series = dataclasses.replace(product.series, diagonal_faces=diagonal_faces)
+    g = generate_straight(dataclasses.replace(product, series=series))
+    s, nodes = CHORD_YZ, _nodes(10)
+    # Each face's two chords as (y, z), the one with the lower y or z first.
+    faces = {
+        "top": ((-s, s), (s, s)),
+        "bottom": ((-s, -s), (s, -s)),
+        "left": ((-s, -s), (-s, s)),
+        "right": ((s, -s), (s, s)),
+    }
+    expected = []
+    for name, chords in faces.items():
+        for x in (NODE_START, NODE_END):
+            expected.append(_segment((x, *chords[0]), (x, *chords[1])))
+        if name in with_diagonals:
+            # Even diagonals leave the lower chord and odd ones return to it, so neighbours lean opposite ways.
+            expected += [_segment((nodes[i], *chords[i % 2]), (nodes[i + 1], *chords[1 - i % 2])) for i in range(10)]
+        else:
+            expected += [_segment((x, *chords[0]), (x, *chords[1])) for x in nodes[1:-1]]
+    assert _brace_lines(g.standard) == collections.Counter(expected)
+
+
+def test_simple_is_four_square_chords(fixture_catalog):
+    g = generate_straight(_product(fixture_catalog))
+    assert len(g.simple.vertices) == 4 * 2 * 4 and len(g.simple.faces) == 4 * (4 + 2)
+
+
+def test_explicit_brace_panels_shape_the_mesh_and_the_symbol(fixture_catalog):
+    product = _product(fixture_catalog)
+    given, default = generate_straight(dataclasses.replace(product, brace_panels=6)), generate_straight(product)
+    assert "brace_panels" not in given.estimated and "brace_panels" in default.estimated
+    for g, panels in ((given, 6), (default, 10)):
+        # Four faces of diagonals and two end frames of four members.
+        assert sum(_brace_lines(g.standard).values()) == 4 * panels + 8
+        assert [x for x, _ in g.symbol[3]] == pytest.approx(_nodes(panels), abs=1e-9)
+
+
+def test_symbol_inner_edges_are_the_inner_sides_of_the_chords(fixture_catalog):
+    g = generate_straight(_product(fixture_catalog))
+    edges = sorted(g.symbol[1:3], key=lambda line: line[0][1])
+    for line, y in zip(edges, (-0.1, 0.1)):
+        assert [c for point in line for c in point] == pytest.approx([0, y, 3, y], abs=1e-9)
