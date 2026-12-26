@@ -1,0 +1,147 @@
+"""The properties every placed object carries: their names, meaning and readers.
+
+The library writes them and the add-on reads them. The add-on carries an exact
+copy of this file, so it imports only the standard library. A released property
+name never changes.
+"""
+
+import json
+import math
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from bsd_library.geometry import Generated
+    from bsd_library.model import Product
+
+INDEX_FILENAME = "bsd_index.json"
+INDEX_SCHEMA = 1
+# The properties a user may change on a placed object.
+USER_KEYS = ("bsd_finish", "bsd_detail")
+KEYS = (
+    "bsd_id",
+    "bsd_name",
+    "bsd_brand",
+    "bsd_series",
+    "bsd_category",
+    "bsd_kind",
+    "bsd_status",
+    "bsd_rev",
+    "bsd_weight_kg",
+    "bsd_power_w",
+    "bsd_length_mm",
+    "bsd_width_mm",
+    "bsd_height_mm",
+    "bsd_finish",
+    "bsd_finishes",
+    "bsd_part_numbers",
+    "bsd_estimated",
+    "bsd_not_published",
+    "bsd_connection_maker",
+    "bsd_connection_system",
+    "bsd_connection_system_published",
+    "bsd_joint_hardware",
+    "bsd_connections",
+    "bsd_symbol",
+    "bsd_detail",
+    "bsd_sources",
+    "bsd_load_doc",
+    "bsd_library_version",
+)
+
+
+def build_props(product: "Product", gen: "Generated", library_version: str) -> dict[str, str | int | float]:
+    """The properties of the object for `product`, whose model is `gen`.
+
+    A value the record lacks is left out; a list is always there.
+    """
+    series = product.series
+    length, width, height = ((hi - lo) * 1000 for lo, hi in zip(gen.expected_lo, gen.expected_hi))
+    connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up} for c in gen.connections]
+    sources = [
+        {"title": s.title, "edition": s.edition, "url": s.url, "access": s.access, "retrieved": s.retrieved}
+        for s in series.sources.values()
+    ]
+    load_document = None
+    if series.load_source is not None:
+        source = series.sources[series.load_source]
+        load_document = json.dumps(
+            {"title": source.title, "edition": source.edition, "page": series.load_page or "", "url": source.url}
+        )
+
+    values = {
+        "bsd_id": product.id,
+        "bsd_name": product.name,
+        "bsd_brand": series.brand,
+        "bsd_series": series.name,
+        "bsd_category": series.category,
+        "bsd_kind": product.kind,
+        "bsd_status": product.status,
+        "bsd_rev": product.rev,
+        "bsd_weight_kg": None if product.weight is None else product.weight.value,
+        "bsd_power_w": None if product.power is None else product.power.value,
+        "bsd_length_mm": length,
+        "bsd_width_mm": width,
+        "bsd_height_mm": height,
+        "bsd_finish": series.finishes[0] if series.finishes else None,
+        "bsd_finishes": json.dumps(series.finishes),
+        "bsd_part_numbers": json.dumps(product.part_numbers),
+        "bsd_estimated": json.dumps(sorted(_estimated_quantities(product) | set(gen.estimated))),
+        "bsd_not_published": json.dumps(series.not_published + product.not_published),
+        "bsd_connection_maker": series.brand_id,
+        "bsd_connection_system": series.connection_system,
+        "bsd_connection_system_published": series.connection_system_published,
+        "bsd_joint_hardware": series.joint_hardware,
+        "bsd_connections": json.dumps(connections),
+        "bsd_symbol": json.dumps({"unit": "m", "polylines": gen.symbol}),
+        "bsd_detail": "standard",
+        "bsd_sources": json.dumps(sources),
+        "bsd_load_doc": load_document,
+        "bsd_library_version": library_version,
+    }
+    return {key: value for key, value in values.items() if value is not None and value != ""}
+
+
+def _estimated_quantities(product: "Product") -> set[str]:
+    """The names of the record's quantities that are estimates."""
+    series = product.series
+    quantities = [(name, getattr(series, name)) for name in ("width", "height", "chord_od", "chord_wall", "brace_od")]
+    quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
+    quantities += [("size", quantity) for quantity in product.size.values()]
+    quantities += [("extent", quantity) for quantity in product.extent.values()]
+    return {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+
+
+def is_gear(obj) -> bool:
+    """Whether `obj`, anything with `.get`, is a piece from the library."""
+    return bool(read_str(obj, "bsd_id"))
+
+
+def read_str(obj, key: str) -> str | None:
+    """The text property `key`, or None if there is none."""
+    value = obj.get(key)
+    return value if isinstance(value, str) else None
+
+
+def read_float(obj, key: str) -> float | None:
+    """The number property `key` as a float, or None if there is no finite number."""
+    value = obj.get(key)
+    # A boolean is an int to Python, but not a number here.
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
+    return number if math.isfinite(number) else None
+
+
+def read_json(obj, key: str, default):
+    """What the JSON property `key` holds, if it is a list or dict like `default`; else `default`."""
+    text = read_str(obj, key)
+    if text is None:
+        return default
+    try:
+        value = json.loads(text)
+    except (ValueError, RecursionError):
+        return default
+    return value if type(value) is type(default) else default

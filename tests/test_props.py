@@ -1,0 +1,211 @@
+import ast
+import dataclasses
+import json
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+from bsd_library import props
+from bsd_library.geometry import generate
+from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, USER_KEYS, build_props, is_gear, read_float,
+                               read_json, read_str)
+
+
+def _product(catalog, ident="test.box.3000"):
+    return next(p for p in catalog.products if p.id == ident)
+
+
+def test_build_props(fixture_catalog):
+    product = _product(fixture_catalog)
+    p = build_props(product, generate(product), "0.1.0")
+    assert p["bsd_id"] == "test.box.3000" and p["bsd_rev"] == 1 and p["bsd_weight_kg"] == 20.0
+    assert (p["bsd_length_mm"], p["bsd_width_mm"], p["bsd_height_mm"]) == pytest.approx((3000.0, 300.0, 300.0))
+    assert p["bsd_connection_maker"] == "test" and p["bsd_connection_system"] == "test-plate-300"
+    assert p["bsd_finish"] == "natural aluminium" and p["bsd_detail"] == "standard"
+    assert json.loads(p["bsd_connections"])[1] == {"name": "end_b", "pos": [3.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0], "up": [0.0, 0.0, 1.0]}
+    assert json.loads(p["bsd_load_doc"])["page"] == "2" and "bsd_power_w" not in p
+    assert json.loads(p["bsd_estimated"]) == ["brace_panels", "chord_wall"]
+    assert set(p) <= set(KEYS) and all(isinstance(v, (str, int, float)) for v in p.values())
+
+
+def test_values_the_record_lacks_are_left_out(fixture_catalog):
+    product = _product(fixture_catalog)
+    bare = dataclasses.replace(product, weight=None, part_numbers=(),
+                               series=dataclasses.replace(product.series, finishes=(), joint_hardware="", load_source=None, load_page=None))
+    p = build_props(bare, generate(bare), "0.1.0")
+    assert not {"bsd_weight_kg", "bsd_finish", "bsd_joint_hardware", "bsd_load_doc"} & set(p)
+    assert p["bsd_finishes"] == "[]" and p["bsd_part_numbers"] == "[]"
+
+
+def test_no_load_values_in_props():
+    assert not any("load" in k and k != "bsd_load_doc" for k in KEYS)
+
+
+def test_readers_never_raise():                            # Review Focus 4
+    obj = {"bsd_id": "x.y.z", "bsd_weight_kg": "heavy", "bsd_connections": "[{broken", "bsd_symbol": "5"}
+    assert is_gear(obj) and read_float(obj, "bsd_weight_kg") is None
+    assert read_json(obj, "bsd_connections", []) == [] and read_json(obj, "bsd_symbol", {}) == {}
+    assert read_str(obj, "bsd_name") is None and not is_gear({}) and not is_gear({"bsd_id": 7})
+
+
+def test_the_names_of_the_contract():
+    assert (INDEX_FILENAME, INDEX_SCHEMA, USER_KEYS) == ("bsd_index.json", 1, ("bsd_finish", "bsd_detail"))
+    assert KEYS == (
+        "bsd_id", "bsd_name", "bsd_brand", "bsd_series", "bsd_category", "bsd_kind", "bsd_status", "bsd_rev",
+        "bsd_weight_kg", "bsd_power_w", "bsd_length_mm", "bsd_width_mm", "bsd_height_mm", "bsd_finish",
+        "bsd_finishes", "bsd_part_numbers", "bsd_estimated", "bsd_not_published", "bsd_connection_maker",
+        "bsd_connection_system", "bsd_connection_system_published", "bsd_joint_hardware", "bsd_connections",
+        "bsd_symbol", "bsd_detail", "bsd_sources", "bsd_load_doc", "bsd_library_version")
+
+
+def test_the_properties_carry_the_record(fixture_catalog):
+    product = _product(fixture_catalog)
+    gen = generate(product)
+    p = build_props(product, gen, "0.1.0")
+    texts = {
+        "bsd_name": "3 m straight", "bsd_brand": "Test Brand", "bsd_series": "Test Box 300",
+        "bsd_category": "truss", "bsd_kind": "straight", "bsd_status": "approved",
+        "bsd_connection_system_published": "Plated", "bsd_joint_hardware": "4 bolt sets per joint",
+        "bsd_library_version": "0.1.0",
+    }
+    assert {key: p[key] for key in texts} == texts
+    assert json.loads(p["bsd_finishes"]) == ["natural aluminium", "black"]
+    assert json.loads(p["bsd_part_numbers"]) == ["TB-3000"]
+    assert json.loads(p["bsd_not_published"]) == ["brace_panels"]
+    document = {"title": "Test Box 300 data sheet", "edition": "2026-01", "url": "https://example.invalid/test-box-300.pdf"}
+    assert json.loads(p["bsd_sources"]) == [{**document, "access": "open", "retrieved": "2026-12-26"}]
+    assert json.loads(p["bsd_load_doc"]) == {**document, "page": "2"}
+    symbol = [[list(point) for point in line] for line in gen.symbol]
+    assert json.loads(p["bsd_symbol"]) == {"unit": "m", "polylines": symbol}
+
+
+def test_a_full_record_gives_every_property_in_order(fixture_catalog):
+    product = _product(fixture_catalog)
+    powered = dataclasses.replace(product, power=dataclasses.replace(product.weight, value=150.0, unit="W"))
+    p = build_props(powered, generate(powered), "0.1.0")
+    assert tuple(p) == KEYS and p["bsd_power_w"] == 150.0
+    numbers = ("bsd_weight_kg", "bsd_power_w", "bsd_length_mm", "bsd_width_mm", "bsd_height_mm")
+    assert type(p["bsd_rev"]) is int and all(type(p[key]) is float for key in numbers)
+
+
+def test_a_corner_block(fixture_catalog):
+    product = _product(fixture_catalog, "test.box.c3")
+    p = build_props(product, generate(product), "0.1.0")
+    assert (p["bsd_length_mm"], p["bsd_width_mm"], p["bsd_height_mm"]) == pytest.approx((320.0, 310.0, 300.0))
+    assert [c["name"] for c in json.loads(p["bsd_connections"])] == ["+x", "-x", "+y"]
+    assert json.loads(p["bsd_estimated"]) == ["chord_wall", "extent", "extent_default", "frame_layout"]
+
+
+@pytest.mark.parametrize("name", ["width", "height", "chord_od", "brace_od", "length", "weight", "power"])
+def test_every_estimated_quantity_is_named(fixture_catalog, name):
+    product = _product(fixture_catalog)
+    quantity = dataclasses.replace(product.length, estimated=True)
+    if hasattr(product, name):
+        changed = dataclasses.replace(product, **{name: quantity})
+    else:
+        changed = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: quantity}))
+    # The model is the unchanged record's: only the record says what is estimated.
+    p = build_props(changed, generate(product), "0.1.0")
+    assert json.loads(p["bsd_estimated"]) == sorted(["brace_panels", "chord_wall", name])
+
+
+def test_an_estimated_size_is_named(fixture_catalog):
+    product = _product(fixture_catalog, "test.box.c3")
+    size = {axis: dataclasses.replace(q, estimated=True) for axis, q in product.size.items()}
+    changed = dataclasses.replace(product, size=size)
+    assert json.loads(build_props(changed, generate(changed), "0.1.0")["bsd_estimated"]).count("size") == 1
+
+
+def test_not_published_joins_the_series_and_the_product(fixture_catalog):
+    product = dataclasses.replace(_product(fixture_catalog), not_published=("power",))
+    p = build_props(product, generate(product), "0.1.0")
+    assert json.loads(p["bsd_not_published"]) == ["brace_panels", "power"]
+
+
+def test_empty_text_is_left_out(fixture_catalog):
+    product = _product(fixture_catalog)
+    series = dataclasses.replace(product.series, brand="", brand_id="", name="", category="", connection_system="",
+                                 connection_system_published="", joint_hardware="")
+    blank = dataclasses.replace(product, name="", status="", series=series)
+    p = build_props(blank, generate(blank), "")
+    gone = {"bsd_name", "bsd_brand", "bsd_series", "bsd_category", "bsd_status", "bsd_connection_maker",
+            "bsd_connection_system", "bsd_connection_system_published", "bsd_joint_hardware", "bsd_library_version"}
+    assert not gone & set(p)
+
+
+def test_lists_are_present_when_empty(fixture_catalog):
+    product = _product(fixture_catalog)
+    series = dataclasses.replace(product.series, chord_wall=None, finishes=(), not_published=(), sources={},
+                                 load_source=None, load_page=None)
+    empty = dataclasses.replace(product, part_numbers=(), series=series)
+    gen = dataclasses.replace(generate(product), connections=(), estimated=())
+    p = build_props(empty, gen, "0.1.0")
+    lists = ("bsd_finishes", "bsd_part_numbers", "bsd_estimated", "bsd_not_published", "bsd_connections", "bsd_sources")
+    assert [p[key] for key in lists] == ["[]"] * len(lists)
+
+
+def test_a_load_document_without_a_page_keeps_its_shape(fixture_catalog):
+    product = _product(fixture_catalog)
+    unpaged = dataclasses.replace(product, series=dataclasses.replace(product.series, load_page=None))
+    document = json.loads(build_props(unpaged, generate(unpaged), "0.1.0")["bsd_load_doc"])
+    assert set(document) == {"title", "edition", "page", "url"} and document["page"] == ""
+
+
+def test_props_imports_only_the_standard_library():
+    """The add-on carries an exact copy of the file and runs without this package."""
+    tree = ast.parse(Path(props.__file__).read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If) and ast.unparse(node.test) == "TYPE_CHECKING":
+            node.body = []
+    imported = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported += [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            imported.append("." * node.level + (node.module or ""))
+    assert imported and {name.split(".")[0] for name in imported} <= sys.stdlib_module_names
+
+
+def test_read_str():
+    obj = {"text": "black", "empty": "", "number": 5, "nothing": None, "list": ["black"], "bytes": b"black"}
+    assert [read_str(obj, key) for key in obj] == ["black", "", None, None, None, None]
+
+
+def test_an_empty_or_missing_id_is_not_gear():
+    assert not is_gear({"bsd_id": ""}) and not is_gear({"bsd_id": None}) and not is_gear({"bsd_name": "x"})
+
+
+@pytest.mark.parametrize("value", [0, -3, 20, 12.5, -0.5])
+def test_read_float_gives_any_finite_number_as_a_float(value):
+    got = read_float({"key": value}, "key")
+    assert got == value and type(got) is float
+
+
+@pytest.mark.parametrize("value", [None, "", "20", True, False, [20.0], {"kg": 20}, math.nan, math.inf, -math.inf,
+                                   10**400])
+def test_read_float_refuses_what_is_not_a_finite_number(value):
+    assert read_float({"key": value}, "key") is None
+    assert read_float({}, "key") is None
+
+
+def test_read_json_gives_back_what_build_props_wrote(fixture_catalog):
+    product = _product(fixture_catalog)
+    p = build_props(product, generate(product), "0.1.0")
+    assert read_json(p, "bsd_part_numbers", []) == ["TB-3000"]
+    assert read_json(p, "bsd_load_doc", {})["page"] == "2"
+
+
+@pytest.mark.parametrize("default", [["default"], {"default": 1}], ids=["list", "dict"])
+@pytest.mark.parametrize("value", [None, "", "{", "null", "5", '"text"', "true", 5, 2.5, ["a"], {"a": 1},
+                                   "[" * 100_000])
+def test_read_json_gives_the_default_for_damage(value, default):
+    assert read_json({"key": value}, "key", default) is default
+    assert read_json({}, "key", default) is default
+
+
+def test_read_json_wants_the_type_of_the_default():
+    obj = {"list": "[1]", "dict": '{"a": 1}'}
+    assert read_json(obj, "list", []) == [1] and read_json(obj, "dict", {}) == {"a": 1}
+    assert read_json(obj, "list", {}) == {} and read_json(obj, "dict", []) == []
