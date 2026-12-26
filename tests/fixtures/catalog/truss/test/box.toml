@@ -1,0 +1,63 @@
+# tests/fixtures/catalog/truss/test/box.toml   (invented product)
+schema = 1
+
+[series]
+id = "test.box"
+brand = "Test Brand"
+brand_id = "test"
+name = "Test Box 300"
+category = "truss"
+profile = "box"                               # box | triangle | ladder | pre-rig | other
+connection_system = "test-plate-300"          # our slug: what must match to count as compatible
+connection_system_published = "Plated"        # the maker's own name for it
+joint_hardware = "4 bolt sets per joint"
+finishes = ["natural aluminium", "black"]
+cross_section_reference = "outside"           # outside | centres: what width and height measure
+width  = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }
+height = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }
+chord_od   = { mm = 50.0, published = "50 mm", source = "ds", page = "1" }
+chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }
+brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }
+diagonal_faces = "all"                        # all | sides | top-bottom: the faces that carry diagonal braces
+load_document = { source = "ds", page = "2" }
+not_published = ["brace_panels"]
+
+[[source]]
+key = "ds"
+url = "https://example.invalid/test-box-300.pdf"
+title = "Test Box 300 data sheet"
+edition = "2026-01"
+retrieved = "2026-12-26"
+access = "open"                               # open | registration
+
+[[product]]
+id = "test.box.3000"
+kind = "straight"                             # straight | junction
+name = "3 m straight"
+part_numbers = ["TB-3000"]
+length = { mm = 3000.0, published = "3 m", source = "ds", page = "1" }
+weight = { kg = 20.0, published = "20 kg", published_alt = "44 lbs", source = "ds", page = "1" }
+status = "approved"                           # draft | checked | approved
+rev = 1
+
+[[product]]
+id = "test.box.1000"
+kind = "straight"
+name = "1 m straight"
+length = { mm = 1000.0, published = "1 m", source = "ds", page = "1" }
+weight = { kg = 9.0, published = "9 kg", source = "ds", page = "1" }
+status = "checked"
+rev = 2
+
+[[product]]
+id = "test.box.c3"
+kind = "junction"
+name = "3 way corner"
+ways = ["+x", "-x", "+y"]                     # faces that take a truss end: +x -x +y -y +z -z
+size = { x = { mm = 320.0, published = "320 mm", source = "ds", page = "1" }, y = { mm = 310.0, published = "310 mm", source = "ds", page = "1" }, z = { mm = 300.0, published = "300 mm", source = "ds", page = "1" } }
+# distance from the origin to each face; omitted faces are half the published size
+extent = { "+x" = { mm = 160.0, estimated = true, basis = "plates on both x faces, ds p1 drawing" }, "-x" = { mm = 160.0, estimated = true, basis = "same" }, "+y" = { mm = 160.0, estimated = true, basis = "plate on +y only" }, "-y" = { mm = 150.0, estimated = true, basis = "no plate" } }
+weight = { kg = 8.0, published = "8 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "waiting for the second check"
+rev = 3
