@@ -335,6 +335,18 @@ def test_the_overlap_rule_is_quiet_without_its_figures(mutate, tmp_path):
     assert [p.message for p in errors] == ["chord_od is missing"]
 
 
+def test_the_overlap_rule_is_quiet_without_a_cross_section_reference(mutate, tmp_path):
+    # Figures that fit as centres only: without the reference nothing says which they are.
+    cat = mutate(
+        tmp_path,
+        *_section(width=60.0, height=60.0),
+        (BOXB, "cross_section_reference =", "#cross_section_reference ="),
+        (BOXB, 'not_published = ["brace_panels"]', 'not_published = ["cross_section_reference"]'),
+        (BOXB, 'status = "approved"', 'status = "draft"\nstatus_reason = "the reference is not published"'),
+    )
+    assert _errors(cat) == []
+
+
 def _size_z(mm):  # of the junction, which has no extent on z
     return (BOX, 'z = { mm = 300.0, published = "300 mm"', f'z = {{ mm = {mm}, published = "{mm:g} mm"')
 

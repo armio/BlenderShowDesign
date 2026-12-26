@@ -167,6 +167,9 @@ def _check_section(subject: _Subject, series: Series) -> None:
     width, height, chord = series.width, series.height, series.chord_od
     if series.profile != "box" or not all(q is not None and _is_size(q.value) for q in (width, height, chord)):
         return
+    # Without it nothing says whether width and height are outside sizes.
+    if series.cross_section_reference not in _REFERENCES:
+        return
     for axis, outside in zip(("width", "height"), section_outside(series)):
         _check_chords_fit(subject, f"outside {axis}", outside * 1000, chord.value)
 
