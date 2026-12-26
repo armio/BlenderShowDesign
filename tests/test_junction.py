@@ -33,21 +33,6 @@ def _with_extents(product, **mm):
     return dataclasses.replace(product, extent=extent)
 
 
-def _assert_closed_and_outwards(mesh):
-    """Every directed edge is used once and met by its reverse, and the signed volume is positive."""
-    edges = collections.Counter((a, b) for face in mesh.faces for a, b in zip(face, face[1:] + face[:1]))
-    assert set(edges.values()) == {1}
-    assert all((b, a) in edges for a, b in edges)
-    volume = 0.0
-    for face in mesh.faces:
-        p0 = mesh.vertices[face[0]]
-        for i, j in zip(face[1:], face[2:]):
-            p1, p2 = mesh.vertices[i], mesh.vertices[j]
-            cross = (p1[1] * p2[2] - p1[2] * p2[1], p1[2] * p2[0] - p1[0] * p2[2], p1[0] * p2[1] - p1[1] * p2[0])
-            volume += math.sumprod(p0, cross) / 6
-    assert volume > 0
-
-
 def test_junction_matches_record(fixture_catalog):
     corner = _corner(fixture_catalog)
     g = generate_junction(corner)
@@ -134,13 +119,14 @@ def test_every_face_has_its_own_extent_and_connection(fixture_catalog):
     [ways for count in range(2, 7) for ways in itertools.combinations(FACES, count)],
     ids=",".join,
 )
-def test_every_way_combination_fills_the_box_with_closed_meshes(fixture_catalog, ways):
+def test_every_way_combination_fills_the_box_with_closed_meshes(
+        assert_closed_and_outwards, fixture_catalog, ways):
     product = _with_extents(_corner(fixture_catalog), **SIX)
     g = generate_junction(dataclasses.replace(product, ways=ways))
     assert size_errors(g) == []
     assert [c.name for c in g.connections] == list(ways)
-    _assert_closed_and_outwards(g.standard)
-    _assert_closed_and_outwards(g.simple)
+    assert_closed_and_outwards(g.standard)
+    assert_closed_and_outwards(g.simple)
 
 
 def test_the_order_of_ways_orders_the_connections_and_not_the_mesh(fixture_catalog):
