@@ -3,6 +3,7 @@
 import contextlib
 import dataclasses
 import os
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
@@ -185,6 +186,15 @@ def test_the_object_fills_the_picture_on_a_transparent_background(bpy, tmp_path,
     columns, rows = [c for c, _ in solid], [r for _, r in solid]
     assert 0 < min(columns) and max(columns) < 255 and 0 < min(rows) and max(rows) < 255
     assert max(max(columns) - min(columns), max(rows) - min(rows)) > 200
+
+
+def test_the_same_object_gives_the_same_file(bpy, tmp_path):
+    obj = add_box(bpy, "piece")
+    render_thumbnail(obj, tmp_path / "first.png", size=64)
+    # Past the next second, so that a date in the file would differ.
+    time.sleep(1.1)
+    render_thumbnail(obj, tmp_path / "second.png", size=64)
+    assert (tmp_path / "first.png").read_bytes() == (tmp_path / "second.png").read_bytes()
 
 
 def test_a_render_border_of_the_scene_does_not_crop(bpy, tmp_path):

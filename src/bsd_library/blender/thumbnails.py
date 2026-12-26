@@ -15,6 +15,8 @@ _TO_SUN = Vector((0.4, -0.7, 1.0)).normalized()
 _SUN_STRENGTH = 3.0
 # The picture's side over the object's largest extent in it.
 _MARGIN = 1.08
+# The PNG chunks of text, where Blender notes the date, the render time, the file and so on.
+_TEXT_CHUNKS = (b"tEXt", b"zTXt", b"iTXt")
 
 
 def render_thumbnail(obj: bpy.types.Object, png: Path, size: int = 256) -> None:
@@ -22,6 +24,7 @@ def render_thumbnail(obj: bpy.types.Object, png: Path, size: int = 256) -> None:
 
     The object is one of the current scene, which is left as it was found.
     The folder of `png` is created when it does not exist.
+    The same object gives the same file, byte for byte.
     Raises if there is no new image at `png` afterwards.
     """
     png = png.absolute()
@@ -75,6 +78,20 @@ def render_thumbnail(obj: bpy.types.Object, png: Path, size: int = 256) -> None:
             bpy.data.images.remove(made)
     if not png.is_file():
         raise RuntimeError(f"the render wrote no image to {png}")
+    _strip_text(png)
+
+
+def _strip_text(png: Path) -> None:
+    """Take the text chunks out of the PNG at `png`, leaving the picture as it is."""
+    data = png.read_bytes()
+    # After the signature, each chunk is its length, type, data and checksum.
+    kept, start = [data[:8]], 8
+    while start < len(data):
+        end = start + 12 + int.from_bytes(data[start:start + 4])
+        if data[start + 4:start + 8] not in _TEXT_CHUNKS:
+            kept.append(data[start:end])
+        start = end
+    png.write_bytes(b"".join(kept))
 
 
 def set_preview(obj: bpy.types.Object, png: Path) -> None:

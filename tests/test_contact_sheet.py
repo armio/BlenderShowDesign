@@ -151,6 +151,23 @@ def test_a_missing_axis_counts_as_no_size(fixture_catalog, tmp_path):
         assert not any(line.startswith("size: 3") for line in shown)
 
 
+def test_figures_with_many_decimals_are_shown_as_recorded(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    record = one(products, "test.box.3000")
+    record = dataclasses.replace(
+        record,
+        length=dataclasses.replace(record.length, value=287.3375),
+        series=dataclasses.replace(
+            series,
+            width=dataclasses.replace(series.width, value=0.00001),
+            height=dataclasses.replace(series.height, value=3000.0),
+        ),
+        weight=dataclasses.replace(record.weight, value=19.9581),
+    )
+    shown = texts(render_contact_sheet(series, [record], generated, thumbs))
+    assert "size: 287.3375 x 0.00001 x 3000 mm" in shown and "weight: 19.9581 kg" in shown
+
+
 def test_a_product_with_a_model_and_no_thumbnail(fixture_catalog, tmp_path):
     series, products, generated, _ = sheet_inputs(fixture_catalog, tmp_path)
     svg = render_contact_sheet(series, products, generated, {})

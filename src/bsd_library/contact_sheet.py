@@ -3,6 +3,7 @@
 import base64
 import re
 import textwrap
+from decimal import Decimal
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
@@ -172,8 +173,10 @@ def _marked(product: Product, gen: Generated | None) -> str:
 
 
 def _number(value: float) -> str:
-    """The value to a micrometre or a milligram, without trailing zeros or an exponent."""
-    return f"{value:.3f}".rstrip("0").rstrip(".")
+    """The value as recorded, every digit of it, without trailing zeros or an exponent."""
+    # repr is the shortest text that reads back as the same number.
+    text = format(Decimal(repr(value)), "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def _wrap(text: str, width: int, break_long_words: bool = True) -> list[str]:
