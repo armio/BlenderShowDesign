@@ -29,3 +29,27 @@ def bpy():
 @pytest.fixture(autouse=True)
 def clean_scene(bpy):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+@pytest.fixture(scope="session")
+def built_library(fixture_catalog, tmp_path_factory):
+    """The fixture catalog built once, with every status and no thumbnails."""
+    from bsd_library.blender.build import build_library
+
+    out = tmp_path_factory.mktemp("library")
+    build_library(fixture_catalog, out, release=False, library_version="0.1.0")
+    return out
+
+
+@pytest.fixture(scope="session")
+def blend(built_library):
+    return built_library / "truss/test.blend"
+
+
+@pytest.fixture
+def registered_library(clean_scene, built_library):
+    """The built library, registered as an asset library after the scene reset."""
+    from helpers import register_library
+
+    register_library(built_library)
+    return built_library

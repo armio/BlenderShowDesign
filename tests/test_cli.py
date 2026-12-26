@@ -1,6 +1,7 @@
 """The command line: exit codes, output lines and its own fetch."""
 
 import io
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -125,3 +126,8 @@ def test_fetch_returns_the_code_of_an_http_error(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     assert cli._fetch("https://example.invalid/a.pdf") == 403
+
+
+def test_importing_the_command_line_does_not_import_blender():
+    code = "import sys, bsd_library.cli; assert not {'bpy', 'bsd_library.blender'} & set(sys.modules)"
+    subprocess.run([sys.executable, "-c", code], check=True)

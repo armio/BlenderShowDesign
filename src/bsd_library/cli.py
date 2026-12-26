@@ -4,6 +4,7 @@ import argparse
 import sys
 import urllib.error
 import urllib.request
+from importlib.metadata import version
 from pathlib import Path
 
 from bsd_library.load import load_catalog
@@ -34,6 +35,10 @@ def _parser() -> argparse.ArgumentParser:
 
     add("validate", _validate, "check every catalog entry")
     add("check-sources", _check_sources, "check that every source address still answers")
+    build = add("build", _build, "build the Blender asset library")
+    build.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the library to")
+    build.add_argument("--release", action="store_true", help="build approved products only")
+    build.add_argument("--thumbs", type=Path, metavar="DIR", help="folder for thumbnails (default: render none)")
     return parser
 
 
@@ -60,6 +65,25 @@ def _check_sources(args: argparse.Namespace) -> int:
     if catalog is None:
         return 1
     return _report([*catalog.problems, *check_sources(catalog, _fetch)])
+
+
+def _build(args: argparse.Namespace) -> int:
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    # Imported here so that the other commands work where Blender is not installed.
+    from bsd_library.blender.build import BuildError, build_library
+
+    try:
+        report = build_library(catalog, args.out, release=args.release,
+                               library_version=version("bsd-library"), thumb_dir=args.thumbs)
+    except BuildError as error:
+        return _report(error.problems)
+    for ident in report.products:
+        print(f"built {ident}")
+    for ident, reason in report.skipped.items():
+        print(f"skipped {ident}: {reason}")
+    return 0
 
 
 def _report(problems: list[Problem]) -> int:
