@@ -160,6 +160,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_choice(subject, "status", product.status, _STATUSES)
     if product.rev is not None and product.rev < 1:
         subject.error("rev is below 1")
+    if product.brace_panels is not None and product.brace_panels < 1:
+        subject.error("brace_panels is below 1")
 
     size = product.size or {}
     extent = product.extent or {}

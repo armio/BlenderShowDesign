@@ -249,3 +249,17 @@ def test_every_status_but_200_is_an_error_naming_it(fixture_catalog, status):
     problems = check_sources(fixture_catalog, fetch=lambda url: status)
     assert len(problems) == 3
     assert all(p.level == "error" and f"status {status} " in p.message for p in problems)
+
+
+def _panels(count):  # on test.box.3000
+    return (BOX, 'name = "3 m straight"', f'name = "3 m straight"\nbrace_panels = {count}')
+
+
+@pytest.mark.parametrize("count", [0, -3])
+def test_brace_panels_below_one_is_an_error_naming_the_file_and_id(mutate, tmp_path, count):
+    errors = _errors(mutate(tmp_path, _panels(count)))
+    assert [(p.file, p.id, p.message) for p in errors] == [(BOX, "test.box.3000", "brace_panels is below 1")]
+
+
+def test_one_brace_panel_is_allowed(mutate, tmp_path):
+    assert _errors(mutate(tmp_path, _panels(1))) == []
