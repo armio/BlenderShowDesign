@@ -2,6 +2,8 @@
 
 import io
 import json
+import shutil
+import tempfile
 import uuid
 from contextlib import redirect_stdout
 from dataclasses import dataclass
@@ -13,12 +15,14 @@ from ..geometry import Generated, generate, has_generator, size_errors
 from ..geometry.mesh import MeshData, digest, merge
 from ..model import Catalog, Problem, Product
 from ..props import INDEX_FILENAME, INDEX_SCHEMA, build_props
-from ..validate import validate
+from ..validate import display_name, validate
 
 CATALOG_NAMESPACE = uuid.UUID("b11069b6-7bad-4647-9b9c-d8add338c693")
 CATALOG_FILENAME = "blender_assets.cats.txt"
 AUTHOR = "BlenderShowDesign contributors"
 LICENSE = "CC0-1.0"
+# The start of the name of the folder the new files wait in until all are written.
+STAGING_PREFIX = ".bsd-build-"
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,10 @@ class BuildError(Exception):
         self.problems = problems
 
 
+class _NameChanged(Exception):
+    """Blender did not give a data block the name asked for."""
+
+
 def catalog_uuid(path: str) -> str:
     """The ID of the asset catalog at `path`, the same in every build."""
     return str(uuid.uuid5(CATALOG_NAMESPACE, path))
@@ -46,12 +54,16 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
     """Build the library of `catalog` in `out_dir`; with `release`, of approved products only.
 
     This replaces the open Blender scene and resets the preferences.
-    Nothing is written if the catalog or any model has a problem.
+    If it raises, `out_dir` is left as it was: the new files take the place of
+    the previous ones only when all of them are written.
     """
+    previous = _previous_blends(out_dir)
     # The generators rely on a valid catalog, so this comes first.
     problems = validate(catalog)
     if any(problem.level == "error" for problem in problems):
         raise BuildError(problems)
+    if not catalog.products:
+        raise BuildError([Problem("error", "catalog", None, "nothing to build: the catalog has no products")])
 
     models: list[tuple[Product, Generated]] = []
     skipped: dict[str, str] = {}
@@ -61,37 +73,64 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
         if reason is not None:
             skipped[product.id] = reason
             continue
-        gen = generate(product)
+        try:
+            gen = generate(product)
+        except Exception as error:
+            message = f"model could not be generated: {type(error).__name__}: {error}"
+            errors.append(Problem("error", product.series.file, product.id, message))
+            continue
         errors += [Problem("error", product.series.file, product.id, message) for message in size_errors(gen)]
         models.append((product, gen))
     if errors:
         raise BuildError(errors)
 
+    created = not out_dir.exists()
     out_dir.mkdir(parents=True, exist_ok=True)
-    _remove_previous(out_dir)
+    try:
+        staging = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=out_dir))
+        try:
+            written = _write_library(models, staging, library_version)
+            _remove_previous(out_dir, previous)
+            for name in written:
+                (out_dir / name).parent.mkdir(parents=True, exist_ok=True)
+                (staging / name).replace(out_dir / name)
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+    finally:
+        if created and not any(out_dir.iterdir()):
+            out_dir.rmdir()
 
+    return BuildReport([out_dir / name for name in written], [product.id for product, _ in models], skipped)
+
+
+def _write_library(models: list[tuple[Product, Generated]], folder: Path, library_version: str) -> list[str]:
+    """Write every file of the library into `folder` and return their paths relative to it."""
     groups: dict[str, list[tuple[Product, Generated]]] = {}
     for product, gen in models:
         file = f"{product.series.category}/{product.series.brand_id}.blend"
         groups.setdefault(file, []).append((product, gen))
 
-    files: list[Path] = []
+    written: list[str] = []
     entries: dict[str, dict] = {}
     paths: set[str] = set()
+    errors: list[Problem] = []
     for file, group in sorted(groups.items()):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.preferences.filepaths.save_version = 0
         for product, gen in group:
             path = _catalog_path(product)
-            entries[product.id] = {"file": file, **_add_asset(product, gen, path, library_version)}
+            try:
+                entries[product.id] = {"file": file, **_add_asset(product, gen, path, library_version)}
+            except _NameChanged as error:
+                errors.append(Problem("error", product.series.file, product.id, str(error)))
+                continue
             parts = path.split("/")
             paths.update("/".join(parts[:depth]) for depth in range(1, len(parts) + 1))
-        target = out_dir / file
-        target.parent.mkdir(parents=True, exist_ok=True)
-        # Blender notes each save on stdout, which belongs to the caller.
-        with redirect_stdout(io.StringIO()):
-            bpy.ops.wm.save_as_mainfile(filepath=str(target.absolute()), compress=True)
-        files.append(target)
+        (folder / file).parent.mkdir(parents=True, exist_ok=True)
+        _save_blend(folder / file)
+        written.append(file)
+    if errors:
+        raise BuildError(errors)
 
     lines = ["VERSION 1"] + [f"{catalog_uuid(p)}:{p}:{p.replace('/', '-')}" for p in sorted(paths)]
     index = {"schema": INDEX_SCHEMA, "library_version": library_version, "products": entries}
@@ -99,10 +138,15 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
         (CATALOG_FILENAME, "\n".join(lines) + "\n"),
         (INDEX_FILENAME, json.dumps(index, indent=2, sort_keys=True) + "\n"),
     ):
-        (out_dir / name).write_text(text, encoding="utf-8", newline="\n")
-        files.append(out_dir / name)
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
+        written.append(name)
+    return written
 
-    return BuildReport(files, [product.id for product, _ in models], skipped)
+
+def _save_blend(path: Path) -> None:
+    # Blender notes each save on stdout, which belongs to the caller.
+    with redirect_stdout(io.StringIO()):
+        bpy.ops.wm.save_as_mainfile(filepath=str(path.absolute()), compress=True)
 
 
 def _skip_reason(product: Product, release: bool) -> str | None:
@@ -117,20 +161,42 @@ def _skip_reason(product: Product, release: bool) -> str | None:
         needed = [("length", product.length)]
     else:
         needed = [("ways", product.ways), ("size", all(axis in product.size for axis in "xyz"))]
-    needed += [(name, getattr(series, name)) for name in ("width", "height", "chord_od", "brace_od")]
+    needed += [(name, getattr(series, name))
+               for name in ("width", "height", "chord_od", "brace_od", "cross_section_reference")]
     return next((f"draft: no {name}" for name, value in needed if not value), None)
 
 
-def _remove_previous(out_dir: Path) -> None:
-    """Delete the files of the build whose index is in `out_dir`, and nothing outside it."""
+def _previous_blends(out_dir: Path) -> list[Path] | None:
+    """The .blend files inside `out_dir` that its index names, or None if it has no index.
+
+    Raises BuildError if there is an index that cannot be read.
+    """
     index = out_dir / INDEX_FILENAME
-    if not index.is_file():
+    if not index.exists():
+        return None
+    try:
+        data = json.loads(index.read_text(encoding="utf-8"))
+        products = data.get("products") if isinstance(data, dict) else None
+        if not isinstance(products, dict):
+            raise ValueError("it has no table of products")
+        files = [entry.get("file") if isinstance(entry, dict) else None for entry in products.values()]
+        if not all(isinstance(file, str) for file in files):
+            raise ValueError("a product in it names no file")
+        root = out_dir.resolve()
+        return [out_dir / file for file in sorted(set(files))
+                if file.endswith(".blend") and (out_dir / file).resolve().is_relative_to(root)]
+    except (OSError, ValueError, RecursionError) as error:
+        message = f"cannot read the existing index: {error}. Delete it or choose another folder."
+        raise BuildError([Problem("error", str(index), None, message)]) from error
+
+
+def _remove_previous(out_dir: Path, blends: list[Path] | None) -> None:
+    """Delete the files of the previous build, if there was one."""
+    if blends is None:
         return
-    products = json.loads(index.read_text(encoding="utf-8"))["products"]
-    for file in {entry["file"] for entry in products.values()}:
-        if file.endswith(".blend") and (out_dir / file).resolve().is_relative_to(out_dir.resolve()):
-            (out_dir / file).unlink(missing_ok=True)
-    index.unlink()
+    for blend in blends:
+        blend.unlink(missing_ok=True)
+    (out_dir / INDEX_FILENAME).unlink()
     (out_dir / CATALOG_FILENAME).unlink(missing_ok=True)
 
 
@@ -148,7 +214,7 @@ def _add_asset(product: Product, gen: Generated, path: str, library_version: str
     # No object uses it, so without this it would not be saved.
     simple.use_fake_user = True
 
-    name = f"{series.brand} {series.name} {product.name}"
+    name = display_name(product)
     obj = bpy.data.objects.new(name, mesh)
     _check_name(obj, name)
     bpy.context.scene.collection.objects.link(obj)
@@ -192,4 +258,4 @@ def _new_mesh(name: str, data: MeshData) -> bpy.types.Mesh:
 def _check_name(block: bpy.types.ID, name: str) -> None:
     """Blender shortens or renumbers a name it cannot give, which would break the index."""
     if block.name != name:
-        raise RuntimeError(f"Blender named {name!r} {block.name!r}")
+        raise _NameChanged(f"Blender named {name!r} {block.name!r}")

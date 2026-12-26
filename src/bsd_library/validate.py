@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Callable
 from datetime import date
 
+from bsd_library.geometry import section_outside
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
 from bsd_library.units import resolution, to_si
 
@@ -18,6 +19,15 @@ _MAX_ID = 40
 # The series fields that become folder, file and catalog names.
 _SLUG = re.compile(r"[a-z0-9-]+")
 _MAX_DISPLAY_NAME = 120
+# The longest object or mesh name, in UTF-8 bytes, that Blender keeps as given.
+# Measured with bpy 5.2.6 and 5.3.1: bpy.data.objects.new and meshes.new, with
+# names of 1-, 2-, 3- and 4-byte characters and growing length, then comparing
+# the block's name with the one asked for.
+MAX_NAME_BYTES = 255
+# What the build puts after an ID to name its longest mesh: "@", the digest, ".simple".
+_MESH_SUFFIX = "@00000000.simple"
+# Blender holds a custom whole-number property in 32 bits.
+_MAX_REV = 2**31 - 1
 
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
 _REFERENCES = ("outside", "centres")
@@ -67,6 +77,12 @@ def validate(catalog: Catalog) -> list[Problem]:
         for owner, key in keys:
             _Subject(problems, file, owner).error(f"unknown key {key!r}")
     return problems
+
+
+def display_name(product: Product) -> str | None:
+    """The name of the product's object in the library, or None if a part of it could not be read."""
+    parts = (product.series.brand, product.series.name, product.name)
+    return None if None in parts else " ".join(parts)
 
 
 def check_sources(catalog: Catalog, fetch: Callable[[str], int]) -> list[Problem]:
@@ -133,6 +149,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
                     may_estimate=series.cross_section_reference != "centres")
     _check_quantity(subject, series, "chord_wall", series.chord_wall)
     _check_quantity(subject, series, "brace_od", series.brace_od)
+    _check_section(subject, series)
 
     for source in series.sources.values():
         label = f"source {source.key!r}"
@@ -143,6 +160,20 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_choice(subject, f"{label}: access", source.access, _ACCESS)
     if series.load_source is not None and series.load_source not in series.sources:
         subject.error(f"load_document names a missing source {series.load_source!r}")
+
+
+def _check_section(subject: _Subject, series: Series) -> None:
+    """The chords of a box section must fit side by side."""
+    width, height, chord = series.width, series.height, series.chord_od
+    if series.profile != "box" or not all(q is not None and _is_size(q.value) for q in (width, height, chord)):
+        return
+    for axis, outside in zip(("width", "height"), section_outside(series)):
+        _check_chords_fit(subject, f"outside {axis}", outside * 1000, chord.value)
+
+
+def _check_chords_fit(subject: _Subject, field: str, mm: float, chord_mm: float) -> None:
+    if mm < 2 * chord_mm - _SLACK:
+        subject.error(f"{field} {mm:g} mm is less than twice chord_od {chord_mm:g} mm: the chords would overlap")
 
 
 def _is_date(text: str) -> bool:
@@ -159,6 +190,8 @@ def _check_id(subject: _Subject, product: Product, ids: dict[str, str]) -> None:
         subject.error("ID is not brand.series.model in lowercase letters, digits and hyphens")
     if len(ident) > _MAX_ID:
         subject.error(f"ID is longer than {_MAX_ID} characters")
+    if len(f"{ident}{_MESH_SUFFIX}".encode()) > MAX_NAME_BYTES:
+        subject.error("ID is too long for the name of its simple mesh")
     series_id = product.series.id
     if series_id is not None and not ident.startswith(f"{series_id}."):
         subject.error(f"ID does not start with its series ID {series_id!r}")
@@ -169,12 +202,13 @@ def _check_id(subject: _Subject, product: Product, ids: dict[str, str]) -> None:
 
 
 def _check_display_name(subject: _Subject, product: Product, names: dict[str, str]) -> None:
-    parts = (product.series.brand, product.series.name, product.name)
-    if None in parts:
+    name = display_name(product)
+    if name is None:
         return
-    name = " ".join(parts)
     if len(name) > _MAX_DISPLAY_NAME:
         subject.error(f"display name is longer than {_MAX_DISPLAY_NAME} characters")
+    if len(name.encode()) > MAX_NAME_BYTES:
+        subject.error(f"display name is longer than {MAX_NAME_BYTES} bytes")
     if name in names:
         subject.error(f"display name {name!r} is used twice: by {names[name]} and by {product.id}")
     else:
@@ -188,6 +222,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_choice(subject, "status", product.status, _STATUSES)
     if product.rev is not None and product.rev < 1:
         subject.error("rev is below 1")
+    if product.rev is not None and product.rev > _MAX_REV:
+        subject.error(f"rev is above {_MAX_REV}")
     if product.brace_panels is not None and product.brace_panels < 1:
         subject.error("brace_panels is below 1")
 
@@ -205,6 +241,11 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if product.ways:
             _check_ways(subject, product.ways)
         _check_extents(subject, size, extent)
+        chord = series.chord_od
+        if chord is not None and _is_size(chord.value):
+            for axis, quantity in size.items():
+                if _is_size(quantity.value):
+                    _check_chords_fit(subject, f"size.{axis}", quantity.value, chord.value)
 
 
 def _check_ways(subject: _Subject, ways: tuple[str, ...]) -> None:

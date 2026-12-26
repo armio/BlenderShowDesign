@@ -37,6 +37,12 @@ def only(catalog, *products):
     return dataclasses.replace(catalog, products=products)
 
 
+def none_built(catalog):
+    """A catalog with a product and nothing to build: its shape has no generator."""
+    record = product(catalog, "test.box.1000")
+    return only(catalog, dataclasses.replace(record, series=dataclasses.replace(record.series, profile="triangle")))
+
+
 WRITTEN = ["blender_assets.cats.txt", "bsd_index.json", "truss/other.blend", "truss/test.blend"]
 
 
@@ -157,7 +163,7 @@ def test_rebuild_leaves_other_files_alone(tmp_path, fixture_catalog):
     build(fixture_catalog, tmp_path)
     for name in ("notes.txt", "truss/mine.blend"):
         (tmp_path / name).write_text("mine", encoding="utf-8")
-    build(only(fixture_catalog), tmp_path)
+    build(none_built(fixture_catalog), tmp_path)
     assert files_in(tmp_path) == ["blender_assets.cats.txt", "bsd_index.json", "notes.txt", "truss/mine.blend"]
 
 
@@ -267,7 +273,7 @@ def test_wrong_sizes_are_all_listed_and_nothing_is_touched(tmp_path, fixture_cat
 def test_a_name_blender_does_not_keep_stops_the_build(tmp_path, fixture_catalog):
     # Within the validator's 120 characters, but more bytes than Blender keeps in a name.
     record = dataclasses.replace(product(fixture_catalog, "test.box.3000"), name="\u4e2d" * 90)
-    with pytest.raises(RuntimeError, match="test.box.3000|Test Brand"):
+    with pytest.raises(BuildError, match="test.box.3000|Test Brand"):
         build(only(fixture_catalog, record), tmp_path)
 
 
@@ -363,6 +369,153 @@ def test_rebuild_deletes_nothing_outside_the_folder(tmp_path, fixture_catalog, a
     index = json.loads((out / "bsd_index.json").read_text())
     index["products"]["test.box.3000"]["file"] = str(mine) if absolute else "../mine.blend"
     (out / "bsd_index.json").write_text(json.dumps(index), encoding="utf-8")
-    build(only(fixture_catalog), out)
+    build(none_built(fixture_catalog), out)
     assert mine.read_text(encoding="utf-8") == "mine"
     assert files_in(out) == ["blender_assets.cats.txt", "bsd_index.json"]
+
+
+def folders_in(folder):
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_dir())
+
+
+def failing_on_the_second_save(monkeypatch):
+    saved = []
+    save = build_module._save_blend
+
+    def fail(path):
+        saved.append(path)
+        if len(saved) == 2:
+            raise RuntimeError("disk full")
+        save(path)
+
+    monkeypatch.setattr(build_module, "_save_blend", fail)
+
+
+def test_a_build_that_fails_part_way_keeps_the_old_library(tmp_path, fixture_catalog, monkeypatch):
+    build(fixture_catalog, tmp_path)
+    before = contents(tmp_path)
+    failing_on_the_second_save(monkeypatch)
+    with pytest.raises(RuntimeError, match="disk full"):
+        build_library(fixture_catalog, tmp_path, release=False, library_version="0.2.0")
+    assert contents(tmp_path) == before
+    assert folders_in(tmp_path) == ["truss"]
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_a_build_that_fails_part_way_leaves_no_new_folder(tmp_path, fixture_catalog, monkeypatch, existing):
+    out = tmp_path / "out"
+    if existing:
+        out.mkdir()
+    failing_on_the_second_save(monkeypatch)
+    with pytest.raises(RuntimeError, match="disk full"):
+        build(fixture_catalog, out)
+    assert out.exists() == existing
+    assert folders_in(tmp_path) == (["out"] if existing else [])
+    assert files_in(tmp_path) == []
+
+
+def test_a_rebuild_leaves_no_temporary_folder(tmp_path, fixture_catalog, monkeypatch):
+    build(fixture_catalog, tmp_path)
+    saved = []
+    save = build_module._save_blend
+    monkeypatch.setattr(build_module, "_save_blend", lambda path: (saved.append(path), save(path)))
+    report = build(fixture_catalog, tmp_path)
+    for path in saved:  # written aside first, inside the output folder
+        part = path.relative_to(tmp_path).parts[0]
+        assert part.startswith(".bsd-build-")
+    assert len(saved) == 2
+    assert folders_in(tmp_path) == ["truss"] and files_in(tmp_path) == WRITTEN
+    assert sorted(report.files) == [tmp_path / name for name in WRITTEN]
+
+
+def test_every_model_that_cannot_be_generated_is_listed(tmp_path, fixture_catalog, monkeypatch):
+    generated = []
+
+    def crash(record):
+        generated.append(record.id)
+        if record.id in ("test.box.1000", "other.box.2000"):
+            raise ZeroDivisionError("float division by zero")
+        return generate(record)
+
+    monkeypatch.setattr(build_module, "generate", crash)
+    with pytest.raises(BuildError) as raised:
+        build(fixture_catalog, tmp_path / "out")
+    message = "model could not be generated: ZeroDivisionError: float division by zero"
+    assert sorted((p.level, p.file, p.id, p.message) for p in raised.value.problems) == [
+        ("error", "truss/other/box.toml", "other.box.2000", message),
+        ("error", "truss/test/box.toml", "test.box.1000", message),
+    ]
+    assert len(generated) == len(fixture_catalog.products)
+    assert not (tmp_path / "out").exists()
+
+
+def test_every_name_blender_changes_is_an_error_of_its_product(tmp_path, fixture_catalog, monkeypatch):
+    build(fixture_catalog, tmp_path)
+    before = contents(tmp_path)
+    monkeypatch.setattr(build_module, "validate", lambda catalog: [])
+    long = [dataclasses.replace(product(fixture_catalog, ident), name="\u4e2d" * 90)
+            for ident in ("test.box.3000", "other.box.2000")]
+    with pytest.raises(BuildError) as raised:
+        build(only(fixture_catalog, *long), tmp_path)
+    assert sorted((p.level, p.file, p.id) for p in raised.value.problems) == [
+        ("error", "truss/other/box.toml", "other.box.2000"),
+        ("error", "truss/test/box.toml", "test.box.3000"),
+    ]
+    assert all(p.message.startswith("Blender named ") for p in raised.value.problems)
+    assert contents(tmp_path) == before and folders_in(tmp_path) == ["truss"]
+
+
+DAMAGED = ["", '{"products": {', "[]", "{}", '{"products": {"test.box.3000": {}}}']
+
+
+@pytest.mark.parametrize("text", DAMAGED, ids=["empty", "cut-off", "list", "no-products", "no-file"])
+def test_a_damaged_index_stops_the_build_and_changes_nothing(tmp_path, fixture_catalog, monkeypatch, text):
+    build(fixture_catalog, tmp_path)
+    index = tmp_path / "bsd_index.json"
+    index.write_text(text, encoding="utf-8")
+    before = contents(tmp_path)
+    monkeypatch.setattr(build_module, "generate", lambda record: pytest.fail("a model was generated"))
+    with pytest.raises(BuildError) as raised:
+        build(fixture_catalog, tmp_path)
+    (problem,) = raised.value.problems
+    assert (problem.level, problem.file, problem.id) == ("error", str(index), None)
+    assert re.fullmatch(r"cannot read the existing index: .+\. Delete it or choose another folder\.",
+                        problem.message)
+    assert contents(tmp_path) == before and folders_in(tmp_path) == ["truss"]
+
+
+def test_a_catalog_without_products_is_not_built(tmp_path, fixture_catalog):
+    build(fixture_catalog, tmp_path / "old")
+    before = contents(tmp_path / "old")
+    for out in (tmp_path / "old", tmp_path / "new"):
+        with pytest.raises(BuildError) as raised:
+            build(only(fixture_catalog), out)
+        assert [(p.level, p.message) for p in raised.value.problems] == [
+            ("error", "nothing to build: the catalog has no products")
+        ]
+    assert contents(tmp_path / "old") == before and not (tmp_path / "new").exists()
+
+
+def test_build_command_on_an_empty_catalog_keeps_the_old_library(fixture_catalog, tmp_path, capsys):
+    out = tmp_path / "out"
+    build(fixture_catalog, out)
+    before = contents(out)
+    (tmp_path / "cat").mkdir()
+    assert main(["build", "--catalog", str(tmp_path / "cat"), "--out", str(out)]) == 1
+    assert "error: nothing to build: the catalog has no products" in capsys.readouterr().out
+    assert contents(out) == before
+
+
+def test_a_draft_without_a_cross_section_reference_is_skipped(mutate, tmp_path):
+    reference = 'cross_section_reference = "outside"           # outside | centres: what width and height measure\n'
+    cat = mutate(
+        tmp_path / "cat", (BOX, reference, ""),
+        (BOX, 'not_published = ["brace_panels"]', 'not_published = ["cross_section_reference"]'),
+        *((BOX, f'status = "{status}"', 'status = "draft"\nstatus_reason = "reference not printed"')
+          for status in ("approved", "checked")),
+    )
+    report = build(cat, tmp_path / "out")
+    assert report.skipped == {
+        ident: "draft: no cross_section_reference" for ident in ("test.box.3000", "test.box.1000", "test.box.c3")
+    }
+    assert sorted(report.products) == ["other.box.2000", "test.boxb.2000"]

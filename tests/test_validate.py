@@ -298,3 +298,86 @@ def test_product_without_a_name(mutate, tmp_path, new):
 def test_a_series_field_of_the_wrong_type_is_reported_once(mutate, tmp_path):
     errors = [p for p in validate(mutate(tmp_path, (BOXB, BRAND_ID, "brand_id = 3"))) if p.level == "error"]
     assert [p.message for p in errors] == ["brand_id has the wrong type"]
+
+
+def _section(width=300.0, height=300.0, chord=50.0):  # of boxb.toml
+    def figure(field, mm):
+        return f'{field} = {{ mm = {mm}, published = "{mm:g} mm", source = "ds", page = "1" }}'
+
+    return [(BOXB, WIDTH, figure("width ", width)), (BOXB, HEIGHT, figure("height", height)),
+            (BOXB, 'chord_od   = { mm = 50.0, published = "50 mm", source = "ds", page = "1" }',
+             figure("chord_od  ", chord))]
+
+
+@pytest.mark.parametrize("edits,field", [
+    (_section(chord=300.0), "width"),
+    (_section(chord=300.0), "height"),
+    (_section(width=99.0), "width"),
+    (_section(height=99.0), "height"),
+    ([*_section(width=49.0), CENTRES], "width"),
+])
+def test_a_section_narrower_than_two_chords_is_an_error(mutate, tmp_path, edits, field):
+    errors = _errors(mutate(tmp_path, *edits))
+    assert any(p.id == "test.boxb" and p.message.startswith(f"outside {field} ")
+               and "chords would overlap" in p.message for p in errors), [p.message for p in errors]
+
+
+@pytest.mark.parametrize("edits", [
+    _section(width=100.0, height=100.0),
+    [*_section(width=50.0, height=50.0), CENTRES],
+])
+def test_a_section_of_exactly_two_chords_is_allowed(mutate, tmp_path, edits):
+    assert _errors(mutate(tmp_path, *edits)) == []
+
+
+def test_the_overlap_rule_is_quiet_without_its_figures(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, (BOXB, "chord_od   =", "#chord_od =")))
+    assert [p.message for p in errors] == ["chord_od is missing"]
+
+
+def _size_z(mm):  # of the junction, which has no extent on z
+    return (BOX, 'z = { mm = 300.0, published = "300 mm"', f'z = {{ mm = {mm}, published = "{mm:g} mm"')
+
+
+def test_a_junction_axis_narrower_than_two_chords_is_an_error(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, _size_z(99.0)))
+    assert [(p.id, p.message) for p in errors] == [
+        ("test.box.c3", "size.z 99 mm is less than twice chord_od 50 mm: the chords would overlap")
+    ]
+
+
+def test_a_junction_axis_of_exactly_two_chords_is_allowed(mutate, tmp_path):
+    assert _errors(mutate(tmp_path, _size_z(100.0))) == []
+
+
+def _rev(rev):
+    return (BOXB, "rev = 1", f"rev = {rev}")
+
+
+def test_a_rev_that_does_not_fit_32_bits_is_an_error(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, _rev(2147483648)))
+    assert [(p.id, p.message) for p in errors] == [("test.boxb.2000", "rev is above 2147483647")]
+
+
+def test_the_largest_32_bit_rev_is_allowed(mutate, tmp_path):
+    assert _errors(mutate(tmp_path, _rev(2147483647))) == []
+
+
+def _product_name(name):  # after "Test Brand Test Box B ", which is 22 bytes
+    return (BOXB, '"2 m straight"', f'"{name}"')
+
+
+def test_a_display_name_of_255_bytes_is_allowed(mutate, tmp_path):
+    assert _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "ab"))) == []
+
+
+def test_a_display_name_of_256_bytes_is_an_error(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "abc")))
+    assert [(p.id, p.message) for p in errors] == [("test.boxb.2000", "display name is longer than 255 bytes")]
+
+
+@pytest.mark.parametrize("length,too_long", [(239, False), (240, True)])
+def test_an_id_must_leave_room_for_the_simple_mesh_name(mutate, tmp_path, length, too_long):
+    ident = "test.boxb." + "2" * (length - len("test.boxb."))
+    messages = [p.message for p in _errors(mutate(tmp_path, (BOXB, "test.boxb.2000", ident)))]
+    assert ("ID is too long for the name of its simple mesh" in messages) == too_long
