@@ -28,3 +28,16 @@ def test_wrong_shapes_are_problems(mutate, tmp_path):
                  (BOX, "rev = 2", 'rev = "two"'))
     p = next(p for p in cat.products if p.id == "test.box.1000")
     assert p.length is None and len(cat.problems) == 2 and all(pr.id == "test.box.1000" for pr in cat.problems)
+
+def test_unknown_axes_and_faces_are_unknown_keys(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, "size = { x = ", "size = { q = "), (BOX, '"+y" = {', '"+Y" = {'))
+    c = next(p for p in cat.products if p.id == "test.box.c3")
+    assert sorted(c.size) == ["y", "z"] and sorted(c.extent) == ["+x", "-x", "-y"]
+    assert cat.raw_keys[BOX] == (("test.box.c3", "size.q"), ("test.box.c3", "extent.+Y"))
+
+def test_repeated_source_key_keeps_the_first(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'access = "open"                               # open | registration\n',
+                            'access = "open"\n\n[[source]]\nkey = "ds"\nurl = "https://example.invalid/second.pdf"\n'))
+    assert [(pr.level, pr.file, pr.message) for pr in cat.problems] == [("error", BOX, "source 2: key 'ds' is used twice")]
+    series = next(s for s in cat.series if s.id == "test.box")
+    assert series.sources["ds"].url == "https://example.invalid/test-box-300.pdf"

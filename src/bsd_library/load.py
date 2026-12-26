@@ -12,6 +12,10 @@ from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Sourc
 # The key a quantity table carries its value under, and the unit it then has.
 _UNITS = {"mm": "mm", "kg": "kg", "w": "W"}
 
+# The names a junction's `size` and `extent` tables may use.
+_AXES = ("x", "y", "z")
+_FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
+
 
 def load_catalog(root: Path) -> Catalog:
     """Load every <root>/<category>/<brand>/<series>.toml."""
@@ -100,13 +104,14 @@ class _Table:
             return None
         return Quantity(value, _UNITS[si_key], published, published_alt, source, page, estimated, basis)
 
-    def quantities(self, key: str, si_key: str) -> dict[str, Quantity] | None:
+    def quantities(self, key: str, si_key: str, names: tuple[str, ...]) -> dict[str, Quantity] | None:
         """Read a table of quantities, leaving out those that cannot be read."""
         data = self.take(key, _table, {})
         if data is None:
             return None
         table = self.child(key, data)
-        found = {name: table.quantity(name, si_key) for name in data}
+        found = {name: table.quantity(name, si_key) for name in data if name in names}
+        table.close()
         return {name: quantity for name, quantity in found.items() if quantity is not None}
 
 
@@ -182,6 +187,9 @@ def _read_sources(file: _File, entries: list) -> dict[str, Source]:
         if not key:
             file.error(None, f"source {number} has no key")
             continue
+        if key in sources:
+            file.error(None, f"source {number}: key {key!r} is used twice")
+            continue
         sources[key] = Source(key, url, title, edition, retrieved, access)
     return sources
 
@@ -248,8 +256,8 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         name=table.take("name", _text, ""),
         part_numbers=table.take("part_numbers", _texts, ()),
         length=table.quantity("length", "mm"),
-        size=table.quantities("size", "mm"),
-        extent=table.quantities("extent", "mm"),
+        size=table.quantities("size", "mm", _AXES),
+        extent=table.quantities("extent", "mm", _FACES),
         ways=table.take("ways", _texts, ()),
         brace_panels=table.take("brace_panels", _whole),
         weight=table.quantity("weight", "kg"),
