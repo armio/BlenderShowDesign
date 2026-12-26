@@ -122,13 +122,13 @@ def _skip_reason(product: Product, release: bool) -> str | None:
 
 
 def _remove_previous(out_dir: Path) -> None:
-    """Delete the files of the build whose index is in `out_dir`."""
+    """Delete the files of the build whose index is in `out_dir`, and nothing outside it."""
     index = out_dir / INDEX_FILENAME
     if not index.is_file():
         return
     products = json.loads(index.read_text(encoding="utf-8"))["products"]
     for file in {entry["file"] for entry in products.values()}:
-        if file.endswith(".blend"):
+        if file.endswith(".blend") and (out_dir / file).resolve().is_relative_to(out_dir.resolve()):
             (out_dir / file).unlink(missing_ok=True)
     index.unlink()
     (out_dir / CATALOG_FILENAME).unlink(missing_ok=True)
@@ -165,7 +165,8 @@ def _add_asset(product: Product, gen: Generated, path: str, library_version: str
     tags = [series.category, series.brand, series.name, product.kind, "bsd"]
     if product.status != "approved":
         tags.append(f"status:{product.status}")
-    for tag in tags:
+    # An empty tag ends the whole process inside Blender.
+    for tag in filter(None, tags):
         asset.tags.new(tag, skip_if_exists=True)
     asset.use_preferred_import_method = True
     asset.preferred_import_method = "PACK"

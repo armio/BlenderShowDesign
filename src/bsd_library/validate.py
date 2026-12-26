@@ -6,6 +6,7 @@ so, so every rule here allows for None.
 
 import math
 import re
+import unicodedata
 from collections.abc import Callable
 from datetime import date
 
@@ -14,6 +15,8 @@ from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
 _MAX_ID = 40
+# The series fields that become folder, file and catalog names.
+_SLUG = re.compile(r"[a-z0-9-]+")
 _MAX_DISPLAY_NAME = 120
 
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
@@ -94,7 +97,31 @@ def _check_choice(subject: _Subject, field: str, value: str | None, choices: tup
         subject.error(f"{field} {value!r} is not one of: {', '.join(choices)}")
 
 
+def _check_named(subject: _Subject, field: str, value: str | None) -> bool:
+    """Report a name that is absent or blank; say whether there is one to check further."""
+    if value is None:  # the wrong type, which the loader has reported
+        return False
+    if not value.strip():
+        subject.error(f"{field} is missing")
+        return False
+    return True
+
+
+def _check_names(subject: _Subject, series: Series) -> None:
+    """The build makes paths, catalog lines and tags of these, so no draft is excused."""
+    for field in ("brand_id", "category"):
+        value = getattr(series, field)
+        if _check_named(subject, field, value) and not _SLUG.fullmatch(value):
+            subject.error(f"{field} {value!r} is not lowercase letters, digits and hyphens")
+    for field in ("brand", "name"):
+        value = getattr(series, field)
+        if _check_named(subject, field, value) and any(
+                char in "/:" or unicodedata.category(char) == "Cc" for char in value):
+            subject.error(f"{field} {value!r} has a '/', a ':' or a control character")
+
+
 def _check_series(subject: _Subject, series: Series) -> None:
+    _check_names(subject, series)
     # An absent profile or reference is "", which the rules on required facts report.
     _check_choice(subject, "profile", series.profile or None, _PROFILES)
     _check_choice(subject, "cross_section_reference", series.cross_section_reference or None, _REFERENCES)
@@ -156,6 +183,7 @@ def _check_display_name(subject: _Subject, product: Product, names: dict[str, st
 
 def _check_product(subject: _Subject, product: Product) -> None:
     series = product.series
+    _check_named(subject, "name", product.name)
     _check_choice(subject, "kind", product.kind, _KINDS)
     _check_choice(subject, "status", product.status, _STATUSES)
     if product.rev is not None and product.rev < 1:

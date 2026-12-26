@@ -263,3 +263,38 @@ def test_brace_panels_below_one_is_an_error_naming_the_file_and_id(mutate, tmp_p
 
 def test_one_brace_panel_is_allowed(mutate, tmp_path):
     assert _errors(mutate(tmp_path, _panels(1))) == []
+
+
+BRAND = 'brand = "Test Brand"'
+BRAND_ID = 'brand_id = "test"'
+SERIES_NAME = 'name = "Test Box B"'
+CATEGORY = 'category = "truss"'
+NAMING_CASES = [  # line of boxb.toml, what replaces it, the field, a fragment of the error
+    *[(line, new, field, f"{field} is missing")
+      for field, line in (("brand", BRAND), ("brand_id", BRAND_ID), ("name", SERIES_NAME), ("category", CATEGORY))
+      for new in ("", f'{field} = ""', f'{field} = "  "')],
+    *[(line, f'{field} = "{value}"', field, "lowercase letters, digits and hyphens")
+      for field, line in (("brand_id", BRAND_ID), ("category", CATEGORY))
+      for value in ("../../mine", "a/b", "..", "Truss", "two words", "a\\n")],
+    *[(line, f'{field} = "{value}"', field, "a '/', a ':' or a control character")
+      for field, line in (("brand", BRAND), ("name", SERIES_NAME))
+      for value in ("Other: A", "A/B", "A\\nB", "A\\tB", "A\\u007fB")],
+]
+
+
+@pytest.mark.parametrize("line,new,field,fragment", NAMING_CASES)
+def test_series_fields_that_become_paths_and_tags(mutate, tmp_path, line, new, field, fragment):
+    errors = [p for p in validate(mutate(tmp_path, (BOXB, line, new))) if p.level == "error"]
+    assert any(p.file == BOXB and p.id == "test.boxb" and p.message.startswith(field) and fragment in p.message
+               for p in errors)
+
+
+@pytest.mark.parametrize("new", ["", 'name = ""', 'name = "  "'])
+def test_product_without_a_name(mutate, tmp_path, new):
+    errors = [p for p in validate(mutate(tmp_path, (BOXB, 'name = "2 m straight"', new))) if p.level == "error"]
+    assert [(p.id, p.message) for p in errors] == [("test.boxb.2000", "name is missing")]
+
+
+def test_a_series_field_of_the_wrong_type_is_reported_once(mutate, tmp_path):
+    errors = [p for p in validate(mutate(tmp_path, (BOXB, BRAND_ID, "brand_id = 3"))) if p.level == "error"]
+    assert [p.message for p in errors] == ["brand_id has the wrong type"]

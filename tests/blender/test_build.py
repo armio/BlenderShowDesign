@@ -3,6 +3,8 @@
 import dataclasses
 import json
 import re
+import subprocess
+import sys
 import uuid
 from importlib.metadata import version
 
@@ -300,3 +302,67 @@ def test_build_command_without_a_catalog_folder(tmp_path, capsys):
     assert main(["build", "--catalog", str(tmp_path / "absent"), "--out", str(tmp_path / "out")]) == 1
     assert "catalog folder not found" in capsys.readouterr().out
     assert not (tmp_path / "out").exists()
+
+
+def contents(folder):
+    return {name: (folder / name).read_bytes() for name in files_in(folder)}
+
+
+# Blender can end the whole process on a bad name, so these builds run in one of their own.
+@pytest.mark.parametrize(
+    "line", ['brand = "Test Brand"\n', 'name = "Test Box 300"\n', 'category = "truss"\n']
+)
+def test_build_refuses_a_series_without_a_name_and_keeps_the_old_library(
+    mutate, fixture_catalog, tmp_path, line
+):
+    out = tmp_path / "out"
+    build(fixture_catalog, out)
+    before = contents(out)
+    mutate(tmp_path / "cat", (BOX, line, ""))
+    command = [sys.executable, "-m", "bsd_library", "build", "--catalog", str(tmp_path / "cat"), "--out", str(out)]
+    run = subprocess.run(command, capture_output=True, text=True)
+    assert run.returncode == 1, run.stderr
+    assert f"{BOX}: test.box: error: {line.split()[0]} is missing" in run.stdout.splitlines()
+    assert contents(out) == before
+
+
+def test_an_empty_tag_is_never_given_to_blender(fixtures_dir, tmp_path):
+    script = """
+import dataclasses, sys
+from pathlib import Path
+from bsd_library.blender import build
+from bsd_library.load import load_catalog
+
+build.validate = lambda catalog: []
+catalog = load_catalog(Path(sys.argv[1]))
+record = next(p for p in catalog.products if p.id == "test.box.3000")
+series = dataclasses.replace(record.series, brand="", name="", category="")
+catalog = dataclasses.replace(catalog, products=(dataclasses.replace(record, series=series),))
+build.build_library(catalog, Path(sys.argv[2]), release=False, library_version="0.1.0")
+"""
+    command = [sys.executable, "-c", script, str(fixtures_dir), str(tmp_path)]
+    run = subprocess.run(command, capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+
+
+def test_build_refuses_a_brand_id_that_leaves_the_folder(mutate, tmp_path):
+    cat = mutate(tmp_path / "cat", (BOX, 'brand_id = "test"', 'brand_id = "../../mine"'))
+    (tmp_path / "mine.blend").write_text("mine", encoding="utf-8")
+    with pytest.raises(BuildError, match="brand_id"):
+        build(cat, tmp_path / "out")
+    assert (tmp_path / "mine.blend").read_text(encoding="utf-8") == "mine"
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("absolute", [False, True])
+def test_rebuild_deletes_nothing_outside_the_folder(tmp_path, fixture_catalog, absolute):
+    out = tmp_path / "out"
+    build(fixture_catalog, out)
+    mine = tmp_path / "mine.blend"
+    mine.write_text("mine", encoding="utf-8")
+    index = json.loads((out / "bsd_index.json").read_text())
+    index["products"]["test.box.3000"]["file"] = str(mine) if absolute else "../mine.blend"
+    (out / "bsd_index.json").write_text(json.dumps(index), encoding="utf-8")
+    build(only(fixture_catalog), out)
+    assert mine.read_text(encoding="utf-8") == "mine"
+    assert files_in(out) == ["blender_assets.cats.txt", "bsd_index.json"]
