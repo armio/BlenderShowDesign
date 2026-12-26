@@ -1,12 +1,13 @@
 """The command line: python -m bsd_library <command>."""
 
 import argparse
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 from bsd_library.load import load_catalog
-from bsd_library.model import Problem
+from bsd_library.model import Catalog, Problem
 from bsd_library.validate import check_sources, validate
 
 _CLIENT = "bsd-library-check"
@@ -36,18 +37,40 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _load(root: Path) -> Catalog | None:
+    """Load the catalog for a command, or report that there is no such folder and return None."""
+    if not root.is_dir():
+        _report([Problem("error", str(root), None, "catalog folder not found")])
+        return None
+    catalog = load_catalog(root)
+    if not (catalog.series or catalog.products or catalog.problems):
+        _report([Problem("warning", str(root), None, "no catalog files found")])
+    return catalog
+
+
 def _validate(args: argparse.Namespace) -> int:
-    return _report(validate(load_catalog(args.catalog)))
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    return _report(validate(catalog))
 
 
 def _check_sources(args: argparse.Namespace) -> int:
-    return _report(check_sources(load_catalog(args.catalog), _fetch))
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    return _report([*catalog.problems, *check_sources(catalog, _fetch)])
 
 
 def _report(problems: list[Problem]) -> int:
-    """Print one line per problem and return 1 if any of them is an error."""
+    """Print one line per problem and return 1 if any of them is an error.
+
+    A character that the output's encoding lacks is written escaped.
+    """
+    encoding = sys.stdout.encoding or "utf-8"
     for problem in problems:
-        print(f"{problem.file}: {problem.id or '-'}: {problem.level}: {problem.message}")
+        line = f"{problem.file}: {problem.id or '-'}: {problem.level}: {problem.message}"
+        print(line.encode(encoding, "backslashreplace").decode(encoding))
     return int(any(problem.level == "error" for problem in problems))
 
 

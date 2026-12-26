@@ -4,6 +4,7 @@ The loader leaves a field as None when its type is wrong and has already said
 so, so every rule here allows for None.
 """
 
+import math
 import re
 from collections.abc import Callable
 from datetime import date
@@ -199,6 +200,8 @@ def _check_quantity(subject: _Subject, series: Series, field: str, quantity: Qua
     """Apply the rules on one figure: where it comes from and whether it agrees."""
     if quantity is None:
         return
+    if not _is_size(quantity.value):
+        subject.error(f"{field} must be a finite number above zero")
     if quantity.estimated:
         if not may_estimate:
             subject.error(f"{field} may not be estimated")
@@ -214,6 +217,11 @@ def _check_quantity(subject: _Subject, series: Series, field: str, quantity: Qua
             subject.error(f"{field} names a source that does not exist: {quantity.source!r}")
     _check_published(subject, field, quantity)
     _check_published_alt(subject, field, quantity)
+
+
+def _is_size(value: float) -> bool:
+    """Say whether a value can be compared with a published figure at all."""
+    return math.isfinite(value) and value > 0
 
 
 def _read_figure(subject: _Subject, field: str, text: str, unit: str) -> float | None:
@@ -234,7 +242,9 @@ def _check_published(subject: _Subject, field: str, quantity: Quantity) -> None:
     if text is None:
         return
     value = _read_figure(subject, field, text, unit)
-    if value is not None and not abs(value - quantity.value) <= _TOLERANCE[unit] + _SLACK:
+    if value is None or not _is_size(quantity.value):
+        return
+    if not abs(value - quantity.value) <= _TOLERANCE[unit] + _SLACK:
         subject.error(f"{field}: {quantity.value:g} {unit} does not match the published figure {text!r}")
 
 
@@ -243,7 +253,7 @@ def _check_published_alt(subject: _Subject, field: str, quantity: Quantity) -> N
     if text is None:
         return
     value = _read_figure(subject, field, text, unit)
-    if value is None:
+    if value is None or not _is_size(quantity.value):
         return
     difference = abs(value - quantity.value)
     step = resolution(text)

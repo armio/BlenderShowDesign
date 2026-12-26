@@ -101,7 +101,7 @@ MORE_CASES = [  # edits, then a fragment expected in an error message
     ([(BOXB, 'published = "14 kg"', 'published = "14 kg", published_alt = "about 31 lbs"')], "cannot read"),
     ([(BOXB, 'published = "2 m"', f'published = "{"9" * 400} ft"')], "does not match"),
     ([(BOXB, 'published = "2 m"', f'published = "{"9" * 400} 1/2 m"')], "cannot read"),
-    ([(BOXB, "mm = 2000.0", "mm = nan")], "does not match"),
+    ([(BOXB, "mm = 2000.0", "mm = nan")], "finite number above zero"),
     ([(BOXB, 'retrieved = "2026-12-26"', 'retrieved = "26.12.2026"')], "retrieved"),
 ]
 @pytest.mark.parametrize("edits,fragment", MORE_CASES)
@@ -157,3 +157,95 @@ def test_wrong_types_do_not_stop_the_validator(mutate, tmp_path):
     problems = validate(cat)
     assert problems[: len(cat.problems)] == list(cat.problems)
     assert len(problems) > len(cat.problems)
+
+
+CHORD_WALL = 'chord_wall = { mm = 3.0, estimated = true'
+BAD_VALUES = [  # file, old, new, field
+    *((BOXB, CHORD_WALL, CHORD_WALL.replace("3.0", value), "chord_wall") for value in ("nan", "inf", "0", "-3")),
+    (BOXB, "mm = 2000.0", "mm = nan", "length"),
+    (BOXB, "kg = 14.0", "kg = 0.0", "weight"),
+    (BOX, "mm = 320.0", "mm = -320.0", "size.x"),
+    (BOX, '"-y" = { mm = 150.0', '"-y" = { mm = -3.0', "extent.-y"),
+]
+@pytest.mark.parametrize("file,old,new,field", BAD_VALUES)
+def test_a_value_must_be_a_finite_number_above_zero(mutate, tmp_path, file, old, new, field):
+    messages = [p.message for p in validate(mutate(tmp_path, (file, old, new))) if p.level == "error"]
+    assert f"{field} must be a finite number above zero" in messages
+    # The published figure is not compared with a value that is no size at all.
+    assert not any("published figure" in message for message in messages)
+
+
+def _errors(catalog):
+    return [p for p in validate(catalog) if p.level == "error"]
+
+
+def test_an_id_used_in_two_files_names_both(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOXB, 'id = "test.boxb.2000"', 'id = "test.box.3000"'))
+    messages = [p.message for p in _errors(cat) if "used twice" in p.message]
+    assert len(messages) == 1 and BOX in messages[0] and BOXB in messages[0]
+
+
+WIDTH = 'width  = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }'
+HEIGHT = 'height = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }'
+GUESSED = 'estimated = true, basis = "scaled"'
+RULE_CASES = [  # file, old, new, the whole message expected
+    (BOXB, 'source = "ds", page = "1" }\nweight', 'source = "nope", page = "1" }\nweight',
+     "length names a source that does not exist: 'nope'"),
+    (BOXB, 'published = "2 m", source = "ds", ', 'published = "2 m", ', "length lacks source"),
+    (BOXB, 'published = "2 m", source = "ds", page = "1"', GUESSED, "length may not be estimated"),
+    (BOXB, WIDTH, f"width = {{ mm = 300.0, {GUESSED} }}", "width may not be estimated"),
+    (BOXB, HEIGHT, f"height = {{ mm = 300.0, {GUESSED} }}", "height may not be estimated"),
+    (BOX, 'x = { mm = 320.0, published = "320 mm", source = "ds", page = "1" }',
+     f"x = {{ mm = 320.0, {GUESSED} }}", "size.x may not be estimated"),
+    (BOXB, "chord_od   =", "#chord_od =", "chord_od is missing"),
+]
+@pytest.mark.parametrize("file,old,new,message", RULE_CASES)
+def test_rule_message(mutate, tmp_path, file, old, new, message):
+    assert message in [p.message for p in _errors(mutate(tmp_path, (file, old, new)))]
+
+
+def test_a_checked_product_may_not_leave_a_required_fact_out(mutate, tmp_path):
+    cat = mutate(tmp_path, NO_WEIGHT,
+                 (BOX, 'status = "checked"', 'status = "checked"\nstatus_reason = "weight not printed"'))
+    assert [(p.id, p.message) for p in _errors(cat)] == [("test.box.1000", "weight is missing")]
+
+
+def _length(mm):
+    return (BOXB, "mm = 2000.0", f"mm = {mm}")
+
+
+def _weight(kg):
+    return (BOXB, "kg = 14.0", f"kg = {kg}")
+
+
+def _power(w):
+    line = f'power = {{ w = {w}, published = "100 W", source = "ds", page = "1" }}'
+    return (BOXB, 'status = "approved"', f'{line}\nstatus = "approved"')
+
+
+def _extent(mm):  # size.y is 310 and the +y extent is 160
+    return (BOX, '"-y" = { mm = 150.0', f'"-y" = {{ mm = {mm}')
+
+
+EDGES = [  # an edit just inside the allowed step, one just outside, the message outside
+    (_length(2000.04), _length(2000.06), "does not match"),
+    (_length(1999.96), _length(1999.94), "does not match"),
+    (_weight(14.004), _weight(14.006), "does not match"),
+    (_weight(13.996), _weight(13.994), "does not match"),
+    (_power(100.4), _power(100.6), "does not match"),
+    (_power(99.6), _power(99.4), "does not match"),
+    (_extent(150.09), _extent(150.11), "extent on y"),
+    (_extent(149.91), _extent(149.89), "extent on y"),
+]
+@pytest.mark.parametrize("inside,outside,fragment", EDGES)
+def test_tolerance_edges(mutate, tmp_path, inside, outside, fragment):
+    assert _errors(mutate(tmp_path / "inside", inside)) == []
+    errors = _errors(mutate(tmp_path / "outside", outside))
+    assert len(errors) == 1 and fragment in errors[0].message
+
+
+@pytest.mark.parametrize("status", [204, 301, 500])
+def test_every_status_but_200_is_an_error_naming_it(fixture_catalog, status):
+    problems = check_sources(fixture_catalog, fetch=lambda url: status)
+    assert len(problems) == 3
+    assert all(p.level == "error" and f"status {status} " in p.message for p in problems)
