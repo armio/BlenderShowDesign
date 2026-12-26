@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 
-from ..model import Series
+from ..model import Product, Series
 from .mesh import MeshData, Vec3, bounds
 
 SIZE_TOLERANCE_M = 0.001
@@ -56,3 +56,25 @@ def section_outside(series: Series) -> tuple[float, float]:
         chord_od = series.chord_od.value / 1000
         width, height = width + chord_od, height + chord_od
     return width, height
+
+
+def generate(product: Product) -> Generated:
+    """The model of `product`, from the generator for its profile and kind."""
+    generator = _generator(product)
+    if generator is None:
+        raise NotImplementedError(f"no generator for profile {product.series.profile!r}, kind {product.kind!r}")
+    return generator(product)
+
+
+def has_generator(product: Product) -> bool:
+    """Whether `generate` supports the product's profile and kind."""
+    return _generator(product) is not None
+
+
+def _generator(product: Product):
+    # Imported here because the generators import from this module.
+    from .junction import generate_junction
+    from .truss_box import generate_straight
+
+    generators = {("box", "straight"): generate_straight, ("box", "junction"): generate_junction}
+    return generators.get((product.series.profile, product.kind))

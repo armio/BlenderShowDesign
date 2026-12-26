@@ -1,0 +1,59 @@
+"""Box-truss corner and junction blocks. The origin is where the centre lines of the ways meet."""
+
+import itertools
+from collections.abc import Iterator
+
+from ..model import Product
+from . import Connection, Generated
+from .mesh import MeshData, Vec3, box, merge, tube
+
+CHORD_SIDES = 12
+
+_FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
+
+
+def generate_junction(product: Product) -> Generated:
+    size, extent = product.size, product.extent
+    # Metres from the origin to each face of the block; a face not given is half the size away.
+    reach = {
+        face: (extent[face].value if face in extent else size[face[1]].value / 2) / 1000
+        for face in _FACES
+    }
+    lo = tuple(-reach[f"-{axis}"] for axis in "xyz")
+    hi = tuple(reach[f"+{axis}"] for axis in "xyz")
+
+    estimated = ["frame_layout"]
+    if any(face not in extent for face in _FACES):
+        estimated.append("extent_default")
+
+    connections = []
+    for way in product.ways:
+        sign, axis = (1.0 if way[0] == "+" else -1.0), "xyz".index(way[1])
+        pos, direction = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        pos[axis], direction[axis] = sign * reach[way], sign
+        up = (1.0, 0.0, 0.0) if way[1] == "z" else (0.0, 0.0, 1.0)
+        connections.append(Connection(way, tuple(pos), tuple(direction), up))
+
+    outline = ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]), (lo[0], lo[1]))
+    return Generated(
+        standard=merge(_edge_chords(lo, hi, product.series.chord_od.value / 1000)),
+        simple=box(lo, hi),
+        symbol=(outline,),
+        connections=tuple(connections),
+        expected_lo=lo,
+        expected_hi=hi,
+        estimated=tuple(estimated),
+    )
+
+
+def _edge_chords(lo: Vec3, hi: Vec3, od: float) -> Iterator[MeshData]:
+    """A tube along each of the twelve edges of the box, set in so that the frame stays inside it."""
+    inner = [(low + od / 2, high - od / 2) for low, high in zip(lo, hi)]
+    for axis in range(3):
+        first, second = (k for k in range(3) if k != axis)
+        for a, b in itertools.product(inner[first], inner[second]):
+            start = [0.0, 0.0, 0.0]
+            start[first], start[second] = a, b
+            end = list(start)
+            start[axis], end[axis] = lo[axis], hi[axis]
+            yield tube(tuple(start), tuple(end), od, CHORD_SIDES)
