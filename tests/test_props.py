@@ -43,6 +43,11 @@ def test_no_load_values_in_props():
     assert not any("load" in k and k != "bsd_load_doc" for k in KEYS)
 
 
+def test_no_key_names_an_allowable_load():
+    words = ("load", "swl", "wll", "udl", "capacity", "allowable", "rating", "deflection")
+    assert not [k for k in KEYS if k != "bsd_load_doc" and any(word in k.lower() for word in words)]
+
+
 def test_readers_never_raise():                            # Review Focus 4
     obj = {"bsd_id": "x.y.z", "bsd_weight_kg": "heavy", "bsd_connections": "[{broken", "bsd_symbol": "5"}
     assert is_gear(obj) and read_float(obj, "bsd_weight_kg") is None
@@ -98,6 +103,17 @@ def test_a_corner_block(fixture_catalog):
     assert json.loads(p["bsd_estimated"]) == ["chord_wall", "extent", "extent_default", "frame_layout"]
 
 
+def test_sizes_are_rounded_to_a_micrometre(fixture_catalog):
+    product = _product(fixture_catalog)
+    longer = dataclasses.replace(product, length=dataclasses.replace(product.length, value=1001.0))
+    assert build_props(longer, generate(longer), "0.1.0")["bsd_length_mm"] == 1001.0
+    # 1.001 m on every axis shows the noise; the second box has figures below a micrometre.
+    for hi, mm in (((1.001, 1.001, 1.001), 1001.0), ((0.3000126, 0.3000126, 0.3000126), 300.013)):
+        gen = dataclasses.replace(generate(product), expected_lo=(0.0, 0.0, 0.0), expected_hi=hi)
+        p = build_props(product, gen, "0.1.0")
+        assert (p["bsd_length_mm"], p["bsd_width_mm"], p["bsd_height_mm"]) == (mm, mm, mm)
+
+
 @pytest.mark.parametrize("name", ["width", "height", "chord_od", "brace_od", "length", "weight", "power"])
 def test_every_estimated_quantity_is_named(fixture_catalog, name):
     product = _product(fixture_catalog)
@@ -122,6 +138,14 @@ def test_not_published_joins_the_series_and_the_product(fixture_catalog):
     product = dataclasses.replace(_product(fixture_catalog), not_published=("power",))
     p = build_props(product, generate(product), "0.1.0")
     assert json.loads(p["bsd_not_published"]) == ["brace_panels", "power"]
+
+
+def test_a_field_named_twice_as_not_published_appears_once(fixture_catalog):
+    product = _product(fixture_catalog)
+    series = dataclasses.replace(product.series, not_published=("power", "brace_panels"))
+    both = dataclasses.replace(product, series=series, not_published=("weight", "power"))
+    p = build_props(both, generate(both), "0.1.0")
+    assert json.loads(p["bsd_not_published"]) == ["power", "brace_panels", "weight"]
 
 
 def test_empty_text_is_left_out(fixture_catalog):

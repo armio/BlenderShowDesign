@@ -55,7 +55,8 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     A value the record lacks is left out; a list is always there.
     """
     series = product.series
-    length, width, height = ((hi - lo) * 1000 for lo, hi in zip(gen.expected_lo, gen.expected_hi))
+    # Rounded to a micrometre, so that no floating-point noise is stored.
+    length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
     connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up} for c in gen.connections]
     sources = [
         {"title": s.title, "edition": s.edition, "url": s.url, "access": s.access, "retrieved": s.retrieved}
@@ -86,7 +87,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_finishes": json.dumps(series.finishes),
         "bsd_part_numbers": json.dumps(product.part_numbers),
         "bsd_estimated": json.dumps(sorted(_estimated_quantities(product) | set(gen.estimated))),
-        "bsd_not_published": json.dumps(series.not_published + product.not_published),
+        "bsd_not_published": json.dumps(list(dict.fromkeys(series.not_published + product.not_published))),
         "bsd_connection_maker": series.brand_id,
         "bsd_connection_system": series.connection_system,
         "bsd_connection_system_published": series.connection_system_published,
