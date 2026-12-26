@@ -1,12 +1,16 @@
 """The command line: python -m bsd_library <command>."""
 
 import argparse
+import dataclasses
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from importlib.metadata import version
 from pathlib import Path
 
+from bsd_library.contact_sheet import render_contact_sheet
+from bsd_library.geometry import generate
 from bsd_library.load import load_catalog
 from bsd_library.model import Catalog, Problem
 from bsd_library.validate import check_sources, validate
@@ -39,6 +43,9 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the library to")
     build.add_argument("--release", action="store_true", help="build approved products only")
     build.add_argument("--thumbs", type=Path, metavar="DIR", help="folder for thumbnails (default: render none)")
+    sheet = add("contact-sheet", _contact_sheet, "draw a page of every product of each series, to check them")
+    sheet.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the pages to")
+    sheet.add_argument("--series", metavar="ID", help="draw this series only")
     return parser
 
 
@@ -83,6 +90,39 @@ def _build(args: argparse.Namespace) -> int:
         print(f"built {ident}")
     for ident, reason in report.skipped.items():
         print(f"skipped {ident}: {reason}")
+    return 0
+
+
+def _contact_sheet(args: argparse.Namespace) -> int:
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    series = [s for s in catalog.series if args.series is None or s.id == args.series]
+    if args.series is not None:
+        if not series:
+            return _report([Problem("error", str(args.catalog), args.series, "no series with this ID")])
+        products = tuple(p for p in catalog.products if p.series.id == args.series)
+        catalog = dataclasses.replace(catalog, products=products)
+    # Imported here so that the other commands work where Blender is not installed.
+    from bsd_library.blender.build import BuildError, build_library
+
+    with tempfile.TemporaryDirectory(prefix="bsd-sheet-") as scratch:
+        thumb_dir = Path(scratch) / "thumbs"
+        # The library is of no use here; building it is what checks the catalog and renders.
+        try:
+            report = build_library(catalog, Path(scratch) / "library", release=False,
+                                   library_version=version("bsd-library"), thumb_dir=thumb_dir)
+        except BuildError as error:
+            return _report(error.problems)
+        generated = {p.id: generate(p) for p in catalog.products if p.id in report.products}
+        thumbs = {ident: thumb_dir / f"{ident}.png" for ident in report.products}
+        for one in series:
+            products = [p for p in catalog.products if p.series.file == one.file]
+            path = args.out / one.category / one.brand_id / f"{Path(one.file).stem}.svg"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            text = render_contact_sheet(one, products, generated, thumbs)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {path}")
     return 0
 
 

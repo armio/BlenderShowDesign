@@ -16,6 +16,7 @@ from ..geometry.mesh import MeshData, digest, merge
 from ..model import Catalog, Problem, Product
 from ..props import INDEX_FILENAME, INDEX_SCHEMA, build_props
 from ..validate import display_name, validate
+from .thumbnails import render_thumbnail, set_preview
 
 CATALOG_NAMESPACE = uuid.UUID("b11069b6-7bad-4647-9b9c-d8add338c693")
 CATALOG_FILENAME = "blender_assets.cats.txt"
@@ -53,9 +54,13 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
                   thumb_dir: Path | None = None) -> BuildReport:
     """Build the library of `catalog` in `out_dir`; with `release`, of approved products only.
 
+    With `thumb_dir`, each product built is rendered to `<thumb_dir>/<id>.png`,
+    which becomes the preview of its asset.
+
     This replaces the open Blender scene and resets the preferences.
     If it raises, `out_dir` is left as it was: the new files take the place of
-    the previous ones only when all of them are written.
+    the previous ones only when all of them are written. Pictures already
+    written to `thumb_dir` may stay there.
     """
     previous = _previous_blends(out_dir)
     # The generators rely on a valid catalog, so this comes first.
@@ -89,7 +94,7 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
     try:
         staging = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=out_dir))
         try:
-            written = _write_library(models, staging, library_version)
+            written = _write_library(models, staging, library_version, thumb_dir)
             _remove_previous(out_dir, previous)
             for name in written:
                 (out_dir / name).parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +108,8 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
     return BuildReport([out_dir / name for name in written], [product.id for product, _ in models], skipped)
 
 
-def _write_library(models: list[tuple[Product, Generated]], folder: Path, library_version: str) -> list[str]:
+def _write_library(models: list[tuple[Product, Generated]], folder: Path, library_version: str,
+                   thumb_dir: Path | None) -> list[str]:
     """Write every file of the library into `folder` and return their paths relative to it."""
     groups: dict[str, list[tuple[Product, Generated]]] = {}
     for product, gen in models:
@@ -124,6 +130,15 @@ def _write_library(models: list[tuple[Product, Generated]], folder: Path, librar
             except _NameChanged as error:
                 errors.append(Problem("error", product.series.file, product.id, str(error)))
                 continue
+            if thumb_dir is not None:
+                obj = bpy.context.scene.collection.objects[entries[product.id]["object"]]
+                png = thumb_dir / f"{product.id}.png"
+                try:
+                    render_thumbnail(obj, png)
+                    set_preview(obj, png)
+                except Exception as error:
+                    message = f"thumbnail could not be made: {type(error).__name__}: {error}"
+                    errors.append(Problem("error", product.series.file, product.id, message))
             parts = path.split("/")
             paths.update("/".join(parts[:depth]) for depth in range(1, len(parts) + 1))
         (folder / file).parent.mkdir(parents=True, exist_ok=True)
