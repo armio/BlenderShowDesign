@@ -121,7 +121,7 @@ Figures `to_si` accepts, and nothing else:
 | fraction or mixed number and unit | `1/8 in`, `20 1/2 in` | one step of the denominator |
 | feet and inches | `10'-0"` | that of the inch part |
 
-- [ ] **Step 1: Create `pyproject.toml`**: project `bsd-library`, version `0.1.0`, `requires-python = ">=3.13"`, no runtime dependencies, setuptools with packages found under `src`, pytest options `testpaths = ["tests"]` and `pythonpath = ["addon"]`. `.gitignore`: `.venv-*/`, `build/`, `dist/`, `__pycache__/`, `.pytest_cache/`.
+- [ ] **Step 1: Create `pyproject.toml`**: project `bsd-library`, version `0.1.0`, `requires-python = ">=3.13"`, no runtime dependencies, setuptools with packages found under `src`, pytest options `testpaths = ["tests"]` and `pythonpath = ["addon"]`. Create an empty `src/bsd_library/__init__.py` now, so that the editable install in Step 2 finds the package. `.gitignore`: `.venv-*/`, `build/`, `dist/`, `__pycache__/`, `.pytest_cache/`.
 - [ ] **Step 2: Write `tools/setup_venvs.sh` and `tools/test.sh`**, then run `tools/setup_venvs.sh`. Expected: `.venv-bl52/bin/python -c "import bpy; print(bpy.app.version_string)"` prints `5.2.6 LTS` and the same in `.venv-bl53` prints `5.3.1`.
 - [ ] **Step 3: Write the failing tests** in `tests/test_units.py`
 
@@ -183,10 +183,10 @@ def test_supported_blender(bpy):
   - `Problem(level: str, file: str, id: str | None, message: str)` with `level` `"error"` or `"warning"`
   - `Catalog(series: tuple[Series, ...], products: tuple[Product, ...], problems: tuple[Problem, ...], raw_keys: dict[str, tuple[tuple[str | None, str], ...]])`
 - Produces: `load.load_catalog(root: Path) -> Catalog`. It reads `<root>/*/*/*.toml` in sorted order and nothing else.
-  - A quantity table carries its SI value under `mm`, `kg` or `w`. `load_document = { source, page }` fills `load_source` and `load_page`.
+  - A quantity table carries its SI value under `mm`, `kg` or `w`; `Quantity.unit` is then `"mm"`, `"kg"` or `"W"`, as `to_si` spells them. `load_document = { source, page }` fills `load_source` and `load_page`.
   - `Series.file`, `Problem.file` and the keys of `raw_keys` are the same string: the file's path relative to `root` with forward slashes, for example `truss/test/box.toml`.
   - `raw_keys` lists what the loader did not recognise, as `(owner, key)`: the owner is the series ID for a key under `[series]`, the product ID for a key in a product, and None elsewhere; a key inside a quantity is dotted, for example `weight.max`.
-  - It never raises on bad content. A file that cannot be parsed, or has no `[series]` table, adds an error `Problem` and is left out; the other files still load. A product without an `id` is left out with an error. A missing text field loads as an empty string, a missing `rev` as 0 and a missing `diagonal_faces` as None. A field of the wrong type, or a quantity without its SI key, loads as None and adds an error naming the field.
+  - It never raises on bad content. A file that cannot be parsed, or has no `[series]` table, adds an error `Problem` and is left out; the other files still load. A product without an `id` is left out with an error. A missing text field loads as None where its type is `str | None` (`diagonal_faces` included) and as an empty string where its type is `str`; a missing `rev` loads as 0. A field of the wrong type, or a quantity without its SI key, loads as None and adds an error naming the field.
 - Produces in `tests/conftest.py`, all session scope: `fixtures_dir` (the path `tests/fixtures/catalog`), `fixture_catalog` (`load_catalog` of it), and `mutate`, a function `mutate(dest: Path, *edits: tuple[str, str, str]) -> Catalog`. It copies the contents of `fixtures_dir` into `dest`, applies each edit `(file relative to dest, old, new)` in order, asserting that `old` occurs exactly once in that file at that moment, and returns `load_catalog(dest)`.
 
 The catalog format, as the first fixture file. This file is also the worked example for people entering data. `cross_section_reference` says whether the maker's width and height are outside dimensions or the distances between chord centre lines.
@@ -324,7 +324,7 @@ Rules. `validate` checks all of them on every product and returns every problem;
 |------|-----------|
 | ID | not `brand.series.model` in lowercase letters, digits and hyphens; longer than 40 characters; does not start with its series ID; used twice anywhere (the message names both files) |
 | Names | the display name `"<brand> <series name> <product name>"` is longer than 120 characters or used twice |
-| Enums | `profile` not one of `box`, `triangle`, `ladder`, `pre-rig`, `other`; `cross_section_reference` not `outside` or `centres`; `diagonal_faces` given and not `all`, `sides` or `top-bottom`; `kind` not `straight` or `junction`; `status` not `draft`, `checked` or `approved`; `access` not `open` or `registration`; a `ways` entry not one of `+x -x +y -y +z -z`; `ways` not 2 to 6 distinct faces; `rev` below 1 |
+| Enums | `profile` not one of `box`, `triangle`, `ladder`, `pre-rig`, `other`; `cross_section_reference` not `outside` or `centres`; `diagonal_faces` given and not `all`, `sides` or `top-bottom`; `kind` not `straight` or `junction`; `status` not `draft`, `checked` or `approved`; `access` not `open` or `registration`; a `ways` entry not one of `+x -x +y -y +z -z`; `ways` not 2 to 6 distinct faces; `rev` below 1. An absent `profile` or `cross_section_reference` is left to the Required rule, and `ways` is checked only on a junction that has it |
 | Required | a straight lacks `length`; a junction lacks `ways` or any axis of `size`; any product lacks `weight`; a series lacks `profile`, `cross_section_reference`, `width`, `height` or either connection-system field; a `box` series lacks `chord_od` or `brace_od` |
 | Published | a quantity that is not estimated lacks `published`, `source` or `page`, or names a source key that does not exist |
 | Estimated | an estimated quantity lacks `basis` or has `published`; `length`, `width`, `height`, `size` or `weight` is estimated; `chord_od` is estimated on a series measured between `centres` |
@@ -395,7 +395,8 @@ def test_check_sources(fixture_catalog):
     assert len(seen) == len(set(seen)) == 3
     assert len(problems) == 3 and all(p.level == "error" and "404" in p.message for p in problems)
     def broken(url): raise OSError("no route")
-    assert all("no route" in p.message for p in check_sources(fixture_catalog, fetch=broken))
+    problems = check_sources(fixture_catalog, fetch=broken)
+    assert len(problems) == 3 and all(p.level == "error" and "no route" in p.message for p in problems)
 ```
 
 `tests/test_cli.py`: `main(["validate", "--catalog", str(fixtures_dir)]) == 0`; on a `mutate` copy with a duplicated ID it returns 1 and the captured output contains `truss/test/box.toml` and `test.box.3000`.
@@ -416,7 +417,7 @@ def test_check_sources(fixture_catalog):
 - Produces in `mesh.py`, all lengths in metres, `Vec3 = tuple[float, float, float]`:
   - `MeshData(vertices: tuple[Vec3, ...], faces: tuple[tuple[int, ...], ...])`
   - `tube(p0: Vec3, p1: Vec3, od: float, sides: int) -> MeshData`, a closed prism whose vertices lie on the circle of diameter `od`. `sides` must be a multiple of 4. For a tube along a main axis the first ring vertex lies on another main axis, so the bounding box across the tube is exactly `od`.
-  - `box(lo: Vec3, hi: Vec3) -> MeshData`, `merge(parts: Iterable[MeshData]) -> MeshData`, `bounds(mesh: MeshData) -> tuple[Vec3, Vec3]`
+  - `box(lo: Vec3, hi: Vec3) -> MeshData`, a closed box of 8 vertices and 6 four-sided faces; `merge(parts: Iterable[MeshData]) -> MeshData`, `bounds(mesh: MeshData) -> tuple[Vec3, Vec3]`
   - `digest(mesh: MeshData) -> str`, 8 hex characters of SHA-256 over vertices rounded to 1e-6 and the faces
 - Produces in `geometry/__init__.py`:
   - `Connection(name: str, pos: Vec3, dir: Vec3, up: Vec3)`
@@ -507,9 +508,9 @@ def test_size_errors_catches_two_millimetres(fixture_catalog):
 - Test: `tests/test_junction.py`
 
 **Interfaces:**
-- Consumes, from `src/bsd_library/geometry/` (Task 4): `MeshData`, `tube(p0, p1, od, sides)`, `box(lo, hi)`, `merge(parts)`, `Generated`, `Connection(name, pos, dir, up)`, `size_errors(gen)`; `Product` (Task 2); fixture `fixture_catalog`.
+- Consumes, from `src/bsd_library/geometry/` (Task 4): `MeshData`, `tube(p0, p1, od, sides)`, `box(lo, hi)` (6 four-sided faces), `merge(parts)`, `bounds(mesh)`, `Generated`, `Connection(name, pos, dir, up)`, `size_errors(gen)`, and `truss_box.generate_straight(product)`; `Product` (Task 2); fixture `fixture_catalog`.
 - Produces: `junction.generate_junction(product: Product) -> Generated`. The caller guarantees `ways`, all three axes of `size` and the series' `chord_od`.
-- Produces: `geometry.generate(product: Product) -> Generated`, which picks by `(series.profile, product.kind)` and raises `NotImplementedError` naming the pair for anything but box straights and box junctions.
+- Produces: `geometry.generate(product: Product) -> Generated`, which picks by `(series.profile, product.kind)` and raises `NotImplementedError` naming the pair for anything but box straights and box junctions; and `geometry.has_generator(product: Product) -> bool`, true for exactly the pairs `generate` supports. It reads only the profile and the kind, so it is safe on a record that lacks facts.
 
 Geometry decisions, with the product's extents e(face) and chord diameter d:
 - The origin is where the centre lines of the ways meet. Each extent is the distance from the origin to that face of the block; it defaults to half the published size on its axis when the record does not give it.
@@ -541,10 +542,12 @@ def test_junction_flags_estimates(fixture_catalog):
 
 def test_dispatch(fixture_catalog):
     assert generate(straight).connections[0].name == "end_a" and generate(corner).connections[0].name == "+x"
+    assert has_generator(straight) and has_generator(corner)
 
 def test_dispatch_rejects_unknown_shape(fixture_catalog):
     p = dataclasses.replace(straight, series=dataclasses.replace(straight.series, profile="triangle"))
     with pytest.raises(NotImplementedError, match="triangle"): generate(p)
+    assert not has_generator(p) and has_generator(dataclasses.replace(straight, length=None))
 ```
 
 - [ ] **Step 2: Run** `.venv-bl53/bin/pytest tests/test_junction.py -q`. Expected: FAIL.
@@ -628,7 +631,7 @@ def test_readers_never_raise():                            # Review Focus 4
 - Test: `tests/blender/test_build.py`, `tests/blender/test_asset_structure.py`
 
 **Interfaces:**
-- Consumes: `load_catalog`, `validate`, `Catalog`, fixtures `fixture_catalog` and `mutate` (Tasks 2 and 3); `generate`, `size_errors`, `digest`, `merge` (Tasks 4 and 5); `build_props`, `INDEX_FILENAME`, `INDEX_SCHEMA` (Task 6); `cli.main` (Task 3). Read their modules under `src/bsd_library/` for the signatures.
+- Consumes: `load_catalog`, `validate`, `Catalog`, fixtures `fixture_catalog` and `mutate` (Tasks 2 and 3); `generate`, `has_generator`, `size_errors`, `digest`, `merge` (Tasks 4 and 5); `build_props`, `INDEX_FILENAME`, `INDEX_SCHEMA` (Task 6); `cli.main` (Task 3). Read their modules under `src/bsd_library/` for the signatures.
 - Produces: `build.build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_version: str, thumb_dir: Path | None = None) -> BuildReport` with `BuildReport(files: list[Path], products: list[str], skipped: dict[str, str])`. It raises `BuildError` listing every problem when the catalog has a validation error or any model fails `size_errors`, and writes nothing in that case. **It replaces the open Blender scene and resets preferences**: every object reference and registered asset library from before the call is gone.
 - Produces: `build.CATALOG_NAMESPACE = uuid.UUID("b11069b6-7bad-4647-9b9c-d8add338c693")`; `build.catalog_uuid(path: str) -> str` is `uuid5` of that namespace and the path.
 - Produces: command `python -m bsd_library build --out DIR [--catalog DIR] [--release] [--thumbs DIR]`. The library version is `importlib.metadata.version("bsd-library")`. Without `--thumbs` no thumbnails are rendered. It prints one line per product: `built <id>` or `skipped <id>: <reason>`.
@@ -644,7 +647,7 @@ What the build writes into `out_dir`:
 
 Which products are built:
 - With `release=True` only `approved` products; the rest go to `BuildReport.skipped` with their status as the reason.
-- A product whose shape has no generator is skipped with the reason `no generator: <profile> <kind>`. This is checked first.
+- A product whose shape has no generator is skipped with the reason `no generator: <profile> <kind>`. This is checked first, with `has_generator`.
 - A product that lacks a fact its generator needs (a straight without `length`; a junction without `ways` or an axis of `size`; a series without `width`, `height`, `chord_od` or `brace_od`) is skipped with the reason `draft: no <field>`, naming the first one missing in that order. Validation only lets a draft be in that state. A product without a weight is built.
 - `thumb_dir=None` renders nothing. Task 8 fills this in.
 
@@ -764,7 +767,7 @@ def test_simple_meshes_wait_in_the_library(bpy, blend):
 - Produces: `thumbnails.render_thumbnail(obj, png: Path, size: int = 256) -> None`: Cycles, CPU, 16 samples, transparent background, a three-quarter view framed on the object, one sun light. Only `obj` is visible to the render. The function removes the camera, the light and the `Render Result` image it made and puts back every setting and visibility it changed.
 - Produces: `thumbnails.set_preview(obj, png: Path) -> None` loads the image as the asset's custom preview using an absolute path.
 - Produces: with `thumb_dir` set, `build_library` renders `<thumb_dir>/<id>.png` for each product it builds and sets it as the preview.
-- Produces: `contact_sheet.render_contact_sheet(series: Series, products: list[Product], generated: dict[str, Generated], thumbs: dict[str, Path]) -> str`, a self-contained SVG. Both dicts are keyed by product ID. One cell per product: the thumbnail embedded as a PNG data URI; the plan symbol inside `<g class="symbol" data-id="<product id>">` as `<polyline points="x,y x,y ...">` elements, all cells at one common scale; then name, ID, part numbers, size in mm with the published figures, weight in kg with the published figure, status and revision; estimated details and `not_published` items listed in a marked line. A product missing from `generated` gets its text and the words `no model`. A header gives brand, series, connection system and the sources.
+- Produces: `contact_sheet.render_contact_sheet(series: Series, products: list[Product], generated: dict[str, Generated], thumbs: dict[str, Path]) -> str`, a self-contained SVG. Both dicts are keyed by product ID. One cell per product: the thumbnail embedded as a PNG data URI; the plan symbol inside `<g class="symbol" data-id="<product id>">` as `<polyline points="x,y x,y ...">` elements, all cells at one common scale; then name, ID, part numbers, size in mm with the published figures, weight in kg with the published figure, status and revision; estimated details and `not_published` items listed in a marked line. A product missing from `generated` gets its text and the words `no model`. A product may lack its weight or its size (a missing axis counts as no size); the cell then shows `not published` once in that figure's place. A header gives brand, series, connection system and the sources.
 - Produces: command `python -m bsd_library contact-sheet --out docs/contact-sheets [--catalog DIR] [--series ID]`, writing `<out>/<category>/<brand_id>/<series file stem>.svg`. It renders its thumbnails into a temporary folder.
 
 - [ ] **Step 1: Write the failing tests**
@@ -799,6 +802,8 @@ def test_product_without_a_model_still_has_a_cell(fixture_catalog, tmp_path):
     del generated["test.box.c3"]; del thumbs["test.box.c3"]
     svg = render_contact_sheet(series, products, generated, thumbs)
     assert "test.box.c3" in svg and "no model" in svg and svg.count("data:image/png;base64,") == 2
+    bare = [dataclasses.replace(p, weight=None, size={}) if p.id == "test.box.c3" else p for p in products]
+    assert render_contact_sheet(series, bare, generated, thumbs).count("not published") == svg.count("not published") + 2
 ```
 
 - [ ] **Step 2: Run** `tools/test.sh`. Expected: the new tests FAIL.
@@ -923,7 +928,7 @@ def test_damaged_record_is_a_problem(mutate, tmp_path):
 - Produces in `core/inspector.py`: `Row(label: str, value: str, alert: bool = False, url: str | None = None)` and `inspector_rows(obj, entry: dict | None, editable: bool) -> list[Row]`.
 - Produces in `core/summary.py`: `Summary(count: int, other: int, weight_kg: float, power_w: float, without_weight: int, uncounted: int)`, `summarise(objs: Iterable) -> Summary`, and `RIGGING_NOTE = "Weights are totals of catalog figures. A qualified person must check any rigging."`
 - Produces in `library.py`: `find_indexes() -> list[tuple[Path, dict]]` (every registered asset library folder holding a readable index) and `entry_for(obj) -> tuple[Path, dict] | None`.
-- Produces in `panel.py`: panels `BSD_PT_inspector` and `BSD_PT_summary` in the 3D View sidebar, tab `Show Design`; operator `bsd.finish_set` (class `BSD_OT_finish_set`) with `finish: StringProperty`. It sets `bsd_finish` on each selected gear object that is editable and lists that finish in its `bsd_finishes`. It returns `{"FINISHED"}` when at least one object changed; otherwise it reports a WARNING and returns `{"CANCELLED"}`. The panels' draw methods only lay out what `inspector_rows` and `summarise` return. Every operator of the add-on that changes objects has `bl_options = {"REGISTER", "UNDO"}`.
+- Produces in `panel.py`: panels `BSD_PT_inspector` and `BSD_PT_summary` in the 3D View sidebar, tab `Show Design`; operator `bsd.finish_set` (class `BSD_OT_finish_set`) with `finish: StringProperty`. It sets `bsd_finish` on each selected gear object that is editable and lists that finish in its `bsd_finishes`. It returns `{"FINISHED"}` when at least one object changed; otherwise it reports a WARNING and returns `{"CANCELLED"}`. The panels' draw methods only lay out what `inspector_rows` and `summarise` return, plus the operators' buttons: `BSD_PT_inspector` draws one `bsd.finish_set` button for each entry of the active object's `bsd_finishes`. Every operator of the add-on that changes objects has `bl_options = {"REGISTER", "UNDO"}`.
 - Produces: session fixture `addon` in `tests/blender/conftest.py`. It imports `bsd_gear` from `addon/` and calls `register()` once; registered classes survive the per-test scene reset.
 
 Inspector rows, in this order and with these labels: `Name`, `Brand`, `Series`, `ID`, `Revision`, `Status` (alert when not `approved`), `Part numbers`, `Size` (`L × W × H mm`), `Weight` (kg and lb), `Power`, `Finish`, `Connection` (`<maker> / <system>`), `Joint hardware`, `Estimated`, `Not published`, one `Source` row per source (`<title>, <edition>`, with its URL), `Load document` (`<title>, <edition>, page <page>`, with its URL). A row whose property is absent, or is an empty text or list, is left out. A row whose property is present but cannot be read shows `unreadable` with alert; broken `bsd_sources` gives one such `Source` row. Then, when they apply, rows labelled `Notice` with alert:
@@ -1016,7 +1021,7 @@ def test_finish_set(bpy, addon, blend):
 ```
 
 - [ ] **Step 2: Run** `tools/test.sh`. Expected: the new tests FAIL.
-- [ ] **Step 3: Implement.** Copy `props.py` with `cp`; never edit the copy. The summary panel draws count, total weight in kg and lb, total power, then when they are not zero `N without weight`, `N other objects not counted` and, with alert, `N arrayed or instanced: weight may be incomplete`, and always `RIGGING_NOTE`.
+- [ ] **Step 3: Implement.** Copy `props.py` with `cp`; never edit the copy. The duplicate is deliberate: the add-on must install and run without `bsd_library`, and `test_props_copy_is_identical` keeps the two files equal. The summary panel draws count, total weight in kg and lb, total power, then when they are not zero `N without weight`, `N other objects not counted` and, with alert, `N arrayed or instanced: weight may be incomplete`, and always `RIGGING_NOTE`.
 - [ ] **Step 4: Run** `tools/test.sh`. Expected: PASS in both environments.
 - [ ] **Step 5: Commit** `Add the add-on with inspector and selection summary`.
 
@@ -1032,7 +1037,7 @@ def test_finish_set(bpy, addon, blend):
 - A placed `NAME` object is 3 m long with `end_a` at its origin facing −X and `end_b` at local `(3, 0, 0)` facing +X, both with up +Z. `bsd_connections` holds them as a JSON list of `{"name", "pos", "dir", "up"}` in metres.
 - Produces in `core/compat.py`: `matches(a, b) -> bool`, true only when both have non-empty and equal `bsd_connection_maker` and non-empty and equal `bsd_connection_system`; `describe(obj) -> str`, giving `"<maker> / <system>"` or `"unknown"`; `read_connections(obj) -> list[dict] | None`, None unless `bsd_connections` is a non-empty list of objects that each have a text `name` and three numbers in each of `pos`, `dir` and `up`.
 - Produces in `ops_connect.py`: `connect_objects(moving: Iterable[Object], others: Iterable[Object], allow_mismatch: bool) -> list[tuple[str, str]]`. It does the work and returns its reports as `(level, message)` with level `"INFO"` or `"WARNING"`.
-- Produces: operator `bsd.connect` (class `BSD_OT_connect`, label `Connect`) with `allow_mismatch: BoolProperty(default=False)`. It passes the selected objects and the visible objects that are not selected to `connect_objects`, reports each result, and returns `{"FINISHED"}` when at least one object was moved, else `{"CANCELLED"}`. `BSD_PT_inspector` gets its button and an `Allow mismatch` toggle.
+- Produces: operator `bsd.connect` (class `BSD_OT_connect`, label `Connect`, `bl_options = {"REGISTER", "UNDO"}`) with `allow_mismatch: BoolProperty(default=False)`. It passes the selected objects and the visible objects that are not selected to `connect_objects`, reports each result, and returns `{"FINISHED"}` when at least one object was moved, else `{"CANCELLED"}`. `BSD_PT_inspector` gets its button and an `Allow mismatch` toggle.
 - Produces in `tests/blender/helpers.py`: `world_conn(obj, name) -> tuple[Vec3, Vec3, Vec3]`, the position, direction and up of that connection point in world space as tuples, direction and up at unit length, read after `bpy.context.view_layer.update()`.
 
 Behaviour of `connect_objects`:
@@ -1174,7 +1179,7 @@ def test_no_report_claims_safety():
 - Produces in `library.py`: `uses_mesh(obj, entry: dict) -> bool`, true when the object's mesh name, with any ending of a dot and three or more digits removed, is the entry's `mesh` or `mesh_simple`.
 - Produces in `ops_detail.py`: `set_detail(objs: Iterable[Object], level: str) -> list[tuple[str, str]]` with level `"standard"` or `"simple"`, returning reports as in Task 12. Operator `bsd.detail_set` (class `BSD_OT_detail_set`) with `level: EnumProperty` of `STANDARD` and `SIMPLE` calls it on the selection.
 - Produces in `ops_refresh.py`: `refresh_objects(objs: Iterable[Object]) -> list[tuple[str, str]]`. Operator `bsd.refresh` (class `BSD_OT_refresh`) with `scope: EnumProperty` of `SELECTED` (default) and `ALL` calls it on the selection or on every object in the scene.
-- Produces: both operators report each result and return `{"FINISHED"}` when at least one object changed, else `{"CANCELLED"}`. `BSD_PT_inspector` gets their buttons.
+- Produces: both operators have `bl_options = {"REGISTER", "UNDO"}`, report each result and return `{"FINISHED"}` when at least one object changed, else `{"CANCELLED"}`. `BSD_PT_inspector` gets their buttons.
 - Produces in `tests/blender/conftest.py`: session fixture `library_rev2 -> Path`, a second library folder in which `test.box.3000` is at revision 2. It is `mutate(<a tmp_path_factory folder>, *EDITS)` built with `release=False`, with `EDITS` on `truss/test/box.toml`: `rev = 1` → `rev = 2`; `status = "approved"` → `status = "checked"`; `kg = 20.0, published = "20 kg", published_alt = "44 lbs"` → `kg = 21.0, published = "21 kg"`; `mm = 3000.0, published = "3 m"` → `mm = 3100.0, published = "3.1 m"`. Being session scope, pytest builds it before the per-test scene reset and before `registered_library`, so the build cannot wipe what a test has set up.
 
 An object's revision is `bsd_rev`; a value that is not a whole number counts as lower than any library revision.
@@ -1313,7 +1318,7 @@ def test_placements_after_a_library_update_never_reuse_the_old_mesh(bpy, addon, 
 - Produces: `package.extension_tool() -> Path`, the `blender_ext.py` bundled with `bpy` (its path is in "Blender facts"); it raises `PackageError` naming the path tried when the file is missing.
 - Produces: `package.build_extension(out_dir: Path) -> Path`, which validates `addon/bsd_gear` with that tool and builds `bsd_gear-<version>.zip`.
 - Produces: `package.build_library_zip(catalog: Catalog, out_dir: Path, version: str) -> Path`: a release build with thumbnails, zipped as `bsd-library-<version>.zip` with the library's files at the top level of the zip beside `NOTICE.md`, `LICENSES/CC0-1.0.txt` and `INSTALL.txt`, which is a copy of `docs/install.md`.
-- Produces: command `python -m bsd_library package --out dist [--catalog DIR]`, which builds both.
+- Produces: command `python -m bsd_library package --out dist [--catalog DIR]`, which builds both. `build_extension` and `build_library_zip` create `out_dir` when it does not exist; the bundled tool does not.
 - Produces: `docs/install.md`, in plain language:
   - unzip the library and add its folder under Preferences > File Paths > Asset Libraries; install the add-on zip with Install from Disk;
   - leave the Asset Browser's import method on `Follow Asset or Preferences`. Every piece then arrives with Pack: an ordinary object that can be moved, whose mesh is stored once in the scene file and shared by all copies, so the scene still opens where the library is not installed;
@@ -1328,7 +1333,7 @@ def test_placements_after_a_library_update_never_reuse_the_old_mesh(bpy, addon, 
 def test_versions_agree():      # the version in pyproject.toml and in addon/bsd_gear/blender_manifest.toml are both "0.1.0"
 
 def test_extension_builds_and_validates(bpy, tmp_path):
-    z = build_extension(tmp_path)
+    z = build_extension(tmp_path / "dist")            # a folder that does not exist yet
     names = zipfile.ZipFile(z).namelist()
     assert z.name == "bsd_gear-0.1.0.zip" and "blender_manifest.toml" in names and "core/props.py" in names
     assert not any("__pycache__" in n for n in names)
@@ -1393,7 +1398,7 @@ Steps marked **Entry** run on the lighter tier. Steps marked **Check** run on th
   - The product pages give one size for every block of a series, which cannot be right for all of them. A block the sheet does not dimension at all (expected for the 5 and 6 way blocks) therefore stays `draft` with `not_published = ["size"]` and a `status_reason`, and has no model yet.
   - `ways` are the faces that carry a plate in the sheet's drawing of that block. The maker builds other orientations to order; `notes` says the record is the orientation drawn.
   - `extent` is entered for an axis only when the drawing shows how its size splits about the centre lines of the ways, for example a plate on one face only. It is `estimated` with a `basis` naming the drawing. Otherwise it is left out: the build then centres that axis and lists `extent_default` among the estimates.
-- Tube sizes, finishes and joint hardware are entered when printed. Both sheets say which faces carry diagonal bracing: `diagonal_faces` is entered from the sheet's words and drawings. The number of brace panels is not dimensioned: `brace_panels` stays unset and the series lists `brace_panels` in `not_published`.
+- Tube sizes, finishes and joint hardware are entered when printed. A chord or brace diameter that is not printed is entered as `estimated` with a `basis` naming the drawing it was scaled from. Both sheets say which faces carry diagonal bracing: `diagonal_faces` is entered from the sheet's words and drawings. The number of brace panels is not dimensioned: `brace_panels` stays unset and the series lists `brace_panels` in `not_published`.
 - No load figure is entered. `load_document` points at page 2 of each sheet.
 - Left for later Tomcat work: spigoted versions; tru, articulated, variable, wedge, hinge and sleeve blocks; base plates; circles.
 
@@ -1419,7 +1424,7 @@ For each series in turn:
 All steps of this task are **Lead** steps.
 
 - [ ] **Step 1: Build the release files** on a branch `claude/release-0.1` cut from `main` after both series have merged: `python -m bsd_library package --out dist` in `.venv-bl52`. Expected: `dist/bsd_gear-0.1.0.zip` and `dist/bsd-library-0.1.0.zip`; the library's index holds only approved products.
-- [ ] **Step 2: Try the release as a user would**, with a script run in `.venv-bl53` and a fresh `BLENDER_USER_RESOURCES`: unzip the library, add it as an asset library, install the add-on zip, place two `tomcat.ld12-plated.1212-120b` and one approved Light Duty corner block (a third straight if no block is approved) with the Pack-drag recipe. The recipe leaves every piece at the origin, so move the second to (3.3, 0.3, 0) and the third to (6.6, 0.3, 0), then run Connect on the second and on the third in turn, switch one piece to simple and back, and total the three. Expected: no errors, each Connect reports `Connected`, and the total weight equals the sum of the three records' weights in the index.
+- [ ] **Step 2: Try the release as a user would**, with a script run in `.venv-bl53` and a fresh `BLENDER_USER_RESOURCES`: unzip the library, add it as an asset library, install the add-on zip, then place the pieces one at a time with the Pack-drag recipe, which leaves each at the origin. Place the first `tomcat.ld12-plated.1212-120b`. Place a second, move it to (3.3, 0.3, 0) and run Connect with only it selected. Place the third piece, an approved Light Duty corner block or a third straight if no block is approved, move it to (6.4, 0.3, 0) and run Connect with only it selected. Then switch one piece to simple and back, and total the three. Expected: no errors; each Connect reports `Connected`; the second is joined to the first and the third to the second, each joined pair of connection points within 1 mm in world space; and the total weight equals the sum of the three records' weights in the index.
 - [ ] **Step 3: Ask for the desktop check.** A real drag from the Asset Browser cannot be run without a screen. Ask the owner to install both zips in desktop Blender 5.2 or later as `docs/install.md` says, drag one truss into an empty scene, and confirm three things: the piece can be moved; the `Show Design` tab shows its data; a second copy joins the first with Connect. The release notes say whether this check has been done.
 - [ ] **Step 4: Write `CHANGELOG.md`** for 0.1.0 and add install steps and the coverage link to `README.md`. Commit `Prepare release 0.1.0`, open a draft pull request, and merge when the owner says so.
 - [ ] **Step 5: Create the release as a draft** on GitHub: tag `v0.1.0` on `main`, both zips attached, notes from the changelog. If the session cannot create it, give the owner the two zips and the notes instead. Publishing the release is the owner's step; tell them it is ready.
