@@ -1,7 +1,7 @@
 # Gear library — design
 
 Date: 2026-12-26
-Status: draft, awaiting owner approval
+Status: approved by the owner, 2026-12-26
 Scope: project 1 of 4 in BlenderShowDesign
 
 ## 1. Intent
@@ -148,32 +148,40 @@ is reachable, and it keeps the library free to release.
   entry has a symbol.
 - **Connection points**: named points on the model where it joins other gear,
   each tagged with its maker and connection system.
-- **Datum**: one documented origin and orientation per category. For truss: Z
-  up, length along local +X, origin at the centre of the start end.
+- **Datum**: one documented origin and orientation per category. For straight
+  truss: Z up, length along local +X, origin at the centre of the start end.
+  For corner and junction blocks: origin at the centre of the block.
 
-**What lands in the scene.** One product placed is exactly one Blender object.
-This is what later projects count, so it must never be two.
+**What lands in the scene.** One product placed is exactly one Blender object
+and one mesh. This is what later projects count, so it must never be two.
 
 - The object is a mesh object using the `standard` mesh. Its facts are plain
   custom properties on the object, so they survive without the add-on.
-- The `simple` mesh and the plan symbol are stored in the same asset file as
-  extra data-blocks that the object points to. They come along when the object
-  is brought into a scene, but they are not separate objects, so nothing is
-  counted twice. The add-on switches an object between `standard` and `simple`.
-- Connection points are stored as data on the object (name, position,
-  direction, maker, system), not as child objects.
-- Assets must work both appended and linked. The documented default is
-  Blender's "Append (Reuse Data)", so a hundred identical truss sticks share
-  one mesh. Connect and Refresh act on appended objects.
+- The plan symbol and the connection points are stored on the object as plain
+  text properties (`bsd_symbol`, `bsd_connections`) holding JSON in metres.
+  They travel with the object through every route, including File > Append,
+  linking, duplication and copy and paste between files.
+- The `simple` mesh stays in the library file. The add-on's detail switch
+  fetches it from the installed library when asked.
+- Each asset declares "Append (Reuse Data)" as its preferred import method, so
+  a hundred identical truss sticks share one mesh. Blender's own default for a
+  new library is "Pack", which links the object and leaves it uneditable; the
+  asset's preference overrides that while the Asset Browser is left on "Follow
+  Asset or Preferences". Linked and packed objects still show their data, but
+  Connect, the detail switch and Refresh skip them with a message.
+- A mesh is named after its product ID plus a short fingerprint of its
+  geometry, so Blender never reuses an out-of-date mesh for a new placement.
 - Property names start with `bsd_`, use SI units and carry the unit in the
   name, for example `bsd_id`, `bsd_rev`, `bsd_weight_kg`, `bsd_length_mm`.
   Once released these names do not change.
 
-This structure is fixed into every asset and every saved scene, so the first
-task of the build is a short throwaway test that proves it in Blender 5.2 and
-5.3: drag in, append, link, duplicate, save and reopen. If pointing at extra
-data-blocks does not survive that test, the fallback is to keep the symbol as a
-hidden child object marked so it is never counted.
+**Tested on 2026-12-26 in Blender 5.2.6 and 5.3.1.** The first idea, having the
+object point at extra data-blocks for the `simple` mesh and the symbol, failed:
+File > Append with its default options turned each extra data-block into a
+stray object in the scene. The structure above passed every route tried:
+default append, append with reuse, link, duplicate, save and reopen, and
+switching detail after unused data was purged. Those checks stay in the test
+suite.
 
 ### 7.2 Catalog
 
@@ -263,6 +271,11 @@ this document when its turn comes.
 - **Releases contain only `approved` products.** Local development builds may
   include `draft` and `checked` ones, with the status shown in the asset's tags
   and in the inspector.
+- The build also writes an index file at the library root listing every
+  product's revision, file, mesh names and properties. The add-on reads it to
+  find the library, switch detail and refresh.
+- Thumbnails are rendered with Cycles on the CPU, which needs no graphics card
+  or display.
 - **Distribution, first**: a versioned zip on GitHub Releases that users add as
   an asset library in Blender's preferences.
 - **Distribution, later**: Blender's online asset library route and a listing
@@ -393,14 +406,18 @@ a category starts.
 The first plan is bounded. It delivers the tooling and one proving series, and
 ends with a first public release.
 
-1. The asset-structure test in Blender 5.2 and 5.3 (7.1).
+1. The asset-structure test in Blender 5.2 and 5.3 (7.1). Done on 2026-12-26;
+   the plan keeps it as a permanent test.
 2. The catalog schema and validation for truss.
 3. Generators for the shapes the proving series needs: box truss straights and
    their corner and junction blocks.
 4. The build command, contact sheet and coverage page.
 5. The add-on's first version (7.5).
-6. The proving series: Tomcat 12 in and 20.5 in general-purpose box truss,
-   taken through the whole process in section 8.
+6. The proving series: Tomcat Light Duty 12 in and Medium Duty 20.5 in box
+   truss in their plated (bolted) versions, straights and 2 to 6 way corner
+   blocks, taken through the whole process in section 8. Tomcat publishes open
+   data sheets with weights for both. The spigoted versions come next: most of
+   their weights are not published, and the 20.5 in spigoted has no data sheet.
 7. Release 0.1 on GitHub: the library zip and the add-on zip.
 
 After that, each further series or brand is a small piece of work of its own
