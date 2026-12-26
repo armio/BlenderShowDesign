@@ -1,0 +1,159 @@
+"""The rules that guard every catalog entry, and the source check."""
+
+import pytest
+
+from bsd_library.validate import check_sources, validate
+
+BOX, BOXB = "truss/test/box.toml", "truss/test/boxb.toml"
+
+def test_fixture_is_clean(fixture_catalog):
+    assert [p for p in validate(fixture_catalog) if p.level == "error"] == []
+
+CASES = [  # file, old, new, fragment expected in an error message
+    (BOX, 'id = "test.box.1000"', 'id = "test.box.3000"', "used twice"),
+    (BOX, 'id = "test.box.1000"', 'id = "Test.Box.1000"', "lowercase"),
+    (BOX, "mm = 3000.0, published", "mm = 3048.0, published", "does not match the published figure"),
+    (BOX, 'published = "3 m"', 'published = "three metres"', "cannot read"),
+    (BOX, 'published_alt = "44 lbs"', 'published_alt = "50 lbs"', "second published figure"),
+    (BOX, 'status = "checked"', 'status = "done"', "status"),
+    (BOX, "[[source]]", "max_load = 500\n[[source]]", "unknown key"),
+    (BOX, 'source = "ds", page = "2" }', 'source = "nope", page = "2" }', "source"),
+    (BOXB, "weight =", "#weight =", "weight"),
+    (BOXB, "brace_od ", "#brace_od ", "brace_od"),
+    (BOX, '"-y" = { mm = 150.0', '"-y" = { mm = 140.0', "extent"),
+    (BOX, "https://example.invalid", "http://example.invalid", "https"),
+    (BOXB, "schema = 1", "schema = 1\n[[[", "truss/test/boxb.toml"),
+]
+@pytest.mark.parametrize("file,old,new,fragment", CASES)
+def test_rule(mutate, tmp_path, file, old, new, fragment):
+    errors = [p for p in validate(mutate(tmp_path, (file, old, new))) if p.level == "error"]
+    assert any(fragment in p.message or fragment == p.file for p in errors)
+    assert all(p.file.endswith(".toml") for p in errors)
+
+def test_all_problems_reported_in_one_run(mutate, tmp_path):      # Review Focus 5
+    cat = mutate(tmp_path, *(CASES[i][:3] for i in (0, 2, 4, 6)))
+    errors = [p for p in validate(cat) if p.level == "error"]
+    for fragment in ("used twice", "does not match the published figure", "second published figure", "unknown key"):
+        assert any(fragment in p.message for p in errors)
+    assert {p.id for p in errors} >= {"test.box.3000"}
+
+def test_alt_figure_within_one_unit_is_a_warning(mutate, tmp_path):   # 20 kg with "45 lbs": 0.41 kg off, resolution 0.45
+    problems = validate(mutate(tmp_path, (BOX, '"44 lbs"', '"45 lbs"')))
+    assert [p.level for p in problems if "second published figure" in p.message] == ["warning"]
+
+NO_WEIGHT = (BOX, 'weight = { kg = 9.0, published = "9 kg", source = "ds", page = "1" }', 'not_published = ["weight"]')
+def test_missing_fact_is_allowed_on_an_explained_draft(mutate, tmp_path):          # test.box.1000
+    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"\nstatus_reason = "weight not printed"'))
+    assert [p for p in validate(cat) if p.level == "error"] == []
+
+def test_missing_fact_without_a_reason_is_an_error(mutate, tmp_path):
+    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"'))
+    assert any("weight" in p.message and p.id == "test.box.1000" for p in validate(cat) if p.level == "error")
+
+def test_check_sources(fixture_catalog):
+    seen = []
+    def not_found(url): seen.append(url); return 404
+    problems = check_sources(fixture_catalog, fetch=not_found)
+    assert len(seen) == len(set(seen)) == 3
+    assert len(problems) == 3 and all(p.level == "error" and "404" in p.message for p in problems)
+    def broken(url): raise OSError("no route")
+    problems = check_sources(fixture_catalog, fetch=broken)
+    assert len(problems) == 3 and all(p.level == "error" and "no route" in p.message for p in problems)
+
+
+def test_check_sources_passes_a_200_and_fetches_a_shared_url_once(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOXB, "test-box-b.pdf", "test-box-300.pdf"))
+    seen = []
+    def found(url): seen.append(url); return 200
+    assert check_sources(cat, fetch=found) == []
+    assert len(seen) == len(set(seen)) == 2
+
+
+LONG = "n" * 120
+CENTRES = (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"')
+ESTIMATED_CHORD = (BOXB, 'chord_od   = { mm = 50.0, published = "50 mm", source = "ds", page = "1" }',
+                   'chord_od = { mm = 50.0, estimated = true, basis = "scaled" }')
+MORE_CASES = [  # edits, then a fragment expected in an error message
+    ([(BOXB, 'id = "test.boxb.2000"', 'id = "test.boxb.' + "2" * 31 + '"')], "longer than 40"),
+    ([(BOXB, 'id = "test.boxb.2000"', 'id = "test.box.2000"')], "series ID"),
+    ([(BOXB, '"2 m straight"', f'"{LONG}"')], "longer than 120"),
+    ([(BOX, '"1 m straight"', '"3 m straight"')], "display name"),
+    ([(BOXB, 'profile = "box"', 'profile = "round"')], "profile"),
+    ([(BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "inside"')], "cross_section_reference"),
+    ([(BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "none"')], "diagonal_faces"),
+    ([(BOXB, 'kind = "straight"', 'kind = "curve"')], "kind"),
+    ([(BOXB, 'access = "open"', 'access = "secret"')], "access"),
+    ([(BOXB, "rev = 1", "rev = 0")], "rev"),
+    ([(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+w"]')], "'+w'"),
+    ([(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "+x"]')], "2 to 6"),
+    ([(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = []')], "ways is missing"),
+    ([(BOXB, "length =", "#length =")], "length is missing"),
+    ([(BOX, ', z = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }', "")], "size.z is missing"),
+    ([(BOXB, 'profile = "box"', "")], "profile is missing"),
+    ([(BOXB, "connection_system_published =", "#connection_system_published =")], "connection_system_published is missing"),
+    ([(BOXB, 'published = "2 m", ', "")], "length lacks published"),
+    ([(BOXB, 'source = "ds", page = "1" }\nweight', 'source = "ds" }\nweight')], "length lacks page"),
+    ([(BOXB, 'basis = "scaled from the end view, ds p1"', 'published = "3 mm"')], "lacks basis"),
+    ([(BOXB, 'basis = "scaled from the end view, ds p1"', 'basis = "seen", published = "3 mm"')], "has a published figure"),
+    ([(BOXB, 'published = "14 kg", source = "ds", page = "1"', 'estimated = true, basis = "guess"')], "may not be estimated"),
+    ([CENTRES, ESTIMATED_CHORD], "may not be estimated"),
+    ([(BOXB, 'published = "2 m"', 'published = "2 kg"')], "kind of unit"),
+    ([(BOXB, 'published = "14 kg"', 'published = "14 kg", published_alt = "about 31 lbs"')], "cannot read"),
+    ([(BOXB, 'published = "2 m"', f'published = "{"9" * 400} ft"')], "does not match"),
+    ([(BOXB, 'published = "2 m"', f'published = "{"9" * 400} 1/2 m"')], "cannot read"),
+    ([(BOXB, "mm = 2000.0", "mm = nan")], "does not match"),
+    ([(BOXB, 'retrieved = "2026-12-26"', 'retrieved = "26.12.2026"')], "retrieved"),
+]
+@pytest.mark.parametrize("edits,fragment", MORE_CASES)
+def test_more_rules(mutate, tmp_path, edits, fragment):
+    errors = [p for p in validate(mutate(tmp_path, *edits)) if p.level == "error"]
+    assert any(fragment in p.message for p in errors), [p.message for p in errors]
+
+
+def test_an_id_of_40_characters_and_a_name_of_120_are_allowed(mutate, tmp_path):
+    ident = "test.boxb." + "2" * 30
+    name = "n" * (120 - len("Test Brand Test Box B "))
+    cat = mutate(tmp_path, (BOXB, "test.boxb.2000", ident), (BOXB, "2 m straight", name))
+    assert [p for p in validate(cat) if p.level == "error"] == []
+
+
+def test_estimated_chord_is_allowed_on_an_outside_measurement(mutate, tmp_path):
+    assert [p for p in validate(mutate(tmp_path, ESTIMATED_CHORD)) if p.level == "error"] == []
+
+
+def test_missing_series_fact_is_reported_on_each_unexplained_product(mutate, tmp_path):
+    cat = mutate(
+        tmp_path,
+        (BOX, "brace_od   =", "#brace_od ="),
+        (BOX, 'not_published = ["brace_panels"]', 'not_published = ["brace_od"]'),
+    )
+    errors = [p for p in validate(cat) if "brace_od is missing" in p.message]
+    # test.box.c3 is a draft with a reason, so the series' list excuses it.
+    assert [p.id for p in errors] == ["test.box.3000", "test.box.1000"]
+
+
+def test_wrong_types_do_not_stop_the_validator(mutate, tmp_path):
+    cat = mutate(
+        tmp_path,
+        (BOX, 'id = "test.box"\n', "id = 7\n"),
+        (BOX, 'brand = "Test Brand"', "brand = 1"),
+        (BOX, 'profile = "box"', "profile = []"),
+        (BOX, 'finishes = ["natural aluminium", "black"]', "finishes = 3"),
+        (BOX, 'not_published = ["brace_panels"]', "not_published = 4"),
+        (BOX, 'url = "https://example.invalid/test-box-300.pdf"', "url = 5"),
+        (BOX, 'retrieved = "2026-12-26"', "retrieved = 2026-12-26"),
+        (BOX, 'access = "open"', "access = false"),
+        (BOX, 'name = "3 m straight"', "name = 3"),
+        (BOX, 'part_numbers = ["TB-3000"]', 'part_numbers = "TB-3000"'),
+        (BOX, 'length = { mm = 3000.0, published = "3 m", source = "ds", page = "1" }', "length = 3000"),
+        (BOX, 'published = "20 kg"', "published = 20"),
+        (BOX, 'status = "approved"', "status = 1"),
+        (BOX, "rev = 1", 'rev = "one"'),
+        (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = "+x"'),
+        (BOX, 'size = { x = { mm = 320.0, published = "320 mm", source = "ds", page = "1" }, y = { mm = 310.0, published = "310 mm", source = "ds", page = "1" }, z = { mm = 300.0, published = "300 mm", source = "ds", page = "1" } }', "size = 5"),
+        (BOX, 'extent = { "+x" = { mm = 160.0, estimated = true, basis = "plates on both x faces, ds p1 drawing" }, "-x" = { mm = 160.0, estimated = true, basis = "same" }, "+y" = { mm = 160.0, estimated = true, basis = "plate on +y only" }, "-y" = { mm = 150.0, estimated = true, basis = "no plate" } }', "extent = 5"),
+    )
+    assert cat.problems
+    problems = validate(cat)
+    assert problems[: len(cat.problems)] == list(cat.problems)
+    assert len(problems) > len(cat.problems)
