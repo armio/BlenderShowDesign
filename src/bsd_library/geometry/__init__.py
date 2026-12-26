@@ -1,0 +1,48 @@
+"""Mesh generators in plain Python. All lengths are in metres."""
+
+from dataclasses import dataclass
+
+from ..model import Series
+from .mesh import MeshData, Vec3, bounds
+
+SIZE_TOLERANCE_M = 0.001
+
+
+@dataclass(frozen=True)
+class Connection:
+    name: str
+    pos: Vec3
+    dir: Vec3
+    up: Vec3
+
+
+@dataclass(frozen=True)
+class Generated:
+    standard: MeshData
+    simple: MeshData
+    symbol: tuple[tuple[tuple[float, float], ...], ...]
+    connections: tuple[Connection, ...]
+    expected_lo: Vec3
+    expected_hi: Vec3
+    estimated: tuple[str, ...]
+
+
+def size_errors(gen: Generated) -> list[str]:
+    """Where either mesh's bounding box differs from the expected box by more than the tolerance."""
+    errors = []
+    for label, mesh in (("standard", gen.standard), ("simple", gen.simple)):
+        lo, hi = bounds(mesh)
+        for end, actual, expected in (("min", lo, gen.expected_lo), ("max", hi, gen.expected_hi)):
+            for axis, got, want in zip("xyz", actual, expected):
+                if abs(got - want) > SIZE_TOLERANCE_M:
+                    errors.append(f"{label} mesh: {axis} {end} is {got:.4f} m, expected {want:.4f} m")
+    return errors
+
+
+def section_outside(series: Series) -> tuple[float, float]:
+    """The outside width and height of a truss section."""
+    width, height = series.width.value / 1000, series.height.value / 1000
+    if series.cross_section_reference == "centres":
+        chord_od = series.chord_od.value / 1000
+        width, height = width + chord_od, height + chord_od
+    return width, height

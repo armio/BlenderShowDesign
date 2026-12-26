@@ -1,0 +1,92 @@
+"""Box truss. A straight runs along +X from x = 0, centred on y and z."""
+
+from ..model import Product
+from . import Connection, Generated, section_outside
+from .mesh import Vec3, merge, tube
+
+CHORD_SIDES = 12
+SIMPLE_CHORD_SIDES = 4
+BRACE_SIDES = 8
+
+Segment = tuple[Vec3, Vec3]
+
+
+def generate_straight(product: Product) -> Generated:
+    series = product.series
+    width, height = section_outside(series)
+    length = product.length.value / 1000
+    chord_od = series.chord_od.value / 1000
+    brace_od = series.brace_od.value / 1000
+
+    estimated = []
+    panels = product.brace_panels
+    if panels is None:
+        panels = max(1, round(length / height))
+        estimated.append("brace_panels")
+    diagonals = series.diagonal_faces
+    if diagonals is None:
+        diagonals = "all"
+        estimated.append("diagonal_faces")
+
+    # Chord centre lines sit at +-y and +-z; the brace nodes start half a brace in from each end.
+    y, z = (width - chord_od) / 2, (height - chord_od) / 2
+    nodes = [brace_od / 2 + i * (length - brace_od) / panels for i in range(panels + 1)]
+
+    def chords(sides):
+        return [
+            tube((0.0, cy, cz), (length, cy, cz), chord_od, sides)
+            for cy, cz in ((-y, -z), (y, -z), (y, z), (-y, z))
+        ]
+
+    end_frames = []
+    for x in (brace_od / 2, length - brace_od / 2):
+        corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
+        end_frames += zip(corners, corners[1:] + corners[:1])
+
+    top_has_diagonals = diagonals in ("all", "top-bottom")
+    sides_have_diagonals = diagonals in ("all", "sides")
+    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals)
+    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals)
+    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals)
+    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals)
+
+    braces = [tube(p0, p1, brace_od, BRACE_SIDES) for p0, p1 in end_frames + top + bottom + left + right]
+
+    half_width, half_height = width / 2, height / 2
+    outline = (
+        (0.0, -half_width), (length, -half_width), (length, half_width), (0.0, half_width), (0.0, -half_width)
+    )
+    inner_edges = [((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od)]
+    if top_has_diagonals:
+        # The diagonals join end to end, so they draw as one zigzag.
+        top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
+    else:
+        top_lines = [(start[:2], end[:2]) for start, end in top]
+
+    up = (0.0, 0.0, 1.0)
+    return Generated(
+        standard=merge(chords(CHORD_SIDES) + braces),
+        simple=merge(chords(SIMPLE_CHORD_SIDES)),
+        symbol=(outline, *inner_edges, *top_lines),
+        connections=(
+            Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up),
+            Connection("end_b", (length, 0.0, 0.0), (1.0, 0.0, 0.0), up),
+        ),
+        expected_lo=(0.0, -half_width, -half_height),
+        expected_hi=(length, half_width, half_height),
+        estimated=tuple(estimated),
+    )
+
+
+def _face_braces(
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool
+) -> list[Segment]:
+    """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
+
+    With diagonals there is one per panel, alternating direction and starting at
+    `low`. Without, there is one straight member across at each inner node.
+    """
+    if not diagonals:
+        return [((x, *low), (x, *high)) for x in nodes[1:-1]]
+    chords = (low, high)
+    return [((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])) for i, (x0, x1) in enumerate(zip(nodes, nodes[1:]))]
