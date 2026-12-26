@@ -150,7 +150,8 @@ is reachable, and it keeps the library free to release.
   each tagged with its maker and connection system.
 - **Datum**: one documented origin and orientation per category. For straight
   truss: Z up, length along local +X, origin at the centre of the start end.
-  For corner and junction blocks: origin at the centre of the block.
+  For corner and junction blocks: origin at the point where the centre lines
+  of its ways meet.
 
 **What lands in the scene.** One product placed is exactly one Blender object
 and one mesh. This is what later projects count, so it must never be two.
@@ -163,12 +164,14 @@ and one mesh. This is what later projects count, so it must never be two.
   linking, duplication and copy and paste between files.
 - The `simple` mesh stays in the library file. The add-on's detail switch
   fetches it from the installed library when asked.
-- Each asset declares "Append (Reuse Data)" as its preferred import method, so
-  a hundred identical truss sticks share one mesh. Blender's own default for a
-  new library is "Pack", which links the object and leaves it uneditable; the
-  asset's preference overrides that while the Asset Browser is left on "Follow
-  Asset or Preferences". Linked and packed objects still show their data, but
-  Connect, the detail switch and Refresh skip them with a message.
+- Each asset declares "Pack" as its preferred import method, which is also
+  Blender's default for a new library. A piece dragged in from the Asset
+  Browser is then an ordinary object that can be moved and edited. Its mesh is
+  stored once inside the scene file and shared by every copy, so a hundred
+  identical truss sticks share one mesh and the scene still opens where the
+  library is not installed. File > Append also works and gives each copy its
+  own mesh. A piece placed with Link cannot be changed: it still shows its
+  data, but Connect, the detail switch and Refresh skip it with a message.
 - A mesh is named after its product ID plus a short fingerprint of its
   geometry, so Blender never reuses an out-of-date mesh for a new placement.
 - Property names start with `bsd_`, use SI units and carry the unit in the
@@ -179,9 +182,16 @@ and one mesh. This is what later projects count, so it must never be two.
 object point at extra data-blocks for the `simple` mesh and the symbol, failed:
 File > Append with its default options turned each extra data-block into a
 stray object in the scene. The structure above passed every route tried:
-default append, append with reuse, link, duplicate, save and reopen, and
-switching detail after unused data was purged. Those checks stay in the test
-suite.
+Pack, append, link, duplicate, save and reopen, switching detail after unused
+data was purged, and a library updated after pieces were placed. Those checks
+stay in the test suite.
+
+One route could not be run without a screen: a real drag from the Asset
+Browser. What the drag does was read from Blender's source and reproduced step
+by step in a script. A check on a desktop is part of the first release. An
+earlier draft of this section said assets declare "Append (Reuse Data)"; that
+setting is only available behind an experimental preference, so it was
+replaced by Pack.
 
 ### 7.2 Catalog
 
