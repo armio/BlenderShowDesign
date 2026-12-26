@@ -2,7 +2,9 @@
 
 import base64
 import dataclasses
+import struct
 import xml.etree.ElementTree as ET
+import zlib
 
 import pytest
 
@@ -11,10 +13,16 @@ from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.geometry import generate
 
 SVG = "{http://www.w3.org/2000/svg}"
-# A 1x1 PNG.
-PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-)
+
+def png(grey):
+    """A 1x1 PNG of one shade of grey."""
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)
+    pixels = zlib.compress(bytes([0, grey]))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
 
 
 def sheet_inputs(catalog, folder):
@@ -23,9 +31,9 @@ def sheet_inputs(catalog, folder):
     products = [p for p in catalog.products if p.series.id == "test.box"]
     generated = {p.id: generate(p) for p in products}
     thumbs = {}
-    for product in products:
+    for number, product in enumerate(products):
         thumbs[product.id] = folder / f"{product.id}.png"
-        thumbs[product.id].write_bytes(PNG)
+        thumbs[product.id].write_bytes(png(number * 40))
     return series, products, generated, thumbs
 
 
@@ -252,3 +260,130 @@ def test_an_unknown_series_is_one_error_and_writes_nothing(fixtures_dir, tmp_pat
     assert main(command) == 1
     assert capsys.readouterr().out.splitlines() == [f"{fixtures_dir}: test.none: error: no series with this ID"]
     assert not out.exists()
+
+
+def cells(svg):
+    """Each cell of the sheet, by the product ID written in it."""
+    found = {}
+    for group in ET.fromstring(svg).findall(f"{SVG}g"):
+        lines = [t.text for t in group.findall(f"{SVG}text")]
+        (ident,) = [line for line in lines if line.startswith("test.box.")]
+        found[ident] = group
+    return found
+
+
+def lines_of(cell):
+    return [t.text for t in cell.findall(f"{SVG}text")]
+
+
+def marked(svg):
+    """The text of every marked line, joined."""
+    return " ".join(t.text for t in ET.fromstring(svg).iter(f"{SVG}text") if t.get("class") == "marked")
+
+
+def header(svg):
+    """The lines above the cells."""
+    return [t.text for t in ET.fromstring(svg).findall(f"{SVG}text")]
+
+
+def test_each_cell_shows_its_own_picture(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    assert len({path.read_bytes() for path in thumbs.values()}) == len(products)
+    shown = cells(render_contact_sheet(series, products, generated, thumbs))
+    assert sorted(shown) == sorted(thumbs)
+    for ident, cell in shown.items():
+        (image,) = cell.findall(f"{SVG}image")
+        data = image.get("href").removeprefix("data:image/png;base64,")
+        assert base64.b64decode(data) == thumbs[ident].read_bytes()
+
+
+def test_the_header_gives_every_recorded_series_fact(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    svg = render_contact_sheet(series, products, generated, thumbs)
+    shown = header(svg)
+    expected = [
+        "cross_section_reference: outside",
+        "width: 300 mm (300 mm) [ds p. 1]",
+        "height: 300 mm (300 mm) [ds p. 1]",
+        "chord_od: 50 mm (50 mm) [ds p. 1]",
+        "chord_wall: 3 mm, estimated, basis: scaled from the end view, ds p1",
+        "brace_od: 25 mm (25 mm) [ds p. 1]",
+        "diagonal_faces: all",
+        "joint_hardware: 4 bolt sets per joint",
+        "finishes: natural aluminium, black",
+        "load tables: Test Box 300 data sheet, 2026-01, page 2",
+    ]
+    # After the lines there were already, in this order.
+    assert shown[-len(expected):] == expected
+    assert shown[-len(expected) - 1].startswith("[ds] Test Box 300 data sheet")
+    estimated = [t.text for t in ET.fromstring(svg).findall(f"{SVG}text") if t.get("class") == "marked"]
+    assert estimated == ["chord_wall: 3 mm, estimated, basis: scaled from the end view, ds p1"]
+
+
+def test_a_series_fact_shows_both_published_figures_and_an_absent_one_has_no_line(fixture_catalog, tmp_path):
+    series, *_ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(
+        series, width=dataclasses.replace(series.width, published_alt="11.8 in", page=None),
+        height=None, chord_od=None, chord_wall=None, brace_od=None, cross_section_reference="",
+        diagonal_faces=None, joint_hardware="", finishes=(), load_source=None, load_page=None,
+    )
+    shown = header(render_contact_sheet(series, [], {}, {}))
+    assert shown[-1] == "width: 300 mm (300 mm, 11.8 in) [ds]"
+    assert shown[-2].startswith("[ds] ")
+
+
+def test_the_load_document_is_a_pointer_without_a_page_if_none_is_recorded(fixture_catalog, tmp_path):
+    series, *_ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, load_page=None)
+    assert header(render_contact_sheet(series, [], {}, {}))[-1] == "load tables: Test Box 300 data sheet, 2026-01"
+
+
+def test_size_and_weight_are_followed_by_their_source_and_page(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    record = one(products, "test.box.3000")
+    lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
+    assert lines[lines.index("published: 3 m, 300 mm, 300 mm") + 1] == "[ds p. 1]"
+    assert lines[lines.index("published: 20 kg, 44 lbs") + 1] == "[ds p. 1]"
+    # Figures of one size from more than one place name each of them.
+    record = dataclasses.replace(
+        record, length=dataclasses.replace(record.length, page="4"),
+        weight=dataclasses.replace(record.weight, source="cat", page="7"),
+    )
+    lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
+    assert "[ds p. 4; ds p. 1]" in lines and "[cat p. 7]" in lines
+
+
+def test_a_cell_gives_ways_reason_discontinued_and_notes_where_there_are_any(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    shown = cells(render_contact_sheet(series, products, generated, thumbs))
+    corner, straight = lines_of(shown["test.box.c3"]), lines_of(shown["test.box.3000"])
+    assert "ways: +x, -x, +y" in corner
+    assert corner[corner.index("status: draft, rev 3") + 1] == "reason: waiting for the second check"
+    for word in ("ways:", "reason:", "discontinued", "notes:"):
+        assert not any(line.startswith(word) for line in straight)
+    record = dataclasses.replace(one(products, "test.box.3000"), discontinued=True, notes="Sold as a pair.")
+    lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
+    assert "discontinued" in lines and "notes: Sold as a pair." in lines
+
+
+def test_a_long_note_wraps_and_the_cell_grows(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    record = one(products, "test.box.3000")
+    note = " ".join(f"word{i}" for i in range(80))
+
+    def cell(notes):
+        product = dataclasses.replace(record, notes=notes)
+        return cells(render_contact_sheet(series, [product], generated, thumbs))[record.id]
+
+    def height(group):
+        return float(group.find(f"{SVG}rect").get("height"))
+
+    long, without = cell(note), cell(None)
+    lines = lines_of(long)
+    # The notes come last but for the marked line.
+    start = next(i for i, line in enumerate(lines) if line.startswith("notes: "))
+    wrapped = lines[start:next(i for i, line in enumerate(lines) if line.startswith("! "))]
+    assert len(wrapped) > 5 and all(len(line) <= 48 for line in wrapped)
+    assert " ".join(wrapped) == f"notes: {note}"
+    assert height(long) >= height(without) + 16 * (len(wrapped) - 1)
+    assert all(float(t.get("y")) < height(long) for t in long.findall(f"{SVG}text"))

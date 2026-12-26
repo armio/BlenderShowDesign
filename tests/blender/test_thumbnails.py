@@ -170,7 +170,9 @@ def test_the_render_is_cycles_on_the_cpu_with_one_sun(bpy, tmp_path):
         bpy.app.handlers.render_pre.remove(look)
     assert seen["render"] == ("CYCLES", "CPU", 16, True)
     assert seen["world"] is None
-    assert Path(seen["filepath"]).is_absolute() and Path(seen["filepath"]).resolve() == (tmp_path / "a.png").resolve()
+    # A plain name in a temporary folder, not the path asked for.
+    assert Path(seen["filepath"]).is_absolute() and Path(seen["filepath"]).name == "thumbnail.png"
+    assert (tmp_path / "a.png").is_file()
     assert seen["visible"] == [("CAMERA", ""), ("LIGHT", "SUN"), ("MESH", "")]
     # Three quarters: from the +x end, the -y side and above, all at once.
     x, y, z = seen["towards_camera"]
@@ -261,13 +263,19 @@ def test_a_render_failure_is_an_error_of_its_product(tmp_path, fixture_catalog, 
     assert {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} == before
 
 
-def test_thumbs_that_is_a_file_is_reported_not_raised(tmp_path, fixtures_dir, capsys):
-    (tmp_path / "t").write_text("mine", encoding="utf-8")
-    command = ["build", "--catalog", str(fixtures_dir), "--out", str(tmp_path / "lib"), "--thumbs", str(tmp_path / "t")]
-    assert main(command) == 1
-    lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 5 and all(": error: thumbnail could not be made: " in line for line in lines)
-    assert not (tmp_path / "lib").exists()
+@pytest.mark.parametrize("command, option", [("contact-sheet", "--out"), ("build", "--out"), ("build", "--thumbs")])
+def test_an_output_folder_that_is_a_file_is_refused_before_building(
+        command, option, tmp_path, fixtures_dir, monkeypatch, capsys):
+    def never(*args, **kwargs):
+        raise AssertionError("built")
+
+    monkeypatch.setattr(build_module, "build_library", never)
+    taken = tmp_path / "taken"
+    taken.write_text("mine", encoding="utf-8")
+    folders = {"--out": str(tmp_path / "out")} | {option: str(taken)}
+    assert main([command, "--catalog", str(fixtures_dir), *(word for pair in folders.items() for word in pair)]) == 1
+    assert capsys.readouterr().out.splitlines() == [f"{taken}: -: error: {option} is a file, not a folder"]
+    assert os.listdir(tmp_path) == ["taken"] and taken.read_text(encoding="utf-8") == "mine"
 
 
 def sheets(folder):
@@ -332,3 +340,114 @@ def test_contact_sheet_command_without_a_catalog_folder(tmp_path, capsys):
     assert main(["contact-sheet", "--catalog", str(tmp_path / "absent"), "--out", str(tmp_path / "out")]) == 1
     assert "catalog folder not found" in capsys.readouterr().out
     assert not (tmp_path / "out").exists()
+
+
+def test_each_product_has_its_own_picture(bpy, tmp_path, fixture_catalog):
+    # Built in the order of their names, so that no product's own picture is the first of those written so far.
+    two = sorted((p for p in fixture_catalog.products if p.id in ("test.box.3000", "test.box.1000")),
+                 key=lambda p: p.id)
+    thumbs = tmp_path / "any name at all"
+    build_library(dataclasses.replace(fixture_catalog, products=tuple(two)), tmp_path / "lib", release=False,
+                  library_version="0.1.0", thumb_dir=thumbs)
+    pngs = [thumbs / f"{p.id}.png" for p in two]
+    assert pngs[0].read_bytes() != pngs[1].read_bytes()
+    bpy.ops.wm.open_mainfile(filepath=str(tmp_path / "lib/truss/test.blend"))
+    first, second = (list(obj.preview.image_pixels_float) for obj in bpy.data.objects)
+    assert first != second
+    for png in pngs:
+        image = bpy.data.images.load(str(png))
+        values = set(list(image.pixels)[3::4])
+        bpy.data.images.remove(image)
+        # Some of it is background and some of it is the object.
+        assert {0.0, 1.0} <= values
+
+
+def test_braces_in_the_folder_name_are_no_template(bpy, tmp_path, fixture_catalog):
+    two = tuple(p for p in fixture_catalog.products if p.id in ("test.box.3000", "test.box.1000"))
+    thumbs = tmp_path / "t{y}" / "{blend_name}"
+    build_library(dataclasses.replace(fixture_catalog, products=two), tmp_path / "lib", release=False,
+                  library_version="0.1.0", thumb_dir=thumbs)
+    assert sorted(os.listdir(thumbs)) == ["test.box.1000.png", "test.box.3000.png"]
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_the_temporary_render_folder_is_removed(bpy, tmp_path, monkeypatch, fails):
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(scratch))
+    obj = add_box(bpy, "piece")
+    during = []
+    render = thumbnails._render
+
+    def look():
+        during.extend(os.listdir(scratch))
+        if fails:
+            raise RuntimeError("no memory")
+        render()
+
+    monkeypatch.setattr(thumbnails, "_render", look)
+    with pytest.raises(RuntimeError, match="no memory") if fails else contextlib.nullcontext():
+        render_thumbnail(obj, tmp_path / "a.png", size=32)
+    assert len(during) == 1 and os.listdir(scratch) == []
+    assert (tmp_path / "a.png").is_file() != fails
+
+
+def without_products(folder, mutate):
+    """The fixture catalog in `folder`, with no product in the series test.boxb."""
+    mutate(folder)
+    path = folder / "truss/test/boxb.toml"
+    path.write_text(path.read_text(encoding="utf-8").partition("[[product]]")[0], encoding="utf-8")
+
+
+@pytest.mark.parametrize("choice", [["--series", "test.boxb"], []])
+def test_a_series_without_products_gets_a_sheet_of_its_header(mutate, tmp_path, choice, capsys):
+    without_products(tmp_path / "cat", mutate)
+    out = tmp_path / "sheets"
+    assert main(["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out), *choice]) == 0
+    sheet = out / "truss/test/boxb.svg"
+    text = sheet.read_text(encoding="utf-8")
+    assert "Test Box B" in text and "<g" not in text and ET.fromstring(text) is not None
+    assert f"wrote {sheet}" in capsys.readouterr().out.splitlines()
+
+
+def test_series_without_products_are_still_checked(mutate, tmp_path, capsys):
+    without_products(tmp_path / "cat", mutate)
+    path = tmp_path / "cat/truss/test/boxb.toml"
+    path.write_text(path.read_text(encoding="utf-8").replace('profile = "box"', 'profile = "cube"'), encoding="utf-8")
+    out = tmp_path / "sheets"
+    command = ["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out), "--series", "test.boxb"]
+    assert main(command) == 1
+    (line,) = capsys.readouterr().out.splitlines()
+    assert line.startswith("truss/test/boxb.toml: test.boxb: error: profile 'cube'")
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("choice", [["--series", "test.box"], []])
+def test_contact_sheet_says_why_a_product_has_no_model(mutate, tmp_path, choice, capsys):
+    mutate(tmp_path / "cat", ("truss/test/box.toml", "size = { x =", "#size = { x ="),
+           ("truss/test/box.toml", 'status_reason = "waiting for the second check"',
+            'status_reason = "size not printed"\nnot_published = ["size"]'))
+    out = tmp_path / "sheets"
+    assert main(["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out), *choice]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert [line for line in printed if not line.startswith("wrote ")] == ["skipped test.box.c3: draft: no size"]
+
+
+def test_contact_sheet_of_one_series_says_nothing_of_the_others(mutate, tmp_path, capsys):
+    mutate(tmp_path / "cat", ("truss/other/box.toml", 'profile = "box"', 'profile = "triangle"'))
+    out = tmp_path / "sheets"
+    command = ["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out), "--series", "test.boxb"]
+    assert main(command) == 0
+    assert capsys.readouterr().out.splitlines() == [f"wrote {out / 'truss/test/boxb.svg'}"]
+
+
+def test_a_series_file_in_the_wrong_folder_writes_no_sheet(mutate, tmp_path, capsys):
+    mutate(tmp_path / "cat")
+    (tmp_path / "cat/truss/wrong").mkdir()
+    (tmp_path / "cat/truss/other/box.toml").rename(tmp_path / "cat/truss/wrong/box.toml")
+    out = tmp_path / "sheets"
+    assert main(["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out)]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        "truss/wrong/box.toml: other.box: error: file must be in the folder truss/other/"
+    ]
+    assert not out.exists()

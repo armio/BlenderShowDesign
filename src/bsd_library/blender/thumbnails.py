@@ -1,7 +1,9 @@
 """Render the picture of an asset and make it the asset's preview."""
 
 import os
+import shutil
 import sys
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -30,6 +32,22 @@ def render_thumbnail(obj: bpy.types.Object, png: Path, size: int = 256) -> None:
     png = png.absolute()
     # So that a picture from before cannot pass for this one.
     png.unlink(missing_ok=True)
+    # Blender reads {...} in the path it renders to as a template, so it is given a plain one.
+    folder = Path(tempfile.mkdtemp(prefix="bsd-thumb-"))
+    try:
+        rendered = folder / "thumbnail.png"
+        _photograph(obj, rendered, size)
+        if not rendered.is_file():
+            raise RuntimeError(f"the render wrote no image to {png}")
+        _strip_text(rendered)
+        png.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(rendered, png)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def _photograph(obj: bpy.types.Object, png: Path, size: int) -> None:
+    """Render the object to `png`, a path without braces, and put the scene back as it was."""
     scene = bpy.context.scene
     render, image = scene.render, scene.render.image_settings
     hidden = [(other, other.hide_render) for other in scene.objects]
@@ -76,9 +94,6 @@ def render_thumbnail(obj: bpy.types.Object, png: Path, size: int = 256) -> None:
             datas.remove(data)
         for made in set(bpy.data.images) - images:
             bpy.data.images.remove(made)
-    if not png.is_file():
-        raise RuntimeError(f"the render wrote no image to {png}")
-    _strip_text(png)
 
 
 def _strip_text(png: Path) -> None:

@@ -2,6 +2,7 @@
 
 import pytest
 
+from bsd_library.load import load_catalog
 from bsd_library.validate import check_sources, validate
 
 BOX, BOXB = "truss/test/box.toml", "truss/test/boxb.toml"
@@ -393,3 +394,14 @@ def test_an_id_must_leave_room_for_the_simple_mesh_name(mutate, tmp_path, length
     ident = "test.boxb." + "2" * (length - len("test.boxb."))
     messages = [p.message for p in _errors(mutate(tmp_path, (BOXB, "test.boxb.2000", ident)))]
     assert ("ID is too long for the name of its simple mesh" in messages) == too_long
+
+
+@pytest.mark.parametrize("folder", ["truss/wrong", "lighting/other"])
+def test_a_series_file_outside_its_folder_is_an_error(mutate, tmp_path, folder):
+    mutate(tmp_path)
+    (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "truss/other/box.toml").rename(tmp_path / folder / "box.toml")
+    problems = validate(load_catalog(tmp_path))
+    assert [(p.level, p.file, p.id, p.message) for p in problems] == [
+        ("error", f"{folder}/box.toml", "other.box", "file must be in the folder truss/other/")
+    ]

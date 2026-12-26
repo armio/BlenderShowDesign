@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import _estimated_quantities
+from .props import estimated_quantities
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -33,10 +33,10 @@ def render_contact_sheet(series: Series, products: list[Product], generated: dic
     """
     page: list[str] = []
     y = _MARGIN
-    for text, size in _header(series):
+    for text, size, is_marked in _header(series):
         for line in _wrap(text, (_PAGE_WIDTH - 2 * _MARGIN) // 8, break_long_words=False):
             y += size + 6
-            page.append(_text(_MARGIN, y, line, size))
+            page.append(_text(_MARGIN, y, line, size, *_style(is_marked)))
     y += _PADDING
 
     scale = _symbol_scale([generated[p.id] for p in products if p.id in generated])
@@ -62,17 +62,63 @@ def render_contact_sheet(series: Series, products: list[Product], generated: dic
     ])
 
 
-def _header(series: Series) -> list[tuple[str, int]]:
-    """The lines above the cells, each with its font size."""
+def _header(series: Series) -> list[tuple[str, int, bool]]:
+    """The lines above the cells, each with its font size and whether it is marked."""
     system = series.connection_system or "none"
     if series.connection_system_published:
         system += f" (maker's name: {series.connection_system_published})"
-    lines = [(f"{series.brand} {series.name}", 20), (f"connection system: {system}", 13), ("sources:", 13)]
+    lines = [(f"{series.brand} {series.name}", 20, False), (f"connection system: {system}", 13, False),
+             ("sources:", 13, False)]
     lines += [
-        (f"[{s.key}] {s.title}, edition {s.edition}, {s.url} ({s.access}, retrieved {s.retrieved})", 12)
+        (f"[{s.key}] {s.title}, edition {s.edition}, {s.url} ({s.access}, retrieved {s.retrieved})", 12, False)
         for s in series.sources.values()
     ]
+    lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
     return lines
+
+
+def _series_facts(series: Series) -> list[tuple[str, bool]]:
+    """What the record says of the series, a line each, and whether the line is marked as an estimate."""
+    facts = []
+    if series.cross_section_reference:
+        facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
+    for name in ("width", "height", "chord_od", "chord_wall", "brace_od"):
+        quantity = getattr(series, name)
+        if quantity is not None:
+            facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
+    for name, value in (("diagonal_faces", series.diagonal_faces), ("joint_hardware", series.joint_hardware),
+                        ("finishes", ", ".join(series.finishes))):
+        if value:
+            facts.append((f"{name}: {value}", False))
+    # A pointer to the maker's document only: no load value is ever shown.
+    source = series.sources.get(series.load_source)
+    if source is not None:
+        page = f", page {series.load_page}" if series.load_page else ""
+        facts.append((f"load tables: {source.title}, {source.edition}{page}", False))
+    return facts
+
+
+def _figure(quantity: Quantity) -> str:
+    """One figure with its unit, how the maker prints it or why it is estimated, and where it is from."""
+    text = f"{_number(quantity.value)} {quantity.unit}"
+    figures = _figures([quantity])
+    if figures:
+        text += f" ({figures})"
+    if quantity.estimated:
+        text += f", estimated, basis: {quantity.basis}"
+    place = _places([quantity])
+    return f"{text} {place}" if place else text
+
+
+def _figures(quantities: list[Quantity]) -> str:
+    """The figures as their maker prints them."""
+    return ", ".join(text for q in quantities for text in (q.published, q.published_alt) if text)
+
+
+def _places(quantities: list[Quantity]) -> str:
+    """The source and page of each of the figures, once each and in square brackets, or ""."""
+    places = dict.fromkeys(f"{q.source} p. {q.page}" if q.page else q.source for q in quantities if q.source)
+    return f"[{'; '.join(places)}]" if places else ""
 
 
 def _symbol_scale(models: list[Generated]) -> float:
@@ -108,8 +154,7 @@ def _cell(product: Product, gen: Generated | None, thumb: Path | None, scale: fl
     for text, is_marked in lines:
         for line in _wrap(text, wrap):
             y += _LINE
-            attributes = (_MARKED, "marked") if is_marked else ()
-            parts.append(_text(_PADDING, y, line, 12, *attributes))
+            parts.append(_text(_PADDING, y, line, 12, *_style(is_marked)))
     return parts, y + _PADDING
 
 
@@ -133,6 +178,8 @@ def _symbol(ident: str, gen: Generated, top: int, scale: float) -> list[str]:
 def _facts(product: Product) -> list[str]:
     """What the record says of the product, a line each."""
     lines = [product.name, product.id, f"part numbers: {', '.join(product.part_numbers) or 'none'}"]
+    if product.kind == "junction" and product.ways:
+        lines.append(f"ways: {', '.join(product.ways)}")
 
     series = product.series
     if product.kind == "straight":
@@ -143,7 +190,7 @@ def _facts(product: Product) -> list[str]:
         lines.append("size: not published")
     else:
         lines.append(f"size: {' x '.join(_number(q.value) for q in size)} mm")
-        lines += _published(size)
+        lines += _origin(size)
         if product.kind == "straight" and series.cross_section_reference == "centres":
             lines.append("width and height are between chord centres")
 
@@ -151,21 +198,28 @@ def _facts(product: Product) -> list[str]:
         lines.append("weight: not published")
     else:
         lines.append(f"weight: {_number(product.weight.value)} kg")
-        lines += _published([product.weight])
+        lines += _origin([product.weight])
 
     lines.append(f"status: {product.status}, rev {product.rev}")
+    if product.status_reason:
+        lines.append(f"reason: {product.status_reason}")
+    if product.discontinued:
+        lines.append("discontinued")
+    if product.notes:
+        lines.append(f"notes: {product.notes}")
     return lines
 
 
-def _published(quantities: list[Quantity]) -> list[str]:
-    """The line of the figures as their maker prints them, if there are any."""
-    figures = [text for q in quantities for text in (q.published, q.published_alt) if text]
-    return [f"published: {', '.join(figures)}"] if figures else []
+def _origin(quantities: list[Quantity]) -> list[str]:
+    """The lines of the figures as their maker prints them and of where they are from, if recorded."""
+    figures = _figures(quantities)
+    lines = [f"published: {figures}" if figures else "", _places(quantities)]
+    return [line for line in lines if line]
 
 
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published or estimated, or "" if there is nothing."""
-    estimated = sorted(_estimated_quantities(product) | set(gen.estimated if gen else ()))
+    estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
     missing = list(dict.fromkeys(product.series.not_published + product.not_published))
     notes = [f"{label}: {', '.join(names)}" for label, names in (("Not published", missing), ("estimated", estimated))
              if names]
@@ -182,6 +236,11 @@ def _number(value: float) -> str:
 def _wrap(text: str, width: int, break_long_words: bool = True) -> list[str]:
     """SVG does not wrap text, so this does; an ID or a part number is not broken at its hyphens."""
     return textwrap.wrap(text, width, break_long_words=break_long_words, break_on_hyphens=False)
+
+
+def _style(is_marked: bool) -> tuple[str, str]:
+    """The fill and class of a line of text."""
+    return (_MARKED, "marked") if is_marked else ("#000000", "")
 
 
 def _text(x: int, y: int, text: str, size: int, fill: str = "#000000", kind: str = "") -> str:

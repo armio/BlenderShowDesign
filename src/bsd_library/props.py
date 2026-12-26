@@ -86,7 +86,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_finish": series.finishes[0] if series.finishes else None,
         "bsd_finishes": json.dumps(series.finishes),
         "bsd_part_numbers": json.dumps(product.part_numbers),
-        "bsd_estimated": json.dumps(sorted(_estimated_quantities(product) | set(gen.estimated))),
+        "bsd_estimated": json.dumps(sorted(estimated_quantities(product) | set(gen.estimated))),
         "bsd_not_published": json.dumps(list(dict.fromkeys(series.not_published + product.not_published))),
         "bsd_connection_maker": series.brand_id,
         "bsd_connection_system": series.connection_system,
@@ -102,7 +102,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     return {key: value for key, value in values.items() if value is not None and value != ""}
 
 
-def _estimated_quantities(product: "Product") -> set[str]:
+def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates."""
     series = product.series
     quantities = [(name, getattr(series, name)) for name in ("width", "height", "chord_od", "chord_wall", "brace_od")]

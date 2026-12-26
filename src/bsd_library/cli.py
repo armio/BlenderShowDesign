@@ -74,7 +74,17 @@ def _check_sources(args: argparse.Namespace) -> int:
     return _report([*catalog.problems, *check_sources(catalog, _fetch)])
 
 
+def _file_as_folder(option: str, path: Path | None) -> Problem | None:
+    """The error of an output folder that is a file, so that it is found before any work is done."""
+    if path is None or not path.exists() or path.is_dir():
+        return None
+    return Problem("error", str(path), None, f"{option} is a file, not a folder")
+
+
 def _build(args: argparse.Namespace) -> int:
+    taken = [_file_as_folder("--out", args.out), _file_as_folder("--thumbs", args.thumbs)]
+    if any(taken):
+        return _report([problem for problem in taken if problem])
     catalog = _load(args.catalog)
     if catalog is None:
         return 1
@@ -88,12 +98,19 @@ def _build(args: argparse.Namespace) -> int:
         return _report(error.problems)
     for ident in report.products:
         print(f"built {ident}")
-    for ident, reason in report.skipped.items():
-        print(f"skipped {ident}: {reason}")
+    _print_skipped(report.skipped)
     return 0
 
 
+def _print_skipped(skipped: dict[str, str]) -> None:
+    for ident, reason in skipped.items():
+        print(f"skipped {ident}: {reason}")
+
+
 def _contact_sheet(args: argparse.Namespace) -> int:
+    taken = _file_as_folder("--out", args.out)
+    if taken:
+        return _report([taken])
     catalog = _load(args.catalog)
     if catalog is None:
         return 1
@@ -108,14 +125,23 @@ def _contact_sheet(args: argparse.Namespace) -> int:
 
     with tempfile.TemporaryDirectory(prefix="bsd-sheet-") as scratch:
         thumb_dir = Path(scratch) / "thumbs"
-        # The library is of no use here; building it is what checks the catalog and renders.
-        try:
-            report = build_library(catalog, Path(scratch) / "library", release=False,
-                                   library_version=version("bsd-library"), thumb_dir=thumb_dir)
-        except BuildError as error:
-            return _report(error.problems)
-        generated = {p.id: generate(p) for p in catalog.products if p.id in report.products}
-        thumbs = {ident: thumb_dir / f"{ident}.png" for ident in report.products}
+        built: list[str] = []
+        # A series without products gets a sheet of its header, but the build refuses to build nothing.
+        if catalog.products or not series:
+            # The library is of no use here; building it is what checks the catalog and renders.
+            try:
+                report = build_library(catalog, Path(scratch) / "library", release=False,
+                                       library_version=version("bsd-library"), thumb_dir=thumb_dir)
+            except BuildError as error:
+                return _report(error.problems)
+            built = report.products
+            _print_skipped(report.skipped)
+        else:
+            problems = validate(catalog)
+            if any(problem.level == "error" for problem in problems):
+                return _report(problems)
+        generated = {p.id: generate(p) for p in catalog.products if p.id in built}
+        thumbs = {ident: thumb_dir / f"{ident}.png" for ident in built}
         for one in series:
             products = [p for p in catalog.products if p.series.file == one.file]
             path = args.out / one.category / one.brand_id / f"{Path(one.file).stem}.svg"

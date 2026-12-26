@@ -136,8 +136,17 @@ def _check_names(subject: _Subject, series: Series) -> None:
             subject.error(f"{field} {value!r} has a '/', a ':' or a control character")
 
 
+def _check_folder(subject: _Subject, series: Series) -> None:
+    """Paths are made of the category and brand_id, so two files of one name must not share them."""
+    folder = [series.category, series.brand_id]
+    # A name that cannot be a folder has been reported as such.
+    if all(name and _SLUG.fullmatch(name) for name in folder) and series.file.split("/")[:-1] != folder:
+        subject.error(f"file must be in the folder {'/'.join(folder)}/")
+
+
 def _check_series(subject: _Subject, series: Series) -> None:
     _check_names(subject, series)
+    _check_folder(subject, series)
     # An absent profile or reference is "", which the rules on required facts report.
     _check_choice(subject, "profile", series.profile or None, _PROFILES)
     _check_choice(subject, "cross_section_reference", series.cross_section_reference or None, _REFERENCES)
