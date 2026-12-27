@@ -36,9 +36,9 @@ def generate_junction(product: Product) -> Generated:
         connections.append(Connection(way, tuple(pos), tuple(direction), up, turns))
 
     chord_od = product.series.chord_od.value / 1000
+    width, height = section_outside(product.series)
     plates, plate_lines = [], []
     if product.series.end_plate is not None:
-        width, height = section_outside(product.series)
         thickness = product.series.end_plate.value / 1000
         # In the order of the faces, so that the order of `ways` does not show.
         for way in (face for face in _FACES if face in product.ways):
@@ -46,22 +46,39 @@ def generate_junction(product: Product) -> Generated:
             span = (reach[way] - thickness, reach[way]) if way[0] == "+" else (-reach[way], thickness - reach[way])
             plates += ring(axis, span, width, height, chord_od, lo, hi)
             if way[1] == "x":
-                plate_lines.append(rectangle(span[0], -width / 2, span[1], width / 2))
+                plan = (span[0], -width / 2, span[1], width / 2)
             elif way[1] == "y":
-                plate_lines.append(rectangle(-width / 2, span[0], width / 2, span[1]))
+                plan = (-width / 2, span[0], width / 2, span[1])
             else:
-                plate_lines.append(rectangle(-width / 2, -height / 2, width / 2, height / 2))
+                plan = (-width / 2, -height / 2, width / 2, height / 2)
+            plate_lines += _clipped(plan, lo, hi)
 
     outline = rectangle(lo[0], lo[1], hi[0], hi[1])
+    # The centre lines of the ways: they show in plan which sides connect.
+    centre_lines = [((0.0, 0.0), c.pos[:2]) for c in connections if c.name[1] != "z"]
+    if any(way[1] == "z" for way in product.ways):
+        r = min(width, height) / 4
+        centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
     return Generated(
         standard=merge([*_edge_chords(lo, hi, chord_od), *plates]),
         simple=box(lo, hi),
-        symbol=(outline, *plate_lines),
+        symbol=(outline, *centre_lines, *plate_lines),
         connections=tuple(connections),
         expected_lo=lo,
         expected_hi=hi,
         estimated=tuple(estimated),
     )
+
+
+def _clipped(plan: tuple[float, float, float, float], lo: Vec3, hi: Vec3) -> list[tuple]:
+    """The polyline around what of the rectangle `plan` (x0, y0, x1, y1) is inside the block in plan.
+
+    A list of one, or of none if nothing with an area is left.
+    """
+    x0, y0 = max(plan[0], lo[0]), max(plan[1], lo[1])
+    x1, y1 = min(plan[2], hi[0]), min(plan[3], hi[1])
+    # More than the noise of the arithmetic, as for the boxes of the mesh.
+    return [rectangle(x0, y0, x1, y1)] if x1 - x0 > 1e-9 and y1 - y0 > 1e-9 else []
 
 
 def _edge_chords(lo: Vec3, hi: Vec3, od: float) -> Iterator[MeshData]:
