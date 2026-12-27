@@ -17,7 +17,7 @@ from bsd_library.cli import main
 
 ROOT = Path(__file__).parents[2]
 # What the packaging takes from the repository.
-INPUTS = ("addon/bsd_gear", "NOTICE.md", "LICENSES/CC0-1.0.txt", "docs/install.md")
+INPUTS = ("addon/bsd_gear", "LICENSE", "NOTICE.md", "LICENSES/CC0-1.0.txt", "docs/install.md")
 
 
 @pytest.fixture
@@ -96,6 +96,46 @@ def test_extension_leaves_out_compiled_files_and_touches_nothing(bpy, tmp_path, 
     assert sorted(addon.rglob("*")) == before
 
 
+def test_extension_holds_the_sources_the_manifest_and_the_licence_only(bpy, tmp_path, repository):
+    addon = repository / "addon/bsd_gear"
+    shutil.rmtree(addon)
+    shutil.copytree(ROOT / "addon/bsd_gear", addon, ignore=shutil.ignore_patterns("__pycache__"))
+    sources = [path.relative_to(addon).as_posix() for path in addon.rglob("*.py")]
+    for stray in ("panel.py~", "panel.py.orig", ".DS_Store", "notes.txt", "core/notes.txt"):
+        (addon / stray).write_text("stray", encoding="utf-8")
+    (addon / "__pycache__").mkdir()
+    (addon / "__pycache__/panel.cpython-313.pyc").write_bytes(b"stray")
+    with zipfile.ZipFile(build_extension(tmp_path / "dist")) as z:
+        assert sorted(z.namelist()) == sorted([*sources, "blender_manifest.toml", "LICENSE"])
+        assert z.read("LICENSE") == (ROOT / "LICENSE").read_bytes()
+
+
+def test_a_missing_manifest_is_named(bpy, tmp_path, repository):
+    manifest = repository / "addon/bsd_gear/blender_manifest.toml"
+    manifest.unlink()
+    with pytest.raises(PackageError) as error:
+        build_extension(tmp_path / "dist")
+    assert error.value.path == manifest
+
+
+def test_a_failed_library_zip_leaves_the_earlier_one(bpy, tmp_path, fixture_catalog, monkeypatch):
+    earlier = tmp_path / "dist" / "bsd-library-0.1.0.zip"
+    earlier.parent.mkdir()
+    earlier.write_bytes(b"the earlier zip")
+    write = zipfile.ZipFile.write
+
+    def fail_partway(self, filename, arcname=None, *args, **kwargs):
+        if arcname == "INSTALL.txt":
+            raise OSError("the document cannot be read")
+        write(self, filename, arcname, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "write", fail_partway)
+    with pytest.raises(OSError, match="the document cannot be read"):
+        build_library_zip(fixture_catalog, earlier.parent, "0.1.0")
+    assert earlier.read_bytes() == b"the earlier zip"
+    assert list(earlier.parent.iterdir()) == [earlier]
+
+
 def test_a_refused_extension_carries_the_tool_output(bpy, tmp_path, repository):
     manifest = repository / "addon/bsd_gear/blender_manifest.toml"
     manifest.write_text('schema_version = "1.0.0"\n', encoding="utf-8")
@@ -126,7 +166,7 @@ def test_a_missing_input_is_named(bpy, tmp_path, repository, fixture_catalog, na
     path = repository / name
     shutil.rmtree(path) if path.is_dir() else path.unlink()
     with pytest.raises(PackageError) as error:
-        if name.startswith("addon"):
+        if name in ("addon/bsd_gear", "LICENSE"):
             build_extension(tmp_path / "dist")
         else:
             build_library_zip(fixture_catalog, tmp_path / "dist", "0.1.0")
@@ -138,8 +178,26 @@ def test_package_command_builds_both(bpy, tmp_path, fixtures_dir, capfd):
     out = tmp_path / "dist"
     assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 0
     zips = [out / "bsd_gear-0.1.0.zip", out / "bsd-library-0.1.0.zip"]
-    assert capfd.readouterr().out.splitlines() == [f"wrote {path}" for path in zips]
+    assert capfd.readouterr().out.splitlines() == [
+        f"wrote {zips[0]}",
+        "skipped test.box.1000: checked",
+        "skipped test.box.c3: draft",
+        f"wrote {zips[1]}",
+    ]
     assert sorted(out.iterdir()) == sorted(zips)
+
+
+def test_package_command_refuses_a_release_without_products(bpy, tmp_path, mutate, capsys):
+    catalog = tmp_path / "catalog"
+    mutate(catalog, *((file, 'status = "approved"', 'status = "checked"')
+                      for file in ("truss/other/box.toml", "truss/test/box.toml", "truss/test/boxb.toml")))
+    out = tmp_path / "dist"
+    assert main(["package", "--out", str(out), "--catalog", str(catalog)]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        f"wrote {out / 'bsd_gear-0.1.0.zip'}",
+        f"{catalog}: -: error: nothing to release: no product of the catalog is approved and can be built",
+    ]
+    assert list(out.iterdir()) == [out / "bsd_gear-0.1.0.zip"]
 
 
 def test_package_command_with_nothing_to_build_still_writes_the_addon(bpy, tmp_path, capsys):

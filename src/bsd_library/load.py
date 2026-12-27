@@ -43,7 +43,7 @@ def load_catalog(root: Path) -> Catalog:
     approved, problem = read_approved(root)
     if problem is not None:
         problems.append(Problem("error", APPROVED_FILENAME, None, problem))
-    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved)
+    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved, root)
 
 
 def read_approved(root: Path) -> tuple[dict[str, dict], str | None]:

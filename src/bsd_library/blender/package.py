@@ -1,5 +1,6 @@
 """Make the two downloads: the add-on as an extension zip and the library as a zip to unpack."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 import bpy
 
 from ..model import Catalog
-from .build import build_library
+from .build import BuildReport, build_library
 
 # The repository, which holds the add-on and the documents beside this source tree.
 ROOT = Path(__file__).resolve().parents[3]
@@ -43,9 +44,9 @@ def build_extension(out_dir: Path) -> Path:
     tool = extension_tool()
     source = _found(ROOT / _ADDON)
     with tempfile.TemporaryDirectory(prefix="bsd-extension-") as scratch:
-        # A copy without what Python leaves beside the sources, so that the zip holds the add-on only.
+        # A copy of what belongs in the zip only, so that nothing lying beside the sources is shipped.
         clean = Path(scratch) / source.name
-        shutil.copytree(source, clean, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        _copy_addon(source, clean)
         _run_tool(tool, source, "validate", str(clean))
         manifest = tomllib.loads((clean / "blender_manifest.toml").read_text(encoding="utf-8"))
         # The tool does not create the folder.
@@ -58,21 +59,46 @@ def build_library_zip(catalog: Catalog, out_dir: Path, version: str) -> Path:
     """Write the release library of `catalog`, with the documents, as a zip in `out_dir`; return its path.
 
     Like `build_library`, this replaces the open Blender scene and resets the preferences,
-    and raises BuildError when the catalog cannot be built.
+    and raises BuildError when the catalog cannot be built. A release without products
+    raises PackageError. If it raises, an earlier zip of this version is left as it was.
     """
+    return package_library(catalog, out_dir, version)[0]
+
+
+def package_library(catalog: Catalog, out_dir: Path, version: str) -> tuple[Path, BuildReport]:
+    """As `build_library_zip`, but also return the report of the build, which names what was left out."""
     documents = {name: _found(ROOT / source) for name, source in _DOCUMENTS.items()}
     with tempfile.TemporaryDirectory(prefix="bsd-package-") as scratch:
         library = Path(scratch) / "library"
         report = build_library(catalog, library, release=True, library_version=version,
                                thumb_dir=Path(scratch) / "thumbs")
+        if not report.products:
+            raise PackageError(catalog.folder,
+                               "nothing to release: no product of the catalog is approved and can be built")
         out_dir.mkdir(parents=True, exist_ok=True)
         archive = out_dir / f"bsd-library-{version}.zip"
-        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
-            for file in report.files:
-                zipped.write(file, file.relative_to(library).as_posix())
-            for name, source in documents.items():
-                zipped.write(source, name)
-    return archive
+        # Written under another name and moved when complete, so that a failure leaves no part of a zip.
+        # The folder is inside `out_dir`, so that the move stays on one file system.
+        with tempfile.TemporaryDirectory(prefix=".bsd-package-", dir=out_dir) as unfinished:
+            partial = Path(unfinished) / archive.name
+            with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as zipped:
+                for file in report.files:
+                    zipped.write(file, file.relative_to(library).as_posix())
+                for name, source in documents.items():
+                    zipped.write(source, name)
+            os.replace(partial, archive)
+    return archive, report
+
+
+def _copy_addon(source: Path, clean: Path) -> None:
+    """Copy the add-on's Python files and manifest, and the licence they are under, into `clean`."""
+    manifest = _found(source / "blender_manifest.toml")
+    licence = _found(ROOT / "LICENSE")
+    for file in [manifest, *source.rglob("*.py")]:
+        target = clean / file.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(file, target)
+    shutil.copy(licence, clean / "LICENSE")
 
 
 def _found(path: Path) -> Path:

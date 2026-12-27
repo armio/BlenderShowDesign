@@ -44,7 +44,10 @@ arrives with Pack:
 
 ## The tools
 
-- **Inspector** shows what is recorded about the active piece.
+- **Inspector** shows what is recorded about the active piece. It also has one
+  button for each finish that piece is offered in. A button sets that finish on
+  the selected pieces that are offered in it. The finish is recorded on the
+  piece; it does not change how the piece looks.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

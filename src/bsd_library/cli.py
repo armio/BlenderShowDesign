@@ -223,11 +223,13 @@ def _package(args: argparse.Namespace) -> int:
         return 1
     # Imported here so that the other commands work where Blender is not installed.
     from bsd_library.blender.build import BuildError
-    from bsd_library.blender.package import PackageError, build_extension, build_library_zip
+    from bsd_library.blender.package import PackageError, build_extension, package_library
 
     try:
         print(f"wrote {build_extension(args.out)}")
-        print(f"wrote {build_library_zip(catalog, args.out, version('bsd-library'))}")
+        library, report = package_library(catalog, args.out, version("bsd-library"))
+        _print_skipped(report.skipped)
+        print(f"wrote {library}")
     except BuildError as error:
         return _report(error.problems)
     except PackageError as error:

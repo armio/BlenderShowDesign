@@ -5,6 +5,7 @@ the annotation says, and reports that in a Problem.
 """
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -93,3 +94,5 @@ class Catalog:
     raw_keys: dict[str, tuple[tuple[str | None, str], ...]]
     # What was approved: {id: {"rev": int, "fingerprint": str}}.
     approved: dict[str, dict] = field(default_factory=dict)
+    # The folder it was loaded from, for messages about the catalog as a whole.
+    folder: Path = field(default=Path("catalog"), compare=False)
