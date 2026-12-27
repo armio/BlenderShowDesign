@@ -1,0 +1,91 @@
+# Coverage
+
+## Truss
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tomcat | not started |  |  |  |
+| 2 | Tyler Truss | not started |  |  |  |
+| 3 | Global Truss | not started |  |  |  |
+| 4 | James Thomas Engineering | not started |  |  |  |
+| 5 | XSF | not started |  |  |  |
+| 6 | Total Structures | not started |  |  |  |
+| 7 | Show Solutions | not started |  |  |  |
+| 8 | Applied | not started |  |  |  |
+| 9 | Prolyte | not started |  |  |  |
+| 10 | Trusst | not started |  |  |  |
+
+## Hoists and rigging control
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | CM | not started |  |  |  |
+| 2 | Motion Labs | not started |  |  |  |
+| 3 | ChainMaster / Liftket | not started |  |  |  |
+| 4 | Stagemaker | not started |  |  |  |
+| 5 | Broadweigh | not started |  |  |  |
+| 6 | Kinesys | not started |  |  |  |
+| 7 | Skjonberg Controls | not started |  |  |  |
+| 8 | Applied Electronics | not started |  |  |  |
+| 9 | Eilon Engineering | not started |  |  |  |
+| 10 | EXE Rise | not started |  |  |  |
+
+## Staging decks
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | StageRight | not started |  |  |  |
+| 2 | Stageline | not started |  |  |  |
+| 3 | Wenger | not started |  |  |  |
+| 4 | Staging Concepts | not started |  |  |  |
+| 5 | SICO | not started |  |  |  |
+| 6 | Steeldeck | not started |  |  |  |
+| 7 | Staging Dimensions | not started |  |  |  |
+| 8 | Bil-Jax | not started |  |  |  |
+| 9 | Prolyte StageDex | not started |  |  |  |
+| 10 | Layher | not started |  |  |  |
+
+## Lighting fixtures
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Martin | not started |  |  |  |
+| 2 | ETC | not started |  |  |  |
+| 3 | Chauvet Professional | not started |  |  |  |
+| 4 | Robe | not started |  |  |  |
+| 5 | Elation | not started |  |  |  |
+| 6 | GLP | not started |  |  |  |
+| 7 | ACME | not started |  |  |  |
+| 8 | Ayrton | not started |  |  |  |
+| 9 | Vari-Lite | not started |  |  |  |
+| 10 | Claypaky | not started |  |  |  |
+
+## LED panels
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ROE Visual | not started |  |  |  |
+| 2 | Absen | not started |  |  |  |
+| 3 | INFiLED | not started |  |  |  |
+| 4 | Unilumin | not started |  |  |  |
+| 5 | Chauvet Professional | not started |  |  |  |
+| 6 | Recience | not started |  |  |  |
+| 7 | Yes Tech | not started |  |  |  |
+| 8 | AOTO | not started |  |  |  |
+| 9 | Leyard / Planar | not started |  |  |  |
+| 10 | PixelFLEX | not started |  |  |  |
+
+## Loudspeakers
+
+| Rank | Brand | Series entered | Approved | Checked | Draft |
+| --- | --- | --- | --- | --- | --- |
+| 1 | L-Acoustics | not started |  |  |  |
+| 2 | d&b audiotechnik | not started |  |  |  |
+| 3 | JBL Professional | not started |  |  |  |
+| 4 | Meyer Sound | not started |  |  |  |
+| 5 | QSC | not started |  |  |  |
+| 6 | Clair Brothers | not started |  |  |  |
+| 7 | EAW | not started |  |  |  |
+| 8 | Electro-Voice | not started |  |  |  |
+| 9 | RCF | not started |  |  |  |
+| 10 | Martin Audio | not started |  |  |  |

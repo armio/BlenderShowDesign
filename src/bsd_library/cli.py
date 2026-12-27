@@ -10,6 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from bsd_library.contact_sheet import render_contact_sheet
+from bsd_library.coverage import load_rankings, render_coverage
 from bsd_library.geometry import generate
 from bsd_library.load import load_catalog
 from bsd_library.model import Catalog, Problem
@@ -46,6 +47,9 @@ def _parser() -> argparse.ArgumentParser:
     sheet = add("contact-sheet", _contact_sheet, "draw a page of every product of each series, to check them")
     sheet.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the pages to")
     sheet.add_argument("--series", metavar="ID", help="draw this series only")
+    coverage = add("coverage", _coverage, "write the page of what each brand has and lacks")
+    coverage.add_argument("--out", type=Path, required=True, metavar="FILE", help="Markdown file to write")
+    coverage.add_argument("--check", action="store_true", help="write nothing; fail if the file is out of date")
     return parser
 
 
@@ -150,6 +154,33 @@ def _contact_sheet(args: argparse.Namespace) -> int:
             path.write_text(text, encoding="utf-8", newline="\n")
             print(f"wrote {path}")
     return 0
+
+
+def _coverage(args: argparse.Namespace) -> int:
+    if args.out.is_dir():
+        return _report([Problem("error", str(args.out), None, "--out is a folder, not a file")])
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    path = args.catalog / "rankings.toml"
+    try:
+        rankings = load_rankings(path)
+    except (OSError, ValueError, RecursionError) as error:
+        return _report([Problem("error", str(path), None, f"cannot read the rankings: {error}")])
+    page = render_coverage(catalog, rankings)
+    if not args.check:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(page, encoding="utf-8", newline="\n")
+        print(f"wrote {args.out}")
+        return 0
+    if not args.out.exists():
+        message = "no such file, so it differs from the generated page"
+    # Universal newlines: a checkout that turned the line endings into \r\n still matches.
+    elif args.out.read_text(encoding="utf-8", errors="replace") != page:
+        message = "differs from the generated page"
+    else:
+        return 0
+    return _report([Problem("error", str(args.out), None, message)])
 
 
 def _report(problems: list[Problem]) -> int:
