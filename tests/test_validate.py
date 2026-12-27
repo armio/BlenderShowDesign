@@ -648,7 +648,8 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 # The optional facts of the bracing and the connection plates.
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
-NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od"]
+NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od",
+             "diagonal_run"]
 # What a series must record beside a fact, so that the fact alone is not refused.
 PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
 COMPANIONS = {
@@ -913,7 +914,7 @@ def test_the_bolt_holes_lie_in_the_bars(mutate, tmp_path, bars, sizes, refused):
     assert said == ([("test.boxb", MISS)] if refused else [])
 
 
-@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole", "cross_od"])
+@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"])
 def test_a_figure_of_a_plate_estimated_without_a_basis(mutate, tmp_path, name):
     lines = [PLATE, *(_figures(bolt_centres=250.0) if name == "bolt_hole" else []), f"{name} = {{ mm = 40.0, estimated = true }}"]
     assert _plate_said(mutate, tmp_path, *lines) == [("test.boxb", f"{name} is estimated and lacks basis")]

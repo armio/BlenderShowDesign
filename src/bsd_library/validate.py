@@ -50,7 +50,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                 "cross_od",
+                 "cross_od", "diagonal_run",
                  "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
@@ -220,6 +220,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
+    _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_section(subject, series)
     _check_plate(subject, series)
     _check_cross(subject, series)

@@ -469,3 +469,12 @@ def test_brace_verticals_counts_only_when_true(product, mutate, tmp_path):
     false = mutate(tmp_path / "false", (BOX, line, f"{line}\nbrace_verticals = false"))
     true = mutate(tmp_path / "true", (BOX, line, f"{line}\nbrace_verticals = true"))
     assert fingerprint(_box(false)) == absent != fingerprint(_box(true))
+
+
+def test_a_diagonal_run_of_the_series_is_part_of_the_fingerprint(product):
+    def marked(value):
+        quantity = dataclasses.replace(product.series.brace_od, value=value)
+        return fingerprint(dataclasses.replace(product, series=dataclasses.replace(product.series,
+                                                                                  diagonal_run=quantity)))
+
+    assert len({fingerprint(product), marked(250.0), marked(260.0)}) == 3

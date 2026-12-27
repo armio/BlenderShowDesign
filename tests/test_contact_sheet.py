@@ -476,7 +476,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
-         'cross_od = { mm = 41.0, estimated = true, basis = "walk" }'),
+         'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
+         'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
@@ -499,6 +500,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
+        "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -777,3 +779,16 @@ def test_an_estimated_cross_od_marks_a_straight_and_no_junction(fixture_catalog,
                         for ident in ("test.box.c3", "test.box.3000"))
     assert "diameter of cross tubes and end frames" in cell_marks(series, straight, {})
     assert "cross tubes" not in cell_marks(series, corner, {})
+
+
+def test_a_diagonal_run_has_its_line_after_cross_od_and_marks_a_straight(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, value=250.0, basis="drawn")
+    series = dataclasses.replace(series, cross_od=guess, diagonal_run=guess)
+    shown = texts(render_contact_sheet(series, [], {}, {}))
+    at = shown.index("cross_od: 250 mm, estimated, basis: drawn")
+    assert shown[at + 1] == "diagonal_run: 250 mm, estimated, basis: drawn"
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert "distance a diagonal runs along the truss" in cell_marks(series, straight, {})
+    assert "diagonal runs" not in cell_marks(series, corner, {})

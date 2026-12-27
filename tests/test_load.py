@@ -83,3 +83,12 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
     for series in fixture_catalog.series:
         assert (series.end_plate_bars, series.end_plate_bar, series.bolt_centres, series.bolt_hole,
                 series.cross_od) == (None,) * 5
+
+
+def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    run = 'diagonal_run = { mm = 250.0, published = "250 mm", source = "ds", page = "1" }'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\n{run}"))
+    assert {s.id: s.diagonal_run and s.diagonal_run.value for s in cat.series} == {
+        "other.box": None, "test.box": 250.0, "test.boxb": None}
+    assert cat.problems == () and cat.raw_keys == {}

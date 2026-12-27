@@ -627,3 +627,67 @@ def test_the_end_frames_stand_behind_the_plates(fixture_catalog, plate, cross, f
             middle = (min(xs) + max(xs)) / 2
             if min(abs(middle - first), abs(middle - last)) < 1e-9:
                 assert min(xs) >= 0.01 - 1e-9 and max(xs) <= 2.99 + 1e-9
+
+
+# Diagonals as long as the record says.
+
+# The middles of the six panels of a straight without a plate, and each face's chords as (y, z), low first.
+MIDDLES = [NODE_START + (i + 0.5) * (NODE_END - NODE_START) / 6 for i in range(6)]
+FACES_YZ = {"top": ((-CHORD_YZ, CHORD_YZ), (CHORD_YZ, CHORD_YZ)),
+            "bottom": ((-CHORD_YZ, -CHORD_YZ), (CHORD_YZ, -CHORD_YZ)),
+            "left": ((-CHORD_YZ, -CHORD_YZ), (-CHORD_YZ, CHORD_YZ)),
+            "right": ((CHORD_YZ, -CHORD_YZ), (CHORD_YZ, CHORD_YZ))}
+
+
+def _short_diagonals(product, **changes):
+    """`product` with six panels, and these changes of its series."""
+    return dataclasses.replace(_series(product, **changes), brace_panels=6)
+
+
+def test_a_diagonal_run_draws_short_diagonals_in_the_middle_of_their_panels(assert_closed_and_outwards,
+                                                                            fixture_catalog):
+    product = _product(fixture_catalog)
+    record = _short_diagonals(product, diagonal_faces="sides", diagonal_run=_quantity(product, 250.0))
+    g = generate_straight(record)
+    expected, frames, others = [], [], []
+    for name, (low, high) in FACES_YZ.items():
+        frames += [_segment((x, *low), (x, *high)) for x in (NODE_START, NODE_END)]
+        if name in ("left", "right"):
+            expected += [_segment((c - 0.125, *(low, high)[i % 2]), (c + 0.125, *(high, low)[i % 2]))
+                         for i, c in enumerate(MIDDLES)]
+        else:
+            others += [_segment((x, *low), (x, *high)) for x in _nodes(6)[1:-1]]
+    assert len(expected) == 12
+    assert [math.dist(*line) for line in expected] == pytest.approx([math.hypot(0.250, 0.250)] * 12, abs=1e-6)
+    assert _brace_lines(g.standard) == collections.Counter(expected + frames + others)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+    upright = generate_straight(_series(record, brace_verticals=True))
+    added = _brace_lines(upright.standard) - _brace_lines(g.standard)
+    assert added == collections.Counter(
+        _segment((x, *FACES_YZ[name][0]), (x, *FACES_YZ[name][1]))
+        for x in _nodes(6)[1:-1] for name in ("left", "right"))
+
+
+def test_a_diagonal_run_no_shorter_than_the_panel_changes_nothing(fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_short_diagonals(product))
+    panel = 1000 * (NODE_END - NODE_START) / 6
+    for run in (600.0, panel):
+        g = generate_straight(_short_diagonals(product, diagonal_run=_quantity(product, run)))
+        assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
+
+
+def test_the_plan_symbol_draws_short_diagonals_one_by_one(fixture_catalog):
+    product = _product(fixture_catalog)
+    g = generate_straight(_short_diagonals(product, diagonal_faces="all", diagonal_run=_quantity(product, 250.0)))
+    lines = _rounded(g.symbol)
+    for i, c in enumerate(MIDDLES):
+        y0, y1 = (-0.125, 0.125) if i % 2 == 0 else (0.125, -0.125)
+        assert _rounded([((c - 0.125, y0), (c + 0.125, y1))])[0] in lines
+    # The outline alone has more than two points: there is no plate.
+    assert [line for line in g.symbol if len(line) > 2] == [g.symbol[0]]
+    assert len(g.symbol) == 3 + 6
+    zigzag = generate_straight(_short_diagonals(product, diagonal_faces="all")).symbol
+    assert len(zigzag) == 4 and [x for x, _ in zigzag[3]] == pytest.approx(_nodes(6), abs=1e-9)

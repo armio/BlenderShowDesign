@@ -63,6 +63,7 @@ class Series:
     bolt_centres: Quantity | None = None
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
+    diagonal_run: Quantity | None = None
 
 
 @dataclass(frozen=True)

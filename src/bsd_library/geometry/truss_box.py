@@ -61,12 +61,13 @@ def generate_straight(product: Product) -> Generated:
         corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
         end_frames += zip(corners, corners[1:] + corners[:1])
 
+    run = None if series.diagonal_run is None else series.diagonal_run.value / 1000
     top_has_diagonals = diagonals in ("all", "top-bottom")
     sides_have_diagonals = diagonals in ("all", "sides")
-    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals)
-    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals)
-    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals)
-    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals)
+    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run)
+    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals, run)
+    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals, run)
+    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals, run)
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []
@@ -88,7 +89,7 @@ def generate_straight(product: Product) -> Generated:
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
     outline = rectangle(0.0, -half_width, length, half_width)
     inner_edges = [((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od)]
-    if top_has_diagonals:
+    if top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
         # The diagonals join end to end, so they draw as one zigzag.
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
     else:
@@ -124,17 +125,26 @@ def generate_straight(product: Product) -> Generated:
 
 
 def _face_braces(
-    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool, run: float | None
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
     With diagonals there is one per panel, alternating direction and starting at
-    `low`. Without, there is one straight member across at each inner node.
+    `low`. It runs from node to node; in a panel longer than `run`, it runs that far
+    along the truss, in the middle of the panel. Without diagonals, there is one
+    straight member across at each inner node.
     """
     if not diagonals:
         return _uprights(nodes, low, high)
     chords = (low, high)
-    return [((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])) for i, (x0, x1) in enumerate(zip(nodes, nodes[1:]))]
+    braces = []
+    for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
+        # A nanometre of floating-point noise, so that a panel as long as the run is filled from node to node.
+        if run is not None and x1 - x0 > run + 1e-9:
+            middle = (x0 + x1) / 2
+            x0, x1 = middle - run / 2, middle + run / 2
+        braces.append(((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])))
+    return braces
 
 
 def _uprights(nodes: list[float], low: tuple[float, float], high: tuple[float, float]) -> list[Segment]:

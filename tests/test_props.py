@@ -397,3 +397,14 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
     assert ("cross_od" in written) is named
     listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=("cross_od",)))
     assert ("cross_od" in not_published_names(listed)) is named
+
+
+@pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
+def test_diagonal_run_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=250.0)
+    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, diagonal_run=guess))
+    written = json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
+    assert ("diagonal_run" in written) is named
+    listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=("diagonal_run",)))
+    assert ("diagonal_run" in not_published_names(listed)) is named
