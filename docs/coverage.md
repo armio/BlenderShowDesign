@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 1 | 0 | 11 | 3 |
+| 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | not started |  |  |  |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
