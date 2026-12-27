@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from helpers import NAME, NAME_B, NAME_OTHER, place, place_linked, select_only, world_conn
+from mathutils import Matrix
 
 from bsd_gear.ops_connect import BSD_OT_connect, connect_objects
 
@@ -359,3 +360,47 @@ def test_operator_reports_each_result(bpy, addon, blend, capfd):
     out = capfd.readouterr().out
     assert f"Info: Connected {b.name} to {a.name}." in out
     assert f"Warning: {b.name} is scaled, so its size no longer matches its record." in out
+
+
+def child_of(bpy, parent, child, location):
+    """Parent `child` to `parent`, leaving `child` at `location` in the world."""
+    child.parent = parent
+    bpy.context.view_layer.update()
+    child.matrix_world = Matrix.Translation(location)
+    bpy.context.view_layer.update()
+
+
+@pytest.mark.parametrize("between", [False, True])
+def test_what_moves_along_is_no_target(bpy, addon, blend, between):    # Review Focus 1
+    b = place(blend, NAME); c = place(blend, NAME)
+    parent = b
+    if between:
+        parent = linked_to_scene(bpy, "Rig"); parent.parent = b
+    child_of(bpy, parent, c, (4, 0.5, 0))
+    before = pose(bpy, b)
+    assert connect_objects([b], [c], False) == [("WARNING", "No open end found.")]
+    assert pose(bpy, b) == before
+    free = place(blend, NAME); free.location = (-9, 0, 0)
+    assert connect_objects([b], [c, free], False) == [connected(b, free)]
+    assert joined(free, "end_b", b, "end_a")
+
+
+def test_what_moves_along_still_closes_an_end(bpy, addon, blend):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (3.2, 2, 0)
+    c = place(blend, NAME); child_of(bpy, b, c, (3, 0, 0))             # c.end_a sits on a.end_b
+    assert connect_objects([b], [a, c], False) == [connected(b, a)]
+    assert joined(a, "end_a", b, "end_a")
+
+
+@pytest.mark.parametrize("between", [False, True])
+def test_a_parent_moves_before_its_child(bpy, addon, blend, between):  # Review Focus 1
+    a = place(blend, NAME)
+    child = place(blend, NAME); par = place(blend, NAME); par.location = (-3.5, 0.4, 0)
+    parent = par
+    if between:
+        parent = linked_to_scene(bpy, "Rig"); parent.parent = par
+    child_of(bpy, parent, child, (3.2, 0.1, 0))
+    child.scale = (1, 1, 2)
+    assert connect_objects([child, par], [a], False) == [connected(child, a), scaled(child), connected(par, a)]
+    assert joined(a, "end_b", child, "end_a") and joined(a, "end_a", par, "end_b")

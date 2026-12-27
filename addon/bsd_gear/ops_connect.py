@@ -35,9 +35,10 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
     others = [obj for obj in dict.fromkeys(others) if obj not in moving]
     points = {obj: found for obj in (*moving, *others) if is_gear(obj) and (found := read_connections(obj))}
 
-    reports = []
+    results = {}
     moved = linked = unreadable = 0
-    for obj in moving:
+    # A move takes the children along, so a parent is moved before them or it would drag them off again.
+    for obj in _parents_first(moving):
         if not is_gear(obj):
             continue
         # A write to an object that cannot be changed raises nothing, but is lost or damages it.
@@ -48,15 +49,28 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
         else:
             report, has_moved = _connect_one(obj, others, points, allow_mismatch)
             moved += has_moved
-            if report:
-                reports.append(report)
+            results[obj] = [report] if report else []
             if any(abs(scale - 1) > _SCALE_NOISE for scale in obj.matrix_world.to_scale()):
-                reports.append(("WARNING", f"{obj.name} is scaled, so its size no longer matches its record."))
+                results[obj].append(("WARNING", f"{obj.name} is scaled, so its size no longer matches its record."))
+    reports = [report for obj in moving for report in results.get(obj, ())]
     if linked:
         reports.append(("WARNING", f"Skipped {linked}: linked, cannot be changed."))
     if unreadable:
         reports.append(("WARNING", f"Skipped {unreadable}: connection data unreadable."))
     return reports, moved
+
+
+def _parents(obj):
+    """The parent of `obj`, its parent, and so on."""
+    while obj := obj.parent:
+        yield obj
+
+
+def _parents_first(moving: dict) -> dict:
+    """The objects of `moving` in their order, except that each comes after those of them that are its parents."""
+    return dict.fromkeys(
+        each for obj in moving for each in (*reversed([p for p in _parents(obj) if p in moving]), obj)
+    )
 
 
 def _connect_one(obj, others, points, allow_mismatch: bool) -> tuple[tuple[str, str] | None, bool]:
@@ -67,7 +81,8 @@ def _connect_one(obj, others, points, allow_mismatch: bool) -> tuple[tuple[str, 
         return None, False
     open_points = [
         (target, frame)
-        for target in others if target in points
+        # What is parented to the moving object moves along with it, so the two could never meet.
+        for target in others if target in points and obj not in _parents(target)
         for point in points[target]
         if (frame := _frame(target.matrix_world, point)) and _is_open(frame.translation, (obj, target), points)
     ]
