@@ -64,6 +64,11 @@ class Series:
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
     diagonal_run: Quantity | None = None
+    # None and not 0 or False: the approval fingerprint leaves out only what is None.
+    frame_every: int | None = None
+    bay_top_od: Quantity | None = None
+    bay_bottom_od: Quantity | None = None
+    diagonal_foot: Quantity | None = None
 
 
 @dataclass(frozen=True)

@@ -301,6 +301,10 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
+        frame_every=table.take("frame_every", _whole),
+        bay_top_od=table.quantity("bay_top_od", "mm"),
+        bay_bottom_od=table.quantity("bay_bottom_od", "mm"),
+        diagonal_foot=table.quantity("diagonal_foot", "mm"),
     )
     table.close()
     return one_series

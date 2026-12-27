@@ -114,3 +114,28 @@ def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
         ("error", "test.box.3000", "section_braces has the wrong type")]
     assert next(p for p in cat.products if p.id == "test.box.3000").section_braces == ()
+
+
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+
+
+def test_the_facts_of_bays_are_read(mutate, tmp_path, fixture_catalog):
+    line = 'diagonal_faces = "all"'
+    sizes = "\n".join(f'{name} = {{ mm = {value}, published = "{value:g} mm", source = "ds", page = "1" }}'
+                      for name, value in zip(BAY_SIZES, (20.0, 40.0, 60.0)))
+    cat = mutate(tmp_path, (BOX, line, f"{line}\nframe_every = 2\n{sizes}"))
+    series = next(s for s in cat.series if s.id == "test.box")
+    assert series.frame_every == 2
+    assert [getattr(series, name).value for name in BAY_SIZES] == [20.0, 40.0, 60.0]
+    assert cat.problems == () and cat.raw_keys == {}
+    for series in fixture_catalog.series:
+        assert [getattr(series, name) for name in ("frame_every", *BAY_SIZES)] == [None] * 4
+
+
+@pytest.mark.parametrize("value", ['"2"', "2.0", "true", "[2]"])
+def test_a_frame_every_that_is_no_whole_number_is_a_problem(mutate, tmp_path, value):
+    line = 'diagonal_faces = "all"'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\nframe_every = {value}"))
+    assert [(p.level, p.id, p.message) for p in cat.problems] == [
+        ("error", "test.box", "frame_every has the wrong type")]
+    assert next(s for s in cat.series if s.id == "test.box").frame_every is None

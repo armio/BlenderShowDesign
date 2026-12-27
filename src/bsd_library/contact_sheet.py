@@ -54,6 +54,9 @@ _WORDS = {
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
+    "bay_top_od": "diameter of the members across the top inside a bay",
+    "bay_bottom_od": "diameter of the members across the bottom inside a bay",
+    "diagonal_foot": "distance of a diagonal's foot from a frame",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -129,12 +132,14 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"):
+                 "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "bay_top_od",
+                 "bay_bottom_od", "diagonal_foot"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
     for name, value in (("diagonal_faces", series.diagonal_faces),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
+                        ("frame_every", series.frame_every),
                         ("end_plate_bars", series.end_plate_bars),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):

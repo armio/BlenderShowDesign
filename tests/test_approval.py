@@ -484,3 +484,19 @@ def test_the_places_of_braces_inside_the_truss_are_part_of_the_fingerprint(produ
     marks = [fingerprint(dataclasses.replace(product, section_braces=places))
              for places in ((), (1000.0,), (1000.5,), (1000.0, 2000.0))]
     assert marks[0] == fingerprint(product) and len(set(marks)) == 4
+
+
+def test_a_record_without_bays_keeps_its_fingerprint(product):
+    defaults = {field.name: field.default for field in dataclasses.fields(Series)}
+    assert [defaults[name] for name in ("frame_every", "bay_top_od", "bay_bottom_od", "diagonal_foot")] == [None] * 4
+    assert fingerprint(product) == "2cdccdad7b9953cc1203562fbb91a86c72b9cec26f4417efec2a35f09b950b96"
+
+
+def test_the_facts_of_bays_are_part_of_the_fingerprint(product):
+    def marked(**changes):
+        return fingerprint(dataclasses.replace(product, series=dataclasses.replace(product.series, **changes)))
+
+    marks = [fingerprint(product), marked(frame_every=2), marked(frame_every=3)]
+    marks += [marked(**{name: product.series.brace_od})
+              for name in ("bay_top_od", "bay_bottom_od", "diagonal_foot")]
+    assert len(set(marks)) == 6

@@ -480,7 +480,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
-         'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }'),
+         'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
+         'frame_every = 3\n'
+         'bay_top_od = { mm = 21.0, estimated = true, basis = "walk" }\n'
+         'bay_bottom_od = { mm = 42.0, estimated = true, basis = "walk" }\n'
+         'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nsection_braces = [957]\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
@@ -504,6 +508,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
+        "Series.frame_every": "frame_every: 3",
+        "Series.bay_top_od": "bay_top_od: 21 mm", "Series.bay_bottom_od": "bay_bottom_od: 42 mm",
+        "Series.diagonal_foot": "diagonal_foot: 61 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -853,3 +860,33 @@ def test_every_sheet_says_that_models_are_simplified_straight_before_the_key(fix
     sizes = {t.get("font-size") for t in ET.fromstring(svg).findall(f"{SVG}text")
              if t.text.startswith(("Every model", "Key: "))}
     assert sizes == {"12"} and "Every model" not in marked(svg)
+
+
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+
+
+def test_the_facts_of_bays_have_their_lines_in_order(fixture_catalog):
+    record = next(s for s in fixture_catalog.series if s.id == "test.box")
+    guess = dataclasses.replace(record.chord_wall, value=40.0, basis="drawn")
+    series = dataclasses.replace(record, cross_od=guess, diagonal_run=guess, frame_every=2, brace_verticals=True,
+                                 end_plate_bars="sides", **{name: guess for name in BAY_SIZES})
+    shown = texts(render_contact_sheet(series, [], {}, {}))
+    at = shown.index("diagonal_run: 40 mm, estimated, basis: drawn")
+    assert shown[at + 1:at + 8] == [
+        "bay_top_od: 40 mm, estimated, basis: drawn", "bay_bottom_od: 40 mm, estimated, basis: drawn",
+        "diagonal_foot: 40 mm, estimated, basis: drawn",
+        "diagonal_faces: all", "brace_verticals: yes", "frame_every: 2", "end_plate_bars: sides"]
+    assert not any(text.startswith("frame_every") for text in texts(render_contact_sheet(record, [], {}, {})))
+
+
+def test_the_estimated_sizes_of_a_bay_mark_a_straight_in_plain_words(fixture_catalog, tmp_path):
+    plain, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(plain, diagonal_faces="sides", frame_every=2,
+                                 **{name: dataclasses.replace(plain.chord_wall, value=40.0) for name in BAY_SIZES})
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert cell_marks(series, straight, {}) == (
+        "! Not published: number of brace panels; estimated: diameter of the members across the bottom inside a bay, "
+        "diameter of the members across the top inside a bay, chord wall, distance of a diagonal's foot from a frame")
+    assert cell_marks(series, corner, {}) == "! estimated: chord wall, extent (see its lines)"
+    assert key(render_contact_sheet(series, products, {}, {})) == key(render_contact_sheet(plain, products, {}, {}))
