@@ -55,6 +55,24 @@ def blend(built_library):
     return built_library / "truss/test.blend"
 
 
+@pytest.fixture(scope="session")
+def library_rev2(mutate, tmp_path_factory):
+    """A second library, in which `test.box.3000` is at revision 2: heavier, longer and only checked.
+
+    Session scope: it is built before the per-test scene reset, which its build would otherwise undo.
+    """
+    from bsd_library.blender.build import build_library
+
+    edits = (("rev = 1", "rev = 2"),
+             ('status = "approved"', 'status = "checked"'),
+             ('kg = 20.0, published = "20 kg", published_alt = "44 lbs"', 'kg = 21.0, published = "21 kg"'),
+             ('mm = 3000.0, published = "3 m"', 'mm = 3100.0, published = "3.1 m"'))
+    catalog = mutate(tmp_path_factory.mktemp("catalog-rev2"), *(("truss/test/box.toml", *edit) for edit in edits))
+    out = tmp_path_factory.mktemp("library-rev2")
+    build_library(catalog, out, release=False, library_version="0.2.0")
+    return out
+
+
 @pytest.fixture
 def registered_library(clean_scene, built_library):
     """The built library, registered as an asset library after the scene reset."""

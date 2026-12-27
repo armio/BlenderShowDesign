@@ -197,11 +197,13 @@ def test_register_again_after_unregister(bpy, addon):
     try:
         assert not hasattr(bpy.types, "BSD_PT_inspector") and not hasattr(bpy.types, "BSD_PT_summary")
         assert not hasattr(bpy.types, "BSD_OT_finish_set") and not hasattr(bpy.types, "BSD_OT_connect")
+        assert not hasattr(bpy.types, "BSD_OT_detail_set") and not hasattr(bpy.types, "BSD_OT_refresh")
         assert "bsd_allow_mismatch" not in bpy.types.WindowManager.bl_rna.properties
     finally:
         addon.register()
     assert hasattr(bpy.types, "BSD_PT_inspector") and hasattr(bpy.types, "BSD_OT_finish_set")
     assert hasattr(bpy.types, "BSD_OT_connect")
+    assert hasattr(bpy.types, "BSD_OT_detail_set") and hasattr(bpy.types, "BSD_OT_refresh")
     assert "bsd_allow_mismatch" in bpy.types.WindowManager.bl_rna.properties
 
 
@@ -349,6 +351,15 @@ def test_panel_has_connect_and_its_toggle(bpy, addon, blend, selected):
         assert ("prop", "bsd_allow_mismatch", allow) in inspector.log
         assert [b.allow_mismatch for b in inspector.buttons("bsd.connect")] == [allow]
     bpy.context.window_manager.bsd_allow_mismatch = False
+
+
+@pytest.mark.parametrize("selected", [False, True])
+def test_panel_has_the_detail_and_refresh_buttons(bpy, addon, blend, selected):
+    if selected:
+        select_only(place(blend, NAME))
+    inspector = draw(draw_inspector, bpy)
+    assert [b.level for b in inspector.buttons("bsd.detail_set")] == ["STANDARD", "SIMPLE"]
+    assert [b.scope for b in inspector.buttons("bsd.refresh")] == ["SELECTED", "ALL"]
 
 
 def test_the_toggle_is_not_on_the_scene(bpy, addon):

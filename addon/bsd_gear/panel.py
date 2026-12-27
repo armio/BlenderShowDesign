@@ -1,4 +1,4 @@
-"""The sidebar tab: the inspector, the selection summary, the finish buttons and Connect.
+"""The sidebar tab: the inspector, the selection summary and the buttons of the tools.
 
 Each panel only lays out what `core` returns. The drawing is in a function of
 its own, so that the tests can call it without a screen.
@@ -12,6 +12,8 @@ from .core.summary import RIGGING_NOTE, format_power, format_weight, summarise
 from .core.text import is_text
 from .library import changeable, entry_for
 from .ops_connect import BSD_OT_connect
+from .ops_detail import BSD_OT_detail_set
+from .ops_refresh import BSD_OT_refresh
 
 
 class BSD_OT_finish_set(bpy.types.Operator):
@@ -44,6 +46,8 @@ class BSD_OT_finish_set(bpy.types.Operator):
 def draw_inspector(layout, context) -> None:
     _draw_active(layout, context)
     _draw_connect(layout, context)
+    _draw_detail(layout)
+    _draw_refresh(layout)
 
 
 def _draw_active(layout, context) -> None:
@@ -70,6 +74,18 @@ def _draw_connect(layout, context) -> None:
     manager = context.window_manager
     layout.operator(BSD_OT_connect.bl_idname).allow_mismatch = manager.bsd_allow_mismatch
     layout.prop(manager, "bsd_allow_mismatch")
+
+
+def _draw_detail(layout) -> None:
+    line = layout.row(align=True)
+    for level, text in (("STANDARD", "Standard"), ("SIMPLE", "Simple")):
+        line.operator(BSD_OT_detail_set.bl_idname, text=text).level = level
+
+
+def _draw_refresh(layout) -> None:
+    line = layout.row(align=True)
+    for scope, text in (("SELECTED", "Refresh Selected"), ("ALL", "Refresh All")):
+        line.operator(BSD_OT_refresh.bl_idname, text=text).scope = scope
 
 
 def draw_summary(layout, context) -> None:
