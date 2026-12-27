@@ -193,6 +193,15 @@ def _number(value):
         return None
 
 
+def _numbers(value):
+    """A list of at least one number, as floats."""
+    if isinstance(value, list) and value:
+        numbers = tuple(map(_number, value))
+        if None not in numbers:
+            return numbers
+    return None
+
+
 def _table(value):
     return value if isinstance(value, dict) else None
 
@@ -322,6 +331,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         extent=table.quantities("extent", "mm", _FACES),
         ways=table.take("ways", _texts, ()),
         brace_panels=table.take("brace_panels", _whole),
+        section_braces=table.take("section_braces", _numbers) or (),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),

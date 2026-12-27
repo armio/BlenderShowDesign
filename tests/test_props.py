@@ -360,7 +360,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels", "section_braces")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -408,3 +408,11 @@ def test_diagonal_run_is_a_fact_of_straights_alone(fixture_catalog, ident, named
     assert ("diagonal_run" in written) is named
     listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=("diagonal_run",)))
     assert ("diagonal_run" in not_published_names(listed)) is named
+
+
+def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):
+    product = _product(fixture_catalog)
+    for places, named in (((1000.0,), True), ((), False)):
+        record = dataclasses.replace(product, section_braces=places)
+        written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
+        assert ("section_braces" in written) is named

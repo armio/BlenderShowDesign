@@ -51,6 +51,7 @@ _WORDS = {
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
+    "section_braces": "places of the braces inside the truss",
 }
 # The words of the parts that name what is left out, where they differ: nothing of it is drawn.
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
@@ -225,6 +226,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
+    if product.section_braces:
+        places = ", ".join(f"{place:g} mm" for place in product.section_braces)
+        lines.append((f"section_braces: {places} from the start end", False))
 
     lines.append(_line("weight", product.weight, _missing(product, "weight")))
     if product.power is not None:

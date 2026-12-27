@@ -478,3 +478,9 @@ def test_a_diagonal_run_of_the_series_is_part_of_the_fingerprint(product):
                                                                                   diagonal_run=quantity)))
 
     assert len({fingerprint(product), marked(250.0), marked(260.0)}) == 3
+
+
+def test_the_places_of_braces_inside_the_truss_are_part_of_the_fingerprint(product):
+    marks = [fingerprint(dataclasses.replace(product, section_braces=places))
+             for places in ((), (1000.0,), (1000.5,), (1000.0, 2000.0))]
+    assert marks[0] == fingerprint(product) and len(set(marks)) == 4

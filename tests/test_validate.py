@@ -1016,3 +1016,37 @@ def test_the_room_behind_the_plates_says_nothing_without_the_sizes(mutate, tmp_p
 def test_a_series_without_a_plate_has_no_room_behind_it_to_check(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOX, "x = { mm = 320.0", "x = { mm = 90.0"))
     assert not any("less its plates" in message for _, message in _said(catalog))
+
+
+OUTSIDE = "section_braces holds a place outside the length"
+
+
+@pytest.mark.parametrize(("places", "refused"), [
+    ("[0.0]", True), ("[3000.0]", True), ("[-5.0]", True), ("[nan]", True), ("[0.5, 2999.5]", False),
+    ("[0.0, 3000.0]", True), ("[1500.0, 3000.5]", True),
+])
+def test_a_brace_inside_the_truss_lies_within_the_length(mutate, tmp_path, places, refused):
+    catalog = mutate(tmp_path, (BOX, 'name = "3 m straight"', f'name = "3 m straight"\nsection_braces = {places}'))
+    assert _said(catalog) == ([("test.box.3000", OUTSIDE)] if refused else [])
+
+
+@pytest.mark.parametrize("edit", [
+    (BOX, "length = { mm = 3000.0,", "#length = { mm = 3000.0,"),
+    (BOX, "length = { mm = 3000.0,", "length = { mm = 0.0,"),
+])
+def test_the_places_of_braces_are_not_judged_without_a_length(mutate, tmp_path, edit):
+    catalog = mutate(tmp_path, edit, (BOX, 'name = "3 m straight"', 'name = "3 m straight"\nsection_braces = [5.0]'))
+    assert OUTSIDE not in [message for _, message in _said(catalog)]
+
+
+def test_a_block_may_not_record_braces_inside_a_truss(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, NAME_C3, f"{NAME_C3}\nsection_braces = [100.0]"))
+    assert _said(catalog) == [("test.box.c3", "unknown key 'section_braces' for a junction")]
+
+
+def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path):
+    listed = (BOXB, PANELS, 'not_published = ["brace_panels", "section_braces"]')
+    catalog = mutate(tmp_path / "listed", listed)
+    assert _said(catalog) == [] and _said(catalog, "warning") == []
+    both = mutate(tmp_path / "both", listed, (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [100.0]"))
+    assert _said(both) == [("test.boxb", "section_braces is recorded and also listed in not_published")]

@@ -85,6 +85,14 @@ def generate_straight(product: Product) -> Generated:
               (uprights, brace))
     braces = [tube(p0, p1, *size) for members, size in groups for p0, p1 in members]
 
+    # The braces inside the truss, square to its length, from a chord to the one diagonally opposite: the odd
+    # ones of the list from (-y, +z), the even ones from (+y, +z).
+    for i, place in enumerate(product.section_braces):
+        x, side = place / 1000, y if i % 2 else -y
+        braces.append(tube((x, side, z), (x, -side, -z), *brace))
+    if product.section_braces:
+        estimated.append("section_braces")
+
     half_width, half_height = width / 2, height / 2
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
     outline = rectangle(0.0, -half_width, length, half_width)

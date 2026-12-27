@@ -1,3 +1,5 @@
+import pytest
+
 from bsd_library.load import load_catalog
 from bsd_library.validate import validate
 
@@ -92,3 +94,23 @@ def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
     assert {s.id: s.diagonal_run and s.diagonal_run.value for s in cat.series} == {
         "other.box": None, "test.box": 250.0, "test.boxb": None}
     assert cat.problems == () and cat.raw_keys == {}
+
+
+NAME_3M = 'name = "3 m straight"'
+
+
+def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = [956, 2091.5]"))
+    places = {p.id: p.section_braces for p in cat.products}
+    assert places.pop("test.box.3000") == (956.0, 2091.5) and set(places.values()) == {()}
+    assert [type(place) for place in next(p for p in cat.products if p.id == "test.box.3000").section_braces] == [
+        float, float]
+    assert cat.problems == () and cat.raw_keys == {}
+
+
+@pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
+def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = {value}"))
+    assert [(p.level, p.id, p.message) for p in cat.problems] == [
+        ("error", "test.box.3000", "section_braces has the wrong type")]
+    assert next(p for p in cat.products if p.id == "test.box.3000").section_braces == ()

@@ -52,7 +52,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
                  "cross_od", "diagonal_run",
                  "diagonal_faces", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
+_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "section_braces",
+                  "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -371,6 +372,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if getattr(product, field) not in (None, (), {}):
             subject.error(f"unknown key {field!r} for a {product.kind}")
 
+    if product.kind == "straight":
+        _check_section_braces(subject, product)
+
     size = product.size or {}
     extent = product.extent or {}
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
@@ -393,6 +397,14 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_frame_fits(subject, product)
 
     _check_plates_fit(subject, product)
+
+
+def _check_section_braces(subject: _Subject, product: Product) -> None:
+    """The braces inside a straight are between its ends."""
+    length = product.length
+    # Written as "not within" so that a place of nan is an error too.
+    if _usable(length) and not all(0 < place < length.value for place in product.section_braces):
+        subject.error("section_braces holds a place outside the length")
 
 
 def _check_frame_fits(subject: _Subject, product: Product) -> None:

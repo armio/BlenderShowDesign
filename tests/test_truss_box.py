@@ -691,3 +691,29 @@ def test_the_plan_symbol_draws_short_diagonals_one_by_one(fixture_catalog):
     assert len(g.symbol) == 3 + 6
     zigzag = generate_straight(_short_diagonals(product, diagonal_faces="all")).symbol
     assert len(zigzag) == 4 and [x for x, _ in zigzag[3]] == pytest.approx(_nodes(6), abs=1e-9)
+
+
+# Braces inside the truss.
+
+def test_section_braces_cross_the_inside_of_the_truss(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(dataclasses.replace(product, section_braces=(1000.0, 2000.0)))
+    s = CHORD_YZ
+    first = (_segment((1.0, -s, s), (1.0, s, -s)), BRACE_SIDES, 0.025)
+    second = (_segment((2.0, s, s), (2.0, -s, -s)), BRACE_SIDES, 0.025)
+    assert _tubes(g.standard) - _tubes(plain.standard) == collections.Counter([first, second])
+    assert not _tubes(plain.standard) - _tubes(g.standard)
+    assert "section_braces" in g.estimated and "section_braces" not in plain.estimated
+    assert (g.simple, g.symbol, g.connections) == (plain.simple, plain.symbol, plain.connections)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+    three = generate_straight(dataclasses.replace(product, section_braces=(1000.0, 2000.0, 2500.0)))
+    third = (_segment((2.5, -s, s), (2.5, s, -s)), BRACE_SIDES, 0.025)
+    assert _tubes(three.standard) - _tubes(g.standard) == collections.Counter([third])
+    # The order of the list, not of the places, says which way a brace runs.
+    turned = generate_straight(dataclasses.replace(product, section_braces=(2000.0, 1000.0)))
+    assert _tubes(turned.standard) - _tubes(plain.standard) == collections.Counter([
+        (_segment((2.0, -s, s), (2.0, s, -s)), BRACE_SIDES, 0.025),
+        (_segment((1.0, s, s), (1.0, -s, -s)), BRACE_SIDES, 0.025)])

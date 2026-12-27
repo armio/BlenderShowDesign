@@ -78,6 +78,8 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
+    # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
+    section_braces: tuple[float, ...] = field(default=(), kw_only=True)
     weight: Quantity | None
     power: Quantity | None
     status: str

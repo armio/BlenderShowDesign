@@ -479,7 +479,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nsection_braces = [957]\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
     )
@@ -508,6 +508,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
         "Product.discontinued": "discontinued", "Product.not_published": "walk_product_fact",
@@ -792,3 +793,19 @@ def test_a_diagonal_run_has_its_line_after_cross_od_and_marks_a_straight(fixture
                         for ident in ("test.box.c3", "test.box.3000"))
     assert "distance a diagonal runs along the truss" in cell_marks(series, straight, {})
     assert "diagonal runs" not in cell_marks(series, corner, {})
+
+
+def test_the_braces_inside_the_truss_have_their_line_and_their_words(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    record = dataclasses.replace(one(products, "test.box.3000"), brace_panels=7, section_braces=(956.0, 2091.5))
+    line = "section_braces: 956 mm, 2091.5 mm from the start end"
+    # A cell wraps its lines, so they are read unwrapped.
+    shown = " ".join(lines_of(cells(render_contact_sheet(series, [record], {}, {}))[record.id]))
+    assert f"brace_panels: 7 {line} weight: " in shown
+    alone = dataclasses.replace(record, brace_panels=None)
+    shown = " ".join(lines_of(cells(render_contact_sheet(series, [alone], {}, {}))[record.id]))
+    assert f"(see the series) {line} weight: " in shown
+    assert "places of the braces inside the truss" in cell_marks(series, record, {record.id: generate(record)})
+    without = dataclasses.replace(record, section_braces=())
+    shown = " ".join(texts(render_contact_sheet(series, [without], {without.id: generate(without)}, {})))
+    assert "section_braces" not in shown and "braces inside" not in shown
