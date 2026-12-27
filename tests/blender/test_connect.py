@@ -721,3 +721,45 @@ def test_an_upright_piece_that_turns_end_for_end_takes_the_first_position(bpy, a
     assert world_conn(b, "end_a")[1] == pytest.approx(DOWN, abs=1e-6)
     assert connect_objects([b], [a], False) == [connected(b, a)]
     assert joined(a, "end_a", b, "end_a")
+
+
+def turned_round_onto(moving, end, target, target_end):
+    """Connect `moving` and check that its `end` is on the point, facing it; return the end's up."""
+    assert connect_objects([moving], [target], False) == [connected(moving, target)]
+    (at, out, _), (pos, direction, up) = world_conn(target, target_end), world_conn(moving, end)
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    return up
+
+
+@pytest.mark.parametrize("pitch", [2, -2, 10])
+def test_a_pitched_beam_that_turns_round_stays_the_right_way_up(bpy, addon, blend, pitch):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (0.2, 0.1, 0); b.rotation_euler = (0, radians(pitch), 0)
+    assert turned_round_onto(b, "end_a", a, "end_a")[2] > 0.9
+
+
+def test_a_pitched_standing_block_that_turns_round_keeps_its_way_down(bpy, addon, blend):
+    beam = place(blend, NAME)
+    block = standing_block(blend); block.location = (0.3, 0.2, 0.1)
+    block.rotation_euler = (radians(-90), radians(2), 0)            # pitched about the level axis across the beam
+    turned_round_onto(block, "-x", beam, "end_a")
+    assert world_conn(block, "+y")[1][2] < -0.9
+
+
+@pytest.mark.parametrize("rake", [45, -45])
+def test_a_level_beam_that_turns_round_onto_a_raked_end_stays_the_right_way_up(bpy, addon, blend, rake):
+    a = place(blend, NAME); a.rotation_euler = (0, radians(rake), 0)
+    b = place(blend, NAME); b.location = (0.2, 0.1, 0)
+    assert turned_round_onto(b, "end_a", a, "end_a")[2] > 0
+
+
+@pytest.mark.parametrize("yaw, ends", [(80, 90), (-80, -90), (30, 0)])
+def test_on_an_upright_end_the_position_that_turns_least_is_taken(bpy, addon, blend, yaw, ends):
+    # Every position keeps the vertical: the roll of the beam about it says which turns it least.
+    a = place(blend, NAME); a.rotation_euler = (0, radians(-90), 0)
+    b = place(blend, NAME); b.rotation_euler = (0, radians(-90), radians(yaw)); b.location = (0.2, 0.1, 3.3)
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert joined(a, "end_b", b, "end_a") is (ends == 0)
+    up = Vector(world_conn(b, "end_a")[2])
+    assert degrees(Vector(world_conn(a, "end_b")[2]).angle(up)) == pytest.approx(abs(ends), abs=0.01)
+    assert up.y == pytest.approx(-ends / 90, abs=1e-5)

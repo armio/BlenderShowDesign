@@ -59,10 +59,10 @@ arrives with Pack:
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
-  Turn a piece roughly the way it should sit before you connect it. Connect then
-  keeps the nearest quarter turn for square truss and the nearest half turn for
-  other sections. It does not know which positions the maker allows. A piece
-  that has to turn end for end is turned about the vertical where it can be.
+  Turn a piece roughly the way it should sit before you connect it. Of the
+  positions a joint has (four for square truss, two for other sections),
+  Connect takes the one that keeps the piece most upright, and of those the
+  one that turns it least. It does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
