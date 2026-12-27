@@ -993,7 +993,6 @@ def test_a_block_has_one_solid_for_each_bar_and_corner_part(
         pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
 
 
-
 # The tubes across the through tubes end inside them.
 
 def _six(catalog):
@@ -1005,6 +1004,12 @@ def test_the_tubes_still_run_on_to_a_face_that_is_larger_than_the_section_withou
     plain = _tube_lines(generate_junction(record).standard)[0]
     lines = _tube_lines(generate_junction(_through(record, "y")).standard)[0]
     assert _runs(plain, 0) == [(-0.16, 0.15)] and _runs(lines, 0) == [(-0.16, 0.125)]
+
+
+def test_a_side_larger_than_the_section_by_one_millimetre_keeps_its_tubes_running_to_the_face(fixture_catalog):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **{**LONG, "mx": 151.0}), ways=("+x", "-y"))
+    lines = _tube_lines(generate_junction(_through(_cornered(product), "y")).standard)[0]
+    assert _runs(lines, 0) == [(-0.151, 0.125)]
 
 
 # The sides on which the block is larger than the section of the truss that joins it, and has no way.

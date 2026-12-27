@@ -289,8 +289,8 @@ def _quantity(product, value):
     return dataclasses.replace(product.series.brace_od, value=value)
 
 
-def _box_shells(mesh):
-    """The bounding box of every closed part of `mesh` that has the eight corners of a box."""
+def _shells(mesh):
+    """The vertices of `mesh` in groups that are joined through its faces."""
     part = list(range(len(mesh.vertices)))
 
     def root(i):
@@ -304,9 +304,14 @@ def _box_shells(mesh):
     shells = collections.defaultdict(list)
     for i, vertex in enumerate(mesh.vertices):
         shells[root(i)].append(vertex)
+    return list(shells.values())
+
+
+def _box_shells(mesh):
+    """The bounding box of every closed part of `mesh` that has the eight corners of a box."""
     return sorted(
         tuple(tuple(round(end(axis), 6) for axis in zip(*points)) for end in (min, max))
-        for points in shells.values() if len(points) == 8)
+        for points in _shells(mesh) if len(points) == 8)
 
 
 def test_end_plate_draws_a_flat_ring_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
@@ -1071,21 +1076,6 @@ def test_corner_parts_stand_on_the_outside_section_of_a_series_recorded_between_
 
 # One solid for each bar and each corner part.
 
-def _pieces(mesh):
-    """How many groups of faces of `mesh` are joined through shared vertices."""
-    part = list(range(len(mesh.vertices)))
-
-    def root(i):
-        while part[i] != i:
-            i = part[i]
-        return i
-
-    for face in mesh.faces:
-        for i in face[1:]:
-            part[root(i)] = root(face[0])
-    return len({root(face[0]) for face in mesh.faces})
-
-
 @pytest.mark.parametrize(("plate", "pieces", "turns", "across"), [
     ({"bar": 80.0, "end_plate_bars": "sides"}, 56, 2, ((-0.15, -0.07), (0.07, 0.15))),
     ({"bar": 140.0, "inner": 140.0, "end_plate_bars": "corners"}, 60, 4, ((-0.125, -0.01), (0.01, 0.125))),
@@ -1101,7 +1091,7 @@ def test_a_straight_has_one_solid_for_each_bar_and_corner_part(
     assert_closed_and_outwards(g.standard)
     assert bounds(g.standard) == (pytest.approx(g.expected_lo, abs=1e-9), pytest.approx(g.expected_hi, abs=1e-9))
     plain = generate_straight(_series(product))
-    assert (_pieces(plain.standard), _pieces(g.standard)) == (52, pieces)
+    assert (len(_shells(plain.standard)), len(_shells(g.standard))) == (52, pieces)
     assert digest(g.simple) == "21c71be6"
     assert g.expected_lo == pytest.approx((0, -0.15, -0.15), abs=1e-9)
     assert g.expected_hi == pytest.approx((3, 0.15, 0.15), abs=1e-9)
@@ -1113,4 +1103,3 @@ def test_a_straight_has_one_solid_for_each_bar_and_corner_part(
     expected += [rectangle(x0, low, x1, high) for x0, x1 in PLATE_ENDS for low, high in across]
     assert [[c for point in line for c in point] for line in g.symbol] == [
         pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
-

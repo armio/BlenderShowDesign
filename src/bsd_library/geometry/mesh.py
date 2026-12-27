@@ -373,14 +373,14 @@ def corner_plate(
         shapes = [(place, shape) for place, shape in shapes if shape]
         if not shapes:
             continue
-        holes = [(place, bolts[1]) for place, shape in shapes
-                 if place is not None and hole_inside(place, bolts[1], shape)]
-        if len(holes) == 2:
-            yield weld(plate_part(axis, ends, shape, hole) for (_, shape), hole in zip(shapes, holes))
+        fitting = [(place, bolts[1]) for place, shape in shapes
+                   if place is not None and hole_inside(place, bolts[1], shape)]
+        if len(fitting) == 2:
+            yield weld(plate_part(axis, ends, shape, hole) for (_, shape), hole in zip(shapes, fitting))
         else:
             # No cut is made where no second hole needs one.
             shape = shapes[0][1] if len(shapes) == 1 else clip_outline(outline, tuple(inside))
-            yield plate_part(axis, ends, shape, holes[0] if holes else None)
+            yield plate_part(axis, ends, shape, fitting[0] if fitting else None)
 
 
 def weld(cells: Iterable[MeshData]) -> MeshData:
