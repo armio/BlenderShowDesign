@@ -372,3 +372,21 @@ def test_a_way_on_z_shows_as_one_diamond(fixture_catalog, ways, diamonds):
     if diamonds:
         assert _numbers(g.symbol[-1:]) == [
             pytest.approx([0.065, 0, 0, 0.065, -0.065, 0, 0, -0.065, 0.065, 0], abs=1e-9)]
+
+
+@pytest.mark.parametrize("short", ["px", "mx", "py", "my"])
+def test_the_diamond_stays_inside_a_block_that_reaches_little_from_its_origin(fixture_catalog, short):
+    # A quarter of the 300 mm section is 75 mm; this side reaches 60 mm.
+    extents = {**dict.fromkeys(("px", "mx", "py", "my"), 260.0), "pz": 160.0, "mz": 140.0, short: 60.0}
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **extents), ways=("+x", "+z"))
+    g = generate_junction(product)
+    assert _inside_outline(g) and len(g.symbol) == 3
+    assert _numbers(g.symbol[-1:]) == [
+        pytest.approx([0.06, 0, 0, 0.06, -0.06, 0, 0, -0.06, 0.06, 0], abs=1e-9)]
+
+
+@pytest.mark.parametrize("reach", [0.0, -20.0])
+def test_a_block_that_does_not_reach_past_its_origin_has_no_diamond(fixture_catalog, reach):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **{**SIX, "mx": reach}), ways=("+x", "+z"))
+    g = generate_junction(product)
+    assert len(g.symbol) == 2

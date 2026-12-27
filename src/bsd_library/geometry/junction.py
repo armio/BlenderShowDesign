@@ -57,8 +57,10 @@ def generate_junction(product: Product) -> Generated:
     # The centre lines of the ways: they show in plan which sides connect.
     centre_lines = [((0.0, 0.0), c.pos[:2]) for c in connections if c.name[1] != "z"]
     if any(way[1] == "z" for way in product.ways):
-        r = min(width, height) / 4
-        centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
+        # No further from the origin than the block reaches, so that it stays inside the outline.
+        r = min(width / 4, height / 4, *(reach[face] for face in ("+x", "-x", "+y", "-y")))
+        if r > 0:
+            centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
     return Generated(
         standard=merge([*_edge_chords(lo, hi, chord_od), *plates]),
         simple=box(lo, hi),
