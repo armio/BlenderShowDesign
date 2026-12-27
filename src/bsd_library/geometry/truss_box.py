@@ -1,9 +1,8 @@
 """Box truss. A straight runs along +X from x = 0, centred on y and z."""
 
-import math
-
-from ..model import Product
-from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
+from ..model import Product, Quantity
+from . import (Connection, Generated, frame_inset, joint_turns, panel_count, plate_bar, plate_mesh, rectangle,
+               section_outside)
 from .mesh import Vec3, merge, tube
 
 CHORD_SIDES = 12
@@ -21,13 +20,8 @@ def generate_straight(product: Product) -> Generated:
     brace_od = series.brace_od.value / 1000
 
     estimated = []
-    panels = product.brace_panels
-    if panels is None:
-        if series.brace_pitch is None:
-            panels = max(1, round(length / height))
-        else:
-            # Halves go up, which round() would not do.
-            panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
+    panels = panel_count(product)
+    if product.brace_panels is None:
         estimated.append("brace_panels")
     diagonals = series.diagonal_faces
     if diagonals is None:
@@ -47,7 +41,7 @@ def generate_straight(product: Product) -> Generated:
     # A nanometre of floating-point noise, so that bars as wide as the chords cover them.
     covered = series.end_plate is not None and plate_bar(series) >= chord_od - 1e-9
     chord_inset = thickness if covered else 0.0
-    inset = thickness + cross[0] / 2
+    inset = frame_inset(series)
     nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
 
     def chords(sides, start):
@@ -64,10 +58,33 @@ def generate_straight(product: Product) -> Generated:
     run = None if series.diagonal_run is None else series.diagonal_run.value / 1000
     top_has_diagonals = diagonals in ("all", "top-bottom")
     sides_have_diagonals = diagonals in ("all", "sides")
-    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run)
-    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals, run)
-    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals, run)
-    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals, run)
+    every = series.frame_every
+    foot = 0.0 if series.diagonal_foot is None else series.diagonal_foot.value / 1000
+    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run, every, foot)
+    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals, run, every, foot)
+    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals, run, every, foot)
+    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals, run, every, foot)
+
+    # With frames between the bays, a face with diagonals has a member across at each inner frame node too.
+    top_frames, frames = [], []
+    if every is not None:
+        if top_has_diagonals:
+            top_frames = _uprights(nodes, (-y, z), (y, z), every)
+            frames += top_frames + _uprights(nodes, (-y, -z), (y, -z), every)
+        if sides_have_diagonals:
+            frames += _uprights(nodes, (-y, -z), (-y, z), every) + _uprights(nodes, (y, -z), (y, z), every)
+
+    def bay_members(quantity: Quantity | None, face_z: float) -> tuple[list[Segment], tuple[float, int]]:
+        """The members of diameter `quantity` across the face at `face_z` inside the bays, and their size."""
+        if every is None or top_has_diagonals or quantity is None:
+            return [], brace
+        od = quantity.value / 1000
+        # A nanometre of floating-point noise, so that a member as thick as a brace has the sides of one.
+        sides = CHORD_SIDES if od > brace_od + 1e-9 else BRACE_SIDES
+        return _bay_members(nodes, (-y, face_z), (y, face_z), every), (od, sides)
+
+    top_bays, top_bay_size = bay_members(series.bay_top_od, z)
+    bottom_bays, bottom_bay_size = bay_members(series.bay_bottom_od, -z)
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []
@@ -82,7 +99,7 @@ def generate_straight(product: Product) -> Generated:
     top_size = brace if top_has_diagonals else cross
     side_size = brace if sides_have_diagonals else cross
     groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size),
-              (uprights, brace))
+              (frames, cross), (top_bays, top_bay_size), (bottom_bays, bottom_bay_size), (uprights, brace))
     braces = [tube(p0, p1, *size) for members, size in groups for p0, p1 in members]
 
     # The braces inside the truss, square to its length, from a chord to the one diagonally opposite: the odd
@@ -100,8 +117,11 @@ def generate_straight(product: Product) -> Generated:
     if top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
         # The diagonals join end to end, so they draw as one zigzag.
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
+        top_lines += [(start[:2], end[:2]) for start, end in top_frames]
     else:
-        top_lines = [(start[:2], end[:2]) for start, end in top]
+        # Without diagonals the members across stand in the order of the nodes, which sorting by x gives.
+        members = top + top_frames if top_has_diagonals else sorted(top + top_bays)
+        top_lines = [(start[:2], end[:2]) for start, end in members]
 
     plates, plate_lines = [], []
     if series.end_plate is not None:
@@ -133,17 +153,20 @@ def generate_straight(product: Product) -> Generated:
 
 
 def _face_braces(
-    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool, run: float | None
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool, run: float | None,
+    every: int | None, foot: float,
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
     With diagonals there is one per panel, alternating direction and starting at
     `low`. It runs from node to node; in a panel longer than `run`, it runs that far
-    along the truss, in the middle of the panel. Without diagonals, there is one
-    straight member across at each inner node.
+    along the truss, in the middle of the panel. With a full frame at every
+    `every`-th node, its end at a frame node stands `foot` along the truss from the
+    node. Without diagonals, there is one straight member across at each inner
+    node, or with `every` at each inner frame node.
     """
     if not diagonals:
-        return _uprights(nodes, low, high)
+        return _uprights(nodes, low, high, every)
     chords = (low, high)
     braces = []
     for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
@@ -151,10 +174,24 @@ def _face_braces(
         if run is not None and x1 - x0 > run + 1e-9:
             middle = (x0 + x1) / 2
             x0, x1 = middle - run / 2, middle + run / 2
+        if every is not None:
+            if i % every == 0:
+                x0 += foot
+            if (i + 1) % every == 0:
+                x1 -= foot
         braces.append(((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])))
     return braces
 
 
-def _uprights(nodes: list[float], low: tuple[float, float], high: tuple[float, float]) -> list[Segment]:
-    """One straight member across a face at each inner node."""
-    return [((x, *low), (x, *high)) for x in nodes[1:-1]]
+def _uprights(
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], every: int | None = None
+) -> list[Segment]:
+    """One straight member across a face at each inner node, or with `every` at each inner frame node."""
+    return [((x, *low), (x, *high)) for i, x in enumerate(nodes[1:-1], 1) if every is None or i % every == 0]
+
+
+def _bay_members(
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], every: int
+) -> list[Segment]:
+    """One straight member across a face at each node inside a bay."""
+    return [((x, *low), (x, *high)) for i, x in enumerate(nodes[1:-1], 1) if i % every]

@@ -63,29 +63,35 @@ arrives with Pack:
   leans the same way on every piece, whichever way the maker's first diagonal
   leans. A diagonal runs from corner to corner of its panel unless the record
   says how far it runs along the truss; then it is drawn that long, in the
-  middle of its panel. Braces inside the truss are drawn only where the record
-  gives their places, and the bracing of a corner block is not drawn at all.
-  Connection plates are drawn where the record gives a plate thickness, and the
-  frame stands behind them. Where the record also says on which two sides the
-  bars of the plate are, the plate is drawn as those two bars, plain and flat,
-  reaching to the edges of the section, with the bolt holes where the record
-  gives their centres and size. Otherwise it is a plain ring, whatever shape the
-  maker's plate has. A maker's bars may stop short of the edges of the section,
-  have cut corners or a leg turned back into the truss: none of that is drawn,
-  and neither are welds and bolts. The chords of a model stop behind a plate
-  that covers their ends. A maker's chords may run on to the end of the truss,
-  or to the face of a corner block, beside the bars and show there as open tube
-  ends; the model does not show that. In a corner block every tube of the model
-  runs to a face of the block or stops behind a plate, so tube ends show on the
-  sides without a plate. Which tubes of a maker's block run through, and which
-  stop between them, is not drawn. Where plates are drawn and a block is larger
-  on a side without a connection than the section of the truss that joins it,
-  the tubes across on that side stand in line with the chords of that truss, and
-  the tubes along that direction run on to the face. What a piece lists as
-  estimated is not the maker's figure, and its record says what the figure rests
-  on. Every other size and weight of the record is one the maker printed. A
-  number of brace panels may have been counted on the maker's drawing or
-  picture; the notes of the piece then say so.
+  middle of its panel. Where the record divides a straight into bays, a full
+  frame stands at every bay boundary, made of round tubes like the end frames
+  and as thick as they are, whatever shape the maker's are, and the bays are all
+  equally long. The members across the top and the bottom inside a bay are drawn
+  only where the record gives their diameters, at those diameters. Where the
+  record says how far a diagonal's foot stands from a frame, it stands that far
+  from it at every frame, instead of in the corner of its panel. Braces inside
+  the truss are drawn only where the record gives their places, and the bracing
+  of a corner block is not drawn at all. Connection plates are drawn where the
+  record gives a plate thickness, and the frame stands behind them. Where the
+  record also says on which two sides the bars of the plate are, the plate is
+  drawn as those two bars, plain and flat, reaching to the edges of the section,
+  with the bolt holes where the record gives their centres and size. Otherwise
+  it is a plain ring, whatever shape the maker's plate has. A maker's bars may
+  stop short of the edges of the section, have cut corners or a leg turned back
+  into the truss: none of that is drawn, and neither are welds and bolts. The
+  chords of a model stop behind a plate that covers their ends. A maker's chords
+  may run on to the end of the truss, or to the face of a corner block, beside
+  the bars and show there as open tube ends; the model does not show that. In a
+  corner block every tube of the model runs to a face of the block or stops
+  behind a plate, so tube ends show on the sides without a plate. Which tubes of
+  a maker's block run through, and which stop between them, is not drawn. Where
+  plates are drawn and a block is larger on a side without a connection than the
+  section of the truss that joins it, the tubes across on that side stand in
+  line with the chords of that truss, and the tubes along that direction run on
+  to the face. What a piece lists as estimated is not the maker's figure, and
+  its record says what the figure rests on. Every other size and weight of the
+  record is one the maker printed. A number of brace panels may have been
+  counted on the maker's drawing or picture; the notes of the piece then say so.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

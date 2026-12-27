@@ -66,6 +66,30 @@ def section_outside(series: Series) -> tuple[float, float]:
     return width, height
 
 
+def frame_inset(series: Series) -> float:
+    """How far in from each end of a straight the centre line of its end frame is, in metres."""
+    # The frame stands behind the plate, half a cross tube in from its inner face.
+    thickness = 0.0 if series.end_plate is None else series.end_plate.value / 1000
+    cross = series.brace_od if series.cross_od is None else series.cross_od
+    return thickness + cross.value / 1000 / 2
+
+
+def panel_count(product: Product) -> int:
+    """How many panels a straight is drawn with: the number of the record, else an estimate."""
+    if product.brace_panels is not None:
+        return product.brace_panels
+    series = product.series
+    if series.brace_pitch is None:
+        _, height = section_outside(series)
+        panels = max(1, round(product.length.value / 1000 / height))
+    else:
+        # Halves go up, which round() would not do.
+        panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
+    every = series.frame_every
+    # An estimate fills whole bays.
+    return panels if every is None else every * max(1, round(panels / every))
+
+
 def joint_turns(series: Series) -> int:
     """How many ways round a truss of this series joins another.
 

@@ -296,3 +296,15 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
                   "the truss that joins it, the tubes across on that side stand in line with the chords of that "
                   "truss, and the tubes along that direction run on to the face."):
         assert words in guide
+
+
+def test_the_guide_says_what_a_model_with_frames_draws():
+    guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
+    for words in ("Where the record divides a straight into bays, a full frame stands at every bay boundary, made of "
+                  "round tubes like the end frames and as thick as they are, whatever shape the maker's are, and the "
+                  "bays are all equally long.",
+                  "The members across the top and the bottom inside a bay are drawn only where the record gives their "
+                  "diameters, at those diameters.",
+                  "Where the record says how far a diagonal's foot stands from a frame, it stands that far from it at "
+                  "every frame, instead of in the corner of its panel."):
+        assert words in guide

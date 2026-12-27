@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from bsd_library.geometry import generate, joint_turns, rectangle, size_errors
+from bsd_library.geometry import frame_inset, generate, joint_turns, panel_count, rectangle, size_errors
 from bsd_library.geometry.mesh import MeshData, bounds, digest
 from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, generate_straight
 
@@ -717,3 +717,233 @@ def test_section_braces_cross_the_inside_of_the_truss(assert_closed_and_outwards
     assert _tubes(turned.standard) - _tubes(plain.standard) == collections.Counter([
         (_segment((2.0, -s, s), (2.0, s, -s)), BRACE_SIDES, 0.025),
         (_segment((1.0, s, s), (1.0, -s, -s)), BRACE_SIDES, 0.025)])
+
+
+# Bays between full frames.
+
+@pytest.mark.parametrize(("ident", "standard", "simple"), [
+    ("other.box.2000", "c6be08fd", "bf2d634e"),
+    ("test.box.1000", "d747ea1e", "6ce549cd"),
+    ("test.box.3000", "94a73547", "21c71be6"),
+    ("test.box.c3", "b9e700e9", "8da19c42"),
+    ("test.boxb.2000", "c6be08fd", "bf2d634e"),
+    ("every fact", "7c8ca859", "21c71be6"),
+])
+def test_records_without_frames_build_what_they_built_before(fixture_catalog, ident, standard, simple):
+    if ident == "every fact":
+        product = _product(fixture_catalog)
+        sizes = {name: _quantity(product, value) for name, value in
+                 (("end_plate", 10.0), ("end_plate_bar", 80.0), ("cross_od", 40.0), ("diagonal_run", 250.0))}
+        record = dataclasses.replace(
+            _series(product, diagonal_faces="sides", brace_verticals=True, **sizes), brace_panels=6)
+    else:
+        record = next(p for p in fixture_catalog.products if p.id == ident)
+    g = generate(record)
+    assert (digest(g.standard), digest(g.simple)) == (standard, simple)
+
+
+def _bays(product, every, panels, **changes):
+    """`product` with a frame at every `every`-th node, `panels` panels, and these changes of its series; a number is mm."""
+    changes = {name: value if isinstance(value, str) else _quantity(product, value) for name, value in changes.items()}
+    return dataclasses.replace(_series(product, frame_every=every, **changes), brace_panels=panels)
+
+
+def _across(face, x):
+    low, high = FACES_YZ[face]
+    return _segment((x, *low), (x, *high))
+
+
+def _framed(xs, sides, od):
+    """The tubes of a full frame at each of `xs`."""
+    return [(_across(face, x), sides, od) for x in xs for face in FACES_YZ]
+
+
+def _diagonals(faces, spans):
+    """The diagonals of `faces`, one for each (x0, x1) of `spans`."""
+    return [(_segment((x0, *FACES_YZ[face][i % 2]), (x1, *FACES_YZ[face][1 - i % 2])), BRACE_SIDES, 0.025)
+            for face in faces for i, (x0, x1) in enumerate(spans)]
+
+
+def _chords(x0=0.0, x1=3.0):
+    return [(line, CHORD_SIDES, 0.05) for line in _chord_lines(x0, x1)]
+
+
+def _lines_across(*xs):
+    """The lines of the plan symbol straight across at each of `xs`."""
+    return _rounded([((x, -CHORD_YZ), (x, CHORD_YZ)) for x in xs])
+
+
+# The diagonals of four panels with frames at every second node and a cross tube of 40 mm.
+PEAKS = ((0.02, 0.76), (0.76, 1.50), (1.50, 2.24), (2.24, 2.98))
+PEAKS_WITH_A_FOOT = ((0.08, 0.76), (0.76, 1.44), (1.56, 2.24), (2.24, 2.92))
+
+
+def test_frames_divide_a_straight_into_bays_of_peaked_diagonals(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(_bays(product, 2, 4, diagonal_faces="sides", cross_od=40.0, diagonal_foot=60.0,
+                                bay_top_od=20.0, bay_bottom_od=40.0))
+    expected = (_chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04)
+                + _diagonals(("left", "right"), PEAKS_WITH_A_FOOT)
+                + [(_across("top", x), BRACE_SIDES, 0.02) for x in (0.76, 2.24)]
+                + [(_across("bottom", x), CHORD_SIDES, 0.04) for x in (0.76, 2.24)])
+    assert len(expected) == 28 and _tubes(g.standard) == collections.Counter(expected)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert g.estimated == ("frame_layout",)
+    assert (g.simple, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert _rounded(g.symbol[3:]) == _lines_across(0.76, 1.5, 2.24)
+
+
+def test_a_bay_without_its_members_and_its_foot_has_the_diagonals_alone(fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0))
+    expected = _chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04) + _diagonals(("left", "right"), PEAKS)
+    assert len(expected) == 24 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:]) == _lines_across(1.5)
+
+
+def test_frames_are_as_thick_as_the_braces_without_cross_od(fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", bay_bottom_od=40.0))
+    spans = ((0.0125, 0.75625), (0.75625, 1.5), (1.5, 2.24375), (2.24375, 2.9875))
+    expected = (_chords() + _framed((0.0125, 1.5, 2.9875), BRACE_SIDES, 0.025) + _diagonals(("left", "right"), spans)
+                + [(_across("bottom", x), CHORD_SIDES, 0.04) for x in (0.75625, 2.24375)])
+    assert len(expected) == 26 and _tubes(g.standard) == collections.Counter(expected)
+    assert len(g.symbol) == 4
+
+
+def test_bays_of_three_panels_behind_plates(assert_closed_and_outwards, fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 3, 6, diagonal_faces="sides", end_plate=10.0,
+                                cross_od=40.0, diagonal_foot=50.0, bay_top_od=20.0))
+    spans = ((0.08, 0.52), (0.52, 1.01), (1.01, 1.45), (1.55, 1.99), (1.99, 2.48), (2.48, 2.92))
+    expected = (_chords(0.01, 2.99) + _framed((0.03, 1.50, 2.97), CHORD_SIDES, 0.04)
+                + _diagonals(("left", "right"), spans)
+                + [(_across("top", x), BRACE_SIDES, 0.02) for x in (0.52, 1.01, 1.99, 2.48)])
+    assert len(expected) == 32 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:8]) == _lines_across(0.52, 1.01, 1.5, 1.99, 2.48)
+    assert len(g.symbol) == 10
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize("foot", [None, 60.0])
+def test_frames_cross_faces_with_diagonals(fixture_catalog, foot):
+    product = _product(fixture_catalog)
+    feet = {} if foot is None else {"diagonal_foot": foot}
+    symbols = []
+    for diagonal_faces, faces, count in (("all", tuple(FACES_YZ), 32), ("top-bottom", ("top", "bottom"), 24)):
+        g = generate_straight(_bays(product, 2, 4, diagonal_faces=diagonal_faces, cross_od=40.0, **feet))
+        expected = (_chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04)
+                    + _diagonals(faces, PEAKS if foot is None else PEAKS_WITH_A_FOOT))
+        assert len(expected) == count and _tubes(g.standard) == collections.Counter(expected)
+        symbols.append(g.symbol)
+        plated = generate_straight(
+            _bays(product, 2, 4, diagonal_faces=diagonal_faces, cross_od=40.0, end_plate=10.0))
+        assert len(plated.symbol) == 7
+        assert _rounded(plated.symbol[3:5]) == _rounded(
+            [((0.03, -0.125), (0.765, 0.125), (1.5, -0.125), (2.235, 0.125), (2.97, -0.125))]) + _lines_across(1.5)
+        assert _rounded(plated.symbol[5:]) == _rounded(
+            [rectangle(x0, -0.15, x1, 0.15) for x0, x1 in PLATE_ENDS])
+    assert symbols[0] == symbols[1]
+    if foot is None:
+        lines = _rounded([((0.02, -0.125), (0.76, 0.125), (1.5, -0.125), (2.24, 0.125), (2.98, -0.125))])
+    else:
+        lines = _rounded([((0.08, -0.125), (0.76, 0.125)), ((0.76, 0.125), (1.44, -0.125)),
+                          ((1.56, -0.125), (2.24, 0.125)), ((2.24, 0.125), (2.92, -0.125))])
+    assert _rounded(symbols[0][3:]) == lines + _lines_across(1.5)
+
+
+def test_one_bay_has_no_inner_frame_and_keeps_its_zigzag(fixture_catalog):
+    g = generate_straight(
+        _bays(_product(fixture_catalog), 4, 4, diagonal_faces="all", cross_od=40.0, diagonal_foot=60.0))
+    spans = ((0.08, 0.76), (0.76, 1.50), (1.50, 2.24), (2.24, 2.92))
+    expected = _chords() + _framed((0.02, 2.98), CHORD_SIDES, 0.04) + _diagonals(tuple(FACES_YZ), spans)
+    assert len(expected) == 28 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:]) == _rounded(
+        [((0.08, -0.125), (0.76, 0.125), (1.5, -0.125), (2.24, 0.125), (2.92, -0.125))])
+
+
+@pytest.mark.parametrize(("ident", "every", "pitch", "panels"), [
+    ("test.box.3000", 2, None, 10),
+    ("test.box.3000", 3, None, 9),
+    ("test.box.3000", 4, None, 8),          # 2.5 bays round to 2
+    ("test.box.3000", 7, None, 7),
+    ("test.box.3000", 12, None, 12),
+    ("test.box.1000", 2, None, 4),          # 1.5 bays round to 2
+    ("test.box.1000", 7, None, 7),          # 0.43 bays round to 0, and one bay is the least
+    ("test.box.3000", 3, 400.0, 9),
+    ("test.box.3000", 3, 500.0, 6),
+])
+def test_estimated_panels_fill_whole_bays(fixture_catalog, ident, every, pitch, panels):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    changes = {} if pitch is None else {"brace_pitch": pitch}
+    record = _bays(product, every, None, diagonal_faces="all", **changes)
+    g = generate_straight(record)
+    assert len(g.symbol[3]) - 1 == panels == panel_count(record)
+    assert g.estimated == ("brace_panels", "frame_layout")
+    assert len(g.symbol) == 4 + panels // every - 1
+
+
+@pytest.mark.parametrize(("name", "face"), [("bay_top_od", "top"), ("bay_bottom_od", "bottom")])
+@pytest.mark.parametrize(("mm", "sides"), [(24.0, 8), (25.0, 8), (25.0000005, 8), (25.1, 12), (40.0, 12)])
+def test_a_bay_member_thicker_than_a_brace_has_the_sides_of_a_chord(fixture_catalog, name, face, mm, sides):
+    g = generate_straight(
+        _bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0, **{name: mm}))
+    line = _across(face, 0.76)
+    assert [key[1:] for key in _tubes(g.standard).elements() if key[0] == line] == [(sides, round(mm / 1000, 6))]
+
+
+@pytest.mark.parametrize("diagonal_faces", ["all", "sides"])
+def test_the_keys_of_a_bay_do_nothing_without_frames(fixture_catalog, diagonal_faces):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_series(product, diagonal_faces=diagonal_faces))
+    g = generate_straight(_series(
+        product, diagonal_faces=diagonal_faces, bay_top_od=_quantity(product, 20.0),
+        bay_bottom_od=_quantity(product, 40.0), diagonal_foot=_quantity(product, 60.0)))
+    assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
+
+
+def test_frame_inset_is_the_plate_and_half_a_cross_tube(fixture_catalog):
+    product = _product(fixture_catalog)
+    plate, cross = _quantity(product, 10.0), _quantity(product, 50.0)
+    for changes, inset in (({}, 0.0125), ({"end_plate": plate}, 0.0225), ({"cross_od": cross}, 0.025),
+                           ({"end_plate": plate, "cross_od": cross}, 0.035)):
+        assert frame_inset(_series(product, **changes).series) == pytest.approx(inset, abs=1e-12)
+
+
+@pytest.mark.parametrize(("ident", "every", "panels", "pitch", "reference", "count"), [
+    ("test.box.3000", None, None, None, "outside", 10),
+    ("test.box.1000", None, None, None, "outside", 3),
+    ("test.box.3000", None, None, 400.0, "outside", 8),     # 7.5 goes up
+    ("test.box.3000", None, None, None, "centres", 9),      # the section is 350 mm high
+    ("test.box.3000", 2, None, None, "centres", 8),         # 4.5 bays round to 4
+    ("test.box.3000", None, 6, 400.0, "outside", 6),
+    ("test.box.3000", 4, 6, None, "outside", 6),            # a recorded number is not rounded
+])
+def test_panel_count_is_the_recorded_number_or_the_estimate(
+        fixture_catalog, ident, every, panels, pitch, reference, count):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    changes = {} if pitch is None else {"brace_pitch": pitch}
+    assert panel_count(_bays(product, every, panels, cross_section_reference=reference, **changes)) == count
+
+
+def test_a_block_and_the_braces_inside_do_not_change_with_frames(fixture_catalog):
+    corner = next(p for p in fixture_catalog.products if p.id == "test.box.c3")
+    framed = _series(corner, frame_every=2, bay_top_od=_quantity(corner, 20.0),
+                     bay_bottom_od=_quantity(corner, 40.0), diagonal_foot=_quantity(corner, 60.0))
+    assert generate(framed) == generate(corner)
+
+    record = _bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0)
+    plain = generate_straight(record)
+    g = generate_straight(dataclasses.replace(record, section_braces=(1000.0,)))
+    s = CHORD_YZ
+    brace = (_segment((1.0, -s, s), (1.0, s, -s)), BRACE_SIDES, 0.025)
+    assert _tubes(g.standard) == _tubes(plain.standard) + collections.Counter([brace])
+    assert sum(_tubes(g.standard).values()) == 25
+    assert g.estimated == ("frame_layout", "section_braces")
+
+
+def test_a_top_with_diagonals_has_no_members_inside_a_bay(fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_bays(product, 2, 4, diagonal_faces="all"))
+    g = generate_straight(_bays(product, 2, 4, diagonal_faces="all", bay_top_od=20.0, bay_bottom_od=40.0))
+    assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
