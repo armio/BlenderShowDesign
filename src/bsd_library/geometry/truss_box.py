@@ -1,9 +1,9 @@
 """Box truss. A straight runs along +X from x = 0, centred on y and z."""
 
 from ..model import Product, Quantity
-from . import (Connection, Generated, frame_inset, joint_turns, panel_count, plate_bar, plate_mesh, rectangle,
-               section_outside)
-from .mesh import Vec3, merge, tube
+from . import (CORNERS, Connection, Generated, frame_inset, joint_turns, panel_count, plate_bar, plate_mesh,
+               rectangle, section_outside)
+from .mesh import Vec3, corner_spans, merge, tube
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -35,11 +35,12 @@ def generate_straight(product: Product) -> Generated:
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, CHORD_SIDES)
 
     # Chord centre lines sit at +-y and +-z. The frame stands behind the plates: the brace nodes start half a
-    # cross tube in from their inner faces, and a chord that a plate covers stops there.
+    # cross tube in from their inner faces, and a chord that a plate covers stops there. Between four corner
+    # parts the chords run through.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
     thickness = 0.0 if series.end_plate is None else series.end_plate.value / 1000
     # A nanometre of floating-point noise, so that bars as wide as the chords cover them.
-    covered = series.end_plate is not None and plate_bar(series) >= chord_od - 1e-9
+    covered = series.end_plate is not None and series.end_plate_bars != CORNERS and plate_bar(series) >= chord_od - 1e-9
     chord_inset = thickness if covered else 0.0
     inset = frame_inset(series)
     nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
@@ -131,7 +132,10 @@ def generate_straight(product: Product) -> Generated:
         for x0, x1 in ((0.0, thickness), (length - thickness, length)):
             # Up is z, the second of the two directions across.
             plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi)
-            if series.end_plate_bars == "sides":
+            if series.end_plate_bars == CORNERS:
+                plate_lines += [rectangle(x0, y0, x1, y1)
+                                for y0, y1 in corner_spans(width, chord_od, plate_bar(series))]
+            elif series.end_plate_bars == "sides":
                 bar = plate_bar(series)
                 plate_lines += [rectangle(x0, -half_width, x1, bar - half_width),
                                 rectangle(x0, half_width - bar, x1, half_width)]

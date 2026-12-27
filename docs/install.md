@@ -75,23 +75,35 @@ arrives with Pack:
   record gives a plate thickness, and the frame stands behind them. Where the
   record also says on which two sides the bars of the plate are, the plate is
   drawn as those two bars, plain and flat, reaching to the edges of the section,
-  with the bolt holes where the record gives their centres and size. Otherwise
-  it is a plain ring, whatever shape the maker's plate has. A maker's bars may
-  stop short of the edges of the section, have cut corners or a leg turned back
-  into the truss: none of that is drawn, and neither are welds and bolts. The
-  chords of a model stop behind a plate that covers their ends. A maker's chords
-  may run on to the end of the truss, or to the face of a corner block, beside
-  the bars and show there as open tube ends; the model does not show that. In a
-  corner block every tube of the model runs to a face of the block or stops
-  behind a plate, so tube ends show on the sides without a plate. Which tubes of
-  a maker's block run through, and which stop between them, is not drawn. Where
-  plates are drawn and a block is larger on a side without a connection than the
-  section of the truss that joins it, the tubes across on that side stand in
-  line with the chords of that truss, and the tubes along that direction run on
-  to the face. What a piece lists as estimated is not the maker's figure, and
-  its record says what the figure rests on. Every other size and weight of the
-  record is one the maker printed. A number of brace panels may have been
-  counted on the maker's drawing or picture; the notes of the piece then say so.
+  with the bolt holes where the record gives their centres and size. Where it
+  says that the plate is four corner parts, the plate is drawn as four flat
+  parts, one in each corner of the section, each with its corner cut clear of
+  the chord, and with the bolt holes where the record gives their centres and
+  size. Otherwise it is a plain ring, whatever shape the maker's plate has. A
+  maker's bars may stop short of the edges of the section, have cut corners or a
+  leg turned back into the truss: none of that is drawn, and neither are welds
+  and bolts. A strip along the long edge of a maker's corner part is not drawn
+  either. The two holes of a corner part are drawn side by side, in a level row
+  on every upright face and in a row along y on +z and -z, whichever way the
+  maker turns them. The chords of a model stop behind a plate that covers their
+  ends. A maker's chords may run on to the end of the truss, or to the face of a
+  corner block, beside the bars and show there as open tube ends; the model does
+  not show that. The chords of a straight run on to its end between the four
+  corner parts, as closed round tubes. In a corner block the tubes stop behind
+  such a plate as behind any other, unless the record says along which direction
+  the tubes of the block run through: those are drawn on to the face between the
+  parts, as closed round tubes. In a corner block every tube of the model runs
+  to a face of the block or stops behind a plate, so tube ends show on the sides
+  without a plate. Which tubes of a maker's block run through, and which stop
+  between them, is drawn only at a plate of four corner parts, and only where
+  the record says it. Where plates are drawn and a block is larger on a side
+  without a connection than the section of the truss that joins it, the tubes
+  across on that side stand in line with the chords of that truss, and the tubes
+  along that direction run on to the face. What a piece lists as estimated is
+  not the maker's figure, and its record says what the figure rests on. Every
+  other size and weight of the record is one the maker printed. A number of
+  brace panels may have been counted on the maker's drawing or picture; the
+  notes of the piece then say so.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

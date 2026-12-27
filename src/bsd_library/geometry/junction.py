@@ -3,10 +3,10 @@
 import itertools
 from collections.abc import Iterator
 
-from ..model import Product
-from . import (TWO_BARS, Connection, Generated, bars_along, joint_turns, plate_bar, plate_mesh, rectangle,
+from ..model import Product, Series
+from . import (CORNERS, TWO_BARS, Connection, Generated, bars_along, joint_turns, plate_bar, plate_mesh, rectangle,
                section_outside)
-from .mesh import MeshData, Vec3, box, merge, plate_bars, tube
+from .mesh import MeshData, Vec3, box, clip_outline, corner_parts, corner_spans, merge, plate_bars, tube
 
 CHORD_SIDES = 12
 
@@ -44,9 +44,13 @@ def generate_junction(product: Product) -> Generated:
     run_lo, run_hi = stand_lo, stand_hi = lo, hi
     if product.series.end_plate is not None:
         thickness = product.series.end_plate.value / 1000
-        run_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
-        run_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
-        stand_lo, stand_hi = _stand_box(product.ways, run_lo, run_hi, (width, height))
+        back_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
+        back_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
+        stand_lo, stand_hi = _stand_box(product.ways, back_lo, back_hi, (width, height))
+        # Between four corner parts, the tubes that run through reach the faces of the block.
+        through = product.through if product.series.end_plate_bars == CORNERS else None
+        run_lo = tuple(face if axis == through else back for axis, face, back in zip("xyz", lo, back_lo))
+        run_hi = tuple(face if axis == through else back for axis, face, back in zip("xyz", hi, back_hi))
         # In the order of the faces, so that the order of `ways` does not show.
         for way in (face for face in _FACES if face in product.ways):
             axis = "xyz".index(way[1])
@@ -54,6 +58,9 @@ def generate_junction(product: Product) -> Generated:
             # A way's up is x on z and z else: the first or the second of the two directions across.
             up = 0 if way[1] == "z" else 1
             plates += plate_mesh(product.series, axis, span, up, lo, hi)
+            if product.series.end_plate_bars == CORNERS:
+                plate_lines += _corner_lines(product.series, axis, span, lo, hi)
+                continue
             first, second = (k for k in range(3) if k != axis)
             along = bars_along(product.series.end_plate_bars, up)
             # A ring is drawn as its whole outline; two bars each as their own.
@@ -62,8 +69,8 @@ def generate_junction(product: Product) -> Generated:
             for across, upwards in outlines:
                 ends = {axis: span, first: across, second: upwards}
                 plate_lines += _clipped((ends[0][0], ends[1][0], ends[0][1], ends[1][1]), lo, hi)
-        if product.series.end_plate_bars in TWO_BARS:
-            # Two bars that fall on each other in plan are drawn once.
+        if product.series.end_plate_bars in (*TWO_BARS, CORNERS):
+            # Bars or parts that fall on each other in plan are drawn once.
             plate_lines = list(dict.fromkeys(plate_lines))
 
     outline = rectangle(lo[0], lo[1], hi[0], hi[1])
@@ -96,12 +103,32 @@ def _clipped(plan: tuple[float, float, float, float], lo: Vec3, hi: Vec3) -> lis
     return [rectangle(x0, y0, x1, y1)] if x1 - x0 > 1e-9 and y1 - y0 > 1e-9 else []
 
 
-def _stand_box(ways: tuple[str, ...], run_lo: Vec3, run_hi: Vec3, section: tuple[float, float]) -> tuple[Vec3, Vec3]:
-    """The run box, with each side that is not a way held to the section of the trusses that join across it.
+def _corner_lines(series: Series, axis: int, span: tuple[float, float], lo: Vec3, hi: Vec3) -> list[tuple]:
+    """The plan symbol of the plate of four corner parts across `axis`, between the places `span` on it."""
+    width, height = section_outside(series)
+    od, reach = series.chord_od.value / 1000, plate_bar(series)
+    if axis == 2:
+        # Seen face on.
+        seen = (clip_outline(outline, ((lo[0], hi[0]), (lo[1], hi[1])))
+                for outline in corner_parts(width, height, od, reach))
+        return [(*outline, outline[0]) for outline in seen if outline]
+    lines = []
+    # Seen edge on: the spans of whole parts, along the first of the two directions across the way.
+    for across in corner_spans(width, od, reach):
+        ends = {axis: span, 1 - axis: across}
+        lines += _clipped((ends[0][0], ends[1][0], ends[0][1], ends[1][1]), lo, hi)
+    return lines
 
-    Such a side of the run box is the face of the block. `section` is the outside width and height of a truss.
+
+def _stand_box(
+    ways: tuple[str, ...], back_lo: Vec3, back_hi: Vec3, section: tuple[float, float]
+) -> tuple[Vec3, Vec3]:
+    """The box moved in behind the plates, with each side that is not a way held to the section of the trusses
+    that join across it.
+
+    Such a side of the box is the face of the block. `section` is the outside width and height of a truss.
     """
-    lo, hi = list(run_lo), list(run_hi)
+    lo, hi = list(back_lo), list(back_hi)
     for axis, name in enumerate("xyz"):
         # A truss on a way has the width along the first of the two directions across the way, as its plate does.
         half = max((section[[k for k in "xyz" if k != way[1]].index(name)] / 2 for way in ways if way[1] != name),

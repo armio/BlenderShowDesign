@@ -59,6 +59,10 @@ Span = tuple[float, float]
 # A rectangle across a plate: where it lies on the first axis, and on the second.
 Rect = tuple[Span, Span]
 
+Point = tuple[float, float]
+# A flat convex shape across a plate: its corners in order, from the first direction towards the second.
+Outline = tuple[Point, ...]
+
 HOLE_SIDES = 8
 
 
@@ -166,6 +170,200 @@ def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diamet
     if axis == 1:
         faces = [face[::-1] for face in faces]
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def corner_parts(width: float, height: float, od: float, reach: float) -> tuple[Outline, ...]:
+    """The outlines of a plate of four corner parts on a section of `width` by `height`, in the order of `bolt_places`.
+
+    A part is a right triangle whose short edges lie on the centre lines of the chords, of diameter `od`, and
+    reach `reach` in from the outer faces of the section. Its right-angle corner is cut off so that the cut just
+    touches the chord.
+    """
+    chord = od / 2
+    cut = chord * (1 + math.sqrt(2))
+    # Each corner as how far in from the two outer faces at its own corner of the section it is.
+    inwards = ((cut, chord), (reach, chord), (chord, reach), (chord, cut))
+    parts = []
+    for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        outline = tuple((x * (width / 2 - u), y * (height / 2 - v)) for u, v in inwards)
+        # Mirrored once, the corners run the other way round.
+        parts.append(outline if x == y else outline[::-1])
+    return tuple(parts)
+
+
+def corner_spans(width: float, od: float, reach: float) -> tuple[Span, Span]:
+    """Where the corner parts lie along a side of length `width`, from its middle."""
+    half, chord = width / 2, od / 2
+    return ((chord - half, reach - half), (half - reach, half - chord))
+
+
+def corner_holes(up: int, centres: float, inner: float | None = None) -> tuple[tuple[Point, ...], ...]:
+    """The holes of each corner part, in the order of `corner_parts`: the outer one, then with `inner` the inner one.
+
+    The two stand side by side along the direction that is not `up`, `centres` and `inner` apart from the holes of
+    the parts beside them.
+    """
+    holes = []
+    for outer in bolt_places(centres):
+        if inner is None:
+            holes.append((outer,))
+            continue
+        second = list(outer)
+        second[1 - up] = math.copysign(inner / 2, outer[1 - up])
+        holes.append((outer, tuple(second)))
+    return tuple(holes)
+
+
+def hole_inside(place: Point, diameter: float, outline: Outline) -> bool:
+    """Whether the whole circle of a hole at `place` lies inside `outline` and touches no edge of it."""
+    # More than the noise of the arithmetic, so that a hole that touches does not count.
+    return bool(outline) and all(
+        ((x1 - x0) * (place[1] - y0) - (y1 - y0) * (place[0] - x0)) / math.hypot(x1 - x0, y1 - y0)
+        > diameter / 2 + 1e-9
+        for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]))
+
+
+def clip_outline(outline: Outline, rect: Rect) -> Outline:
+    """What of `outline` lies inside `rect`, or () if nothing with an area does."""
+    points = list(outline)
+    for k, (low, high) in enumerate(rect):
+        for limit, sign in ((low, 1), (high, -1)):
+            kept = []
+            for a, b in zip(points[-1:] + points[:-1], points):
+                before, after = sign * (a[k] - limit), sign * (b[k] - limit)
+                if (before < 0) != (after < 0):
+                    t = before / (before - after)
+                    kept.append(tuple(p + t * (q - p) for p, q in zip(a, b)))
+                if after >= 0:
+                    kept.append(b)
+            points = kept
+    # A cut through a corner, or next to it but for noise of the arithmetic, gives the same point twice.
+    apart: list[Point] = []
+    for point in points:
+        if not apart or math.dist(point, apart[-1]) > 1e-9:
+            apart.append(point)
+    while len(apart) > 1 and math.dist(apart[-1], apart[0]) <= 1e-9:
+        apart.pop()
+    if len(apart) < 3 or any(max(values) - min(values) <= 1e-9 for values in zip(*apart)):
+        return ()
+    return tuple(apart)
+
+
+def plate_part(axis: int, span: Span, outline: Outline, hole: tuple[Point, float] | None = None) -> MeshData:
+    """A closed part of the shape of `outline` between the places `span` on `axis`.
+
+    `hole` is the place and diameter of a round hole through it; the caller guarantees that it is `hole_inside`.
+    """
+    if hole is None:
+        outer, inner, rays = list(outline), [], []
+    else:
+        outer, inner, rays = _rays(outline, *hole)
+    first, second = (k for k in range(3) if k != axis)
+    vertices = []
+    for place in span:
+        for u, v in (*outer, *inner):
+            vertex = [0.0, 0.0, 0.0]
+            vertex[axis], vertex[first], vertex[second] = place, u, v
+            vertices.append(tuple(vertex))
+    m, n = len(outer), len(inner)
+    top = m + n
+    faces = [(i, (i + 1) % m, top + (i + 1) % m, top + i) for i in range(m)]  # the outer wall
+    if hole is None:
+        # The faces at the end of the span and at its start.
+        faces += (tuple(range(top, top + m)), tuple(range(m - 1, -1, -1)))
+    for i in range(n):
+        j = (i + 1) % n
+        # The stretch of the outline from one ray to the next.
+        stretch = [(rays[i] + step) % m for step in range((rays[j] - rays[i]) % m + 1)]
+        faces += (
+            (*(top + k for k in stretch), top + m + j, top + m + i),  # the face at the end of the span
+            (m + i, m + j, *reversed(stretch)),  # the face at its start
+            (m + j, m + i, top + m + i, top + m + j),  # the wall of the hole
+        )
+    # As in `_cell`, the winding above is not outwards across y.
+    if axis == 1:
+        faces = [face[::-1] for face in faces]
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def _rays(outline: Outline, centre: Point, diameter: float) -> tuple[list[Point], list[Point], list[int]]:
+    """The points round a holed part and round its hole, both from the first direction towards the second.
+
+    A ray from the centre of the hole through each of its vertices meets the outline. The points round the part are
+    its corners and where the rays meet it; the third list says which of them each ray meets.
+    """
+    edges = list(zip(outline, outline[1:] + outline[:1]))
+    inner, hits = [], []
+    for i in range(HOLE_SIDES):
+        angle = 2 * math.pi * i / HOLE_SIDES
+        ray = (math.cos(angle), math.sin(angle))
+        inner.append(tuple(c + diameter / 2 * d for c, d in zip(centre, ray)))
+        # The ray leaves a convex outline by the nearest of the edges that it goes out towards.
+        reaches = []
+        for k, ((x0, y0), (x1, y1)) in enumerate(edges):
+            outwards = ray[0] * (y1 - y0) - ray[1] * (x1 - x0)
+            if outwards > 0:
+                reaches.append((((x0 - centre[0]) * (y1 - y0) - (y0 - centre[1]) * (x1 - x0)) / outwards, k))
+        distance, k = min(reaches)
+        hits.append((k, tuple(c + distance * d for c, d in zip(centre, ray))))
+    outer: list[Point] = []
+    rays = [0] * HOLE_SIDES
+    for k, (start, end) in enumerate(edges):
+        between = []
+        for i, (edge, point) in enumerate(hits):
+            # A ray through a corner makes no second point there.
+            if math.dist(point, start) <= 1e-9:
+                rays[i] = len(outer)
+            elif edge == k and math.dist(point, end) > 1e-9:
+                between.append((math.dist(point, start), i, point))
+        outer.append(start)
+        for _, i, point in sorted(between):
+            rays[i] = len(outer)
+            outer.append(point)
+    return outer, inner, rays
+
+
+def corner_plate(
+    axis: int, span: Span, width: float, height: float, od: float, reach: float, lo: Vec3, hi: Vec3,
+    up: int, bolts: tuple[float, float] | None = None, inner: float | None = None,
+) -> Iterator[MeshData]:
+    """The four corner parts of a flat plate across the main axis `axis`, between the two places `span` on it.
+
+    The section is `width` by `height`, in the order of the other two axes, and centred on the axis; `od`, `reach`
+    and the parts are those of `corner_parts`, cut off at the box from `lo` to `hi`. `up` is which of those two
+    directions is up. `bolts` is the distance between the centres of the outer holes and the diameter of a hole,
+    and `inner` the distance between those of the inner ones, as for `corner_holes`. With both, a part is two
+    cells, one for each hole. A hole that does not fit its cell as cut off is left out.
+    """
+    first, second = (k for k in range(3) if k != axis)
+    ends = (max(span[0], lo[axis]), min(span[1], hi[axis]))
+    # More than the noise of the arithmetic, so that no sliver is made.
+    if not ends[1] - ends[0] > 1e-9:
+        return
+    level = 1 - up
+    holes = ((None,),) * 4 if bolts is None else corner_holes(up, bolts[0], inner)
+    for outline, places in zip(corner_parts(width, height, od, reach), holes):
+        inside = [(lo[first], hi[first]), (lo[second], hi[second])]
+        if len(places) == 1:
+            cells = [(places[0], inside)]
+        else:
+            # Cut square to level half way between the two holes; the cell of the outer one comes first.
+            side = math.copysign(1.0, places[0][level])
+            cut = side * (bolts[0] + inner) / 4
+            low, high = inside[level]
+            halves = [(low, min(high, cut)), (max(low, cut), high)]
+            if side > 0:
+                halves.reverse()
+            cells = []
+            for place, kept in zip(places, halves):
+                rect = list(inside)
+                rect[level] = kept
+                cells.append((place, rect))
+        for place, rect in cells:
+            shape = clip_outline(outline, tuple(rect))
+            if shape:
+                holed = place is not None and hole_inside(place, bolts[1], shape)
+                yield plate_part(axis, ends, shape, (place, bolts[1]) if holed else None)
 
 
 def merge(parts: Iterable[MeshData]) -> MeshData:

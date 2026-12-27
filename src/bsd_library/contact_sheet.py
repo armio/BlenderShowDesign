@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
-from .geometry import TWO_BARS, Generated
+from .geometry import CORNERS, TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import estimated_quantities, not_published_names, not_recorded_names
@@ -39,6 +39,10 @@ _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate
 _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they are drawn at that edge as seen from "
                    "above: a short mark at each end of the edge where the bars stand upright, one long mark where they "
                    "lie across. A plate on +z or -z is drawn as its two bars, seen face on.")
+# In its place for a series whose plate is four corner parts.
+_KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a "
+                      "block and at the end of a straight they are drawn as seen from above: a short mark near each "
+                      "end of that edge. A plate on +z or -z is drawn as its four parts, seen face on.")
 # The names of the marked line in plain words; a name without them is printed as it is.
 _WORDS = {
     "brace_panels": "number of brace panels",
@@ -67,6 +71,8 @@ _WORDS = {
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
 # The words for a plate that is two bars, whose shape is not simplified to a ring.
 _WORDS_TWO_BARS = _WORDS | {"end_plate": "connection plate thickness"}
+# The words for a plate that is four corner parts.
+_WORDS_CORNERS = _WORDS_TWO_BARS | {"end_plate_bar": "reach of a corner part of the connection plate"}
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -122,6 +128,8 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     ]
     lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
     plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
+    if series.end_plate_bars == CORNERS:
+        plates = _KEY_PLATE_CORNERS
     if series.end_plate is None:
         plates = ""
     return lines + [(_SIMPLIFIED, 12, False), (_KEY + plates, 12, False)]
@@ -133,8 +141,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "bay_top_od",
-                 "bay_bottom_od", "diagonal_foot"):
+                 "end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run",
+                 "bay_top_od", "bay_bottom_od", "diagonal_foot"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
@@ -288,6 +296,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
     estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
+    if product.series.end_plate_bars == CORNERS:
+        estimated_words = _WORDS_CORNERS
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

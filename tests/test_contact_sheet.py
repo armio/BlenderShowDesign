@@ -923,3 +923,37 @@ def test_inner_holes_that_are_not_published_are_named_in_words(fixture_catalog, 
     series = dataclasses.replace(series, not_published=("bolt_centres_inner",))
     record = dataclasses.replace(one(products, "test.box.3000"), series=series)
     assert cell_marks(series, record, {}).startswith("! Not published: distance between inner bolt hole centres;")
+
+
+def test_the_lines_and_words_of_a_plate_of_corner_parts(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, value=12.0, basis="drawn")
+    series = dataclasses.replace(series, end_plate=guess, end_plate_bar=guess, bolt_centres=guess,
+                                 bolt_centres_inner=guess, bolt_hole=guess, end_plate_bars="corners")
+    shown = texts(render_contact_sheet(series, [], {}, {}))
+    at = shown.index("bolt_centres: 12 mm, estimated, basis: drawn")
+    assert shown[at + 1:at + 3] == ["bolt_centres_inner: 12 mm, estimated, basis: drawn",
+                                    "bolt_hole: 12 mm, estimated, basis: drawn"]
+    assert "end_plate_bars: corners" in shown
+    straight, corner = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.3000", "test.box.c3"))
+    plate = ("distance between bolt hole centres, distance between inner bolt hole centres, bolt hole diameter, "
+             "chord wall, connection plate thickness, reach of a corner part of the connection plate")
+    assert cell_marks(series, straight, {}) == f"! Not published: number of brace panels; estimated: {plate}"
+    assert cell_marks(series, corner, {}) == f"! estimated: {plate}, extent (see its lines)"
+
+
+KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a block "
+                     "and at the end of a straight they are drawn as seen from above: a short mark near each end of "
+                     "that edge. A plate on +z or -z is drawn as its four parts, seen face on.")
+
+
+def test_the_key_tells_of_corner_parts(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, end_plate=series.chord_wall, end_plate_bars="corners")
+    shown = key(render_contact_sheet(series, products, {}, {}))
+    diamond = "A diamond at the centre marks a connection on +z or -z."
+    assert shown.endswith(diamond + KEY_PLATE_CORNERS)
+    assert "A connection plate is two bars" not in shown and "A heavier or double outline" not in shown
+    series = dataclasses.replace(series, end_plate=None)
+    assert key(render_contact_sheet(series, products, {}, {})).endswith(diamond)

@@ -5,10 +5,12 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from ..model import Product, Series
-from .mesh import MeshData, Vec3, bounds, ring
+from .mesh import MeshData, Vec3, bounds, corner_plate, ring
 
-# The kinds of `end_plate_bars` that make a plate two bars; else it is a ring.
+# The kinds of `end_plate_bars` that make a plate two bars.
 TWO_BARS = ("sides", "top-bottom")
+# The kind that makes a plate four parts, one in each corner of the section.
+CORNERS = "corners"
 
 SIZE_TOLERANCE_M = 0.001
 # One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
@@ -94,6 +96,7 @@ def joint_turns(series: Series) -> int:
     """How many ways round a truss of this series joins another.
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
+    Four corner parts count as a square: their outer holes stand on a square, whatever the inner ones do.
     """
     if series.end_plate_bars in TWO_BARS:
         return 2
@@ -109,7 +112,7 @@ def bars_along(end_plate_bars: str | None, up: int) -> int | None:
 
 
 def plate_bar(series: Series) -> float:
-    """The width of one bar of the connection plate, in metres."""
+    """The width of one bar of the connection plate, or the reach of a corner part, in metres."""
     bar = series.chord_od if series.end_plate_bar is None else series.end_plate_bar
     return bar.value / 1000
 
@@ -118,6 +121,10 @@ def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo
     """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`."""
     centres, hole = series.bolt_centres, series.bolt_hole
     bolts = None if centres is None or hole is None else (centres.value / 1000, hole.value / 1000)
+    if series.end_plate_bars == CORNERS:
+        inner = series.bolt_centres_inner
+        return corner_plate(axis, span, *section_outside(series), series.chord_od.value / 1000, plate_bar(series),
+                            lo, hi, up, bolts, None if inner is None else inner.value / 1000)
     return ring(axis, span, *section_outside(series), plate_bar(series), lo, hi,
                 bars_along(series.end_plate_bars, up), bolts)
 

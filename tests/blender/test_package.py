@@ -308,3 +308,20 @@ def test_the_guide_says_what_a_model_with_frames_draws():
                   "Where the record says how far a diagonal's foot stands from a frame, it stands that far from it at "
                   "every frame, instead of in the corner of its panel."):
         assert words in guide
+
+
+def test_the_guide_says_what_a_plate_of_corner_parts_draws():
+    guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
+    for words in ("Where it says that the plate is four corner parts, the plate is drawn as four flat parts, one in "
+                  "each corner of the section, each with its corner cut clear of the chord, and with the bolt holes "
+                  "where the record gives their centres and size.",
+                  "A strip along the long edge of a maker's corner part is not drawn either.",
+                  "The two holes of a corner part are drawn side by side, in a level row on every upright face and in "
+                  "a row along y on +z and -z, whichever way the maker turns them.",
+                  "The chords of a straight run on to its end between the four corner parts, as closed round tubes.",
+                  "In a corner block the tubes stop behind such a plate as behind any other, unless the record says "
+                  "along which direction the tubes of the block run through: those are drawn on to the face between "
+                  "the parts, as closed round tubes.",
+                  "Which tubes of a maker's block run through, and which stop between them, is drawn only at a plate "
+                  "of four corner parts, and only where the record says it."):
+        assert words in guide
