@@ -590,6 +590,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOXB, NAME_2M, f'extent = {{ "+x" = {FIGURE} }}', "extent", "straight"),
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
+    (BOXB, NAME_2M, 'through = "x"', "through", "straight"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
     edits = [(file, anchor, f"{anchor}\n{line}")]
@@ -651,7 +652,7 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
 NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run", "diagonal_foot"]
+             "diagonal_run", "diagonal_foot", "bolt_centres_inner"]
 # What a series must record beside a fact, so that the fact alone is not refused.
 PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
 COMPANIONS = {
@@ -659,6 +660,9 @@ COMPANIONS = {
     # 40 mm holes 250 mm apart lie in the 50 mm bars of a 300 mm plate.
     "bolt_hole": [PLATE, 'bolt_centres = { mm = 250.0, estimated = true, basis = "scaled" }'],
     "diagonal_foot": ["frame_every = 2"],
+    "bolt_centres_inner": [PLATE, 'end_plate_bars = "corners"',
+                           'end_plate_bar = { mm = 140.0, estimated = true, basis = "scaled" }',
+                           'bolt_centres = { mm = 180.0, estimated = true, basis = "scaled" }'],
 }
 
 
@@ -847,11 +851,11 @@ def _plate_said(mutate, folder, *lines):
     return _said(mutate(folder, _added(*lines)))
 
 
-def test_the_bars_of_a_plate_are_one_of_three(mutate, tmp_path):
+def test_the_bars_of_a_plate_are_one_of_four(mutate, tmp_path):
     for value in ("all", "sides", "top-bottom"):
         assert _plate_said(mutate, tmp_path / value, PLATE, *_bars(value)) == []
     assert _plate_said(mutate, tmp_path / "both", PLATE, *_bars("both")) == [
-        ("test.boxb", "end_plate_bars 'both' is not one of: all, sides, top-bottom")]
+        ("test.boxb", "end_plate_bars 'both' is not one of: all, sides, top-bottom, corners")]
 
 
 @pytest.mark.parametrize(("name", "lines"), [
@@ -1281,3 +1285,164 @@ def test_the_rules_of_the_diagonals_and_of_the_foot_without_frame_every(mutate, 
     # A foot as long as this is said to leave no diagonal only where there are frames.
     assert _bays_said(mutate, tmp_path / "foot", *_figures(diagonal_foot=600.0), every=None, panels=4) == [
         "diagonal_foot needs frame_every"]
+
+
+# A plate of four corner parts, on boxb: 300 mm square with 50 mm chords.
+
+GOOD_PLATE = {"end_plate": 10.0, "end_plate_bars": "corners", "end_plate_bar": 140.0, "bolt_centres": 180.0,
+              "bolt_centres_inner": 140.0, "bolt_hole": 16.0}
+NO_HOLES = {"bolt_centres": None, "bolt_centres_inner": None, "bolt_hole": None}
+
+
+def _corner_lines(**changes):
+    """The lines of the good plate with these changes; None leaves a line out."""
+    values = GOOD_PLATE | changes
+    lines = []
+    for name, value in values.items():
+        if value is None:
+            continue
+        if name == "end_plate":
+            lines.append(PLATE if value == 10.0 else _figures(end_plate=value)[0])
+        elif name == "end_plate_bars":
+            lines += _bars(value)
+        else:
+            lines += _figures(**{name: value})
+    return lines
+
+
+def _corner_said(mutate, folder, **changes):
+    return [message for _, message in _plate_said(mutate, folder, *_corner_lines(**changes))]
+
+
+def test_a_plate_of_corner_parts_is_valid(mutate, tmp_path):
+    for number, changes in enumerate(({}, NO_HOLES, {"bolt_centres_inner": None}, {"bolt_hole": None})):
+        assert _corner_said(mutate, tmp_path / str(number), **changes) == []
+
+
+def test_what_a_plate_of_corner_parts_needs(mutate, tmp_path):
+    names = ["end_plate_bars", "end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole"]
+    assert _corner_said(mutate, tmp_path / "plate", end_plate=None) == [f"{name} needs end_plate" for name in names]
+    assert _corner_said(mutate, tmp_path / "bar", end_plate_bar=None) == [
+        'end_plate_bars = "corners" needs end_plate_bar']
+    for bars in ("sides", "top-bottom", "all", None):
+        assert _corner_said(mutate, tmp_path / str(bars), end_plate_bar=80.0, end_plate_bars=bars) == [
+            'bolt_centres_inner needs end_plate_bars = "corners"']
+    assert _corner_said(mutate, tmp_path / "centres", bolt_centres=None) == [
+        "bolt_hole needs bolt_centres", "bolt_centres_inner needs bolt_centres"]
+    assert _corner_said(mutate, tmp_path / "neither", bolt_centres=None, bolt_hole=None) == [
+        "bolt_centres_inner needs bolt_centres"]
+
+
+NOT_SMALLER = "bolt_centres_inner is not smaller than bolt_centres"
+TOUCH = "the two bolt holes of a corner part touch each other"
+
+
+@pytest.mark.parametrize(("changes", "message"), [
+    ({"bolt_centres_inner": 180.0}, NOT_SMALLER),
+    ({"bolt_centres_inner": 181.0}, NOT_SMALLER),
+    ({"bolt_centres_inner": 180.0, "bolt_hole": None}, NOT_SMALLER),
+    ({"bolt_centres_inner": 179.9}, TOUCH),
+    ({"bolt_centres_inner": 148.0}, TOUCH),
+    ({"bolt_centres_inner": 147.9}, None),
+])
+def test_the_inner_holes_stand_nearer_the_middle_and_apart(mutate, tmp_path, changes, message):
+    assert _corner_said(mutate, tmp_path, **changes) == ([] if message is None else [message])
+
+
+TOO_SHORT = "end_plate_bar is too short for a corner part"
+
+
+def test_a_corner_part_is_long_enough_and_no_longer_than_half_the_section(mutate, tmp_path):
+    assert _corner_said(mutate, tmp_path / "short", end_plate_bar=60.3, **NO_HOLES) == [TOO_SHORT]
+    assert _corner_said(mutate, tmp_path / "long enough", end_plate_bar=60.4, **NO_HOLES) == []
+    assert _corner_said(mutate, tmp_path / "holes", end_plate_bar=60.3) == [TOO_SHORT]
+    assert _corner_said(mutate, tmp_path / "half", end_plate_bar=150.0) == []
+    assert _corner_said(mutate, tmp_path / "over", end_plate_bar=151.0) == [WIDE]
+    for width, height in ((200.0, 300.0), (300.0, 200.0)):
+        for reach, said in ((100.0, []), (101.0, [("test.boxb", WIDE)])):
+            catalog = mutate(tmp_path / f"{width}-{reach}", *_section(width=width, height=height),
+                             _added(*_corner_lines(end_plate_bar=reach, **NO_HOLES)))
+            assert _said(catalog) == said
+
+
+NOT_IN_PARTS = "the bolt holes do not lie in the corner parts of the plate"
+
+
+@pytest.mark.parametrize(("changes", "refused"), [
+    ({"bolt_centres": 203.0, "bolt_centres_inner": None}, False),
+    ({"bolt_centres": 147.0, "bolt_centres_inner": None}, False),
+    ({"bolt_centres": 204.0, "bolt_centres_inner": None}, True),
+    ({"bolt_centres": 146.0, "bolt_centres_inner": None}, True),
+    ({"bolt_hole": 48.9, "bolt_centres_inner": None}, False),
+    ({"bolt_hole": 49.0, "bolt_centres_inner": None}, True),
+    ({"bolt_centres_inner": 113.0}, False),
+    ({"bolt_centres_inner": 112.0}, True),
+])
+def test_every_hole_lies_in_its_corner_part(mutate, tmp_path, changes, refused):
+    assert _corner_said(mutate, tmp_path, **changes) == ([NOT_IN_PARTS] if refused else [])
+
+
+@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole"])
+@pytest.mark.parametrize("value", [0.0, -5.0, "nan"])
+def test_the_rules_of_a_corner_part_say_nothing_of_a_value_that_is_no_size(mutate, tmp_path, name, value):
+    assert _corner_said(mutate, tmp_path, **{name: value}) == [f"{name} must be a finite number above zero"]
+
+
+def test_the_rules_of_a_corner_part_say_nothing_without_the_chord(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, "chord_od   =", "#chord_od ="), _added(*_corner_lines(end_plate_bar=60.3)))
+    assert [message for _, message in _said(catalog)] == ["chord_od is missing"]
+
+
+NAME_3M = 'name = "3 m straight"'
+
+
+def _box_said(mutate, folder, line, name=NAME_C3, bars="corners", plate=True):
+    """What is said of box.toml with a line after one product's name, and a plate with these bars."""
+    changes = {} if bars == "corners" else {"end_plate_bars": bars, "end_plate_bar": 80.0, "bolt_centres_inner": None}
+    edits = [(BOX, name, f"{name}\n{line}")]
+    if plate:
+        edits.append((BOX, BRACE_LINE, "\n".join([BRACE_LINE, *_corner_lines(**changes)])))
+    return _said(mutate(folder, *edits))
+
+
+def test_the_through_axis_is_one_of_three(mutate, tmp_path):
+    for axis in ("x", "y", "z"):
+        assert _box_said(mutate, tmp_path / axis, f'through = "{axis}"') == []
+    for number, value in enumerate(("w", "X", "+x", "")):
+        assert _box_said(mutate, tmp_path / str(number), f'through = "{value}"') == [
+            ("test.box.c3", f"through {value!r} is not one of: x, y, z")]
+
+
+def test_through_is_a_fact_of_a_block_alone(mutate, tmp_path):
+    assert _box_said(mutate, tmp_path / "straight", 'through = "x"', name=NAME_3M) == [
+        ("test.box.3000", "unknown key 'through' for a straight")]
+    assert _box_said(mutate, tmp_path / "block", 'through = "x"') == []
+    assert _box_said(mutate, tmp_path / "listed", 'not_published = ["through"]') == [
+        ("test.box.c3", "not_published names an unknown fact: through")]
+
+
+NEEDS_CORNERS = 'through needs end_plate_bars = "corners"'
+
+
+def test_through_needs_corner_parts(mutate, tmp_path):
+    for bars in ("sides", "top-bottom", "all", None):
+        assert _box_said(mutate, tmp_path / str(bars), 'through = "x"', bars=bars) == [("test.box.c3", NEEDS_CORNERS)]
+    assert _box_said(mutate, tmp_path / "bare", 'through = "x"', plate=False) == [("test.box.c3", NEEDS_CORNERS)]
+    assert _box_said(mutate, tmp_path / "corners", 'through = "x"') == []
+    assert _box_said(mutate, tmp_path / "all three", 'through = "w"', name=NAME_3M, plate=False) == [
+        ("test.box.3000", message) for message in
+        ("through 'w' is not one of: x, y, z", "unknown key 'through' for a straight", NEEDS_CORNERS)]
+
+
+@pytest.mark.parametrize("name", ["bolt_centres", "bolt_hole", "bolt_centres_inner"])
+def test_the_hole_rules_of_a_corner_part_skip_a_value_left_out_or_no_size(mutate, tmp_path, name):
+    # Holes that would miss their parts and touch, so that either rule would speak if it were reached.
+    sizes = {"bolt_centres": 210.0, "bolt_centres_inner": 208.0}
+    assert set(_corner_said(mutate, tmp_path / "all", **sizes)) == {NOT_IN_PARTS, TOUCH}
+    said = _corner_said(mutate, tmp_path / "none", **sizes | {name: 0.0})
+    assert not {NOT_IN_PARTS, TOUCH} & set(said)
+
+
+def test_holes_are_not_checked_without_the_plate(mutate, tmp_path):
+    said = _corner_said(mutate, tmp_path, end_plate=None, bolt_centres=210.0, bolt_centres_inner=208.0)
+    assert said and all(message.endswith("needs end_plate") for message in said)
