@@ -137,7 +137,7 @@ def test_sizes_and_the_marked_line(fixture_catalog, tmp_path):
     marked = [t.text for t in ET.fromstring(svg).iter(f"{SVG}text") if t.get("class") == "marked"]
     joined = " ".join(marked)
     # From the record, from the generator and from not_published.
-    for text in ("chord wall", "where the centre is", "layout of frame and bracing (simplified)",
+    for text in ("chord wall", "centre taken as the middle where no extent is given", "layout of frame and bracing (simplified)",
                  "number of brace panels", "Not published:"):
         assert text in joined
     assert "rev 2" in svg and "checked" in svg and "status: draft" in svg
@@ -146,7 +146,7 @@ def test_sizes_and_the_marked_line(fixture_catalog, tmp_path):
 def test_estimates_of_the_record_are_listed_without_a_model(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     svg = render_contact_sheet(series, [one(products, "test.box.c3")], {}, {})
-    assert "estimated: chord wall, where the centre is" in " ".join(texts(svg)) and "frame_layout" not in svg
+    assert "estimated: chord wall, extent (see its lines)" in " ".join(texts(svg)) and "frame_layout" not in svg
     assert "layout of frame" not in svg
     assert "<polyline" not in svg and "<image" not in svg and "no model" in svg
 
@@ -543,8 +543,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
         "end_plate": "connection plate thickness",
-        "extent": "where the centre is",
-        "extent_default": "where the centre is (taken as the middle)",
+        "extent": "extent (see its lines)",
+        "extent_default": "centre taken as the middle where no extent is given",
         "frame_layout": "layout of frame and bracing (simplified)",
         "weight": "weight",
     }
@@ -567,3 +567,15 @@ def test_a_name_that_cannot_apply_to_the_product_is_not_marked(fixture_catalog, 
                         for ident in ("test.box.c3", "test.box.3000"))
     assert cell_marks(series, corner, {}) == "! Not published: chord wall"
     assert cell_marks(series, straight, {}) == "! Not published: number of brace panels, chord wall"
+
+
+@pytest.mark.parametrize("with_models", [True, False])
+def test_an_estimated_brace_pitch_marks_a_straight_and_no_junction(fixture_catalog, tmp_path, with_models):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, brace_pitch=dataclasses.replace(series.chord_wall, value=500.0))
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    for record, named in ((straight, True), (corner, False)):
+        models = {record.id: generate(record)} if with_models else {}
+        line = cell_marks(series, record, models)
+        assert ("brace panel spacing" in line) is named and "chord wall" in line

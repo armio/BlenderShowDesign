@@ -310,6 +310,15 @@ def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_cat
     assert name in json.loads(build_props(changed, generate(changed), "0.1.0")["bsd_estimated"])
 
 
+@pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
+def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, ident, named):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=500.0)
+    product = dataclasses.replace(product, series=dataclasses.replace(product.series, brace_pitch=guess))
+    estimated = json.loads(build_props(product, generate(product), "0.1.0")["bsd_estimated"])
+    assert ("brace_pitch" in estimated) is named and "chord_wall" in estimated
+
+
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "length", "chord_wall", "weight", "power"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),

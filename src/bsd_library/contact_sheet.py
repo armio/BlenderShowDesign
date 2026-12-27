@@ -31,8 +31,8 @@ _WORDS = {
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
     "end_plate": "connection plate thickness",
-    "extent": "where the centre is",
-    "extent_default": "where the centre is (taken as the middle)",
+    "extent": "extent (see its lines)",
+    "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout of frame and bracing (simplified)",
 }
 # Characters XML cannot hold, escaped or not.
