@@ -62,16 +62,18 @@ arrives with Pack:
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
-  Turn a piece roughly the way it should sit before you connect it. Of the
-  positions a joint has (four for square truss, two for other sections), Connect
-  takes the one that tips the piece least from the way you placed it: a piece
-  placed upright stays as upright as the joint allows, and a square piece placed
-  on its side stays on its side. A section with two positions can only sit the
-  way up of the end it goes to, or the other way up. Where the end of the piece,
-  or the end it goes to, stands within 20° of the vertical, no side is up, and
-  Connect takes the position that turns the piece least. A piece copied from the
-  other slope of a roof leans the wrong way for the new slope: turn it to the
-  new slope before you connect it, or it can end a quarter turn out. Connect
+  Turn a piece roughly the way it should sit before you connect it. A joint has
+  two positions for truss that is not square, and for truss whose connection
+  plates have bars on two sides only, which meet bar on bar. Other square truss
+  has four. Of those positions, Connect takes the one that tips the piece least
+  from the way you placed it: a piece placed upright stays as upright as the
+  joint allows, and a piece with four positions placed on its side stays on its
+  side. A piece with two positions can only sit the way up of the end it goes
+  to, or the other way up. Where the end of the piece, or the end it goes to,
+  stands within 20° of the vertical, no side is up, and Connect takes the
+  position that turns the piece least. A piece with four positions copied from
+  the other slope of a roof leans the wrong way for the new slope: turn it to
+  the new slope before you connect it, or it can end a quarter turn out. Connect
   does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model. In
   Simple a straight is its chords alone and a corner block is a plain box, so

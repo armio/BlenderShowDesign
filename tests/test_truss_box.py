@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from bsd_library.geometry import generate, rectangle, size_errors
+from bsd_library.geometry import generate, joint_turns, rectangle, size_errors
 from bsd_library.geometry.mesh import MeshData, bounds, digest
 from bsd_library.geometry.truss_box import generate_straight
 
@@ -468,3 +468,11 @@ def test_the_plan_symbol_draws_each_side_bar(fixture_catalog):
             assert bar in sides
     assert across not in sides
     assert across in _rounded(generate_straight(_plated(product, bar=80.0, end_plate_bars="top-bottom")).symbol)
+
+
+def test_joint_turns_is_two_for_bars_on_two_sides(fixture_catalog):
+    product = _product(fixture_catalog)
+    for bars, turns in ((None, 4), ("all", 4), ("sides", 2), ("top-bottom", 2)):
+        record = _series(product, end_plate_bars=bars)
+        assert joint_turns(record.series) == turns
+        assert [c.turns for c in generate_straight(record).connections] == [turns, turns]

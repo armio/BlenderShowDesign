@@ -501,3 +501,16 @@ def test_the_plate_of_a_block_without_bars_named_is_the_ring(fixture_catalog):
     corner = _corner(fixture_catalog)
     absent, every = generate_junction(_plated(corner)), generate_junction(_sized_plate(corner, "all"))
     assert (every.standard, every.symbol) == (absent.standard, absent.symbol)
+
+
+def test_the_connections_of_a_block_with_side_bars_have_two_positions(fixture_catalog):
+    g = generate_junction(_sized_plate(_corner(fixture_catalog), "sides"))
+    assert [c.turns for c in g.connections] == [2, 2, 2]
+
+
+@pytest.mark.parametrize("bars", ["sides", "top-bottom"])
+def test_bars_on_two_sides_give_two_positions_to_a_section_that_is_not_square(fixture_catalog, bars):
+    corner = _corner(fixture_catalog)
+    height = dataclasses.replace(corner.series.height, value=260.0)
+    series = dataclasses.replace(corner.series, height=height, end_plate_bars=bars)
+    assert [c.turns for c in generate_junction(dataclasses.replace(corner, series=series)).connections] == [2, 2, 2]

@@ -67,7 +67,12 @@ def section_outside(series: Series) -> tuple[float, float]:
 
 
 def joint_turns(series: Series) -> int:
-    """How many ways round a truss of this section joins another: four if it is square, else two."""
+    """How many ways round a truss of this series joins another.
+
+    Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
+    """
+    if series.end_plate_bars in TWO_BARS:
+        return 2
     width, height = section_outside(series)
     return 4 if abs(width - height) < _SQUARE_M else 2
 
