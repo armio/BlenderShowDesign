@@ -1,0 +1,38 @@
+name: Ask for gear
+description: Ask for a product or a series that the library lacks.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach maker files or load tables, and give no private stock or prices. A link is enough."
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+    validations:
+      required: true
+  - type: input
+    id: series
+    attributes:
+      label: Series
+    validations:
+      required: true
+  - type: textarea
+    id: products
+    attributes:
+      label: Products
+      description: The pieces you need.
+    validations:
+      required: true
+  - type: input
+    id: documents
+    attributes:
+      label: Address of the maker's public documents
+    validations:
+      required: true
+  - type: input
+    id: use
+    attributes:
+      label: What you need it for, in one line
+    validations:
+      required: true

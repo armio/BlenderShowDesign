@@ -7,7 +7,8 @@ from it. Supported: Blender 5.2 LTS, tested on 5.3 as well.
 ## The catalog
 
 The facts are in [`catalog/`](catalog), one file for each series, at
-`catalog/<category>/<brand_id>/<series>.toml`. For a worked example with an
+`catalog/<category>/<brand_id>/<series>.toml`. Every key of a file is explained
+in [docs/catalog-format.md](docs/catalog-format.md). For a worked example with an
 invented product, see
 [`tests/fixtures/catalog/truss/test/box.toml`](tests/fixtures/catalog/truss/test/box.toml).
 
@@ -41,6 +42,11 @@ Needs [uv](https://docs.astral.sh/uv/). Each environment takes about 1 GB.
 tools/setup_venvs.sh   # create .venv-bl52 and .venv-bl53
 tools/test.sh          # run the tests on both Blender versions
 ```
+
+## Contributing
+
+You can report a wrong figure, ask for gear, add records or work on the code.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how, and the rules on facts and sources.
 
 ## Licences
 

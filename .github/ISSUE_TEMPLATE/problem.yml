@@ -1,0 +1,40 @@
+name: Problem with the add-on or tooling
+description: Something does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach maker files or load tables, and give no private stock, prices or client data."
+  - type: textarea
+    id: done
+    attributes:
+      label: What you did
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: And what you expected. Paste any error message.
+    validations:
+      required: true
+  - type: input
+    id: blender
+    attributes:
+      label: Blender version
+    validations:
+      required: true
+  - type: input
+    id: addon
+    attributes:
+      label: Add-on version
+      description: Or "tooling only".
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Windows, macOS or Linux, and its version.
+    validations:
+      required: true

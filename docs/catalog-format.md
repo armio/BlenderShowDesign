@@ -1,0 +1,229 @@
+# The format of a record
+
+One file holds one series: `catalog/<category>/<brand_id>/<series>.toml`. It is
+a plain text file in the TOML format. A line is `key = value`. Text stands in
+quotes, numbers and `true` or `false` do not, a list stands in `[ ]` and a
+small table in `{ }`, on one line. A `#` starts a comment.
+
+The format is made for truss. Only box truss gets a model today.
+
+How to add a series, step by step, is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Starter file
+
+A whole series with one straight. The maker and every figure are invented. Save
+it as `catalog/truss/example/sq333.toml` and `validate` accepts it as it is.
+Then change the folder, the file name, the IDs and every value.
+
+```toml
+schema = 1
+
+[series]
+id = "example.sq333"
+brand = "Example Maker"                # spelled as in catalog/rankings.toml, if it is listed there
+brand_id = "example"                   # the folder name
+name = "Square 333"
+category = "truss"                     # the folder above that
+profile = "box"
+connection_system = "example-plate"    # our short name for what joins to what
+connection_system_published = "Plated" # the maker's own name for it
+cross_section_reference = "outside"    # width and height are outside sizes
+width = { mm = 333.0, published = "333 mm", source = "ds", page = "1" }
+height = { mm = 333.0, published = "333 mm", source = "ds", page = "1" }
+chord_od = { mm = 44.0, published = "44 mm", source = "ds", page = "1" }
+chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view of the drawing, ds page 1; no wall is printed" }
+brace_od = { mm = 18.0, published = "18 mm", source = "ds", page = "1" }
+diagonal_faces = "all"
+load_document = { source = "ds", page = "2" }   # where the load tables are; never the figures
+
+[[source]]
+key = "ds"
+url = "https://example.invalid/square-333.pdf"
+title = "Square 333 data sheet"
+edition = "2030-01"
+retrieved = "2030-02-01"               # the day you read it
+access = "open"
+
+[[product]]
+id = "example.sq333.1500"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["EX-1500"]
+length = { mm = 1500.0, published = "1.5 m", source = "ds", page = "1" }
+weight = { kg = 12.5, published = "12.5 kg", published_alt = "27.6 lbs", source = "ds", page = "1" }
+brace_panels = 3                       # counted on the drawing
+status = "draft"
+status_reason = "new entry, waiting for a second reader"
+rev = 1
+notes = "Brace panels counted on the drawing on page 1."
+```
+
+Fuller examples:
+
+- [`tests/fixtures/catalog/truss/test/box.toml`](../tests/fixtures/catalog/truss/test/box.toml),
+  invented, with a corner block;
+- [`catalog/truss/tomcat/ld12-plated.toml`](../catalog/truss/tomcat/ld12-plated.toml),
+  a real series.
+
+## The file
+
+| Key | What it is | Needed | Value |
+|-----|------------|--------|-------|
+| `schema` | the version of this format | write it | `1`; it is not checked |
+| `series` | the table `[series]`, facts shared by all pieces | yes | one table |
+| `source` | a `[[source]]` table for each document | yes, for any published figure | tables |
+| `product` | a `[[product]]` table for each piece | one for each piece | tables |
+
+A key that is not in this reference is an error.
+
+## A quantity
+
+A size or a weight is a small table. It holds the SI value and where that value
+comes from.
+
+A figure the maker prints:
+
+```toml
+weight = { kg = 12.5, published = "12.5 kg", published_alt = "27.6 lbs", source = "ds", page = "1" }
+```
+
+A figure that had to be measured or worked out:
+
+```toml
+chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds page 1; no wall is printed" }
+```
+
+| Key | What it is | Needed | Value |
+|-----|------------|--------|-------|
+| `mm` | a length in millimetres | the one the quantity calls for | number above zero |
+| `kg` | a weight in kilograms | the one the quantity calls for | number above zero |
+| `w` | power in watts | the one the quantity calls for | number above zero |
+| `published` | the figure exactly as the maker prints it | unless estimated | text: a number and a unit |
+| `published_alt` | a second figure the maker prints for the same thing | no | text: a number and a unit |
+| `source` | the `key` of the document | unless estimated | text |
+| `page` | where in the document | unless estimated | text, in quotes: `"1"` |
+| `estimated` | the value is not the maker's figure | if so | `true`; `false` when left out |
+| `basis` | what an estimate rests on | if estimated | text |
+
+An estimated quantity has no `published` or `published_alt`.
+
+**The text of a figure** is one number and one unit, such as `"1.5 m"`,
+`"1,219 mm"`, `"20 1/2 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
+`cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
+`lb`, `lbs` and `W`. Leave out words such as "approx".
+
+**The SI value must agree with the text.** `published` may differ from the value
+by 0.05 mm, 0.005 kg or 0.5 W at most. `published_alt` is often rounded by the
+maker. It must be within one step of its last printed digit, and you get a
+warning if it is more than half a step away.
+
+## `[series]`
+
+In "Needed", "yes" means that `validate` reports an error without it, and "warns"
+that it reports a warning. See [What is missing](#what-is-missing) for the way
+round both.
+
+| Key | What it is | Needed | Value |
+|-----|------------|--------|-------|
+| `id` | the ID of the series | yes | `brand_id.series`, lowercase letters, digits, hyphens |
+| `brand` | the maker's name | yes | text without `/` or `:`; spelled as in [`rankings.toml`](../catalog/rankings.toml) if listed there |
+| `brand_id` | the brand in IDs and folder names | yes | lowercase letters, digits, hyphens; the file's folder |
+| `name` | the name of the series | yes | text without `/` or `:` |
+| `category` | the kind of gear | yes | the folder above `brand_id`; a table name of `rankings.toml` |
+| `profile` | the shape of the section | yes | `box`, `triangle`, `ladder`, `pre-rig` or `other` |
+| `connection_system` | our short name for what joins to what | yes | lowercase letters, digits, hyphens |
+| `connection_system_published` | the maker's own name for it | yes | text |
+| `joint_hardware` | what a joint takes | no | text |
+| `finishes` | the finishes offered | no | list of text |
+| `cross_section_reference` | what `width` and `height` measure | yes | `outside`, or `centres` for chord centre to chord centre |
+| `width` | width of the section | yes | quantity in `mm`, never estimated |
+| `height` | height of the section | yes | quantity in `mm`, never estimated |
+| `chord_od` | outside diameter of a chord | yes, for a box | quantity in `mm`; not estimated with `centres` |
+| `chord_wall` | wall of a chord | warns, for a box | quantity in `mm` |
+| `brace_od` | diameter of a brace | yes, for a box | quantity in `mm` |
+| `brace_wall` | wall of a brace | no | quantity in `mm` |
+| `brace_pitch` | length of one brace panel | no | quantity in `mm` |
+| `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
+| `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
+| `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
+| `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
+| `end_plate` | thickness of a connection plate | no | quantity in `mm` |
+| `end_plate_bars` | the plate is bars, not a ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
+| `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
+| `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
+| `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
+| `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
+| `not_published` | what the maker does not publish | no | list of names |
+
+## `[[source]]`
+
+All of these are needed.
+
+| Key | What it is | Value |
+|-----|------------|-------|
+| `key` | the short name the quantities use | text, once in the file |
+| `url` | the address of the document | text starting `https://` |
+| `title` | the title of the document | text |
+| `edition` | edition or date printed on it | text; `"undated"` if it has none |
+| `retrieved` | the day you read it | `"YYYY-MM-DD"` |
+| `access` | can anyone read it | `open` or `registration` |
+
+## `[[product]]`
+
+| Key | What it is | Needed | Value |
+|-----|------------|--------|-------|
+| `id` | the ID of the piece, never renamed or reused | yes | `brand_id.series.model`, lowercase letters, digits, hyphens, 40 characters at most |
+| `kind` | what the piece is | yes | `straight` or `junction` (a corner block) |
+| `name` | the name of the piece | yes | text; brand, series name and this must be unique, 120 characters at most |
+| `part_numbers` | the maker's part numbers | no | list of text |
+| `length` | length of a straight | yes, straight only | quantity in `mm`, never estimated |
+| `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
+| `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
+| `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
+| `brace_panels` | number of brace panels | warns, box straight | whole number, 1 or more |
+| `section_braces` | places of braces inside the truss, from the start end | no, straight only | list of numbers in mm, inside the length |
+| `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
+| `power` | power it draws | no | quantity in `w` |
+| `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
+| `status_reason` | why it is a draft | give one on every draft; see [What is missing](#what-is-missing) | text |
+| `rev` | revision of the record | yes | whole number, 1 or more |
+| `discontinued` | the maker no longer sells it | no | `true` or `false` |
+| `not_published` | what the maker does not publish | no | list of names |
+| `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
+| `notes` | what a reader should know, in your own words | with `not_recorded` | text |
+
+A straight may not have `ways`, `size` or `extent`. A junction may not have
+`length`, `brace_panels` or `section_braces`.
+
+## What is missing
+
+Never guess a figure. Say that it is missing.
+
+- `not_published`: the maker does not publish it.
+- `not_recorded`: the maker prints a figure, but it cannot be used, for example
+  because two documents disagree. Say in `notes` what is printed. Products only.
+
+The names a product may list in either are `part_numbers`, `length`, `size`,
+`extent`, `ways`, `brace_panels`, `section_braces`, `weight` and `power`.
+
+A series may list in `not_published` any of those that none of its products
+records, and `profile`, `connection_system`, `connection_system_published`,
+`joint_hardware`, `finishes`, `cross_section_reference`, `width`, `height`,
+`chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
+`end_plate_bar`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`diagonal_faces` and `load_document`.
+
+A listed name ends a warning. It excuses a fact marked "yes" only when the
+product is a `draft` with a `status_reason`. So a piece with no published weight
+stays a draft. A fact cannot be both given and listed.
+
+## Status and revision
+
+- `draft`: entered, not yet checked. Contributors use this one, with a reason.
+- `checked`: a second reader has held every figure against the source.
+- `approved`: the owner has looked at the contact sheet. Only the owner sets it.
+
+`rev` starts at `1`. `catalog/approved.json` records each approved piece and its
+revision. It is written by the owner's `approve` command; do not edit it. To
+change an approved piece, see
+[Correct a record](../CONTRIBUTING.md#correct-a-record).

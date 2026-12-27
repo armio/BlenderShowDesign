@@ -1,0 +1,156 @@
+"""The instructions for contributors keep up with the code."""
+
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from bsd_library import load
+from bsd_library.geometry import generate, size_errors
+from bsd_library.validate import validate
+
+ROOT = Path(__file__).parents[1]
+REFERENCE = ROOT / "docs/catalog-format.md"
+FORMS = sorted(p for p in (ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml") if p.name != "config.yml")
+PAGES = [ROOT / "CONTRIBUTING.md", REFERENCE, ROOT / "README.md", ROOT / ".github/pull_request_template.md",
+         *sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml"))]
+# A link to a file of this repository by its address on the default branch.
+_ON_GITHUB = "https://github.com/armio/BlenderShowDesign/blob/main/"
+
+
+def _loader_keys(monkeypatch) -> dict[str, set[str]]:
+    """The keys the loader looks for, by the heading of the reference that lists them.
+
+    Every table the loader reads notes each key it asks for, so that a new key of
+    the loader shows here. The probe holds one of each table, so that all are read.
+    """
+    asked: dict[str, set[str]] = {}
+
+    class Noting(dict):
+        def __init__(self, data, heading):
+            super().__init__(data)
+            self.keys_asked = asked.setdefault(heading, set())
+
+        def __contains__(self, key):
+            self.keys_asked.add(key)
+            return super().__contains__(key)
+
+        def pop(self, key, *default):
+            self.keys_asked.add(key)
+            return super().pop(key, *default)
+
+        def __delitem__(self, key):
+            self.keys_asked.add(key)
+            super().__delitem__(key)
+
+    start = load._Table.__init__
+
+    def noting_start(table, data, file, owner=None, path="", label=""):
+        start(table, data, file, owner, path, label)
+        if path in ("size.", "extent."):
+            return  # Its keys are axes and faces, which the reference names in a row.
+        if path == "load_document.":
+            heading = "load_document"
+        elif path:
+            heading = "A quantity"
+        elif label:
+            heading = "`[[source]]`"
+        elif owner is None:
+            heading = "The file"
+        else:
+            heading = "`[[product]]`" if owner.count(".") == 2 else "`[series]`"
+        table.rest = Noting(table.rest, heading)
+
+    monkeypatch.setattr(load._Table, "__init__", noting_start)
+    probe = {
+        "series": {"id": "test.probe", "width": {"mm": 1}, "load_document": {}},
+        "source": [{}],
+        "product": [{
+            "id": "test.probe.one", "length": {"mm": 1}, "weight": {"kg": 1}, "power": {"w": 1},
+            "size": {"x": {"mm": 1}}, "extent": {"+x": {"mm": 1}},
+        }],
+    }
+    load._read_file(load._File("probe.toml"), probe, [], [])
+    # A quantity asks only for the value of its own unit.
+    asked["A quantity"] |= set(load._UNITS)
+    return asked
+
+
+def _reference_keys() -> dict[str, set[str]]:
+    """The first column of every table headed "Key", by the heading above it."""
+    keys: dict[str, set[str]] = {}
+    heading, in_table = None, False
+    for line in REFERENCE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            heading = line[3:]
+        if line.startswith("| Key |"):
+            in_table = True
+        elif not line.startswith("|"):
+            in_table = False
+        elif in_table and not line.startswith("|-"):
+            named = re.fullmatch(r"`([^`]+)`", line.split("|")[1].strip())
+            assert named, f"a key must stand as code: {line}"
+            keys.setdefault(heading, set()).add(named[1])
+    return keys
+
+
+def test_reference_lists_the_keys_the_loader_reads(monkeypatch):
+    asked = _loader_keys(monkeypatch)
+    # This table has a row, not a table of its own, and the row shows its keys in an example.
+    (row,) = [line for line in REFERENCE.read_text(encoding="utf-8").splitlines()
+              if line.startswith("| `load_document` |")]
+    for key in asked.pop("load_document"):
+        assert f"{key} = " in row
+
+    assert _reference_keys() == asked
+
+
+def test_reference_names_the_axes_and_faces():
+    text = REFERENCE.read_text(encoding="utf-8")
+    for name in (*(f"`{face}`" for face in load._FACES), *(f"{axis} = " for axis in load._AXES)):
+        assert name in text
+
+
+def test_starter_file_passes_as_it_stands(tmp_path):
+    text = REFERENCE.read_text(encoding="utf-8").split("## Starter file")[1]
+    starter = re.search(r"^```toml\n(.*?)^```", text, re.MULTILINE | re.DOTALL)[1]
+    series = tomllib.loads(starter)["series"]
+    path = tmp_path / series["category"] / series["brand_id"] / f"{series['id'].split('.')[1]}.toml"
+    path.parent.mkdir(parents=True)
+    path.write_text(starter, encoding="utf-8")
+    # The path the reference tells a reader to save it under.
+    assert f"catalog/{path.relative_to(tmp_path).as_posix()}" in text
+
+    catalog = load.load_catalog(tmp_path)
+
+    assert validate(catalog) == []
+    assert [product.kind for product in catalog.products] == ["straight"]
+    assert size_errors(generate(catalog.products[0])) == []
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda page: page.name)
+def test_relative_links_lead_to_files(page):
+    text = page.read_text(encoding="utf-8")
+    targets = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(rf"{re.escape(_ON_GITHUB)}[^\s)>\"]+", text)
+    for target in targets:
+        if target.startswith(_ON_GITHUB):
+            path = ROOT / target.removeprefix(_ON_GITHUB).partition("#")[0]
+        elif re.match(r"[a-z]+:|#", target):
+            continue
+        else:
+            path = page.parent / target.partition("#")[0]
+        assert path.exists(), f"{page.name}: {target} leads nowhere"
+
+
+@pytest.mark.parametrize("form", FORMS, ids=lambda form: form.name)
+def test_issue_form_parses(form):
+    # Not a dependency of the project: where it is missing, this is not checked.
+    yaml = pytest.importorskip("yaml")
+    data = yaml.safe_load(form.read_text(encoding="utf-8"))
+    assert data["name"] and data["description"] and data["body"]
+    assert set(data["labels"]) <= {"bug", "enhancement", "documentation", "question", "good first issue",
+                                   "help wanted"}
+    ids = [item["id"] for item in data["body"] if item["type"] != "markdown"]
+    assert len(ids) == len(set(ids))
+    assert all(item["attributes"]["label"] for item in data["body"] if item["type"] != "markdown")
