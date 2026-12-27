@@ -18,7 +18,7 @@ chord_od = { mm = 50.8, published = '2"', source = "ds", page = "1" }
 chord_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
 brace_od = { mm = 25.4, published = '1"', source = "ds", page = "1" }
 brace_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
-brace_pitch = { mm = 508.0, estimated = true, basis = "ds page 1 draws the 120 in section with six brace panels and prints no spacing: 120 in divided by 6" }
+brace_pitch = { mm = 508.0, estimated = true, basis = "ds page 1 draws the 120 in section with six brace panels and prints no spacing: 120 in divided by 6. The drawing shows the two end panels a little longer than the inner ones; the figure is their average" }
 brace_verticals = true
 end_plate = { mm = 9.525, estimated = true, basis = "ds page 1 prints no plate thickness: half of what the 4 way corner's 12.75 in adds to the 12 in section" }
 diagonal_faces = "sides"
@@ -196,7 +196,7 @@ weight = { kg = 13.154, published = "29 lbs", published_alt = "13 kg", source = 
 status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
-not_published = ["size"]
+not_recorded = ["size"]
 notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows the top face without a plate."
 
 [[product]]
@@ -209,5 +209,5 @@ weight = { kg = 14.061, published = "31 lbs", published_alt = "14 kg", source = 
 status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
-not_published = ["size"]
+not_recorded = ["size"]
 notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. Ways follow from a 6 way block having all six faces; the data sheet does not draw it."
