@@ -4,8 +4,10 @@ import json
 import shutil
 
 import pytest
-from helpers import NAME, place, place_appended, place_linked, register_library, select_only
+from helpers import NAME, NAME_OTHER, place, place_appended, place_linked, register_library, select_only
 
+from bsd_gear.core.inspector import inspector_rows
+from bsd_gear.library import entry_for
 from bsd_gear.ops_detail import set_detail
 from bsd_gear.ops_refresh import refresh_objects
 
@@ -68,7 +70,7 @@ def test_refresh_takes_any_other_detail_as_standard(bpy, addon, registered_libra
 
 
 def test_refresh_leaves_up_to_date_objects(bpy, addon, registered_library, blend):
-    obj = place(blend, NAME); obj["bsd_weight_kg"] = 99.0; mesh = obj.data; before = properties(obj)
+    obj = place(blend, NAME); obj["bsd_finish"] = "black"; obj["bsd_mine"] = 1; mesh = obj.data; before = properties(obj)
     assert refresh_objects([obj]) == [("INFO", "Refreshed 0, 1 already up to date.")]
     assert obj.data == mesh and properties(obj) == before
 
@@ -373,3 +375,72 @@ def test_refresh_skips_a_piece_whose_material_cannot_be_kept(bpy, addon, registe
     assert refresh_objects([obj, linked]) == [refreshed(0, 0), LINKED, KEPT]
     assert obj.data == mesh and properties(obj) == before and shown(obj) == materials
     assert list(packed.materials) == [None]
+
+
+DIFFERS = "Differs from the installed library: run Refresh"
+
+
+def notices(obj):
+    return [row.value for row in inspector_rows(obj, entry_for(obj)[1], True) if row.label == "Notice"]
+
+
+def test_a_freshly_placed_piece_is_up_to_date(bpy, addon, registered_library, blend):
+    pieces = [place(blend, NAME), place_appended(blend, NAME), place(registered_library / "truss/other.blend", NAME_OTHER)]
+    assert refresh_objects(pieces) == [refreshed(0, 3)]
+    assert [notices(obj) for obj in pieces] == [[], [], []]
+
+
+def _edit_weight(obj):
+    obj["bsd_weight_kg"] = 2.0
+
+
+def _damage_weight(obj):
+    obj["bsd_weight_kg"] = "heavy"
+
+
+def _lose_connections(obj):
+    del obj["bsd_connections"]
+
+
+def _old_status(obj):
+    obj["bsd_status"] = "draft"
+
+
+def _gain_a_key(obj):
+    obj["bsd_power_w"] = 500.0
+
+
+@pytest.mark.parametrize("change", [_edit_weight, _damage_weight, _lose_connections, _old_status, _gain_a_key])
+def test_a_piece_that_differs_at_the_same_revision_is_refreshed(bpy, addon, registered_library, blend, change):
+    obj = place(blend, NAME); before = properties(obj); mesh = obj.data
+    obj["bsd_finish"] = "black"; obj["bsd_mine"] = "kept"
+    change(obj)
+    assert notices(obj) == [DIFFERS]
+    select_only(obj)
+    assert bpy.ops.bsd.refresh() == {"FINISHED"}
+    assert properties(obj) == before | {"bsd_finish": "black", "bsd_mine": "kept"} and obj.data == mesh
+    assert refresh_objects([obj]) == [refreshed(0, 1)] and notices(obj) == []
+
+
+@pytest.mark.parametrize("props", [{"bsd_status": "checked"}, {"bsd_new": 2.5}], ids=["status", "new-property"])
+def test_a_library_that_differs_at_the_same_revision_is_taken(bpy, addon, built_library, blend, tmp_path, props):
+    obj = place(blend, NAME)
+    edited_library(built_library, tmp_path / "lib", lambda entry: entry["props"].update(props))
+    assert notices(obj) == [DIFFERS]
+    assert refresh_objects([obj]) == [refreshed(1, 0)]
+    assert {key: obj[key] for key in props} == props
+    assert refresh_objects([obj]) == [refreshed(0, 1)] and notices(obj) == []
+
+
+def test_a_newer_library_version_alone_is_no_difference(bpy, addon, built_library, blend, tmp_path):
+    obj = place(blend, NAME); before = properties(obj)
+    edited_library(built_library, tmp_path / "lib",
+                   lambda entry: entry["props"].update(bsd_library_version="9.0.0"))
+    assert refresh_objects([obj]) == [refreshed(0, 1)]
+    assert properties(obj) == before and notices(obj) == []
+
+
+def test_a_whole_number_held_otherwise_equals_the_entrys(bpy, addon, registered_library, blend):
+    obj = place(blend, NAME)
+    obj["bsd_length_mm"] = 3000
+    assert refresh_objects([obj]) == [refreshed(0, 1)] and notices(obj) == []

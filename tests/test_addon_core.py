@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from bsd_gear.core.index import best_entry, load_index
+from bsd_gear.core.index import best_entry, differs, load_index
 from bsd_gear.core.inspector import Row, inspector_rows
 from bsd_gear.core.props import KEYS
 from bsd_gear.core.summary import RIGGING_NOTE, Summary, format_number, format_power, format_weight, summarise
@@ -155,7 +155,7 @@ def test_inspector_rows_of_a_complete_object():
         Row("Series", "Test Box 300"),
         Row("ID", "test.box.3000"),
         Row("Revision", "1"),
-        Row("Status", "approved"),
+        Row("Record status", "approved"),
         Row("Part numbers", "TB-1, TB-2"),
         Row("Size", "3000 × 300 × 290.6 mm"),
         Row("Weight", "20 kg (44.1 lb)"),
@@ -244,7 +244,7 @@ def test_every_property_of_the_wrong_type_at_once(value):
     assert all(isinstance(r.value, str) for r in rows)
     numbers_fit = value == 5 and value is not True
     unreadable = {r.label for r in rows if r.value == "unreadable" and r.alert}
-    expected = {"Name", "Brand", "Series", "ID", "Status", "Part numbers", "Finish", "Connection",
+    expected = {"Name", "Brand", "Series", "ID", "Record status", "Part numbers", "Finish", "Connection",
                 "Joint hardware", "Estimated", "Not published", "Source", "Load document"}
     if not numbers_fit:
         expected |= {"Revision", "Size", "Weight", "Power"}
@@ -389,3 +389,131 @@ def test_best_entry_passes_over_an_entry_whose_properties_disagree_with_it(entry
     good = (Path("good"), _index(_entry()))
     assert best_entry([(Path("bad"), _index(entry)), good], "a.b.c") == (Path("good"), _entry())
     assert best_entry([(Path("bad"), _index(entry))], "a.b.c") is None
+
+
+class _Obj(dict):
+    """An object of Blender: properties, and the attributes given."""
+
+    def __init__(self, props, **attributes):
+        super().__init__(props)
+        self.__dict__.update(attributes)
+
+
+GEAR = {"bsd_id": "a.b.c"}
+
+
+def test_summary_flags_a_mirrored_piece():
+    mirrored = _Obj(GEAR, modifiers=[SimpleNamespace(type="MIRROR")])
+    assert summarise([mirrored]).uncounted == 1
+    assert summarise([_Obj({}, modifiers=[SimpleNamespace(type="MIRROR")])]).uncounted == 0
+
+
+@pytest.mark.parametrize("instance_type, flagged", [("VERTS", 1), ("FACES", 1), ("NONE", 0), ("COLLECTION", 0)])
+def test_summary_flags_gear_that_its_parent_instances(instance_type, flagged):
+    parent = SimpleNamespace(instance_type=instance_type)
+    assert summarise([_Obj(GEAR, parent=parent)]).uncounted == flagged
+    assert summarise([_Obj({}, parent=parent)]).uncounted == 0
+    assert summarise([_Obj(GEAR, parent=None)]).uncounted == 0
+
+
+def _matrix(x, y=1.0, z=1.0):
+    return ((x, 0.0, 0.0, 5.0), (0.0, y, 0.0, 6.0), (0.0, 0.0, z, 7.0), (0.0, 0.0, 0.0, 1.0))
+
+
+@pytest.mark.parametrize("matrix, scaled", [
+    (_matrix(1.0), 0), (_matrix(1.00001, 0.99999), 0), (_matrix(2.0), 1), (_matrix(1.0, 0.5), 1),
+    (_matrix(1.0, 1.0, 1.001), 1), (_matrix(0.0), 1), (_matrix(-1.0), 1), (_matrix(-1.0, -1.0), 0),
+    (((0.0, -1.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0)), 0),
+])
+def test_summary_counts_gear_that_is_scaled_in_the_world(matrix, scaled):
+    # The object's own scale says otherwise: the world matrix is what counts.
+    gear = _Obj(GEAR | {"bsd_weight_kg": 20.0}, matrix_world=matrix, scale=(1.0, 1.0, 1.0))
+    summary = summarise([gear])
+    assert (summary.scaled, summary.weight_kg) == (scaled, 20.0)
+    assert summarise([_Obj({}, matrix_world=matrix)]).scaled == 0
+
+
+def test_summary_takes_the_own_scale_of_what_has_no_world_matrix():
+    assert summarise([_Obj(GEAR, scale=(1.0, 2.0, 1.0))]).scaled == 1
+    assert summarise([_Obj(GEAR, scale=(1.0, 1.0, 1.0))]).scaled == 0
+    assert summarise([GEAR]).scaled == 0
+
+
+@pytest.mark.parametrize("inside", [[{}], [GEAR]], ids=["no-gear", "gear"])
+def test_summary_works_out_a_collection_once(inside):
+    class Collection:
+        reads = 0
+
+        def __init__(self, objects):
+            self.objects = objects
+
+        @property
+        def all_objects(self):
+            self.reads += 1
+            return self.objects
+
+    inner = Collection([_Obj(props) for props in inside])
+    outer = Collection([_Obj({}, instance_collection=inner)])
+    instances = [_Obj({}, instance_collection=c) for c in (outer, outer, inner, outer, inner)]
+    assert summarise(instances).uncounted == (5 if inside == [GEAR] else 0)
+    assert outer.reads == 1
+    # What was found out about it on the way to the answer for the outer one is kept.
+    assert inner.reads == 1
+    summarise(instances)
+    assert outer.reads == 2
+
+
+class _Array(list):
+    """What Blender hands back for a list: an ID property array."""
+
+    def to_list(self):
+        return list(self)
+
+
+ENTRY_PROPS = {"bsd_id": "a.b.c", "bsd_rev": 1, "bsd_status": "approved", "bsd_weight_kg": 20.0,
+               "bsd_length_mm": 3000, "bsd_finish": "black", "bsd_detail": "standard",
+               "bsd_library_version": "0.1.0"}
+
+
+@pytest.mark.parametrize("change", [
+    {}, {"bsd_weight_kg": 20}, {"bsd_length_mm": 3000.0}, {"bsd_rev": 1.0}, {"bsd_finish": "red"},
+    {"bsd_detail": None}, {"bsd_finish": None}, {"bsd_library_version": "0.0.1"}, {"bsd_library_version": None},
+    {"bsd_mine": "kept"}, {"note": "kept"},
+])
+def test_what_does_not_make_a_piece_differ(change):
+    obj = {key: value for key, value in (ENTRY_PROPS | change).items() if value is not None}
+    assert not differs(obj, ENTRY_PROPS)
+
+
+@pytest.mark.parametrize("change", [
+    {"bsd_status": "checked"}, {"bsd_status": 1}, {"bsd_status": None}, {"bsd_weight_kg": 2.0},
+    {"bsd_weight_kg": "20.0"}, {"bsd_weight_kg": None}, {"bsd_weight_kg": float("nan")}, {"bsd_rev": True},
+    {"bsd_power_w": 5.0}, {"bsd_connections": "[]"},
+])
+def test_what_makes_a_piece_differ(change):
+    obj = {key: value for key, value in (ENTRY_PROPS | change).items() if value is not None}
+    assert differs(obj, ENTRY_PROPS)
+
+
+def test_what_refresh_would_not_write_is_not_held_against_a_piece():
+    spoiled = {"bsd_new": [1.0, 2.0], "bsd_flag": True, "bsd_nan": float("nan"), "name": "x", "bsd_big": 2**31}
+    obj = ENTRY_PROPS | {"bsd_new": _Array([1.0, 2.0])}
+    assert not differs(obj, ENTRY_PROPS | spoiled)
+    # A name that the entry has is not one that it lacks.
+    assert not differs(ENTRY_PROPS | {"bsd_power_w": 7}, ENTRY_PROPS | {"bsd_power_w": [1]})
+
+
+def test_inspector_says_that_a_piece_differs():
+    notice = Row("Notice", "Differs from the installed library: run Refresh", True)
+    entry = {"rev": 1, "props": ENTRY_PROPS}
+    assert notice not in inspector_rows(dict(ENTRY_PROPS), entry, True)
+    assert inspector_rows(ENTRY_PROPS | {"bsd_weight_kg": 2.0}, entry, True)[-1] == notice
+    # Another revision has its own notice.
+    for rev in (0, 2, None):
+        rows = inspector_rows(ENTRY_PROPS | {"bsd_rev": rev, "bsd_weight_kg": 2.0}, entry, True)
+        assert notice not in rows
+
+
+def test_the_status_is_that_of_the_record():
+    rows = inspector_rows({"bsd_status": "approved"}, None, True)
+    assert Row("Record status", "approved") in rows and not any(row.label == "Status" for row in rows)

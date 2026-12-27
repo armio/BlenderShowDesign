@@ -5,20 +5,15 @@ from collections.abc import Iterable
 
 import bpy
 
+from .core.index import differs, is_property
 from .core.props import KEYS, USER_KEYS, is_gear, read_str
-from .core.text import is_text
 from .library import fetch_mesh, uses_mesh
 from .ops_connect import finish
 from .ops_detail import (MATERIAL_LOST, NO_FILE, can_keep_materials, exchange_mesh, installed_entry, mesh_is_fixed,
                          revision, skip_reports)
 
-# Blender refuses a longer property name, in bytes, and a whole number outside 32 bits.
-_NAME_LIMIT = 63
-_WHOLE_NUMBERS = range(-2**31, 2**31)
-
-
 def refresh_objects(objs: Iterable[bpy.types.Object]) -> list[tuple[str, str]]:
-    """Give each piece of `objs` the data and mesh of the newest revision, and return the reports."""
+    """Give each piece of `objs` the data and mesh of the newest installed entry, and return the reports."""
     return _refresh(objs)[0]
 
 
@@ -34,7 +29,7 @@ def _refresh(objs) -> tuple[list[tuple[str, str]], int]:
             skipped[found] += 1
             continue
         root, entry = found
-        if revision(obj) == entry["rev"] and uses_mesh(obj, entry):
+        if revision(obj) == entry["rev"] and uses_mesh(obj, entry) and not differs(obj, entry["props"]):
             up_to_date += 1
         elif reason := mesh_is_fixed(obj):
             skipped[reason] += 1
@@ -62,18 +57,8 @@ def _copy_properties(obj, props: dict) -> None:
         if key not in USER_KEYS and key not in props and key in obj:
             del obj[key]
     for key, value in props.items():
-        if _is_property(key, value) and not (key in USER_KEYS and key in obj):
+        if is_property(key, value) and not (key in USER_KEYS and key in obj):
             obj[key] = value
-
-
-def _is_property(key: str, value) -> bool:
-    """Whether `key` and `value`, read from an index, make a property of the library."""
-    if not (key.startswith("bsd_") and is_text(key) and len(key.encode()) <= _NAME_LIMIT):
-        return False
-    # The type itself: a boolean is an int to Python, but not a number here.
-    if type(value) is int:
-        return value in _WHOLE_NUMBERS
-    return type(value) is float or is_text(value)
 
 
 class BSD_OT_refresh(bpy.types.Operator):

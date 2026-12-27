@@ -5,6 +5,7 @@ A property may have been edited by hand or damaged, so each is checked as it is 
 
 from dataclasses import dataclass
 
+from .index import differs
 from .props import read_json, read_str
 from .summary import format_number, format_power, format_weight, read_positive
 from .text import is_text
@@ -76,7 +77,7 @@ def _read_rev(obj) -> int | None:
 
 
 def _status(obj) -> list[Row]:
-    return [Row(row.label, row.value, row.value != "approved") for row in _text(obj, "Status", "bsd_status")]
+    return [Row(row.label, row.value, row.value != "approved") for row in _text(obj, "Record status", "bsd_status")]
 
 
 def _quantity(obj, label: str, key: str, write) -> list[Row]:
@@ -177,4 +178,7 @@ def _notices(obj, entry: dict | None, editable: bool) -> list[Row]:
             notices.append(f"Library has revision {entry['rev']}: run Refresh")
         elif entry["rev"] < rev:
             notices.append(f"Installed library is older (revision {entry['rev']})")
+        # An entry of an installed library always has its properties.
+        elif "props" in entry and differs(obj, entry["props"]):
+            notices.append("Differs from the installed library: run Refresh")
     return [Row("Notice", notice, True) for notice in notices]

@@ -12,6 +12,8 @@ from bsd_gear.core.index import load_index
 from bsd_gear.core.inspector import inspector_rows
 from bsd_gear.core.summary import RIGGING_NOTE, summarise
 from bsd_gear.library import changeable, entry_for, find_indexes
+from bsd_gear.ops_detail import set_detail
+from bsd_gear.ops_refresh import refresh_objects
 from bsd_gear.panel import BSD_OT_finish_set, BSD_PT_inspector, BSD_PT_summary, draw_inspector, draw_summary
 
 
@@ -331,7 +333,7 @@ def test_panels_with_an_object_that_is_not_gear(bpy, addon):
 def test_summary_panel_shows_what_may_be_incomplete(bpy, addon, blend):
     a = place(blend, NAME); a.modifiers.new("Array", "ARRAY"); select_only(a)
     log = draw(draw_summary, bpy).log
-    assert ("label", "1 arrayed or instanced: weight may be incomplete", True) in log
+    assert ("label", "1 repeated by a modifier or an instance: weight may be incomplete", True) in log
     assert not any("without weight" in entry[1] or "not counted" in entry[1] for entry in log)
 
 
@@ -377,3 +379,43 @@ def test_the_toggle_is_not_on_the_scene(bpy, addon):
     assert "bsd_allow_mismatch" not in bpy.types.Scene.bl_rna.properties
     toggle = bpy.types.WindowManager.bl_rna.properties["bsd_allow_mismatch"]
     assert toggle.name == "Allow mismatch" and toggle.default is False
+
+
+def test_summary_flags_a_mirrored_and_an_instanced_piece(bpy, addon, blend):
+    mirrored = place(blend, NAME); mirrored.modifiers.new("Mirror", "MIRROR")
+    pieces = [mirrored]
+    for instance_type in ("VERTS", "FACES"):
+        parent = bpy.data.objects.new(instance_type, bpy.data.meshes.new(instance_type))
+        bpy.context.scene.collection.objects.link(parent)
+        parent.instance_type = instance_type
+        child = place(blend, NAME); child.parent = parent; pieces.append(child)
+    select_only(*pieces)
+    assert summarise(bpy.context.selected_objects).uncounted == 3
+    assert ("label", "3 repeated by a modifier or an instance: weight may be incomplete", True) in draw(draw_summary, bpy).log
+
+
+def test_summary_counts_scaled_gear_in_world_space(bpy, addon, blend):
+    rig = bpy.data.objects.new("Rig", None); bpy.context.scene.collection.objects.link(rig); rig.scale = (2, 2, 2)
+    own = place(blend, NAME); own.scale = (2, 1, 1)
+    carried = place(blend, NAME); carried.parent = rig
+    plain = place(blend, NAME); plain.rotation_euler = (0.3, 0.4, 0.5); plain.location = (100, 200, 300)
+    select_only(own, carried, plain)
+    bpy.context.view_layer.update()
+    s = summarise(bpy.context.selected_objects)
+    assert (s.count, s.scaled, s.weight_kg) == (3, 2, 60.0)
+    assert ("label", "2 scaled: weight may not match the record", True) in draw(draw_summary, bpy).log
+    select_only(plain)
+    assert not any("scaled" in str(line) for line in draw(draw_summary, bpy).log)
+
+
+def test_a_library_that_is_switched_off_is_not_used(bpy, addon, registered_library, blend):
+    obj = place(blend, NAME)
+    (registered,) = [l for l in bpy.context.preferences.filepaths.asset_libraries if l.name == "BSD Test"]
+    registered.enabled = False
+    assert find_indexes() == [] and entry_for(obj) is None
+    assert set_detail([obj], "simple")[1:] == [("WARNING", "Skipped 1: not found in an installed library.")]
+    assert refresh_objects([obj])[1:] == [("WARNING", "Skipped 1: not found in an installed library.")]
+    select_only(obj)
+    assert ("label", "Notice: Not found in an installed library", True) in draw(draw_inspector, bpy).log
+    registered.enabled = True
+    assert entry_for(obj) is not None

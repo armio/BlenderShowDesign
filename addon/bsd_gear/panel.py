@@ -103,7 +103,11 @@ def draw_summary(layout, context) -> None:
     if summary.uncounted:
         line = layout.row()
         line.alert = True
-        line.label(text=f"{summary.uncounted} arrayed or instanced: weight may be incomplete")
+        line.label(text=f"{summary.uncounted} repeated by a modifier or an instance: weight may be incomplete")
+    if summary.scaled:
+        line = layout.row()
+        line.alert = True
+        line.label(text=f"{summary.scaled} scaled: weight may not match the record")
     # A label does not wrap, and the whole note must be seen: one label for each sentence.
     first, second = RIGGING_NOTE.split(". ")
     note = layout.column()

@@ -17,12 +17,12 @@ _COPY_ENDING = re.compile(r"\.\d{3,}\Z")
 
 
 def find_indexes() -> list[tuple[Path, dict]]:
-    """Every registered asset library folder that holds a readable index, with that index."""
+    """Every registered and enabled asset library folder that holds a readable index, with that index."""
     found = []
     for library in bpy.context.preferences.filepaths.asset_libraries:
         path = getattr(library, "path", "")
-        # An empty path would mean the current folder.
-        if not path:
+        # An empty path would mean the current folder. One that the user has switched off is left alone.
+        if not path or not getattr(library, "enabled", True):
             continue
         index = _read_index(Path(path) / INDEX_FILENAME)
         if index is not None:

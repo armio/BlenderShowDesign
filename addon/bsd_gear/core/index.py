@@ -1,15 +1,19 @@
-"""Read the index of an installed library.
+"""Read the index of an installed library, and compare a placed piece with its entry.
 
 The index is a file on someone's disk, so nothing in it is taken on trust.
 """
 
 import json
+import math
 from pathlib import Path
 
-from .props import INDEX_SCHEMA
+from .props import INDEX_SCHEMA, KEYS, USER_KEYS, read_float, read_str
 from .text import is_text
 
 _TEXT_FIELDS = ("file", "object", "mesh", "mesh_simple")
+# Blender refuses a longer property name, in bytes, and a whole number outside 32 bits.
+_NAME_LIMIT = 63
+_WHOLE_NUMBERS = range(-2**31, 2**31)
 
 
 def load_index(path: Path) -> dict | None:
@@ -46,3 +50,35 @@ def _is_entry(entry, product_id: str) -> bool:
             and entry["props"].get("bsd_id") == product_id
             and type(entry["props"].get("bsd_rev")) is int
             and entry["props"]["bsd_rev"] == entry["rev"])
+
+
+def differs(obj, props: dict) -> bool:
+    """Whether the data of the piece `obj` is not that of `props`, the properties of a library entry.
+
+    The user's choices are not compared, nor the version of the library, which every release changes.
+    """
+    if any(key in obj and key not in props for key in KEYS if key not in USER_KEYS):
+        return True
+    return any(
+        not _holds(obj, key, value)
+        for key, value in props.items()
+        # What Refresh would not write is not held against a piece: it could never be put right.
+        if key not in USER_KEYS and key != "bsd_library_version" and is_property(key, value)
+    )
+
+
+def _holds(obj, key: str, value) -> bool:
+    """Whether the property `key` of `obj` is `value`, which is a text or a number."""
+    return (read_str if isinstance(value, str) else read_float)(obj, key) == value
+
+
+def is_property(key: str, value) -> bool:
+    """Whether `key` and `value`, read from an index, make a property of the library."""
+    if not (key.startswith("bsd_") and is_text(key) and len(key.encode()) <= _NAME_LIMIT):
+        return False
+    # The type itself: a boolean is an int to Python, but not a number here.
+    if type(value) is int:
+        return value in _WHOLE_NUMBERS
+    if type(value) is float:
+        return math.isfinite(value)
+    return is_text(value)

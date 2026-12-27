@@ -11,12 +11,11 @@ from mathutils import Matrix, Vector
 
 from .core.compat import describe, matches, read_connections, unit
 from .core.props import is_gear
+from .core.summary import is_scaled
 from .library import changeable
 
 # A point with another piece's point this close, in metres, is taken.
 _TAKEN_M = 0.001
-# A scale this close to 1 is float noise.
-_SCALE_NOISE = 0.0001
 # An axis shorter than this has been scaled away.
 _NO_AXIS = 1e-6
 # A point that ends up this close to its goal, in metres and in each axis's angle, has landed.
@@ -27,7 +26,10 @@ _LANDED_RAD = math.radians(0.5)
 def connect_objects(
     moving: Iterable[bpy.types.Object], others: Iterable[bpy.types.Object], allow_mismatch: bool
 ) -> list[tuple[str, str]]:
-    """Move each piece of `moving` onto an open point of `others`, and return the reports."""
+    """Move each piece of `moving` onto an open point of `others`, and return the reports.
+
+    The other gear of the scene is no target, but takes the ends that it is on.
+    """
     return _connect(moving, others, allow_mismatch)[0]
 
 
@@ -36,7 +38,9 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
     bpy.context.view_layer.update()
     moving = dict.fromkeys(moving)
     others = [obj for obj in dict.fromkeys(others) if obj not in moving]
-    points = {obj: found for obj in (*moving, *others) if is_gear(obj) and (found := read_connections(obj))}
+    # A hidden piece is still there, so every piece of the scene can take an end.
+    in_scene = dict.fromkeys((*moving, *others, *bpy.context.scene.objects))
+    points = {obj: found for obj in in_scene if is_gear(obj) and (found := read_connections(obj))}
     # What is parented to a moving piece moves along with it, so it is no target for any piece.
     targets = [obj for obj in others if obj in points and not any(p in moving for p in _parents(obj))]
     where = _Points(points, targets)
@@ -58,7 +62,7 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
                 where.follow(obj)
             moved += has_moved
             results[obj] = [report]
-            if any(abs(scale - 1) > _SCALE_NOISE for scale in obj.matrix_world.to_scale()):
+            if is_scaled(obj):
                 results[obj].append(("WARNING", f"{obj.name} is scaled, so its size no longer matches its record."))
     reports = [report for obj in moving for report in results.get(obj, ())]
     if linked:
@@ -140,6 +144,7 @@ class _Points:
     """
 
     def __init__(self, points: dict, targets: list):
+        self._depsgraph = bpy.context.evaluated_depsgraph_get()
         self._points = points
         self._frames = dict.fromkeys(targets)
         self._cells: dict[tuple, list] = {}
@@ -170,7 +175,7 @@ class _Points:
         """Put the points of `obj` where they now are, in place of where they were."""
         for cell in self._held.pop(obj, ()):
             self._cells[cell] = [entry for entry in self._cells[cell] if entry[0] != obj]
-        matrix = obj.matrix_world
+        matrix = _world(obj, self._depsgraph)
         held = self._held[obj] = []
         for point in self._points[obj]:
             position = matrix @ Vector(point["pos"])
@@ -192,6 +197,17 @@ class _Points:
             for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
             for other, there in self._cells.get((x + dx, y + dy, z + dz), ())
         )
+
+
+def _world(obj, depsgraph) -> Matrix:
+    """Where `obj` is. Blender does not work out `matrix_world` for what is switched off in the view.
+
+    For such an object it is made of its own transform and its parents'; constraints are not followed.
+    """
+    if obj.evaluated_get(depsgraph).is_evaluated:
+        return obj.matrix_world
+    local = obj.matrix_basis
+    return local if obj.parent is None else _world(obj.parent, depsgraph) @ obj.matrix_parent_inverse @ local
 
 
 def _cell(position: Vector) -> tuple[int, int, int]:

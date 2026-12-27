@@ -122,8 +122,12 @@ def test_no_open_end(bpy, addon, blend):
 
 
 def test_no_report_claims_safety():
-    src = Path("addon/bsd_gear/ops_connect.py").read_text().lower()
-    assert not any(word in src for word in ("safe", "approved", "certified"))
+    for path in Path("addon/bsd_gear").rglob("*.py"):
+        src = path.read_text(encoding="utf-8").lower()
+        # The one use of such a word: the record's status is compared with it, and nothing of this is shown.
+        if path.name == "inspector.py":
+            src = src.replace('row.value != "approved"', "", 1)
+        assert not any(word in src for word in ("safe", "approved", "certified")), path
 
 
 def connected(obj, target):
@@ -558,3 +562,52 @@ def test_a_target_that_follows_through_a_constraint_is_found_where_it_went(bpy, 
     n = place(blend, NAME); n.location = (23.1, -4.8, 0)
     assert connect_objects([m, n], [a, follower, holder], False) == [connected(m, a), connected(n, follower)]
     assert joined(follower, "end_b", n, "end_a")
+
+
+def _by_eye(bpy, obj):
+    obj.hide_set(True)
+
+
+def _by_monitor(bpy, obj):
+    obj.hide_viewport = True
+
+
+def _by_exclusion(bpy, obj):
+    aside = bpy.data.collections.new("Aside")
+    bpy.context.scene.collection.children.link(aside)
+    bpy.context.scene.collection.objects.unlink(obj)
+    aside.objects.link(obj)
+    bpy.context.view_layer.layer_collection.children["Aside"].exclude = True
+
+
+@pytest.mark.parametrize("parented", [False, True], ids=["free", "parented"])
+@pytest.mark.parametrize("hide", [_by_eye, _by_monitor, _by_exclusion])
+def test_a_hidden_piece_takes_an_end(bpy, addon, blend, hide, parented):
+    a = place(blend, NAME)
+    b = place(blend, NAME)
+    c = place(blend, NAME); c.location = (3.1, 0.2, 0)
+    hide(bpy, b)
+    bpy.context.view_layer.update()
+    # Put on the end only now: Blender no longer works out the world matrix of what is switched off.
+    if parented:
+        rig = linked_to_scene(bpy, "Rig"); rig.location = (3, 0, 0); b.parent = rig
+    else:
+        b.location = (3, 0, 0)
+    select_only(c)
+    assert bpy.ops.bsd.connect() == {"FINISHED"}
+    assert joined(a, "end_a", c, "end_a") and world_conn(c, "end_b")[0] == pytest.approx((-3, 0, 0), abs=1e-5)
+
+
+def test_a_hidden_piece_is_no_target_and_is_not_moved(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (10, 0, 0)
+    c = place(blend, NAME); c.location = (13.2, 0.1, 0)
+    select_only(b, c); b.hide_set(True)
+    assert bpy.ops.bsd.connect() == {"FINISHED"}
+    assert joined(a, "end_b", c, "end_a") and tuple(b.location) == (10, 0, 0)
+
+
+def test_the_scenes_gear_takes_ends_in_a_call_from_a_script(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3, 0, 0)
+    c = place(blend, NAME); c.location = (3.1, 0.2, 0)
+    assert connect_objects([c], [a], False) == [("INFO", f"Connected {c.name} to {a.name}.")]
+    assert joined(a, "end_a", c, "end_a")
