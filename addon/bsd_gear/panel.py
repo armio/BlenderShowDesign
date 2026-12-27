@@ -9,7 +9,8 @@ import bpy
 from .core.inspector import inspector_rows
 from .core.props import is_gear, read_json
 from .core.summary import RIGGING_NOTE, format_power, format_weight, summarise
-from .library import entry_for
+from .core.text import is_text
+from .library import changeable, entry_for
 
 
 class BSD_OT_finish_set(bpy.types.Operator):
@@ -27,8 +28,8 @@ class BSD_OT_finish_set(bpy.types.Operator):
     def execute(self, context):
         changed = 0
         for obj in context.selected_objects:
-            # A write to an object that is not editable raises nothing, but is lost or damages it.
-            if not (is_gear(obj) and obj.is_editable and self.finish in read_json(obj, "bsd_finishes", [])):
+            # A write to an object that cannot be changed raises nothing, but is lost or damages it.
+            if not (is_gear(obj) and changeable(obj) and self.finish in read_json(obj, "bsd_finishes", [])):
                 continue
             if obj.get("bsd_finish") != self.finish:
                 obj["bsd_finish"] = self.finish
@@ -46,7 +47,7 @@ def draw_inspector(layout, context) -> None:
         return
 
     found = entry_for(obj)
-    for row in inspector_rows(obj, None if found is None else found[1], obj.is_editable):
+    for row in inspector_rows(obj, None if found is None else found[1], changeable(obj)):
         line = layout.row()
         line.alert = row.alert
         line.label(text=f"{row.label}: {row.value}")
@@ -54,7 +55,7 @@ def draw_inspector(layout, context) -> None:
             line.operator("wm.url_open", text="", icon="URL").url = row.url
 
     for finish in read_json(obj, "bsd_finishes", []):
-        if isinstance(finish, str):
+        if is_text(finish):
             layout.operator(BSD_OT_finish_set.bl_idname, text=finish).finish = finish
 
 

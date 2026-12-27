@@ -1,19 +1,24 @@
 """The add-on inside Blender: registration, the installed library, the panels and the finish."""
 
+import os
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from helpers import NAME, place, place_linked, register_library, select_only
 
+from bsd_gear import library
+from bsd_gear.core.index import load_index
 from bsd_gear.core.inspector import inspector_rows
 from bsd_gear.core.summary import RIGGING_NOTE, summarise
-from bsd_gear.library import entry_for, find_indexes
+from bsd_gear.library import changeable, entry_for, find_indexes
 from bsd_gear.panel import BSD_OT_finish_set, BSD_PT_inspector, BSD_PT_summary, draw_inspector, draw_summary
 
 
 def test_registers(bpy, addon):
     assert hasattr(bpy.types, "BSD_PT_inspector") and hasattr(bpy.types, "BSD_PT_summary")
     assert "UNDO" in BSD_OT_finish_set.bl_options
+    assert BSD_OT_finish_set.bl_options == {"REGISTER", "UNDO"}
 
 
 def test_entry_for_finds_the_library(bpy, addon, registered_library, blend):
@@ -53,6 +58,99 @@ def test_finish_set(bpy, addon, blend):
     assert bpy.ops.bsd.finish_set(finish="black") == {"FINISHED"}
     assert a["bsd_finish"] == "black" and linked["bsd_finish"] == "natural aluminium"
     assert bpy.ops.bsd.finish_set(finish="pink") == {"CANCELLED"} and a["bsd_finish"] == "black"
+
+
+def test_a_library_override_cannot_be_changed(bpy, addon, blend):
+    select_only(place_linked(blend, NAME))
+    assert bpy.ops.object.make_override_library() == {"FINISHED"}
+    (override,) = [o for o in bpy.context.scene.objects if o.override_library]
+    select_only(override)
+    assert override.is_editable and not changeable(override)
+    assert bpy.ops.bsd.finish_set(finish="black") == {"CANCELLED"}
+    assert override["bsd_finish"] == "natural aluminium"
+    assert ("label", "Notice: Linked: cannot be changed", True) in draw(draw_inspector, bpy).log
+
+
+def test_changeable(bpy, addon, blend):
+    assert changeable(place(blend, NAME)) and not changeable(place_linked(blend, NAME))
+    assert changeable(SimpleNamespace(is_editable=True))
+    assert not changeable(SimpleNamespace(is_editable=False))
+    assert not changeable(SimpleNamespace(is_editable=True, override_library=object()))
+
+
+def test_summary_flags_nested_instances(bpy, addon, blend):
+    rig, venue = bpy.data.collections.new("Rig"), bpy.data.collections.new("Venue")
+    inside = place(blend, NAME); bpy.context.scene.collection.objects.unlink(inside); rig.objects.link(inside)
+    inner = bpy.data.objects.new("Rig", None); inner.instance_type = "COLLECTION"; inner.instance_collection = rig
+    venue.objects.link(inner)
+    outer = bpy.data.objects.new("Venue", None); outer.instance_type = "COLLECTION"; outer.instance_collection = venue
+    bpy.context.scene.collection.objects.link(outer)
+    s = summarise([outer])
+    assert (s.count, s.other, s.uncounted) == (0, 1, 1)
+
+
+def _library_with_index(built_library, folder):
+    """A registered library in `folder` with a copy of the built index; return the index file."""
+    index = folder / "bsd_index.json"
+    index.write_bytes((built_library / "bsd_index.json").read_bytes())
+    register_library(folder)
+    return index
+
+
+def test_an_unchanged_index_is_parsed_once(bpy, addon, built_library, tmp_path, monkeypatch):
+    index = _library_with_index(built_library, tmp_path)
+    parsed = []
+    monkeypatch.setattr(library, "load_index", lambda path: parsed.append(path) or load_index(path))
+    assert find_indexes() == find_indexes() == [(tmp_path, load_index(index))]
+    assert parsed == [index]
+
+
+def test_a_rewritten_index_is_read_again(bpy, addon, built_library, tmp_path):
+    index = _library_with_index(built_library, tmp_path)
+    find_indexes()
+    # Another size at the same time.
+    read_at = index.stat()
+    index.write_text('{"schema": 1, "products": {}}')
+    os.utime(index, ns=(read_at.st_atime_ns, read_at.st_mtime_ns))
+    assert find_indexes() == [(tmp_path, {"schema": 1, "products": {}})]
+    # The same size at another time.
+    before = index.stat()
+    index.write_text('{"schema": 1, "products": []}')
+    os.utime(index, ns=(before.st_atime_ns, before.st_mtime_ns + 10**9))
+    assert find_indexes() == []
+
+
+@pytest.mark.parametrize("lose", ["delete", "damage", "forbid"])
+def test_an_index_that_is_lost_is_dropped(bpy, addon, built_library, tmp_path, monkeypatch, lose):
+    index = _library_with_index(built_library, tmp_path)
+    assert len(find_indexes()) == 1
+    if lose == "delete":
+        index.unlink()
+    elif lose == "damage":
+        index.write_text("{broken")
+    else:
+        # The tests may run as a user who can read any file.
+        monkeypatch.setattr(os, "access", lambda path, mode: Path(path) != index)
+    assert find_indexes() == [] and index not in library._indexes
+
+
+def test_unregister_empties_the_index_cache(bpy, addon, registered_library):
+    find_indexes()
+    assert library._indexes
+    addon.unregister()
+    try:
+        assert not library._indexes
+    finally:
+        addon.register()
+
+
+def test_panel_draws_a_finish_that_blender_cannot_show(bpy, addon, blend):
+    obj = place(blend, NAME)
+    obj["bsd_finishes"] = '["black", "\\ud83d"]'
+    select_only(obj)
+    inspector = draw(draw_inspector, bpy)
+    assert ("label", "Finish: unreadable", True) in inspector.log
+    assert [b.finish for b in inspector.buttons("bsd.finish_set")] == ["black"]
 
 
 def test_finish_set_needs_a_change(bpy, addon, blend):
@@ -138,9 +236,11 @@ class Layout:
         self.alert = False
 
     def label(self, text="", **_):
+        text.encode()
         self.log.append(("label", text, self.alert))
 
     def operator(self, idname, **options):
+        options.get("text", "").encode()
         button = SimpleNamespace()
         self.log.append(("operator", idname, options.get("text"), button))
         return button

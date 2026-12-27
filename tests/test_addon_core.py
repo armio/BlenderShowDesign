@@ -66,6 +66,14 @@ def test_load_index_never_raises(tmp_path):
     f.write_text('{"schema": 99}'); assert load_index(f) is None
 
 
+def test_load_index_compares_the_schema_number(tmp_path):
+    f = tmp_path / "bsd_index.json"
+    f.write_text('{"schema": 99, "products": {}}')
+    assert load_index(f) is None
+    f.write_text('{"schema": 1, "products": {}}')
+    assert load_index(f) == {"schema": 1, "products": {}}
+
+
 def test_manifest():
     assert tomllib.loads((ADDON / "blender_manifest.toml").read_text(encoding="utf-8")) == {
         "schema_version": "1.0.0",
@@ -269,6 +277,50 @@ def test_summary_counts_an_object_that_may_stand_for_more_only_once():
     assert summarise([Obj({}, instance_collection=SimpleNamespace(all_objects=[Obj({})]))]).uncounted == 0
 
 
+def _instance(*inside):
+    return SimpleNamespace(instance_collection=SimpleNamespace(all_objects=list(inside)), get={}.get)
+
+
+def test_summary_looks_into_nested_instances():
+    venue = _instance(_instance(_instance({"bsd_id": "a.b.c"})))
+    assert summarise([venue]).uncounted == 1
+    assert summarise([_instance(_instance(_instance({})))]).uncounted == 0
+
+
+def test_summary_survives_instances_that_loop():
+    first, second = SimpleNamespace(all_objects=[]), SimpleNamespace(all_objects=[])
+    first.all_objects.append(SimpleNamespace(instance_collection=second, get={}.get))
+    second.all_objects.append(SimpleNamespace(instance_collection=first, get={}.get))
+    rig = SimpleNamespace(instance_collection=first, get={}.get)
+    assert summarise([rig]).uncounted == 0
+    second.all_objects.append({"bsd_id": "a.b.c"})
+    assert summarise([rig]).uncounted == 1
+
+
+# Half of a surrogate pair: a `str` to Python, but Blender cannot show it.
+CUT = "\ud800"
+
+
+@pytest.mark.parametrize("label, key, value", [
+    ("Source", "bsd_sources", json.dumps([{"title": CUT, "edition": "1"}])),
+    ("Source", "bsd_sources", json.dumps([{"title": "a", "edition": CUT}])),
+    ("Part numbers", "bsd_part_numbers", json.dumps(["TB-1", CUT])),
+    ("Finish", "bsd_finishes", json.dumps(["black", CUT])),
+    ("Load document", "bsd_load_doc", json.dumps({"title": CUT, "edition": "1"})),
+    ("Load document", "bsd_load_doc", json.dumps({"title": "a", "edition": "1", "page": CUT})),
+    ("Name", "bsd_name", CUT),
+    ("Connection", "bsd_connection_maker", CUT),
+])
+def test_text_that_blender_cannot_show_is_unreadable(label, key, value):
+    rows = inspector_rows({"bsd_finish": "black", "bsd_connection_system": "s", key: value}, None, True)
+    assert [r for r in rows if r.label == label] == [Row(label, "unreadable", True)]
+
+
+def test_a_web_address_that_blender_cannot_show_is_not_offered():
+    obj = {"bsd_sources": json.dumps([{"title": "a", "edition": "1", "url": "https://" + CUT}])}
+    assert inspector_rows(obj, None, True)[0] == Row("Source", "a, 1")
+
+
 def test_rigging_note():
     assert RIGGING_NOTE == "Weights are totals of catalog figures. A qualified person must check any rigging."
 
@@ -313,7 +365,7 @@ def test_best_entry_takes_the_highest_revision_and_the_first_of_a_tie():
 
 @pytest.mark.parametrize("broken", [
     None, [], "entry", _entry(rev=True), _entry(rev=2.0), _entry(rev="2"), _entry(rev=None), _entry(file=1),
-    _entry(object=None), _entry(mesh=[]), _entry(mesh_simple=2), _entry(props=[]),
+    _entry(object=None), _entry(mesh=[]), _entry(mesh_simple=2), _entry(props=[]), _entry(object="\ud800"),
     *({k: v for k, v in _entry(rev=9).items() if k != missing} for missing in _entry()),
 ])
 def test_best_entry_passes_over_a_broken_entry(broken):

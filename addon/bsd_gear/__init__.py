@@ -9,6 +9,7 @@ def register():
 
 
 def unregister():
-    from . import panel
+    from . import library, panel
 
     panel.unregister()
+    library.clear_cache()

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from .props import read_json, read_str
 from .summary import format_number, format_power, format_weight, read_positive
+from .text import is_text
 
 _UNREADABLE = "unreadable"
 _SIZE_KEYS = ("bsd_length_mm", "bsd_width_mm", "bsd_height_mm")
@@ -58,7 +59,7 @@ def _text(obj, label: str, key: str) -> list[Row]:
     if not _present(obj, key):
         return []
     value = read_str(obj, key)
-    return _unreadable(label) if value is None else [Row(label, value)]
+    return [Row(label, value)] if is_text(value) else _unreadable(label)
 
 
 def _revision(obj) -> list[Row]:
@@ -98,7 +99,7 @@ def _read_texts(obj, key: str) -> list[str] | None:
     """The list of texts in the JSON property `key`, or None if it holds anything else."""
     default = []
     items = read_json(obj, key, default)
-    if items is default or not all(isinstance(item, str) for item in items):
+    if items is default or not all(is_text(item) for item in items):
         return None
     return items
 
@@ -120,7 +121,7 @@ def _finish(obj) -> list[Row]:
 
 def _connection(obj) -> list[Row]:
     keys = ("bsd_connection_maker", "bsd_connection_system")
-    if any(_present(obj, key) and read_str(obj, key) is None for key in keys):
+    if any(_present(obj, key) and not is_text(read_str(obj, key)) for key in keys):
         return _unreadable("Connection")
     if not all(_present(obj, key) for key in keys):
         return []
@@ -144,7 +145,7 @@ def _load_document(obj) -> list[Row]:
     default = {}
     document = read_json(obj, "bsd_load_doc", default)
     row = None
-    if document is not default and isinstance(document.get("page", ""), str):
+    if document is not default and is_text(document.get("page", "")):
         page = document.get("page")
         row = _document("Load document", document, f"page {page}" if page else "")
     return _unreadable("Load document") if row is None else [row]
@@ -155,10 +156,10 @@ def _document(label: str, document, page: str = "") -> Row | None:
     if not isinstance(document, dict):
         return None
     title, edition, url = (document.get(name) for name in ("title", "edition", "url"))
-    if not isinstance(title, str) or not isinstance(edition, str):
+    if not is_text(title) or not is_text(edition):
         return None
     # Only a web address is offered to be opened.
-    if not (isinstance(url, str) and url.startswith(("https://", "http://"))):
+    if not (is_text(url) and url.startswith(("https://", "http://"))):
         url = None
     return Row(label, ", ".join(filter(None, (title, edition, page))), url=url)
 

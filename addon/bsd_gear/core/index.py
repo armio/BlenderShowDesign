@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .props import INDEX_SCHEMA
+from .text import is_text
 
 _TEXT_FIELDS = ("file", "object", "mesh", "mesh_simple")
 
@@ -38,5 +39,5 @@ def best_entry(indexes: list[tuple[Path, dict]], product_id: str) -> tuple[Path,
 def _is_entry(entry) -> bool:
     return (isinstance(entry, dict)
             and type(entry.get("rev")) is int
-            and all(isinstance(entry.get(name), str) for name in _TEXT_FIELDS)
+            and all(is_text(entry.get(name)) for name in _TEXT_FIELDS)
             and isinstance(entry.get("props"), dict))

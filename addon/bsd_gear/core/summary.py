@@ -45,8 +45,26 @@ def _may_be_more(obj, gear: bool) -> bool:
     """Whether `obj` may stand for more gear than was counted for it."""
     if gear and any(modifier.type in _REPEATING_MODIFIERS for modifier in getattr(obj, "modifiers", ())):
         return True
-    collection = getattr(obj, "instance_collection", None)
-    return collection is not None and any(is_gear(inside) for inside in collection.all_objects)
+    return _holds_gear(getattr(obj, "instance_collection", None))
+
+
+def _holds_gear(collection) -> bool:
+    """Whether there is gear in `collection`, or in a collection instanced inside it, to any depth."""
+    waiting, visited = [collection], set()
+    while waiting:
+        collection = waiting.pop()
+        if collection is None:
+            continue
+        # Blender may give a new Python object for the same collection each time, so go by its address.
+        key = collection.as_pointer() if hasattr(collection, "as_pointer") else id(collection)
+        if key in visited:
+            continue
+        visited.add(key)
+        for inside in getattr(collection, "all_objects", ()):
+            if is_gear(inside):
+                return True
+            waiting.append(getattr(inside, "instance_collection", None))
+    return False
 
 
 def read_positive(obj, key: str) -> float | None:
