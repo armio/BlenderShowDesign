@@ -8,8 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from bsd_library.geometry.mesh import (MeshData, bolt_places, bounds, box, clip_outline, corner_holes, corner_parts,
-                                      corner_plate, corner_spans, digest, hole_inside, merge, plate_part, tube)
+from bsd_library.geometry.mesh import (HOLE_SIDES, MeshData, bolt_places, bounds, box, clip_outline, corner_holes,
+                                      corner_parts, corner_plate, corner_spans, digest, hole_inside, merge, plate_part,
+                                      ring, tube, weld)
 from bsd_library.geometry.truss_box import generate_straight
 
 SRC = Path(__file__).parent.parent / "src"
@@ -245,7 +246,7 @@ def _plate(axis, up, **holes):
 def test_a_plate_of_corner_parts_across_each_axis(assert_closed_and_outwards, axis, up):
     bolts = (0.18, 0.016)
     for holes, count, volume in (({}, 4, 4 * PART_VOLUME), ({"bolts": bolts}, 4, 4 * ONE_HOLE_VOLUME),
-                                 ({"bolts": bolts, "inner": 0.14}, 8, 4 * TWO_HOLE_VOLUME)):
+                                 ({"bolts": bolts, "inner": 0.14}, 4, 4 * TWO_HOLE_VOLUME)):
         meshes = _plate(axis, up, **holes)
         assert len(meshes) == count
         assert sum(map(_volume, meshes)) == pytest.approx(volume, rel=0, abs=1e-11)
@@ -259,9 +260,9 @@ def test_a_plate_of_corner_parts_across_each_axis(assert_closed_and_outwards, ax
     for value in (-0.08, 0.08):
         assert any(abs(v[level] - value) < 1e-9 for v in merge(holed).vertices)
     assert len(_plate(axis, up, inner=0.14)) == 4
-    for meshes, expected in ((holed, places), (_plate(axis, up, bolts=bolts), bolt_places(0.18))):
+    for meshes, expected, own in ((holed, places, 2), (_plate(axis, up, bolts=bolts), bolt_places(0.18), 1)):
         assert [[len(_around(mesh, axis, place)) for place in expected] for mesh in meshes] == [
-            [16 if i == number else 0 for i in range(len(expected))] for number in range(len(meshes))]
+            [16 if i // own == number else 0 for i in range(len(expected))] for number in range(len(meshes))]
 
 
 def _cut(lo=None, hi=None):
@@ -275,28 +276,32 @@ def _runs(mesh, axis):
     return min(values), max(values)
 
 
+# Each row: the high y of the box; the meshes left; then each of the two parts on the high side, as (vertices, faces,
+# from and to on y, volume, where on y its one hole is), or None where the box leaves no part there.
 @pytest.mark.parametrize(("y", "count", "high"), [
-    (0.095, 8, [(10, 0.08, 0.095), (10, 0.08, 0.095), (38, 0.01, 0.08), (38, 0.01, 0.08)]),
-    (0.0781, 6, [(38, 0.01, None), (38, 0.01, None)]),
-    (0.078, 6, [(6, 0.01, None), (6, 0.01, None)]),
-    (0.075, 6, [(6, 0.01, None), (6, 0.01, None)]),
-    (0.005, 4, []),
+    (0.095, 4, (40, 36, 0.01, 0.095, 3.4171408358e-5, 0.07)),
+    (0.0781, 4, (38, 35, 0.01, 0.0781, 2.1377856640e-5, 0.07)),
+    (0.078, 4, (6, 5, 0.01, 0.078, 2.312e-5, None)),
+    (0.075, 4, (6, 5, 0.01, 0.075, 2.1125e-5, None)),
+    (0.005, 2, None),
 ])
 def test_a_plate_of_corner_parts_is_cut_off_at_the_box(assert_closed_and_outwards, y, count, high):
     meshes = _cut(hi=(1.0, y, 1.0))
     assert len(meshes) == count
     low_side = [mesh for mesh in meshes if _runs(mesh, 1)[1] < 0]
-    assert sorted(len(mesh.vertices) for mesh in low_side) == [38, 38, 42, 42]
-    found = sorted((len(mesh.vertices), *_runs(mesh, 1)) for mesh in meshes if _runs(mesh, 1)[1] > 0)
-    assert [(n, round(a, 9)) for n, a, _ in found] == [(n, a) for n, a, _ in sorted(high, key=lambda h: h[:2])]
-    for _, _, b in found:
-        assert b <= y + 1e-9
-    if y == 0.095:
-        assert [round(b, 9) for _, _, b in found] == [0.095, 0.095, 0.08, 0.08]
-    if y == 0.075:
-        for mesh in meshes:
-            if _runs(mesh, 1)[1] > 0:
-                assert _volume(mesh) == pytest.approx(21125e-9, rel=0, abs=1e-11)
+    assert [len(mesh.vertices) for mesh in low_side] == [70, 70]
+    assert [_volume(mesh) for mesh in low_side] == pytest.approx([TWO_HOLE_VOLUME] * 2, rel=0, abs=1e-11)
+    found = [mesh for mesh in meshes if _runs(mesh, 1)[1] > 0]
+    assert len(found) == (0 if high is None else 2)
+    for mesh in found:
+        vertices, faces, low, top, volume, hole = high
+        assert (len(mesh.vertices), len(mesh.faces)) == (vertices, faces)
+        assert _runs(mesh, 1) == pytest.approx((low, top), rel=0, abs=1e-9)
+        assert _volume(mesh) == pytest.approx(volume, rel=0, abs=1e-11)
+        # The part is below or above the middle in z, and its holes with it.
+        z = math.copysign(0.09, sum(_runs(mesh, 2)))
+        assert [len(_around(mesh, 0, (place, z))) for place in (0.07, 0.09)] == [16 if hole else 0, 0]
+        assert _pieces(mesh) == 1
     for mesh in meshes:
         assert_closed_and_outwards(mesh)
 
@@ -304,38 +309,38 @@ def test_a_plate_of_corner_parts_is_cut_off_at_the_box(assert_closed_and_outward
 def test_a_plate_of_corner_parts_is_cut_off_along_its_thickness(assert_closed_and_outwards):
     assert _cut(hi=(-0.5, 1.0, 1.0)) == []
     for cut, ends in ((_cut(hi=(0.004, 1.0, 1.0)), (0.0, 0.004)), (_cut(lo=(0.004, -1.0, -1.0)), (0.004, 0.01))):
-        assert len(cut) == 8
+        assert len(cut) == 4
         for mesh in cut:
             assert _runs(mesh, 0) == pytest.approx(ends, rel=0, abs=1e-9)
             assert_closed_and_outwards(mesh)
 
 
-# Each row: the box's corner that is moved, the axis and the place; then the two outer and the two inner cells beside
-# the cut, as (vertices, from, to, volume) on that axis; None where the text gives none.
-@pytest.mark.parametrize(("end", "axis", "place", "outer", "inner"), [
-    (0, 2, -0.095, (10, -0.095, -0.01, None), (6, -0.095, -0.055, 8000e-9)),
-    (0, 2, -0.1, (40, -0.1, -0.01, 2.8028641405e-5), (36, -0.1, -0.055, 8.31480664e-6)),
-    (1, 2, 0.1, (40, 0.01, 0.1, 2.8028641405e-5), (36, 0.055, 0.1, 8.31480664e-6)),
-    (0, 1, -0.095, (10, -0.095, -0.08, None), (38, -0.08, -0.01, None)),
+# Each row: the box's corner that is moved, the axis and the place; then the two parts beside the cut, which are alike,
+# as their vertices, where on that axis they run from and to, their volume, and which of their two holes they keep.
+@pytest.mark.parametrize(("end", "axis", "place", "count", "low", "high", "volume", "holes"), [
+    (0, 2, -0.095, 8, -0.095, -0.01, 3.5981601718e-5, "none"),
+    (0, 2, -0.1, 68, -0.1, -0.01, 3.6343448045e-5, "both"),
+    (1, 2, 0.1, 68, 0.01, 0.1, 3.6343448045e-5, "both"),
+    (0, 1, -0.095, 40, -0.095, -0.01, 3.4171408358e-5, "inner"),
 ])
 def test_the_other_sides_of_the_box_cut_the_parts_beside_them(
-        assert_closed_and_outwards, end, axis, place, outer, inner):
+        assert_closed_and_outwards, end, axis, place, count, low, high, volume, holes):
     box_ = [list(FAR[0]), list(FAR[1])]
     box_[end][axis] = place
     meshes = _cut(tuple(box_[0]), tuple(box_[1]))
-    assert len(meshes) == 8
+    assert len(meshes) == 4
     sign = -1 if end == 0 else 1
     beside = [mesh for mesh in meshes if sign * sum(_runs(mesh, axis)) > 0]
     away = [mesh for mesh in meshes if sign * sum(_runs(mesh, axis)) < 0]
-    assert [len(mesh.vertices) for mesh in away] == [42, 38, 42, 38]
-    # Of each part the cell of the outer hole comes first.
-    for (count, low, high, volume), cells_ in ((outer, beside[0::2]), (inner, beside[1::2])):
-        assert len(cells_) == 2
-        for mesh in cells_:
-            assert len(mesh.vertices) == count
-            assert _runs(mesh, axis) == pytest.approx((low, high), rel=0, abs=1e-9)
-            if volume is not None:
-                assert _volume(mesh) == pytest.approx(volume, rel=0, abs=1e-11)
+    assert [len(mesh.vertices) for mesh in away] == [70, 70]
+    assert len(beside) == 2
+    for mesh in beside:
+        assert len(mesh.vertices) == count
+        assert _runs(mesh, axis) == pytest.approx((low, high), rel=0, abs=1e-9)
+        assert _volume(mesh) == pytest.approx(volume, rel=0, abs=1e-11)
+        y, z = (math.copysign(1.0, sum(_runs(mesh, k))) for k in (1, 2))
+        kept = {"none": [0, 0], "both": [16, 16], "inner": [0, 16]}[holes]
+        assert [len(_around(mesh, 0, (y * across, z * 0.09))) for across in (0.09, 0.07)] == kept
     for mesh in meshes:
         assert_closed_and_outwards(mesh)
 
@@ -350,3 +355,150 @@ def test_nothing_and_slivers_are_left_of_no_outline():
     assert clip_outline(part, ((-1.0, -0.125 + 5e-9), far)) != ()
     assert clip_outline(part, ((0.5, -0.5), far)) == ()
     assert _cut(hi=(5e-10, 1.0, 1.0)) == []
+
+
+# Cells welded into one solid.
+
+def _pieces(mesh):
+    """How many groups of faces of `mesh` are joined through shared vertices."""
+    part = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while part[i] != i:
+            i = part[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            part[root(i)] = root(face[0])
+    return len({root(face[0]) for face in mesh.faces})
+
+
+def _faces_used_once(mesh):
+    """Whether no two faces of `mesh` use the same set of vertices."""
+    return len({frozenset(face) for face in mesh.faces}) == len(mesh.faces)
+
+
+def test_two_boxes_that_share_a_face_weld_into_one_solid(assert_closed_and_outwards):
+    a, b = box((0, 0, 0), (1, 1, 1)), box((1, 0, 0), (3, 1, 1))
+    mesh = weld([a, b])
+    assert (_pieces(mesh), len(mesh.vertices), len(mesh.faces)) == (1, 12, 10)
+    assert _volume(mesh) == pytest.approx(3.0, rel=0, abs=1e-9)
+    assert bounds(mesh) == ((0, 0, 0), (3, 1, 1))
+    assert_closed_and_outwards(mesh)
+
+
+def test_cells_apart_and_a_cell_alone_weld_as_they_are():
+    a, b = box((0, 0, 0), (1, 1, 1)), box((2, 0, 0), (3, 1, 1))
+    assert weld([a, b]) == merge([a, b]) and weld(iter([a, b])) == merge([a, b])
+    # Its own vertices are closer than the noise of the arithmetic, and stay apart.
+    for cell in (a, box((0, 0, 0), (5e-10, 1, 1))):
+        assert weld([cell]) == cell
+    assert weld([]) == MeshData((), ())
+
+
+@pytest.mark.parametrize(("gap", "pieces", "count"), [(5e-10, 1, 12), (2e-9, 2, 16)])
+def test_weld_joins_vertices_no_further_apart_than_the_noise(gap, pieces, count):
+    a, b = box((0, 0, 0), (1, 1, 1)), box((1 + gap, 0, 0), (2, 1, 1))
+    mesh = weld([a, b])
+    assert (_pieces(mesh), len(mesh.vertices)) == (pieces, count)
+    # The earlier vertex keeps its coordinates.
+    assert mesh.vertices[:8] == a.vertices
+
+
+def _triangle(x, far):
+    """A cell of one face with a corner at (x, 0, 0) and two far from every other such cell."""
+    return MeshData(((x, 0.0, 0.0), (far, 1.0, 0.0), (far, 0.0, 1.0)), ((0, 1, 2),))
+
+
+def test_weld_compares_with_the_vertices_it_kept_and_takes_the_first_near_one():
+    # The second joins the first; the third is near the second only, which was not kept.
+    chain = weld([_triangle(0.0, 1.0), _triangle(8e-10, 2.0), _triangle(1.6e-9, 3.0)])
+    assert [face[0] for face in chain.faces] == [0, 0, 5] and chain.vertices[5] == (1.6e-9, 0.0, 0.0)
+    # The third is near both of the first two, which are too far apart to be one.
+    between = weld([_triangle(0.0, 1.0), _triangle(1.5e-9, 2.0), _triangle(7.5e-10, 3.0)])
+    assert [face[0] for face in between.faces] == [0, 3, 0]
+
+
+def test_weld_drops_faces_that_two_cells_share_and_the_vertices_then_unused():
+    a = box((0, 0, 0), (1, 1, 1))
+    assert weld([a, a]) == MeshData((), ())
+    # Two faces of one cell on each other are not between cells, and stay.
+    both_sides = MeshData(((0, 0, 0), (1, 0, 0), (0, 1, 0)), ((0, 1, 2), (2, 1, 0)))
+    assert weld([both_sides]) == both_sides
+    # One face of each cell goes, and with it the vertex that only those used. The rest keep their order.
+    first = MeshData(((0, 0, 0), (1, 0, 0), (0, 1, 0), (5, 5, 5)), ((0, 1, 3), (0, 1, 2)))
+    second = MeshData(((0, 0, 0), (1, 0, 0), (5, 5, 5), (0, 0, 1)), ((2, 1, 0), (0, 1, 3)))
+    assert weld([first, second]) == MeshData(((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)), ((0, 1, 2), (0, 1, 3)))
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+@pytest.mark.parametrize("along", [0, 1])
+def test_a_bar_with_two_holes_is_one_solid(assert_closed_and_outwards, axis, along):
+    meshes = list(ring(axis, (0.2, 0.21), 0.3, 0.3, 0.08, *FAR, along, (0.18, 0.016)))
+    assert len(meshes) == 2
+    hole = HOLE_SIDES / 2 * 0.008 ** 2 * math.sin(2 * math.pi / HOLE_SIDES) * 0.01
+    for mesh in meshes:
+        assert (_pieces(mesh), len(mesh.vertices), len(mesh.faces)) == (1, 58, 60)
+        assert _volume(mesh) == pytest.approx(0.3 * 0.08 * 0.01 - 2 * hole, rel=0, abs=1e-11)
+        assert _faces_used_once(mesh)
+        assert_closed_and_outwards(mesh)
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+def test_the_four_bars_of_a_ring_stay_apart(assert_closed_and_outwards, axis):
+    meshes = list(ring(axis, (0.2, 0.21), 0.3, 0.3, 0.08, *FAR, None, (0.18, 0.016)))
+    assert [(_pieces(mesh), len(mesh.vertices)) for mesh in meshes] == [(1, 58), (1, 58), (1, 8), (1, 8)]
+    hole = HOLE_SIDES / 2 * 0.008 ** 2 * math.sin(2 * math.pi / HOLE_SIDES) * 0.01
+    for mesh in meshes[:2]:
+        assert _volume(mesh) == pytest.approx(0.3 * 0.08 * 0.01 - 2 * hole, rel=0, abs=1e-11)
+        assert_closed_and_outwards(mesh)
+    for mesh, plain in zip(meshes[2:], list(ring(axis, (0.2, 0.21), 0.3, 0.3, 0.08, *FAR))[2:]):
+        assert mesh == plain and len(mesh.faces) == 6
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+@pytest.mark.parametrize("up", [0, 1])
+def test_each_corner_part_with_two_holes_is_one_solid(assert_closed_and_outwards, axis, up):
+    meshes = _plate(axis, up, bolts=(0.18, 0.016), inner=0.14)
+    assert len(meshes) == 4
+    for mesh in meshes:
+        assert (_pieces(mesh), len(mesh.vertices), len(mesh.faces)) == (1, 70, 64)
+        assert _volume(mesh) == pytest.approx(TWO_HOLE_VOLUME, rel=0, abs=1e-11)
+        assert _faces_used_once(mesh)
+        assert_closed_and_outwards(mesh)
+    lo, hi = bounds(merge(meshes))
+    for k in range(3):
+        ends = (0.2, 0.21) if k == axis else (-0.125, 0.125)
+        assert (lo[k], hi[k]) == pytest.approx(ends, rel=0, abs=1e-9)
+
+
+def test_a_part_with_both_holes_is_its_two_cells_welded_the_outer_one_first():
+    outline = corner_parts(0.3, 0.3, 0.05, 0.14)[1]
+    far = (-1.0, 1.0)
+    cells = [plate_part(0, (0.0, 0.01), clip_outline(outline, (across, far)), ((place, -0.09), 0.016))
+             for across, place in (((0.08, 1.0), 0.09), ((-1.0, 0.08), 0.07))]
+    assert _cut()[1] == weld(cells)
+
+
+@pytest.mark.parametrize(("cut", "index", "place", "volume"), [
+    ({"hi": (1.0, 0.095, 1.0)}, 1, (0.07, -0.09), 3.4171408358e-5),
+    ({"lo": (-1.0, -1.0, -0.095)}, 1, None, 3.5981601718e-5),
+    # Only the cell of the outer hole is left.
+    ({"lo": (-1.0, 0.081, -1.0)}, 0, (0.09, -0.09), None),
+])
+def test_a_part_that_keeps_one_hole_or_none_is_not_cut_in_two(
+        assert_closed_and_outwards, cut, index, place, volume):
+    lo, hi = cut.get("lo", FAR[0]), cut.get("hi", FAR[1])
+    outline = corner_parts(0.3, 0.3, 0.05, 0.14)[1]
+    shape = clip_outline(outline, ((lo[1], hi[1]), (lo[2], hi[2])))
+    meshes = _cut(**cut)
+    # With the low y of the box moved, the parts on that side are gone, and the first one left is the second of four.
+    mesh = meshes[index]
+    assert mesh == plate_part(0, (0.0, 0.01), shape, None if place is None else (place, 0.016))
+    assert _pieces(mesh) == 1
+    assert_closed_and_outwards(mesh)
+    if volume is not None:
+        removed = 0 if place is None else HOLE_SIDES / 2 * 0.008 ** 2 * math.sin(2 * math.pi / HOLE_SIDES) * 0.01
+        assert _volume(mesh) == pytest.approx(volume, rel=0, abs=1e-11)
+        assert _volume(plate_part(0, (0.0, 0.01), shape)) - removed == pytest.approx(volume, rel=0, abs=1e-11)

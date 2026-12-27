@@ -1,5 +1,6 @@
 """Plain mesh primitives. All lengths are in metres."""
 
+import collections
 import hashlib
 import math
 from collections.abc import Iterable, Iterator
@@ -102,8 +103,9 @@ def ring(
     """The bars of a flat plate across the main axis `axis`, between the two places `span` on it.
 
     Its outline is `width` by `height`, in the order of the other two axes, and centred
-    on the axis; its bars are those of `plate_bars`. Each is cut off at the box from
-    `lo` to `hi`; one left empty is left out. `bolts` is the distance between the
+    on the axis; its bars are those of `plate_bars`, one mesh for each in their order.
+    Each is one closed solid, cut off at the box from `lo` to `hi`; one left empty is
+    left out. `bolts` is the distance between the
     centres of the holes and their diameter; a hole that does not fit a bar as cut off
     is left out.
     """
@@ -118,25 +120,27 @@ def ring(
         rect = ((low[first], high[first]), (low[second], high[second]))
         holes = [] if bolts is None else [p for p in bolt_places(bolts[0]) if hole_fits(p, bolts[1], rect)]
         if holes:
-            yield from _holed_bar(axis, (low[axis], high[axis]), rect, holes, bolts[1])
+            yield _holed_bar(axis, (low[axis], high[axis]), rect, holes, bolts[1])
         else:
             yield box(low, high)
 
 
 def _holed_bar(
     axis: int, span: Span, rect: Rect, holes: list[tuple[float, float]], diameter: float
-) -> Iterator[MeshData]:
-    """A bar cut across into one cell for each hole, half way between neighbouring holes.
+) -> MeshData:
+    """A bar with its holes, as one solid.
 
-    The holes of a bar are every pairing of their places on the two axes, so the cells fill it.
+    It is built as one cell for each hole, cut half way between neighbouring holes, and the cells are welded. The
+    holes of a bar are every pairing of their places on the two axes, so the cells fill it.
     """
     places, cuts = [], []
     for k, (low, high) in enumerate(rect):
         places.append(sorted({hole[k] for hole in holes}))
         cuts.append([low, *((a + b) / 2 for a, b in zip(places[k], places[k][1:])), high])
-    for u, u_span in zip(places[0], zip(cuts[0], cuts[0][1:])):
-        for v, v_span in zip(places[1], zip(cuts[1], cuts[1][1:])):
-            yield _cell(axis, span, (u_span, v_span), (u, v), diameter)
+    return weld(
+        _cell(axis, span, (u_span, v_span), (u, v), diameter)
+        for u, u_span in zip(places[0], zip(cuts[0], cuts[0][1:]))
+        for v, v_span in zip(places[1], zip(cuts[1], cuts[1][1:])))
 
 
 def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float) -> MeshData:
@@ -336,8 +340,10 @@ def corner_plate(
     The section is `width` by `height`, in the order of the other two axes, and centred on the axis; `od`, `reach`
     and the parts are those of `corner_parts`, cut off at the box from `lo` to `hi`. `up` is which of those two
     directions is up. `bolts` is the distance between the centres of the outer holes and the diameter of a hole,
-    and `inner` the distance between those of the inner ones, as for `corner_holes`. With both, a part is two
-    cells, one for each hole. A hole that does not fit its cell as cut off is left out.
+    and `inner` the distance between those of the inner ones, as for `corner_holes`. With both, a part that keeps
+    its two holes is built from two cells, one for each hole; every part is given as one solid. A hole that does not
+    fit its cell as cut off is left out. There is one mesh for each part of which something is left, in the order of
+    `corner_parts`.
     """
     first, second = (k for k in range(3) if k != axis)
     ends = (max(span[0], lo[axis]), min(span[1], hi[axis]))
@@ -363,11 +369,45 @@ def corner_plate(
                 rect = list(inside)
                 rect[level] = kept
                 cells.append((place, rect))
-        for place, rect in cells:
-            shape = clip_outline(outline, tuple(rect))
-            if shape:
-                holed = place is not None and hole_inside(place, bolts[1], shape)
-                yield plate_part(axis, ends, shape, (place, bolts[1]) if holed else None)
+        shapes = [(place, clip_outline(outline, tuple(rect))) for place, rect in cells]
+        shapes = [(place, shape) for place, shape in shapes if shape]
+        if not shapes:
+            continue
+        holes = [(place, bolts[1]) for place, shape in shapes
+                 if place is not None and hole_inside(place, bolts[1], shape)]
+        if len(holes) == 2:
+            yield weld(plate_part(axis, ends, shape, hole) for (_, shape), hole in zip(shapes, holes))
+        else:
+            # No cut is made where no second hole needs one.
+            shape = shapes[0][1] if len(shapes) == 1 else clip_outline(outline, tuple(inside))
+            yield plate_part(axis, ends, shape, holes[0] if holes else None)
+
+
+def weld(cells: Iterable[MeshData]) -> MeshData:
+    """The cells as one mesh: vertices that lie on each other are one, and two faces that lie on each other go.
+
+    The caller guarantees that two cells meet on whole faces or not at all.
+    """
+    vertices: list[Vec3] = []
+    faces: list[tuple[int, tuple[int, ...]]] = []  # each face with the number of its cell
+    for number, cell in enumerate(cells):
+        # Vertices of one cell are never joined to each other: only those kept from earlier cells are looked at.
+        earlier = len(vertices)
+        index = []
+        for vertex in cell.vertices:
+            found = next((i for i in range(earlier) if math.dist(vertices[i], vertex) <= 1e-9), None)
+            if found is None:
+                found = len(vertices)
+                vertices.append(vertex)
+            index.append(found)
+        faces += ((number, tuple(index[i] for i in face)) for face in cell.faces)
+    cells_of = collections.defaultdict(set)
+    for number, face in faces:
+        cells_of[frozenset(face)].add(number)
+    kept = [face for _, face in faces if len(cells_of[frozenset(face)]) == 1]
+    renumbered = {old: new for new, old in enumerate(sorted({i for face in kept for i in face}))}
+    return MeshData(tuple(vertices[i] for i in renumbered),
+                    tuple(tuple(renumbered[i] for i in face) for face in kept))
 
 
 def merge(parts: Iterable[MeshData]) -> MeshData:

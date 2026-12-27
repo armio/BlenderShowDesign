@@ -960,16 +960,16 @@ def test_a_top_with_diagonals_has_no_members_inside_a_bay(fixture_catalog):
 # A plate of four corner parts.
 
 @pytest.mark.parametrize(("ident", "bars", "standard", "simple"), [
-    ("test.box.3000", None, "2a0c82c3", "21c71be6"),
-    ("test.box.3000", "all", "2a0c82c3", "21c71be6"),
-    ("test.box.3000", "sides", "c6fecf05", "21c71be6"),
-    ("test.box.3000", "top-bottom", "0d49bb7c", "21c71be6"),
-    ("test.box.c3", None, "0580115b", "8da19c42"),
-    ("test.box.c3", "all", "0580115b", "8da19c42"),
-    ("test.box.c3", "sides", "2da2ec1d", "8da19c42"),
-    ("test.box.c3", "top-bottom", "96ca6faf", "8da19c42"),
+    ("test.box.3000", None, "cf3833a3", "21c71be6"),
+    ("test.box.3000", "all", "cf3833a3", "21c71be6"),
+    ("test.box.3000", "sides", "8fe86b31", "21c71be6"),
+    ("test.box.3000", "top-bottom", "aceda42f", "21c71be6"),
+    ("test.box.c3", None, "1dce64b1", "8da19c42"),
+    ("test.box.c3", "all", "1dce64b1", "8da19c42"),
+    ("test.box.c3", "sides", "43fb5d9e", "8da19c42"),
+    ("test.box.c3", "top-bottom", "6738dbf2", "8da19c42"),
 ])
-def test_other_plates_build_what_they_built_before(fixture_catalog, ident, bars, standard, simple):
+def test_other_plates_build_these_meshes(fixture_catalog, ident, bars, standard, simple):
     product = next(p for p in fixture_catalog.products if p.id == ident)
     changes = {} if bars is None else {"end_plate_bars": bars}
     g = generate(_plated(product, bar=80.0, centres=180.0, hole=16.0, **changes))
@@ -1067,3 +1067,50 @@ def test_corner_parts_stand_on_the_outside_section_of_a_series_recorded_between_
     assert _box_shells(generate_straight(_no_holes(_sized(product, 250.0, 250.0, "centres"))).standard) == _box_shells(
         generate_straight(_no_holes(product)).standard)
     assert (centres.standard.faces, centres.symbol[4:]) == (outside.standard.faces, outside.symbol[4:])
+
+
+# One solid for each bar and each corner part.
+
+def _pieces(mesh):
+    """How many groups of faces of `mesh` are joined through shared vertices."""
+    part = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while part[i] != i:
+            i = part[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            part[root(i)] = root(face[0])
+    return len({root(face[0]) for face in mesh.faces})
+
+
+@pytest.mark.parametrize(("plate", "pieces", "turns", "across"), [
+    ({"bar": 80.0, "end_plate_bars": "sides"}, 56, 2, ((-0.15, -0.07), (0.07, 0.15))),
+    ({"bar": 140.0, "inner": 140.0, "end_plate_bars": "corners"}, 60, 4, ((-0.125, -0.01), (0.01, 0.125))),
+], ids=["two-bars", "corner-parts"])
+def test_a_straight_has_one_solid_for_each_bar_and_corner_part(
+        assert_closed_and_outwards, fixture_catalog, plate, pieces, turns, across):
+    plate = dict(plate)
+    inner = plate.pop("inner", None)
+    sizes = {} if inner is None else {"bolt_centres_inner": _quantity(_product(fixture_catalog), inner)}
+    product = _product(fixture_catalog)
+    record = _plated(product, centres=180.0, hole=16.0, **plate, **sizes)
+    g = generate_straight(record)
+    assert_closed_and_outwards(g.standard)
+    assert bounds(g.standard) == (pytest.approx(g.expected_lo, abs=1e-9), pytest.approx(g.expected_hi, abs=1e-9))
+    plain = generate_straight(_series(product))
+    assert (_pieces(plain.standard), _pieces(g.standard)) == (52, pieces)
+    assert digest(g.simple) == "21c71be6"
+    assert g.expected_lo == pytest.approx((0, -0.15, -0.15), abs=1e-9)
+    assert g.expected_hi == pytest.approx((3, 0.15, 0.15), abs=1e-9)
+    assert g.estimated == ("brace_panels", "frame_layout")
+    assert [(c.name, c.turns) for c in g.connections] == [("end_a", turns), ("end_b", turns)]
+    assert [x for c in g.connections for x in c.pos] == pytest.approx([0, 0, 0, 3, 0, 0], abs=1e-9)
+    zigzag = [(0.0225 + i * 0.2955, 0.125 if i % 2 else -0.125) for i in range(11)]
+    expected = [rectangle(0, -0.15, 3, 0.15), ((0, -0.1), (3, -0.1)), ((0, 0.1), (3, 0.1)), zigzag]
+    expected += [rectangle(x0, low, x1, high) for x0, x1 in PLATE_ENDS for low, high in across]
+    assert [[c for point in line for c in point] for line in g.symbol] == [
+        pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
+

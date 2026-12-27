@@ -826,7 +826,7 @@ def test_the_corner_parts_of_a_way(fixture_catalog, way):
     assert _part_boxes(g.standard) == sorted(expected)
 
     holed = generate_junction(_cornered(product, reach=120.0))
-    assert len(_shells(holed.standard)) == 12 + 8
+    assert len(_shells(holed.standard)) == 12 + 4
     first, second = (k for k in range(3) if k != axis)
     # Level is the first direction across x and y, and y across z, where up is x.
     level, up = (second, first) if way == "+z" else (first, second)
@@ -908,7 +908,7 @@ def test_a_block_smaller_than_the_section_cuts_its_corner_parts(assert_closed_an
         assert not _holes_on_x(g.standard, 0.09, z)
         for y in (-0.09, -0.07, 0.07):
             assert len(_holes_on_x(g.standard, y, z)) == 16
-    assert len(_shells(g.standard)) == 12 + 16
+    assert len(_shells(g.standard)) == 12 + 8
     lines = _tube_lines(g.standard)[0]
     along_x = [line for line in lines if line[0][0] != line[1][0]]
     along_z = [line for line in lines if line[0][2] != line[1][2]]
@@ -920,7 +920,7 @@ def test_a_block_smaller_than_the_section_cuts_its_corner_parts(assert_closed_an
     assert _runs(longer, 0) == [(-0.19, 0.21)] and _places(longer, 0, 1) == [-0.125, 0.07]
     assert [line for line in longer if line[0][2] != line[1][2]] == along_z
     assert len(along_x) == 4
-    assert through.symbol == g.symbol and len(_shells(through.standard)) == 12 + 16
+    assert through.symbol == g.symbol and len(_shells(through.standard)) == 12 + 8
     for model in (g, through):
         assert size_errors(model) == []
         for faces in _shells(model.standard):
@@ -934,7 +934,7 @@ def test_parts_wholly_outside_the_block_are_gone(fixture_catalog):
     outlines = corner_parts(0.3, 0.3, 0.05, 0.14)[:2]
     assert [_closed_lines(line) for line in g.symbol[4:]] == [
         [tuple(round(c, 6) for c in point) for point in outline] for outline in outlines]
-    assert len(_shells(g.standard)) == 12 + 8
+    assert len(_shells(g.standard)) == 12 + 4
 
 
 @pytest.mark.parametrize("axis", [None, "x", "y", "z"])
@@ -946,9 +946,40 @@ def test_corner_parts_stay_closed_and_inside_the_box_for_every_set_of_ways(
     g = generate_junction(_through(_cornered(product), axis))
     assert size_errors(g) == []
     shells = _shells(g.standard)
-    assert len(shells) == 12 + 8 * len(ways)
+    assert len(shells) == 12 + 4 * len(ways)
     for faces in shells:
         assert_closed_and_outwards(MeshData(g.standard.vertices, tuple(faces)))
     level = sum(way[1] != "z" for way in ways)
     upright = int(any(way[1] == "z" for way in ways))
     assert len(g.symbol) == 1 + level + upright + 2 * level + 4 * upright
+
+
+# One solid for each bar and each corner part.
+
+@pytest.mark.parametrize(("plated", "pieces", "turns", "across"), [
+    (lambda corner: _sized_plate(corner, "sides", bar=80.0, centres=180.0, hole=16.0), 18, 2,
+     ((-0.15, -0.07), (0.07, 0.15))),
+    (_cornered, 24, 4, ((-0.125, -0.01), (0.01, 0.125))),
+], ids=["two-bars", "corner-parts"])
+def test_a_block_has_one_solid_for_each_bar_and_corner_part(
+        assert_closed_and_outwards, fixture_catalog, plated, pieces, turns, across):
+    corner = _corner(fixture_catalog)
+    g = generate_junction(plated(corner))
+    assert_closed_and_outwards(g.standard)
+    assert bounds(g.standard) == (pytest.approx(g.expected_lo, abs=1e-9), pytest.approx(g.expected_hi, abs=1e-9))
+    assert (len(_shells(generate_junction(corner).standard)), len(_shells(g.standard))) == (12, pieces)
+    assert len(_tube_lines(g.standard)[0]) == 12
+    assert digest(g.simple) == "8da19c42"
+    assert g.expected_lo == pytest.approx((-0.16, -0.15, -0.15), abs=1e-9)
+    assert g.expected_hi == pytest.approx((0.16, 0.16, 0.15), abs=1e-9)
+    assert g.estimated == ("frame_layout", "extent_default")
+    assert [(c.name, c.turns) for c in g.connections] == [("+x", turns), ("-x", turns), ("+y", turns)]
+    assert [x for c in g.connections for x in c.pos] == pytest.approx([0.16, 0, 0, -0.16, 0, 0, 0, 0.16, 0], abs=1e-9)
+    expected = [rectangle(-0.16, -0.15, 0.16, 0.16),
+                ((0, 0), (0.16, 0)), ((0, 0), (-0.16, 0)), ((0, 0), (0, 0.16))]
+    # In the order of the faces: +x and -x seen edge on along x, then +y.
+    expected += [rectangle(x0, low, x1, high) for x0, x1 in ((0.15, 0.16), (-0.16, -0.15)) for low, high in across]
+    expected += [rectangle(low, 0.15, high, 0.16) for low, high in across]
+    assert [[c for point in line for c in point] for line in g.symbol] == [
+        pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
+
