@@ -74,7 +74,8 @@ def test_select_only(bpy, blend):
 
 
 def test_registered_library(bpy, registered_library):
-    (library,) = bpy.context.preferences.filepaths.asset_libraries
+    # Blender may register a library of its own beside it.
+    library = bpy.context.preferences.filepaths.asset_libraries["BSD Test"]
     assert library.name == "BSD Test" and library.path == str(registered_library)
 
 
