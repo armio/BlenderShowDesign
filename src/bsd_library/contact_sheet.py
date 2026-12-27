@@ -51,6 +51,7 @@ _WORDS = {
     "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
     "end_plate_bar": "width of the connection plate's bars",
     "bolt_centres": "distance between bolt hole centres",
+    "bolt_centres_inner": "distance between inner bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
@@ -132,7 +133,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "bay_top_od",
+                 "end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "bay_top_od",
                  "bay_bottom_od", "diagonal_foot"):
         quantity = getattr(series, name)
         if quantity is not None:
@@ -229,6 +230,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines.append(f"part numbers: {', '.join(product.part_numbers) or 'none'}")
     if product.kind == "junction" and product.ways:
         lines.append(f"ways: {', '.join(product.ways)}")
+    if product.kind == "junction" and product.through:
+        lines.append(f"through: {product.through}")
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)

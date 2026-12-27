@@ -312,7 +312,7 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
 
 
 @pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                                  "cross_od", "bay_top_od", "bay_bottom_od", "diagonal_foot"])
+                                  "bolt_centres_inner", "cross_od", "bay_top_od", "bay_bottom_od", "diagonal_foot"])
 def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
     product = _product(fixture_catalog)
     quantity = dataclasses.replace(product.series.brace_od, value=40.0)
@@ -360,7 +360,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels", "section_braces")}
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through"), "junction": ("length", "brace_panels", "section_braces")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -428,3 +428,14 @@ def test_the_sizes_of_a_bay_are_facts_of_straights_alone(fixture_catalog, ident,
     assert (name in written) is named
     listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=(name,)))
     assert (name in not_published_names(listed)) is named
+
+
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_the_inner_bolt_holes_are_a_fact_of_both_kinds(fixture_catalog, ident):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=140.0)
+    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, bolt_centres_inner=guess))
+    assert "bolt_centres_inner" in json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
+    series = dataclasses.replace(product.series, not_published=("bolt_centres_inner",))
+    listed = dataclasses.replace(product, series=series)
+    assert "bolt_centres_inner" in not_published_names(listed)

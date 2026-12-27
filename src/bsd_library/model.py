@@ -69,6 +69,7 @@ class Series:
     bay_top_od: Quantity | None = None
     bay_bottom_od: Quantity | None = None
     diagonal_foot: Quantity | None = None
+    bolt_centres_inner: Quantity | None = None
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,8 @@ class Product:
     notes: str | None
     # Facts the maker prints a figure for and the record leaves out; `notes` says why.
     not_recorded: tuple[str, ...] = ()
+    # The tubes of a block along this axis run through from face to face.
+    through: str | None = None
 
 
 @dataclass(frozen=True)

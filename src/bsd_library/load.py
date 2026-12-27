@@ -305,6 +305,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         bay_top_od=table.quantity("bay_top_od", "mm"),
         bay_bottom_od=table.quantity("bay_bottom_od", "mm"),
         diagonal_foot=table.quantity("diagonal_foot", "mm"),
+        bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
     )
     table.close()
     return one_series
@@ -345,6 +346,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         not_published=table.take("not_published", _texts, ()),
         notes=table.take("notes", _text),
         not_recorded=table.take("not_recorded", _texts, ()),
+        through=table.take("through", _text),
     )
     table.close()
     return product

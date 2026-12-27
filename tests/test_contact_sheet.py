@@ -478,6 +478,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_bars = "sides"\n'
          'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres_inner = { mm = 141.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
@@ -486,6 +487,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bay_bottom_od = { mm = 42.0, estimated = true, basis = "walk" }\n'
          'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
+        (box, 'name = "3 way corner"', 'name = "3 way corner"\nthrough = "x"'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nsection_braces = [957]\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -506,6 +508,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.brace_verticals": "brace_verticals: yes",
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
+        "Series.bolt_centres_inner": "bolt_centres_inner: 141 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.frame_every": "frame_every: 3",
@@ -517,7 +520,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
-        "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x", "Product.brace_panels": "brace_panels: 7",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
@@ -890,3 +893,33 @@ def test_the_estimated_sizes_of_a_bay_mark_a_straight_in_plain_words(fixture_cat
         "diameter of the members across the top inside a bay, chord wall, distance of a diagonal's foot from a frame")
     assert cell_marks(series, corner, {}) == "! estimated: chord wall, extent (see its lines)"
     assert key(render_contact_sheet(series, products, {}, {})) == key(render_contact_sheet(plain, products, {}, {}))
+
+
+def test_the_through_axis_is_printed_after_the_ways(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    corner, straight = (one(products, ident) for ident in ("test.box.c3", "test.box.3000"))
+
+    def shown(record):
+        return lines_of(cells(render_contact_sheet(series, [record], {}, {}))[record.id])
+
+    plain = shown(corner)
+    marked_lines = shown(dataclasses.replace(corner, through="x"))
+    at = marked_lines.index("ways: +x, -x, +y")
+    assert marked_lines[at + 1] == "through: x"
+    assert marked_lines[:at + 1] + marked_lines[at + 2:] == plain
+    assert not any(line.startswith("through") for line in plain + shown(straight))
+
+
+def test_a_through_axis_is_printed_for_a_block_alone_and_not_marked(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    straight = dataclasses.replace(one(products, "test.box.3000"), through="x")
+    corner = dataclasses.replace(one(products, "test.box.c3"), through="x")
+    svg = render_contact_sheet(series, [straight, corner], {}, {})
+    assert texts(svg).count("through: x") == 1 and "through" not in marked(svg)
+
+
+def test_inner_holes_that_are_not_published_are_named_in_words(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, not_published=("bolt_centres_inner",))
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    assert cell_marks(series, record, {}).startswith("! Not published: distance between inner bolt hole centres;")
