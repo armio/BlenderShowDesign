@@ -1,0 +1,81 @@
+# Installing the gear library and the add-on
+
+You need Blender 5.2 or newer. You download two files:
+
+- the library, `bsd-library-` followed by a version number and `.zip`;
+- the add-on, `bsd_gear-` followed by a version number and `.zip`.
+
+## Add the library
+
+1. Unzip the library into a folder of its own, in a place where it can stay.
+2. In Blender, open **Edit > Preferences > Asset Libraries**.
+3. Click **+** (**Add Asset Library**). If Blender asks which kind, choose
+   **Add Local Asset Library**.
+4. Choose the folder you unzipped. It is the one that holds
+   `blender_assets.cats.txt`.
+
+## Install the add-on
+
+Do not unzip this file.
+
+1. Open **Edit > Preferences > Get Extensions**.
+2. Open the menu with the small arrow at the top right.
+3. Choose **Install from Disk...** and select the add-on zip.
+
+The add-on is in the 3D Viewport. Press **N** to open the sidebar, then click
+the **Show Design** tab.
+
+## Place gear
+
+Open an **Asset Browser**, choose the library you added, and drag a piece into
+the 3D Viewport.
+
+Leave the import method on **Follow Asset or Preferences**. You find it in the
+Asset Browser under **Import Settings > Import Method**. Every piece then
+arrives with Pack:
+
+- it is an ordinary object that you can move;
+- its mesh is stored once in the scene file and shared by all copies;
+- the scene still opens on a computer where the library is not installed.
+
+**Append** also works. It gives each copy its own mesh.
+
+**Link** gives pieces that cannot be moved, connected, switched or refreshed.
+
+## The tools
+
+- **Inspector** shows what is recorded about the active piece.
+- **Selection Summary** counts the selected pieces and totals their weight and
+  power.
+- **Connect** moves selected pieces onto open ends of other pieces. Two ends
+  count as a match only when both name the same maker and the same connection
+  system. **Allow mismatch** lets a piece snap to another end, with a warning.
+- **Standard** and **Simple** switch between the full and the simple model.
+- **Refresh Selected** and **Refresh All** bring pieces up to the newest
+  version in the installed library, without moving them.
+
+A material you give a placed piece belongs to that piece. It is kept when you
+switch detail or refresh.
+
+## Use a newer library
+
+1. Remove the old library folder and unzip the newer one in its place.
+2. Save and reopen any scene that is open.
+
+## Limits of this version
+
+- Pieces joined into one object count as one piece.
+- A piece with an Array or other Geometry Nodes modifier, or inside an
+  instanced collection, is flagged in the summary. Its weight may be
+  incomplete.
+- Connect moves each selected piece on its own, onto the nearest open end of a
+  piece that is not selected. Pieces selected together are not joined to each
+  other. Select only the piece or pieces you want moved. Selecting two pieces of
+  a chain that is already joined can pull it apart. **Undo** brings it back.
+- The add-on cannot change a piece that was linked, or linked and given a
+  library override. Make it local first, with **Object > Relations > Make
+  Local**.
+
+## Rigging
+
+Weights are totals of catalog figures. A qualified person must check any rigging.

@@ -52,6 +52,8 @@ def _parser() -> argparse.ArgumentParser:
     coverage = add("coverage", _coverage, "write the page of what each brand has and lacks")
     coverage.add_argument("--out", type=Path, required=True, metavar="FILE", help="Markdown file to write")
     coverage.add_argument("--check", action="store_true", help="write nothing; fail if the file is out of date")
+    package = add("package", _package, "zip the add-on and the release library for download")
+    package.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the zips to")
     return parser
 
 
@@ -210,6 +212,27 @@ def _coverage(args: argparse.Namespace) -> int:
     else:
         return 0
     return _report([Problem("error", str(args.out), None, message)])
+
+
+def _package(args: argparse.Namespace) -> int:
+    taken = _file_as_folder("--out", args.out)
+    if taken:
+        return _report([taken])
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    # Imported here so that the other commands work where Blender is not installed.
+    from bsd_library.blender.build import BuildError
+    from bsd_library.blender.package import PackageError, build_extension, build_library_zip
+
+    try:
+        print(f"wrote {build_extension(args.out)}")
+        print(f"wrote {build_library_zip(catalog, args.out, version('bsd-library'))}")
+    except BuildError as error:
+        return _report(error.problems)
+    except PackageError as error:
+        return _report([Problem("error", str(error.path), None, line) for line in error.message.splitlines()])
+    return 0
 
 
 def _report(problems: list[Problem]) -> int:
