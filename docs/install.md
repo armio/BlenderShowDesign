@@ -75,14 +75,14 @@ arrives with Pack:
   there as open tube ends; the model does not show that. In a corner block every
   tube of the model runs to a face of the block or stops behind a plate, so tube
   ends show on the sides without a plate. Which tubes of a maker's block run
-  through, and which stop between them, is not drawn. Where plates are drawn,
-  the tubes across on a side of a block without a connection stand in line with
-  the chords of the truss that joins the block, also where the block is larger
-  there than the section of that truss; the tubes along that direction run on to
-  the face. What a piece lists as estimated is not the maker's figure, and its
-  record says what the figure rests on. Every other size and weight of the
-  record is one the maker printed. A number of brace panels may have been
-  counted on the maker's drawing or picture; the notes of the piece then say so.
+  through, and which stop between them, is not drawn. Where plates are drawn and
+  a block is larger on a side without a connection than the section of the truss
+  that joins it, the tubes across on that side stand in line with the chords of
+  that truss, and the tubes along that direction run on to the face. What a
+  piece lists as estimated is not the maker's figure, and its record says what
+  the figure rests on. Every other size and weight of the record is one the
+  maker printed. A number of brace panels may have been counted on the maker's
+  drawing or picture; the notes of the piece then say so.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

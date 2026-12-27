@@ -289,5 +289,8 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
                   "ends; the model does not show that.",
                   "so tube ends show on the sides without a plate",
                   "The panels of a straight are spaced evenly between its end frames",
-                  "as twelve round tubes of the chord diameter"):
+                  "as twelve round tubes of the chord diameter",
+                  "Where plates are drawn and a block is larger on a side without a connection than the section of "
+                  "the truss that joins it, the tubes across on that side stand in line with the chords of that "
+                  "truss, and the tubes along that direction run on to the face."):
         assert words in guide
