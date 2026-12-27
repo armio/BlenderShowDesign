@@ -160,6 +160,13 @@ def test_package_command_prints_a_package_error_line_by_line(bpy, tmp_path, fixt
     assert len(lines) > 1 and all(line.startswith(f"{addon}: -: error: ") for line in lines)
 
 
+def test_package_command_reports_a_folder_it_cannot_write_in_one_line(bpy, tmp_path, fixtures_dir, capsys):
+    (tmp_path / "a-file").write_text("", encoding="utf-8")
+    out = tmp_path / "a-file" / "sub"
+    assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 1
+    assert capsys.readouterr().out.splitlines() == [f"{out}: -: error: cannot write the zips: Not a directory"]
+
+
 @pytest.mark.parametrize("out, catalog, message", [
     ("a-file", "catalog", "--out is a file, not a folder"),
     ("dist", "absent", "catalog folder not found"),

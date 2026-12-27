@@ -232,6 +232,8 @@ def _package(args: argparse.Namespace) -> int:
         return _report(error.problems)
     except PackageError as error:
         return _report([Problem("error", str(error.path), None, line) for line in error.message.splitlines()])
+    except OSError as error:
+        return _report([Problem("error", str(args.out), None, f"cannot write the zips: {error.strerror or error}")])
     return 0
 
 
