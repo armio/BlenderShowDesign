@@ -58,7 +58,8 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     series = product.series
     # Rounded to a micrometre, so that no floating-point noise is stored.
     length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
-    connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up} for c in gen.connections]
+    connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up, "turns": c.turns}
+                   for c in gen.connections]
     cited = cited_sources(product)
     # By key, so that the order of the sources in the file does not show.
     sources = [

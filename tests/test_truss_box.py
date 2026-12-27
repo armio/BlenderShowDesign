@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from bsd_library.geometry import size_errors
+from bsd_library.geometry import generate, size_errors
 from bsd_library.geometry.mesh import MeshData, bounds, digest
 from bsd_library.geometry.truss_box import generate_straight
 
@@ -42,10 +42,10 @@ def test_straight_connections_and_symbol(fixture_catalog):
 
 def test_estimates_are_named(fixture_catalog):
     product = _product(fixture_catalog)
-    assert generate_straight(product).estimated == ("brace_panels",)
-    assert generate_straight(dataclasses.replace(product, brace_panels=6)).estimated == ()
+    assert generate_straight(product).estimated == ("brace_panels", "frame_layout")
+    assert generate_straight(dataclasses.replace(product, brace_panels=6)).estimated == ("frame_layout",)
     unknown = dataclasses.replace(product, series=dataclasses.replace(product.series, diagonal_faces=None))
-    assert generate_straight(unknown).estimated == ("brace_panels", "diagonal_faces")
+    assert generate_straight(unknown).estimated == ("brace_panels", "diagonal_faces", "frame_layout")
 
 
 def test_diagonals_only_on_the_side_faces(fixture_catalog):        # 10 panels, so 9 straight members on top
@@ -207,3 +207,24 @@ def test_symbol_inner_edges_are_the_inner_sides_of_the_chords(fixture_catalog):
     edges = sorted(g.symbol[1:3], key=lambda line: line[0][1])
     for line, y in zip(edges, (-0.1, 0.1)):
         assert [c for point in line for c in point] == pytest.approx([0, y, 3, y], abs=1e-9)
+
+
+# How many ways round a joint fits.
+
+def _sized(product, width, height, reference="outside"):
+    series = product.series
+    return dataclasses.replace(product, series=dataclasses.replace(
+        series, cross_section_reference=reference, width=dataclasses.replace(series.width, value=width),
+        height=dataclasses.replace(series.height, value=height)))
+
+
+@pytest.mark.parametrize(("width", "height", "turns"), [
+    (300.0, 300.0, 4), (300.0, 300.09, 4), (300.09, 300.0, 4), (300.0, 300.11, 2), (300.11, 300.0, 2), (520.0, 300.0, 2),
+])
+@pytest.mark.parametrize("reference", ["outside", "centres"])
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_a_square_section_joins_at_four_turns_and_any_other_at_two(
+        fixture_catalog, ident, reference, width, height, turns):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    g = generate(_sized(product, width, height, reference))
+    assert g.connections and [c.turns for c in g.connections] == [turns] * len(g.connections)

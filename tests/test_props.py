@@ -24,9 +24,9 @@ def test_build_props(fixture_catalog):
     assert (p["bsd_length_mm"], p["bsd_width_mm"], p["bsd_height_mm"]) == pytest.approx((3000.0, 300.0, 300.0))
     assert p["bsd_connection_maker"] == "test" and p["bsd_connection_system"] == "test-plate-300"
     assert p["bsd_finish"] == "natural aluminium" and p["bsd_detail"] == "standard"
-    assert json.loads(p["bsd_connections"])[1] == {"name": "end_b", "pos": [3.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0], "up": [0.0, 0.0, 1.0]}
+    assert json.loads(p["bsd_connections"])[1] == {"name": "end_b", "pos": [3.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0], "up": [0.0, 0.0, 1.0], "turns": 4}
     assert json.loads(p["bsd_load_doc"])["page"] == "2" and "bsd_power_w" not in p
-    assert json.loads(p["bsd_estimated"]) == ["brace_panels", "chord_wall"]
+    assert json.loads(p["bsd_estimated"]) == ["brace_panels", "chord_wall", "frame_layout"]
     assert set(p) <= set(KEYS) and all(isinstance(v, (str, int, float)) for v in p.values())
 
 
@@ -182,7 +182,7 @@ def test_every_estimated_quantity_is_named(fixture_catalog, name):
         changed = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: quantity}))
     # The model is the unchanged record's: only the record says what is estimated.
     p = build_props(changed, generate(product), "0.1.0")
-    assert json.loads(p["bsd_estimated"]) == sorted(["brace_panels", "chord_wall", name])
+    assert json.loads(p["bsd_estimated"]) == sorted(["brace_panels", "chord_wall", "frame_layout", name])
 
 
 def test_an_estimated_size_is_named(fixture_catalog):
@@ -291,3 +291,9 @@ def test_read_json_wants_the_type_of_the_default():
     obj = {"list": "[1]", "dict": '{"a": 1}'}
     assert read_json(obj, "list", []) == [1] and read_json(obj, "dict", {}) == {"a": 1}
     assert read_json(obj, "list", {}) == {} and read_json(obj, "dict", []) == []
+
+
+def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
+    for product in fixture_catalog.products:
+        points = json.loads(build_props(product, generate(product), "0.1.0")["bsd_connections"])
+        assert points and all(list(point) == ["name", "pos", "dir", "up", "turns"] for point in points)

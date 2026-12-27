@@ -4,7 +4,7 @@ import itertools
 from collections.abc import Iterator
 
 from ..model import Product
-from . import Connection, Generated
+from . import Connection, Generated, joint_turns
 from .mesh import MeshData, Vec3, box, merge, tube
 
 CHORD_SIDES = 12
@@ -27,12 +27,13 @@ def generate_junction(product: Product) -> Generated:
         estimated.append("extent_default")
 
     connections = []
+    turns = joint_turns(product.series)
     for way in product.ways:
         sign, axis = (1.0 if way[0] == "+" else -1.0), "xyz".index(way[1])
         pos, direction = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
         pos[axis], direction[axis] = sign * reach[way], sign
         up = (1.0, 0.0, 0.0) if way[1] == "z" else (0.0, 0.0, 1.0)
-        connections.append(Connection(way, tuple(pos), tuple(direction), up))
+        connections.append(Connection(way, tuple(pos), tuple(direction), up, turns))
 
     outline = ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]), (lo[0], lo[1]))
     return Generated(

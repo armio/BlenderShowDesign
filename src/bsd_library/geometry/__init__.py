@@ -9,6 +9,8 @@ from .mesh import MeshData, Vec3, bounds
 SIZE_TOLERANCE_M = 0.001
 # One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
 _ROUNDING_M = 1e-9
+# An outside width and height closer than this make a square section.
+_SQUARE_M = 0.0001
 
 
 @dataclass(frozen=True)
@@ -17,6 +19,8 @@ class Connection:
     pos: Vec3
     dir: Vec3
     up: Vec3
+    # The number of equally spaced positions about `dir` in which the joint can be drawn.
+    turns: int
 
 
 @dataclass(frozen=True)
@@ -56,6 +60,12 @@ def section_outside(series: Series) -> tuple[float, float]:
         chord_od = series.chord_od.value / 1000
         width, height = width + chord_od, height + chord_od
     return width, height
+
+
+def joint_turns(series: Series) -> int:
+    """How many ways round a truss of this section joins another: four if it is square, else two."""
+    width, height = section_outside(series)
+    return 4 if abs(width - height) < _SQUARE_M else 2
 
 
 def generate(product: Product) -> Generated:

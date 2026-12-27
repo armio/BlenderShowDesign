@@ -1,7 +1,7 @@
 """Box truss. A straight runs along +X from x = 0, centred on y and z."""
 
 from ..model import Product
-from . import Connection, Generated, section_outside
+from . import Connection, Generated, joint_turns, section_outside
 from .mesh import Vec3, merge, tube
 
 CHORD_SIDES = 12
@@ -27,6 +27,8 @@ def generate_straight(product: Product) -> Generated:
     if diagonals is None:
         diagonals = "all"
         estimated.append("diagonal_faces")
+    # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
+    estimated.append("frame_layout")
 
     # Chord centre lines sit at +-y and +-z; the brace nodes start half a brace in from each end.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
@@ -64,13 +66,14 @@ def generate_straight(product: Product) -> Generated:
         top_lines = [(start[:2], end[:2]) for start, end in top]
 
     up = (0.0, 0.0, 1.0)
+    turns = joint_turns(series)
     return Generated(
         standard=merge(chords(CHORD_SIDES) + braces),
         simple=merge(chords(SIMPLE_CHORD_SIDES)),
         symbol=(outline, *inner_edges, *top_lines),
         connections=(
-            Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up),
-            Connection("end_b", (length, 0.0, 0.0), (1.0, 0.0, 0.0), up),
+            Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up, turns),
+            Connection("end_b", (length, 0.0, 0.0), (1.0, 0.0, 0.0), up, turns),
         ),
         expected_lo=(0.0, -half_width, -half_height),
         expected_hi=(length, half_width, half_height),
