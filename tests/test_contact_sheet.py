@@ -579,3 +579,12 @@ def test_an_estimated_brace_pitch_marks_a_straight_and_no_junction(fixture_catal
         models = {record.id: generate(record)} if with_models else {}
         line = cell_marks(series, record, models)
         assert ("brace panel spacing" in line) is named and "chord wall" in line
+
+
+def test_a_not_published_brace_pitch_marks_a_straight_and_no_junction(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, not_published=("brace_pitch",))
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert "brace panel spacing" in cell_marks(series, straight, {})
+    assert "brace panel spacing" not in cell_marks(series, corner, {})

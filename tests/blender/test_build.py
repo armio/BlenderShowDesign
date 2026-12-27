@@ -670,3 +670,16 @@ def test_a_series_with_connection_plates_builds(tmp_path, mutate, fixture_catalo
         assert entries[ident]["mesh"] == f"{ident}@{digest(merge([with_plates.standard, with_plates.simple]))}"
         assert with_plates.standard != without.standard
         assert "end_plate" in json.loads(entries[ident]["props"]["bsd_estimated"])
+
+
+def test_the_assets_name_a_brace_pitch_that_is_not_published_on_a_straight_only(bpy, tmp_path, fixture_catalog):
+    records = [product(fixture_catalog, ident) for ident in ("test.box.3000", "test.box.c3")]
+    series = dataclasses.replace(records[0].series, brace_pitch=None, not_published=("brace_panels", "brace_pitch"))
+    # As drafts of a new revision: the change to the series voids their approval.
+    changed = (dataclasses.replace(r, series=series, rev=r.rev + 1, status="draft", status_reason="changed") for r in records)
+    build(only(fixture_catalog, *changed), tmp_path)
+    index = json.loads((tmp_path / "bsd_index.json").read_text())["products"]
+    names = [index[record.id]["object"] for record in records]
+    with bpy.data.libraries.load(str(tmp_path / "truss/test.blend")) as (_, dst):
+        dst.objects = list(names)
+    assert ["brace_pitch" in json.loads(obj["bsd_not_published"]) for obj in dst.objects] == [True, False]

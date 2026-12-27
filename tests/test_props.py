@@ -348,3 +348,13 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
+
+
+@pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
+def test_a_not_published_brace_pitch_of_the_series_is_named_on_a_straight_only(fixture_catalog, ident, named):
+    product = _product(fixture_catalog, ident)
+    series = dataclasses.replace(product.series, not_published=("brace_pitch",))
+    product = dataclasses.replace(product, series=series)
+    assert ("brace_pitch" in not_published_names(product)) is named
+    written = json.loads(build_props(product, generate(product), "0.1.0")["bsd_not_published"])
+    assert ("brace_pitch" in written) is named

@@ -113,7 +113,8 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
 def not_published_names(product: "Product") -> list[str]:
     """What is not published of `product`: the series' names that its kind can hold, then its own."""
     other = OTHER_KIND_FIELDS.get(product.kind, ())
-    of_series = [name for name in product.series.not_published or () if name not in other]
+    of_series = [name for name in product.series.not_published or ()
+                 if name not in other and ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
 
 
