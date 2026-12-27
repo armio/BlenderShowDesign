@@ -742,6 +742,14 @@ def test_records_without_frames_build_what_they_built_before(fixture_catalog, id
     assert (digest(g.standard), digest(g.simple)) == (standard, simple)
 
 
+def test_the_lines_across_keep_the_order_of_the_nodes_without_frames(fixture_catalog):
+    # Plates of 600 mm on a straight of 1 m: its two insets are longer than it is, so the nodes run backwards.
+    product = next(p for p in fixture_catalog.products if p.id == "test.box.1000")
+    record = dataclasses.replace(
+        _series(product, diagonal_faces="sides", end_plate=_quantity(product, 600.0)), brace_panels=3)
+    assert _rounded(generate_straight(record).symbol[3:5]) == _lines_across(0.5375, 0.4625)
+
+
 def _bays(product, every, panels, **changes):
     """`product` with a frame at every `every`-th node, `panels` panels, and these changes of its series; a number is mm."""
     changes = {name: value if isinstance(value, str) else _quantity(product, value) for name, value in changes.items()}

@@ -119,8 +119,11 @@ def generate_straight(product: Product) -> Generated:
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
         top_lines += [(start[:2], end[:2]) for start, end in top_frames]
     else:
-        # Without diagonals the members across stand in the order of the nodes, which sorting by x gives.
-        members = top + top_frames if top_has_diagonals else sorted(top + top_bays)
+        # Without diagonals the members inside the bays take their places among the frames, node by node.
+        if top_has_diagonals:
+            members = top + top_frames
+        else:
+            members = _uprights(nodes, (-y, z), (y, z)) if top_bays else top
         top_lines = [(start[:2], end[:2]) for start, end in members]
 
     plates, plate_lines = [], []
