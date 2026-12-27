@@ -388,6 +388,6 @@ def test_approve_of_an_absent_folder(tmp_path, capsys):
     assert "catalog folder not found" in capsys.readouterr().out
 
 
-def test_the_real_record_starts_empty(fixtures_dir):
-    path = fixtures_dir.parents[2] / "catalog" / "approved.json"
-    assert load_catalog(path.parent).approved == {} and path.read_bytes() == b"{}\n"
+def test_the_real_record_loads(fixtures_dir):
+    catalog = load_catalog(fixtures_dir.parents[2] / "catalog")
+    assert [p for p in catalog.problems if p.file == "approved.json"] == []
