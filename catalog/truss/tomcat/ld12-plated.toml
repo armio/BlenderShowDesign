@@ -9,7 +9,7 @@ category = "truss"
 profile = "box"
 connection_system = "plated-12"
 connection_system_published = "Plated"
-joint_hardware = "connector 5/8-11 x 2; 4 connection sets included with each standard length"
+joint_hardware = "connector 5/8-11 x 2; 4 connection sets included (printed under standard lengths)"
 finishes = ["brushed natural aluminium", "powder coat on request"]
 cross_section_reference = "outside"
 width = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
@@ -44,7 +44,7 @@ name = "2 ft straight"
 part_numbers = ["TC 1212-024B"]
 length = { mm = 609.6, published = "2 ft", source = "ds", page = "1" }
 weight = { kg = 9.525, published = "21 lbs", published_alt = "10 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 9.91 lbs/ft; not used to work out a total."
 
@@ -55,7 +55,7 @@ name = "2.5 ft straight"
 part_numbers = ["TC 1212-030B"]
 length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
 weight = { kg = 11.340, published = "25 lbs", published_alt = "11 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 9.644 lbs/ft; not used to work out a total."
 
@@ -66,7 +66,7 @@ name = "3 ft straight"
 part_numbers = ["TC 1212-036B"]
 length = { mm = 914.4, published = "3 ft", source = "ds", page = "1" }
 weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 8.613 lbs/ft; not used to work out a total."
 
@@ -77,7 +77,7 @@ name = "4 ft straight"
 part_numbers = ["TC 1212-048B"]
 length = { mm = 1219.2, published = "4 ft", source = "ds", page = "1" }
 weight = { kg = 14.969, published = "33 lbs", published_alt = "15 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 8.07 lbs/ft; not used to work out a total."
 
@@ -88,7 +88,7 @@ name = "5 ft straight"
 part_numbers = ["TC 1212-060B"]
 length = { mm = 1524.0, published = "5 ft", source = "ds", page = "1" }
 weight = { kg = 16.329, published = "36 lbs", published_alt = "16 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 7.148 lbs/ft; not used to work out a total."
 
@@ -99,7 +99,7 @@ name = "6 ft straight"
 part_numbers = ["TC 1212-072B"]
 length = { mm = 1828.8, published = "6 ft", source = "ds", page = "1" }
 weight = { kg = 19.051, published = "42 lbs", published_alt = "19 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 7.03 lbs/ft; not used to work out a total."
 
@@ -110,7 +110,7 @@ name = "8 ft straight"
 part_numbers = ["TC 1212-096B"]
 length = { mm = 2438.4, published = "8 ft", source = "ds", page = "1" }
 weight = { kg = 23.587, published = "52 lbs", published_alt = "24 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 6.973 lbs/ft; not used to work out a total."
 
@@ -121,7 +121,7 @@ name = "10 ft straight"
 part_numbers = ["TC 1212-120B"]
 length = { mm = 3048.0, published = "10 ft", source = "ds", page = "1" }
 weight = { kg = 28.123, published = "62 lbs", published_alt = "28 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Product page weight per foot: 6.223 lbs/ft; not used to work out a total."
 
@@ -146,7 +146,7 @@ ways = ["+x", "-y"]
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C2B" } }
 extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
 weight = { kg = 8.165, published = "18 lbs", published_alt = "8 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
 
@@ -159,7 +159,7 @@ ways = ["+x", "-x", "-y"]
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C3B" } }
 extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
 weight = { kg = 9.979, published = "22 lbs", published_alt = "10 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
 
@@ -171,7 +171,7 @@ part_numbers = ["TC 1212-C4B"]
 ways = ["+x", "-x", "+y", "-y"]
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C4B" } }
 weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
-status = "draft"
+status = "checked"
 rev = 1
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.75 in."
 

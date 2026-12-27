@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | not started |  |  |  |
+| 1 | Tomcat | 1 | 0 | 11 | 3 |
 | 2 | Tyler Truss | not started |  |  |  |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -14,6 +14,21 @@
 | 8 | Applied | not started |  |  |  |
 | 9 | Prolyte | not started |  |  |  |
 | 10 | Trusst | not started |  |  |  |
+
+### Tomcat
+
+Draft products:
+
+- `tomcat.ld12-plated.1212-144b`: The data sheet prints no total weight for this length.
+- `tomcat.ld12-plated.1212-c5b`: The data sheet gives no drawing or dimensions for this block.
+- `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
+
+Not published by the maker:
+
+- `tomcat.ld12-plated`: brace_panels
+- `tomcat.ld12-plated.1212-144b`: weight
+- `tomcat.ld12-plated.1212-c5b`: size
+- `tomcat.ld12-plated.1212-c6b`: size
 
 ## Hoists and rigging control
 
