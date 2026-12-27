@@ -62,11 +62,15 @@ arrives with Pack:
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
   Turn a piece roughly the way it should sit before you connect it. Of the
-  positions a joint has (four for square truss, two for other sections),
-  Connect takes the one that keeps the piece most upright. For a piece that
-  stands within 20° of the vertical, where no side is up, it takes the one
-  that turns the piece least. It does not know which positions the maker
-  allows.
+  positions a joint has (four for square truss, two for other sections), Connect
+  takes the one that tips the piece least from the way you placed it: a piece
+  placed upright stays as upright as the joint allows, and a piece placed on its
+  side stays on its side. Where the end of the piece, or the end it goes to,
+  stands within 20° of the vertical, no side is up, and Connect takes the
+  position that turns the piece least. A piece copied from the other slope of a
+  roof leans the wrong way for the new slope: turn it to the new slope before
+  you connect it, or it can end a quarter turn out. Connect does not know which
+  positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model. In
   Simple a straight is its chords alone and a corner block is a plain box, so
   corner blocks with different connections look alike. The inspector's

@@ -841,3 +841,35 @@ def test_a_rafter_copied_to_the_other_side_of_a_roof_stays_the_right_way_up(bpy,
 @pytest.mark.parametrize("pitch", [45, 60])
 def test_a_rafter_copied_to_the_next_side_of_a_pyramid_roof_stays_the_right_way_up(bpy, addon, blend, pitch):
     assert rafter_copy(blend, pitch, 0, 90)[2] == pytest.approx(cos(radians(pitch)), abs=1e-5)
+
+
+def connected_by_operator(bpy, blend, moving_roll, target_roll):
+    """Connect a level straight rolled by `moving_roll` degrees to a level end rolled by `target_roll`.
+
+    The angles are about the world's X, which both pieces lie along. Returns the up of the end that joined.
+    """
+    a = place(blend, NAME); a.rotation_euler = (radians(target_roll), 0, 0)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.rotation_euler = (radians(moving_roll), 0, 0)
+    select_only(b)
+    assert bpy.ops.bsd.connect() == {"FINISHED"}
+    (at, out, _), (pos, direction, up) = world_conn(a, "end_b"), world_conn(b, "end_a")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    return up
+
+
+def test_an_upright_piece_takes_the_most_upright_position_on_a_rolled_end(bpy, addon, blend):
+    up = connected_by_operator(bpy, blend, 0, 30)
+    assert degrees(Vector(up).angle(Vector(UP_Z))) == pytest.approx(30, abs=0.01)
+
+
+def test_a_piece_laid_on_its_side_stays_on_its_side(bpy, addon, blend):
+    assert connected_by_operator(bpy, blend, 90, 0)[2] == pytest.approx(0, abs=1e-5)
+
+
+def test_known_limit_a_piece_rolled_the_other_way_ends_a_quarter_turn_out(bpy, addon, blend):
+    """A limit of following the placement, not an aim: the guide tells the user to turn such a piece first.
+
+    A position 30 degrees from the vertical is free, but the one 60 degrees from it tips the piece less.
+    """
+    up = connected_by_operator(bpy, blend, 30, -30)
+    assert degrees(Vector(up).angle(Vector(UP_Z))) == pytest.approx(60, abs=0.01)
