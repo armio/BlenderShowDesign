@@ -873,3 +873,23 @@ def test_known_limit_a_piece_rolled_the_other_way_ends_a_quarter_turn_out(bpy, a
     """
     up = connected_by_operator(bpy, blend, 30, -30)
     assert degrees(Vector(up).angle(Vector(UP_Z))) == pytest.approx(60, abs=0.01)
+
+
+@pytest.fixture(scope="module")
+def tall_blend(mutate, tmp_path_factory):
+    """A library in which the section of `test.box` is 300 by 400: its joints have two positions, not four."""
+    from bsd_library.blender.build import build_library
+
+    edits = (('height = { mm = 300.0, published = "300 mm"', 'height = { mm = 400.0, published = "400 mm"'),
+             # The record of the 3 m straight was approved, so a change to it is a new, unapproved revision.
+             ("rev = 1", "rev = 2"), ('status = "approved"', 'status = "checked"'))
+    catalog = mutate(tmp_path_factory.mktemp("catalog-tall"), *(("truss/test/box.toml", *edit) for edit in edits))
+    out = tmp_path_factory.mktemp("library-tall")
+    build_library(catalog, out, release=False, library_version="0.1.0")
+    return out / "truss/test.blend"
+
+
+@pytest.mark.parametrize("roll, ends", [(80, 0), (100, 180)])
+def test_a_section_with_two_positions_sits_the_way_up_of_its_end_or_the_other(bpy, addon, tall_blend, roll, ends):
+    up = connected_by_operator(bpy, tall_blend, roll, 0)
+    assert degrees(Vector(up).angle(Vector(UP_Z))) == pytest.approx(ends, abs=0.01)

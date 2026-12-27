@@ -51,7 +51,8 @@ arrives with Pack:
 
   Every model is simplified. The layout and the member sizes of frame and
   bracing are listed as estimated on every piece: every brace, upright and cross
-  member is drawn at the brace diameter of the record, whatever the maker draws.
+  member of a straight is drawn at the brace diameter of the record, and the
+  frame of a corner block at the chord diameter, whatever the maker draws.
   Connection plates are drawn where the record gives a plate thickness, as a
   plain ring, whatever shape the maker's plate has. The numbers of the record,
   not the look of the model, are what the maker published.
@@ -64,13 +65,14 @@ arrives with Pack:
   Turn a piece roughly the way it should sit before you connect it. Of the
   positions a joint has (four for square truss, two for other sections), Connect
   takes the one that tips the piece least from the way you placed it: a piece
-  placed upright stays as upright as the joint allows, and a piece placed on its
-  side stays on its side. Where the end of the piece, or the end it goes to,
-  stands within 20° of the vertical, no side is up, and Connect takes the
-  position that turns the piece least. A piece copied from the other slope of a
-  roof leans the wrong way for the new slope: turn it to the new slope before
-  you connect it, or it can end a quarter turn out. Connect does not know which
-  positions the maker allows.
+  placed upright stays as upright as the joint allows, and a square piece placed
+  on its side stays on its side. A section with two positions can only sit the
+  way up of the end it goes to, or the other way up. Where the end of the piece,
+  or the end it goes to, stands within 20° of the vertical, no side is up, and
+  Connect takes the position that turns the piece least. A piece copied from the
+  other slope of a roof leans the wrong way for the new slope: turn it to the
+  new slope before you connect it, or it can end a quarter turn out. Connect
+  does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model. In
   Simple a straight is its chords alone and a corner block is a plain box, so
   corner blocks with different connections look alike. The inspector's
