@@ -68,9 +68,13 @@ switch detail or refresh.
 ## Limits of this version
 
 - Pieces joined into one object count as one piece.
-- A piece with an Array or other Geometry Nodes modifier, or inside an
-  instanced collection, is flagged in the summary. Its weight may be
-  incomplete.
+- A piece with an Array, Mirror or Geometry Nodes modifier, a piece whose
+  parent instances it on its vertices or faces, and a piece inside an instanced
+  collection are flagged in the summary. The weight may be incomplete.
+- The summary does not see gear that another object places with its Geometry
+  Nodes or with a particle system.
+- Connect does not remove animation. A piece with location keyframes moves
+  back at the next frame change. Remove the keyframes before you connect it.
 - Connect moves each selected piece on its own, onto the nearest open end of a
   piece that is not selected. Pieces selected together are not joined to each
   other. Select only the piece or pieces you want moved. Selecting two pieces of
