@@ -1,10 +1,12 @@
 """The rules that guard every catalog entry, and the source check."""
 
+import dataclasses
 import json
 
 import pytest
 
 from bsd_library.approval import fingerprint
+from bsd_library.geometry import generate
 from bsd_library.load import load_catalog
 from bsd_library.validate import check_sources, validate
 
@@ -649,13 +651,14 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
 NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run"]
+             "diagonal_run", "diagonal_foot"]
 # What a series must record beside a fact, so that the fact alone is not refused.
 PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
 COMPANIONS = {
     "end_plate_bar": [PLATE], "bolt_centres": [PLATE],
     # 40 mm holes 250 mm apart lie in the 50 mm bars of a 300 mm plate.
     "bolt_hole": [PLATE, 'bolt_centres = { mm = 250.0, estimated = true, basis = "scaled" }'],
+    "diagonal_foot": ["frame_every = 2"],
 }
 
 
@@ -1050,3 +1053,205 @@ def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path):
     assert _said(catalog) == [] and _said(catalog, "warning") == []
     both = mutate(tmp_path / "both", listed, (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [100.0]"))
     assert _said(both) == [("test.boxb", "section_braces is recorded and also listed in not_published")]
+
+
+# Bays between full frames.
+
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+FEW_STRUTS = "diagonal_foot leaves no diagonal in a panel"
+
+
+def _bays_said(mutate, folder, *lines, every=2, sides=True, panels=None, edits=()):
+    """The error messages for boxb.toml with these lines in its series, and then these edits."""
+    lines = [*([] if every is None else [f"frame_every = {every}"]), *lines]
+    changes = [_added(*lines)]
+    if sides:
+        changes.append((BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides"'))
+    if panels is not None:
+        changes += [(BOXB, NAME_2M, f"{NAME_2M}\nbrace_panels = {panels}"), (BOXB, PANELS, "not_published = []")]
+    return [message for _, message in _said(mutate(folder, *changes, *edits))]
+
+
+def _without(start):
+    """The edit of boxb.toml that comments out the line that starts so."""
+    return (BOXB, start, f"#{start}")
+
+
+NO_DIAGONALS = _without("diagonal_faces =")
+
+
+def test_a_series_with_bays_is_valid(mutate, tmp_path):
+    sizes = _figures(bay_top_od=20.0, bay_bottom_od=40.0, diagonal_foot=60.0)
+    assert _bays_said(mutate, tmp_path, *sizes, panels=4) == []
+
+
+@pytest.mark.parametrize("every", [1, 0, -2])
+def test_a_frame_stands_at_every_second_node_at_most(mutate, tmp_path, every):
+    said = _bays_said(mutate, tmp_path, *_figures(diagonal_foot=600.0), every=every, panels=5)
+    assert said == ["frame_every is below 2"]
+
+
+def test_uprights_and_diagonal_run_are_not_used_with_frames(mutate, tmp_path):
+    assert _bays_said(mutate, tmp_path / "up", "brace_verticals = true") == [
+        "brace_verticals is not used with frame_every"]
+    assert _bays_said(mutate, tmp_path / "none", "brace_verticals = false") == []
+    assert _bays_said(mutate, tmp_path / "run", *_figures(diagonal_run=250.0)) == [
+        "diagonal_run is not used with frame_every"]
+    lines = ["brace_verticals = true", *_figures(diagonal_run=250.0, bay_top_od=51.0)]
+    said = _bays_said(mutate, tmp_path / "all", *lines, every=1, sides=False)
+    assert len(said) == 5 and set(said) == {
+        "bay_top_od is larger than chord_od", "frame_every is below 2",
+        "brace_verticals is not used with frame_every", "diagonal_run is not used with frame_every",
+        'bay_top_od needs diagonal_faces = "sides"'}
+
+
+@pytest.mark.parametrize("name", BAY_SIZES)
+def test_a_fact_of_a_bay_needs_frame_every(mutate, tmp_path, name):
+    assert _bays_said(mutate, tmp_path, *_figures(**{name: 40.0}), every=None) == [f"{name} needs frame_every"]
+
+
+@pytest.mark.parametrize("name", BAY_SIZES[:2])
+@pytest.mark.parametrize(("faces", "edits"), [
+    ("all", ()),
+    ("top-bottom", ((BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "top-bottom"'),)),
+    ("absent", (NO_DIAGONALS,)),
+], ids=["all", "top-bottom", "absent"])
+def test_a_bay_member_needs_a_top_and_bottom_without_diagonals(mutate, tmp_path, name, faces, edits):
+    said = _bays_said(mutate, tmp_path, *_figures(**{name: 40.0}), sides=False, edits=edits)
+    assert said == [f'{name} needs diagonal_faces = "sides"']
+
+
+@pytest.mark.parametrize("name", BAY_SIZES[:2])
+def test_a_bay_member_is_no_thicker_than_a_chord(mutate, tmp_path, name):
+    assert _bays_said(mutate, tmp_path / "most", *_figures(**{name: 50.0})) == []
+    assert _bays_said(mutate, tmp_path / "over", *_figures(**{name: 51.0})) == [f"{name} is larger than chord_od"]
+    for folder, edit in (("absent", (BOXB, "chord_od   =", "#chord_od =")),
+                         ("zero", (BOXB, "mm = 50.0, published", "mm = 0.0, published"))):
+        said = _bays_said(mutate, tmp_path / folder, *_figures(**{name: 51.0}), edits=(edit,))
+        assert not any(message.endswith("is larger than chord_od") for message in said)
+
+
+@pytest.mark.parametrize("name", BAY_SIZES[:2])
+def test_a_bay_member_is_held_to_the_rules_for_a_figure(mutate, tmp_path, name):
+    assert _bays_said(mutate, tmp_path / "zero", *_figures(**{name: 0.0})) == [
+        f"{name} must be a finite number above zero"]
+    assert _bays_said(mutate, tmp_path / "basis", f"{name} = {{ mm = 40.0, estimated = true }}") == [
+        f"{name} is estimated and lacks basis"]
+
+
+def test_the_panels_of_a_straight_fill_whole_bays(mutate, tmp_path):
+    def said(every, panels, *lines):
+        return _bays_said(mutate, tmp_path / f"{every}_{panels}_{len(lines)}", *lines, every=every, panels=panels)
+
+    assert said(2, 4) == said(3, 6) == said(2, None) == []
+    for every, panels in ((2, 5), (3, 4), (3, 2)):
+        assert said(every, panels) == ["brace_panels is not a multiple of frame_every"]
+    for panels in (0, -1):
+        assert said(2, panels) == said(2, panels, *_figures(diagonal_foot=60.0)) == ["brace_panels is below 1"]
+
+
+def _foot_said(mutate, folder, foot, *lines, **options):
+    return _bays_said(mutate, folder / str(foot), *lines, *_figures(diagonal_foot=foot), **options)
+
+
+def test_a_foot_leaves_a_diagonal_in_its_panel(mutate, tmp_path):
+    # (2000 - 2 * 12.5) / 4 = 493.75 mm.
+    assert _foot_said(mutate, tmp_path / "bare", 493.7, panels=4) == []
+    for foot in (493.75, 600.0):
+        assert _foot_said(mutate, tmp_path / "bare", foot, panels=4) == [FEW_STRUTS]
+    # (2000 - 2 * 30) / 4 = 485 mm.
+    plated = (PLATE, *_figures(cross_od=40.0))
+    assert _foot_said(mutate, tmp_path / "plated", 484.9, *plated, panels=4) == []
+    assert _foot_said(mutate, tmp_path / "plated", 485.0, *plated, panels=4) == [FEW_STRUTS]
+
+
+def test_a_foot_leaves_a_diagonal_in_an_estimated_panel(mutate, tmp_path):
+    def check(folder, fits, refused, *lines, **options):
+        assert _foot_said(mutate, tmp_path / folder, fits, *lines, **options) == []
+        for foot in refused:
+            assert _foot_said(mutate, tmp_path / folder, foot, *lines, **options) == [FEW_STRUTS]
+
+    check("height", 246.8, (246.875, 600.0))                                 # 8 panels
+    check("pitch", 493.7, (493.75,), *_figures(brace_pitch=400.0))           # 4 panels
+    check("plated", 242.4, (242.5,), PLATE, *_figures(cross_od=40.0))        # 8 panels
+    check("centres", 329.1, (329.2,), every=3, edits=(CENTRES,))             # 6 panels
+
+
+@pytest.mark.parametrize(("every", "pitch", "panels", "panel"), [
+    (2, None, 8, 246.875), (3, None, 6, 329.166667), (7, None, 7, 282.142857), (2, 400.0, 4, 493.75),
+    (3, 700.0, 3, 658.333333),
+])
+def test_the_foot_rule_counts_the_panels_that_the_straight_is_drawn_with(
+        mutate, tmp_path, fixture_catalog, every, pitch, panels, panel):
+    product = next(p for p in fixture_catalog.products if p.id == "test.boxb.2000")
+    spacing = None if pitch is None else dataclasses.replace(product.series.brace_od, value=pitch)
+    series = dataclasses.replace(product.series, frame_every=every, brace_pitch=spacing)
+    zigzag = generate(dataclasses.replace(product, series=series)).symbol[3]
+    assert len(zigzag) == panels + 1
+    drawn = (zigzag[1][0] - zigzag[0][0]) * 1000
+    assert drawn == pytest.approx(panel, abs=1e-6)
+    lines = [] if pitch is None else _figures(brace_pitch=pitch)
+    for folder, foot, said in (("fits", drawn - 0.01, []), ("over", drawn + 0.01, [FEW_STRUTS])):
+        assert _bays_said(mutate, tmp_path / folder, *lines, *_figures(diagonal_foot=foot), every=every,
+                          sides=False) == said
+
+
+NO_LENGTH, NO_WIDTH, NO_HEIGHT = _without("length ="), _without("width  ="), _without("height =")
+NO_CHORD, NO_BRACE = _without("chord_od   ="), _without("brace_od   =")
+NO_REFERENCE = _without("cross_section_reference =")
+NO_BRACE_SIZE = (BOXB, "mm = 25.0, published", "mm = 0.0, published")
+NO_HEIGHT_SIZE = (BOXB, 'height = { mm = 300.0', 'height = { mm = 0.0')
+
+
+def test_the_foot_rule_says_nothing_without_its_sizes(mutate, tmp_path):
+    def said(folder, *lines, foot=600.0, edits=(), panels=None):
+        return _bays_said(mutate, tmp_path / folder, *_figures(diagonal_foot=foot), *lines, edits=edits,
+                          panels=panels)
+
+    for folder, lines, edits in (("length", (), (NO_LENGTH,)), ("cross", _figures(cross_od=0.0), ()),
+                                 ("plate", _figures(end_plate=0.0), ())):
+        assert FEW_STRUTS not in said(folder, *lines, edits=edits, panels=4)
+    assert said("no-brace", edits=(NO_BRACE,), panels=4) == ["brace_od is missing"]
+    assert said("zero-brace", edits=(NO_BRACE_SIZE,), panels=4) == ["brace_od must be a finite number above zero"]
+
+    for name, edits in (("length", (NO_LENGTH,)), ("width", (NO_WIDTH,)), ("height", (NO_HEIGHT,)),
+                        ("brace_od", (NO_BRACE,)), ("chord_od", (CENTRES, NO_CHORD))):
+        assert said(f"est-{name}", edits=edits) == [f"{name} is missing"]
+    for name, lines, edits in (("height", (), (NO_HEIGHT_SIZE,)), ("brace_pitch", _figures(brace_pitch=0.0), ()),
+                               ("cross_od", _figures(cross_od=0.0), ()),
+                               ("end_plate", _figures(end_plate=0.0), ())):
+        assert said(f"est-zero-{name}", *lines, edits=edits) == [f"{name} must be a finite number above zero"]
+
+    # A size that the estimate does not read does not silence the rule.
+    assert said("pitched", *_figures(brace_pitch=400.0), edits=(NO_HEIGHT,)) == [FEW_STRUTS, "height is missing"]
+    assert said("outside", edits=(NO_CHORD,)) == [FEW_STRUTS, "chord_od is missing"]
+    assert said("unsaid", edits=(NO_REFERENCE,)) == [FEW_STRUTS, "cross_section_reference is missing"]
+    inside = (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "inside"')
+    assert said("inside", edits=(inside,)) == [
+        "cross_section_reference 'inside' is not one of: outside, centres", FEW_STRUTS]
+
+    assert said("given-height", edits=(NO_HEIGHT,), panels=4) == [FEW_STRUTS, "height is missing"]
+    assert said("given-pitch", *_figures(brace_pitch=0.0), panels=4) == [
+        "brace_pitch must be a finite number above zero", FEW_STRUTS]
+    for foot in (0.0, "nan"):
+        assert said(f"foot-{foot}", foot=foot, panels=4) == ["diagonal_foot must be a finite number above zero"]
+
+
+@pytest.mark.parametrize("name", BAY_SIZES)
+def test_the_sizes_of_a_bay_may_be_listed_as_not_published(mutate, tmp_path, name):
+    listed = (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]')
+    assert _bays_said(mutate, tmp_path / "listed", edits=(listed,)) == []
+    assert _bays_said(mutate, tmp_path / "both", *_figures(**{name: 40.0}), edits=(listed,)) == [
+        f"{name} is recorded and also listed in not_published"]
+    every = (BOXB, PANELS, 'not_published = ["brace_panels", "frame_every"]')
+    assert _bays_said(mutate, tmp_path / "every", edits=(every,)) == [
+        "not_published names an unknown fact: frame_every"]
+
+
+def test_the_rules_of_the_diagonals_and_of_the_foot_without_frame_every(mutate, tmp_path):
+    # Each rule stands alone: a member inside a bay needs both frames and a top without diagonals.
+    assert _bays_said(mutate, tmp_path / "faces", *_figures(bay_top_od=40.0), every=None, sides=False) == [
+        "bay_top_od needs frame_every", 'bay_top_od needs diagonal_faces = "sides"']
+    # A foot as long as this is said to leave no diagonal only where there are frames.
+    assert _bays_said(mutate, tmp_path / "foot", *_figures(diagonal_foot=600.0), every=None, panels=4) == [
+        "diagonal_foot needs frame_every"]

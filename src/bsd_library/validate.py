@@ -11,7 +11,7 @@ from collections.abc import Callable
 from datetime import date
 
 from bsd_library.approval import changed_message, fingerprint
-from bsd_library.geometry import TWO_BARS, bars_along, section_outside
+from bsd_library.geometry import TWO_BARS, bars_along, frame_inset, panel_count, section_outside
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
@@ -39,6 +39,8 @@ _DIAGONAL_FACES = ("all", "sides", "top-bottom")
 _PLATE_BARS = ("all", *TWO_BARS)
 # What a series may only record of a plate that it records.
 _OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "bolt_centres", "bolt_hole")
+# What a series may only record with frame_every.
+_OF_A_BAY = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
 _KINDS = ("straight", "junction")
 _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
@@ -50,7 +52,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                 "cross_od", "diagonal_run",
+                 "cross_od", "diagonal_run", "bay_top_od", "bay_bottom_od", "diagonal_foot",
                  "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "section_braces",
                   "weight", "power")
@@ -222,9 +224,13 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
+    _check_quantity(subject, series, "bay_top_od", series.bay_top_od)
+    _check_quantity(subject, series, "bay_bottom_od", series.bay_bottom_od)
+    _check_quantity(subject, series, "diagonal_foot", series.diagonal_foot)
     _check_section(subject, series)
     _check_plate(subject, series)
     _check_cross(subject, series)
+    _check_bays(subject, series)
 
     for source in series.sources.values():
         label = f"source {source.key!r}"
@@ -271,10 +277,31 @@ def _usable(quantity: Quantity | None) -> bool:
 
 
 def _check_cross(subject: _Subject, series: Series) -> None:
-    """A cross tube is joined to the chords, so it is no thicker than they are."""
-    cross, chord = series.cross_od, series.chord_od
-    if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
-        subject.error("cross_od is larger than chord_od")
+    """A tube across a face is joined to the chords, so it is no thicker than they are."""
+    chord = series.chord_od
+    for name in ("cross_od", "bay_top_od", "bay_bottom_od"):
+        across = getattr(series, name)
+        if _usable(across) and _usable(chord) and across.value > chord.value + _SLACK:
+            subject.error(f"{name} is larger than chord_od")
+
+
+def _check_bays(subject: _Subject, series: Series) -> None:
+    """The facts of a straight that full frames divide into bays."""
+    if series.frame_every is None:
+        for name in _OF_A_BAY:
+            if getattr(series, name) is not None:
+                subject.error(f"{name} needs frame_every")
+    else:
+        if series.frame_every < 2:
+            subject.error("frame_every is below 2")
+        if series.brace_verticals:
+            subject.error("brace_verticals is not used with frame_every")
+        if series.diagonal_run is not None:
+            subject.error("diagonal_run is not used with frame_every")
+    for name in ("bay_top_od", "bay_bottom_od"):
+        # Only a top and a bottom without diagonals have members inside a bay.
+        if getattr(series, name) is not None and series.diagonal_faces != "sides":
+            subject.error(f'{name} needs diagonal_faces = "sides"')
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:
@@ -374,6 +401,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
 
     if product.kind == "straight":
         _check_section_braces(subject, product)
+        _check_panels(subject, product)
 
     size = product.size or {}
     extent = product.extent or {}
@@ -405,6 +433,35 @@ def _check_section_braces(subject: _Subject, product: Product) -> None:
     # Written as "not within" so that a place of nan is an error too.
     if _usable(length) and not all(0 < place < length.value for place in product.section_braces):
         subject.error("section_braces holds a place outside the length")
+
+
+def _check_panels(subject: _Subject, product: Product) -> None:
+    """The panels of a straight fill whole bays, and a diagonal's foot leaves a diagonal in each."""
+    series = product.series
+    every, panels = series.frame_every, product.brace_panels
+    # Each of these is reported as such.
+    if every is None or every < 2 or (panels is not None and panels < 1):
+        return
+    if panels is not None and panels % every:
+        subject.error("brace_panels is not a multiple of frame_every")
+
+    length, foot, plate = product.length, series.diagonal_foot, series.end_plate
+    cross = series.brace_od if series.cross_od is None else series.cross_od
+    if not all(map(_usable, (length, foot, cross))) or not (plate is None or _usable(plate)):
+        return
+    if panels is None:
+        # The sizes that the estimate reads.
+        if series.brace_pitch is not None:
+            read = (series.brace_pitch,)
+        else:
+            read = (series.width, series.height)
+            if series.cross_section_reference == "centres":
+                read += (series.chord_od,)
+        if not all(map(_usable, read)):
+            return
+        panels = panel_count(product)
+    if foot.value >= (length.value - 2 * frame_inset(series) * 1000) / panels - _SLACK:
+        subject.error("diagonal_foot leaves no diagonal in a panel")
 
 
 def _check_frame_fits(subject: _Subject, product: Product) -> None:
