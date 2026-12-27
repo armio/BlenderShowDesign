@@ -1058,7 +1058,7 @@ def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path):
 # Bays between full frames.
 
 BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
-FEW_STRUTS = "diagonal_foot leaves no diagonal in a panel"
+NO_DIAGONAL_LEFT = "diagonal_foot leaves no diagonal in a panel"
 
 
 def _bays_said(mutate, folder, *lines, every=2, sides=True, panels=None, edits=()):
@@ -1111,12 +1111,12 @@ def test_a_fact_of_a_bay_needs_frame_every(mutate, tmp_path, name):
 
 
 @pytest.mark.parametrize("name", BAY_SIZES[:2])
-@pytest.mark.parametrize(("faces", "edits"), [
-    ("all", ()),
-    ("top-bottom", ((BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "top-bottom"'),)),
-    ("absent", (NO_DIAGONALS,)),
+@pytest.mark.parametrize("edits", [
+    (),
+    ((BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "top-bottom"'),),
+    (NO_DIAGONALS,),
 ], ids=["all", "top-bottom", "absent"])
-def test_a_bay_member_needs_a_top_and_bottom_without_diagonals(mutate, tmp_path, name, faces, edits):
+def test_a_bay_member_needs_a_top_and_bottom_without_diagonals(mutate, tmp_path, name, edits):
     said = _bays_said(mutate, tmp_path, *_figures(**{name: 40.0}), sides=False, edits=edits)
     assert said == [f'{name} needs diagonal_faces = "sides"']
 
@@ -1158,11 +1158,11 @@ def test_a_foot_leaves_a_diagonal_in_its_panel(mutate, tmp_path):
     # (2000 - 2 * 12.5) / 4 = 493.75 mm.
     assert _foot_said(mutate, tmp_path / "bare", 493.7, panels=4) == []
     for foot in (493.75, 600.0):
-        assert _foot_said(mutate, tmp_path / "bare", foot, panels=4) == [FEW_STRUTS]
+        assert _foot_said(mutate, tmp_path / "bare", foot, panels=4) == [NO_DIAGONAL_LEFT]
     # (2000 - 2 * 30) / 4 = 485 mm.
     plated = (PLATE, *_figures(cross_od=40.0))
     assert _foot_said(mutate, tmp_path / "plated", 484.9, *plated, panels=4) == []
-    assert _foot_said(mutate, tmp_path / "plated", 485.0, *plated, panels=4) == [FEW_STRUTS]
+    assert _foot_said(mutate, tmp_path / "plated", 485.0, *plated, panels=4) == [NO_DIAGONAL_LEFT]
 
 
 THIN_PANEL = "a panel is no longer than a cross tube is thick"
@@ -1179,7 +1179,7 @@ def test_a_panel_is_longer_than_a_cross_tube_is_thick(mutate, tmp_path):
     # Without brace_panels, 1000 panels of 1.975 mm and 8 of 246.875 mm.
     assert said("spacing", every=1000) == [THIN_PANEL]
     assert said("estimate") == []
-    assert said("foot", *_figures(diagonal_foot=60.0), panels=80) == [THIN_PANEL, FEW_STRUTS]
+    assert said("foot", *_figures(diagonal_foot=60.0), panels=80) == [THIN_PANEL, NO_DIAGONAL_LEFT]
     # (2000 - 2 * 20) / 48 = 40.83 mm, / 50 = 39.2 mm.
     cross = _figures(cross_od=40.0)
     assert said("cross-48", *cross, panels=48) == []
@@ -1192,7 +1192,7 @@ def test_a_foot_leaves_a_diagonal_in_an_estimated_panel(mutate, tmp_path):
     def check(folder, fits, refused, *lines, **options):
         assert _foot_said(mutate, tmp_path / folder, fits, *lines, **options) == []
         for foot in refused:
-            assert _foot_said(mutate, tmp_path / folder, foot, *lines, **options) == [FEW_STRUTS]
+            assert _foot_said(mutate, tmp_path / folder, foot, *lines, **options) == [NO_DIAGONAL_LEFT]
 
     check("height", 246.8, (246.875, 600.0))                                 # 8 panels
     check("pitch", 493.7, (493.75,), *_figures(brace_pitch=400.0))           # 4 panels
@@ -1214,7 +1214,7 @@ def test_the_foot_rule_counts_the_panels_that_the_straight_is_drawn_with(
     drawn = (zigzag[1][0] - zigzag[0][0]) * 1000
     assert drawn == pytest.approx(panel, abs=1e-6)
     lines = [] if pitch is None else _figures(brace_pitch=pitch)
-    for folder, foot, said in (("fits", drawn - 0.01, []), ("over", drawn + 0.01, [FEW_STRUTS])):
+    for folder, foot, said in (("fits", drawn - 0.01, []), ("over", drawn + 0.01, [NO_DIAGONAL_LEFT])):
         assert _bays_said(mutate, tmp_path / folder, *lines, *_figures(diagonal_foot=foot), every=every,
                           sides=False) == said
 
@@ -1233,7 +1233,7 @@ def test_the_foot_rule_says_nothing_without_its_sizes(mutate, tmp_path):
 
     for folder, lines, edits in (("length", (), (NO_LENGTH,)), ("cross", _figures(cross_od=0.0), ()),
                                  ("plate", _figures(end_plate=0.0), ())):
-        assert FEW_STRUTS not in said(folder, *lines, edits=edits, panels=4)
+        assert NO_DIAGONAL_LEFT not in said(folder, *lines, edits=edits, panels=4)
     assert said("no-brace", edits=(NO_BRACE,), panels=4) == ["brace_od is missing"]
     assert said("zero-brace", edits=(NO_BRACE_SIZE,), panels=4) == ["brace_od must be a finite number above zero"]
 
@@ -1246,16 +1246,19 @@ def test_the_foot_rule_says_nothing_without_its_sizes(mutate, tmp_path):
         assert said(f"est-zero-{name}", *lines, edits=edits) == [f"{name} must be a finite number above zero"]
 
     # A size that the estimate does not read does not silence the rule.
-    assert said("pitched", *_figures(brace_pitch=400.0), edits=(NO_HEIGHT,)) == [FEW_STRUTS, "height is missing"]
-    assert said("outside", edits=(NO_CHORD,)) == [FEW_STRUTS, "chord_od is missing"]
-    assert said("unsaid", edits=(NO_REFERENCE,)) == [FEW_STRUTS, "cross_section_reference is missing"]
+    assert said("pitched", *_figures(brace_pitch=400.0), edits=(NO_HEIGHT,)) == [NO_DIAGONAL_LEFT, "height is missing"]
+    assert said("outside", edits=(NO_CHORD,)) == [NO_DIAGONAL_LEFT, "chord_od is missing"]
+    assert said("unsaid", edits=(NO_REFERENCE,)) == [NO_DIAGONAL_LEFT, "cross_section_reference is missing"]
     inside = (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "inside"')
     assert said("inside", edits=(inside,)) == [
-        "cross_section_reference 'inside' is not one of: outside, centres", FEW_STRUTS]
+        "cross_section_reference 'inside' is not one of: outside, centres", NO_DIAGONAL_LEFT]
 
-    assert said("given-height", edits=(NO_HEIGHT,), panels=4) == [FEW_STRUTS, "height is missing"]
+    # The cross tube's size is cross_od where recorded, so a brace_od left out does not silence the rule.
+    assert said("cross-given", *_figures(cross_od=40.0), edits=(NO_BRACE,), panels=4) == [
+        NO_DIAGONAL_LEFT, "brace_od is missing"]
+    assert said("given-height", edits=(NO_HEIGHT,), panels=4) == [NO_DIAGONAL_LEFT, "height is missing"]
     assert said("given-pitch", *_figures(brace_pitch=0.0), panels=4) == [
-        "brace_pitch must be a finite number above zero", FEW_STRUTS]
+        "brace_pitch must be a finite number above zero", NO_DIAGONAL_LEFT]
     for foot in (0.0, "nan"):
         assert said(f"foot-{foot}", foot=foot, panels=4) == ["diagonal_foot must be a finite number above zero"]
 
