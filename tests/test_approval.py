@@ -9,8 +9,10 @@ import pytest
 
 from bsd_library.approval import ApprovalError, fingerprint, record
 from bsd_library.cli import main
+from bsd_library.geometry import generate
 from bsd_library.load import load_catalog
 from bsd_library.model import Catalog, Product, Quantity, Series, Source
+from bsd_library.props import build_props
 from bsd_library.validate import validate
 
 BOX = "truss/test/box.toml"
@@ -118,6 +120,26 @@ def test_cited_sources_count_and_their_order_does_not(mutate, tmp_path, cites_we
     assert fingerprint(_box(mutate(tmp_path / "newer", after, cites_web, newer))) != last
 
 
+def test_the_asset_and_the_fingerprint_move_with_the_same_sources(fixture_catalog):
+    added = Source("aaa", "https://example.invalid/new", "New", "2026", "2026-12-26", "open")
+
+    def both(product, sources):
+        product = dataclasses.replace(product, series=dataclasses.replace(product.series, sources=sources))
+        return build_props(product, generate(product), "0.1.0"), fingerprint(product)
+
+    assert fixture_catalog.products
+    for product in fixture_catalog.products:
+        sources = product.series.sources
+        before = both(product, sources)
+        newer = dataclasses.replace(added, edition="2027")
+        for uncited in ({**sources, "aaa": added}, {"aaa": added, **sources},           # added, either end
+                        {**sources, "aaa": newer}, dict(reversed([*sources.items(), ("aaa", added)]))):
+            assert both(product, uncited) == before, product.id
+        changed = {**sources, "ds": dataclasses.replace(sources["ds"], edition="2027-01")}
+        props, mark = both(product, changed)
+        assert props != before[0] and mark != before[1], product.id
+
+
 def test_the_order_of_size_tables_does_not_count(product):
     a, b = product.weight, product.length
     one = dataclasses.replace(product, size={"x": a, "y": b})
@@ -189,6 +211,18 @@ def test_a_record_of_another_shape_is_one_error_and_empty(tmp_path, content):
     assert [(p.level, p.file, p.id) for p in cat.problems] == [("error", "approved.json", None)]
 
 
+@pytest.mark.parametrize("content", [
+    f'{{{GOOD}, "test.a.2": {{"rev": 1, "fingerprint": "y"}}, {GOOD}}}',
+    f'{{{GOOD}, "test.a.1": {{"rev": 2, "fingerprint": "y"}}}}',
+])
+def test_an_id_that_is_there_twice_is_an_error_that_names_it(tmp_path, content):
+    cat = _loaded(tmp_path, content.encode())
+    assert cat.approved == {}
+    [problem] = cat.problems
+    assert (problem.level, problem.file, problem.id) == ("error", "approved.json", None)
+    assert "'test.a.1'" in problem.message and "test.a.2" not in problem.message
+
+
 def test_a_record_that_cannot_be_opened_is_an_error(tmp_path):
     (tmp_path / "approved.json").mkdir()
     cat = load_catalog(tmp_path)
@@ -230,7 +264,7 @@ def test_a_change_is_reported_when_the_record_is_not_required(mutate, tmp_path):
 def test_a_revision_below_the_approved_one_is_an_error(fixture_catalog):
     cat = _with_entry(fixture_catalog, "test.box.3000", rev=4)
     assert _errors(cat, require_record=False) == [("test.box.3000", LOWER.format(4))]
-    assert _errors(cat) == [("test.box.3000", NOT_RECORDED), ("test.box.3000", LOWER.format(4))]
+    assert _errors(cat) == [("test.box.3000", LOWER.format(4))]
 
 
 def test_a_draft_at_a_higher_revision_and_an_entry_for_no_product_are_fine(fixture_catalog):
@@ -381,6 +415,24 @@ def test_approve_prints_a_refusal_as_one_line(mutate, tmp_path, monkeypatch, cap
     monkeypatch.setattr("bsd_library.cli.record", refuse)
     assert _approve(tmp_path) == 1
     assert capsys.readouterr().out == f"{tmp_path / 'approved.json'}: test.box.3000: error: no\n"
+
+
+@pytest.mark.parametrize("error,reason", [
+    (PermissionError(13, "Permission denied"), "Permission denied"),
+    (OSError("disk full"), "disk full"),
+])
+def test_approve_reports_a_failed_write_as_one_line(mutate, tmp_path, monkeypatch, capsys, error, reason):
+    _approve_1000(mutate, tmp_path)
+    before = _text(tmp_path)
+
+    def fail(source, target):
+        raise error
+
+    monkeypatch.setattr(os, "replace", fail)
+    assert _approve(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert out == f"{tmp_path / 'approved.json'}: -: error: cannot write the file: {reason}\n"
+    assert _text(tmp_path) == before
 
 
 def test_approve_of_an_absent_folder(tmp_path, capsys):

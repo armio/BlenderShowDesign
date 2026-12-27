@@ -357,13 +357,13 @@ def _check_approval(subject: _Subject, product: Product, entry: dict | None, req
     rev = product.rev
     if rev is None:  # the wrong type, which the loader has reported
         return
+    if entry is not None and rev < entry["rev"]:
+        # Approving cannot mend this, so it is the only thing said.
+        subject.error(f"revision is lower than the approved revision {entry['rev']}")
+        return
     if require_record and product.status == "approved" and (entry is None or entry["rev"] != rev):
         subject.error('approved but not recorded: run "python -m bsd_library approve" after the owner\'s review')
-    if entry is None:
-        return
-    if rev < entry["rev"]:
-        subject.error(f"revision is lower than the approved revision {entry['rev']}")
-    elif rev == entry["rev"] and fingerprint(product) != entry["fingerprint"]:
+    if entry is not None and rev == entry["rev"] and fingerprint(product) != entry["fingerprint"]:
         subject.error(changed_message(rev))
 
 

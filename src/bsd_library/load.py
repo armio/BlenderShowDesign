@@ -6,6 +6,7 @@ know are listed for the validator.
 
 import json
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
@@ -50,14 +51,23 @@ def read_approved(root: Path) -> tuple[dict[str, dict], str | None]:
 
     A missing file has no entries, and neither has one that cannot be read.
     """
+    repeated: list[str] = []
+
+    def to_dict(pairs: list[tuple]) -> dict:
+        # The outermost object is closed last, so what stays here is its keys, the IDs.
+        repeated[:] = [key for key, count in Counter(key for key, _ in pairs).items() if count > 1]
+        return dict(pairs)
+
     try:
-        data = json.loads((root / APPROVED_FILENAME).read_text(encoding="utf-8"))
+        data = json.loads((root / APPROVED_FILENAME).read_text(encoding="utf-8"), object_pairs_hook=to_dict)
     except FileNotFoundError:
         return {}, None
     except (OSError, ValueError, RecursionError) as error:
         return {}, f"cannot read the file: {error}"
     if not isinstance(data, dict) or not all(map(_is_approval, data.values())):
         return {}, 'is not {id: {"rev": whole number of at least 1, "fingerprint": text}}'
+    if repeated:
+        return {}, f"has an ID more than once: {', '.join(map(repr, repeated))}"
     return data, None
 
 

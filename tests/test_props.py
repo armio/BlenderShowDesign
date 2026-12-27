@@ -9,7 +9,7 @@ import pytest
 
 from bsd_library import props
 from bsd_library.geometry import generate
-from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, USER_KEYS, build_props, is_gear, read_float,
+from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, USER_KEYS, build_props, cited_sources, is_gear, read_float,
                                read_json, read_str)
 
 
@@ -84,6 +84,64 @@ def test_the_properties_carry_the_record(fixture_catalog):
     assert json.loads(p["bsd_load_doc"]) == {**document, "page": "2"}
     symbol = [[list(point) for point in line] for line in gen.symbol]
     assert json.loads(p["bsd_symbol"]) == {"unit": "m", "polylines": symbol}
+
+
+BOX = "truss/test/box.toml"
+DS_START = '[[source]]\nkey = "ds"'
+DS_END = 'access = "open"                               # open | registration\n'
+WEB = ('[[source]]\nkey = "web"\nurl = "https://example.invalid/page"\ntitle = "Page"\n'
+       'edition = "2026"\nretrieved = "2026-12-26"\naccess = "open"\n')
+CITE_WEB = (BOX, 'weight = { kg = 9.0, published = "9 kg", source = "ds"',
+            'weight = { kg = 9.0, published = "9 kg", source = "web"')
+
+
+def _titles(catalog, ident):
+    product = _product(catalog, ident)
+    return [s["title"] for s in json.loads(build_props(product, generate(product), "0.1.0")["bsd_sources"])]
+
+
+def test_a_source_that_nothing_cites_is_not_carried(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, DS_START, f"{WEB}\n{DS_START}"))
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
+
+
+def test_a_source_that_only_another_product_cites_is_not_carried(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), CITE_WEB)
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
+    assert _titles(catalog, "test.box.1000") == ["Test Box 300 data sheet", "Page"]  # by key: ds, web
+
+
+def test_the_source_of_the_load_document_is_carried(mutate, tmp_path):
+    cite = (BOX, 'load_document = { source = "ds"', 'load_document = { source = "web"')
+    catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), cite)
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]
+
+
+def test_the_order_of_the_sources_in_the_file_does_not_change_the_asset(mutate, tmp_path):
+    built = []
+    for name, edit in (("first", (BOX, DS_START, f"{WEB}\n{DS_START}")), ("last", (BOX, DS_END, f"{DS_END}\n{WEB}"))):
+        product = _product(mutate(tmp_path / name, edit, CITE_WEB), "test.box.1000")
+        built.append(build_props(product, generate(product), "0.1.0"))
+    assert built[0] == built[1]
+
+
+def test_cited_sources_are_those_of_the_product_its_series_and_the_load_document(fixture_catalog):
+    product = _product(fixture_catalog)
+    quantity = lambda key: dataclasses.replace(product.weight, source=key)
+    series = dataclasses.replace(product.series, width=quantity("series"), height=None, load_source="load")
+    made = dataclasses.replace(product, series=series, length=quantity("length"), weight=quantity("weight"),
+                               power=quantity("power"), size={"x": quantity("size")},
+                               extent={"+x": quantity("extent")})
+    # The series' other quantities cite "ds"; the estimated chord_wall cites nothing.
+    assert cited_sources(made) == {"ds", "series", "load", "length", "weight", "power", "size", "extent"}
+
+
+def test_a_product_with_fields_that_could_not_be_read_cites_what_it_can(fixture_catalog):
+    product = _product(fixture_catalog)
+    nothing = dict.fromkeys(("width", "height", "chord_od", "chord_wall", "brace_od", "load_source"))
+    bare = dataclasses.replace(product, series=dataclasses.replace(product.series, **nothing),
+                               length=None, size=None, extent=None, weight=None, power=None)
+    assert cited_sources(bare) == set()
 
 
 def test_a_full_record_gives_every_property_in_order(fixture_catalog):

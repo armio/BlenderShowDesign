@@ -7,6 +7,7 @@ name never changes.
 
 import json
 import math
+from dataclasses import fields
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -58,9 +59,11 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     # Rounded to a micrometre, so that no floating-point noise is stored.
     length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
     connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up} for c in gen.connections]
+    cited = cited_sources(product)
+    # By key, so that the order of the sources in the file does not show.
     sources = [
         {"title": s.title, "edition": s.edition, "url": s.url, "access": s.access, "retrieved": s.retrieved}
-        for s in series.sources.values()
+        for key, s in sorted(series.sources.items()) if key in cited
     ]
     load_document = None
     if series.load_source is not None:
@@ -110,6 +113,18 @@ def estimated_quantities(product: "Product") -> set[str]:
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+
+
+def cited_sources(product: "Product") -> set[str]:
+    """The keys of the sources that the record cites: by its quantities, its series' and the load document."""
+    cited = {product.series.load_source}
+    for owner in (product.series, product):
+        for field in fields(owner):
+            value = getattr(owner, field.name)
+            # Only a quantity has a source; `size` and `extent` are tables of them.
+            for item in value.values() if isinstance(value, dict) else (value,):
+                cited.add(getattr(item, "source", None))
+    return cited - {None}
 
 
 def is_gear(obj) -> bool:

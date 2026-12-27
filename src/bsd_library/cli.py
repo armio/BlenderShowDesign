@@ -88,10 +88,13 @@ def _approve(args: argparse.Namespace) -> int:
     problems = validate(catalog, require_record=False)
     if any(problem.level == "error" for problem in problems):
         return _report(problems)
+    path = str(args.catalog / APPROVED_FILENAME)
     try:
         recorded = record(catalog, args.catalog)
     except ApprovalError as error:
-        return _report([Problem("error", str(args.catalog / APPROVED_FILENAME), error.id, error.message)])
+        return _report([Problem("error", path, error.id, error.message)])
+    except OSError as error:
+        return _report([Problem("error", path, None, f"cannot write the file: {error.strerror or error}")])
     revs = {product.id: product.rev for product in catalog.products}
     for ident in recorded:
         print(f"recorded {ident} at revision {revs[ident]}")

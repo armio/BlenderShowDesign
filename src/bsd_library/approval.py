@@ -7,7 +7,8 @@ from dataclasses import fields, is_dataclass
 from pathlib import Path
 
 from bsd_library.load import APPROVED_FILENAME, read_approved
-from bsd_library.model import Catalog, Product, Quantity, Series
+from bsd_library.model import Catalog, Product, Series
+from bsd_library.props import cited_sources
 
 # What a fingerprint does not cover: where the product stands, and where its series was read from.
 # The series and its sources are taken up on their own.
@@ -27,8 +28,7 @@ class ApprovalError(Exception):
 def fingerprint(product: Product) -> str:
     """The SHA-256 of the facts of the product, its series and the sources those facts cite."""
     series = product.series
-    cited = {quantity.source for owner in (series, product) for quantity in _quantities(owner)}
-    cited.add(series.load_source)
+    cited = cited_sources(product)
     facts = _plain({
         "product": _record(product, _NOT_PRODUCT_FACTS),
         "series": _record(series, _NOT_SERIES_FACTS),
@@ -64,15 +64,6 @@ def record(catalog: Catalog, root: Path) -> list[str]:
 
 def changed_message(rev: int) -> str:
     return f"changed since it was approved at revision {rev}: raise rev and set status to draft"
-
-
-def _quantities(owner: Series | Product):
-    """The quantities of a series or a product, those in its tables included."""
-    for field in fields(owner):
-        value = getattr(owner, field.name)
-        for item in value.values() if isinstance(value, dict) else (value,):
-            if isinstance(item, Quantity):
-                yield item
 
 
 def _record(owner: Series | Product, left_out: tuple[str, ...]) -> dict:
