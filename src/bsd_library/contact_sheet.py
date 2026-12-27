@@ -21,10 +21,15 @@ _THUMB = 256
 _SYMBOL_WIDTH, _SYMBOL_HEIGHT = _CELL_WIDTH - 2 * _PADDING, 100
 _LINE = 16
 _MARKED = "#a04000"
-# How to read the plan symbol of a junction, as `_symbol` and the junction generator draw it.
-_KEY = ("Key: a block's ways are named on the block's own axes. In its plan symbol, seen from above, +x points right "
-        "and +y up the page, and +z points out of the page, towards you. A line from the centre to an edge marks a "
-        "connection on that side. A diamond at the centre marks a connection on +z or -z.")
+# Said on every sheet; the words for what is left out are in the guide alone.
+_SIMPLIFIED = ('Every model is simplified. The guide (docs/install.md, "Every model is simplified") says what is never '
+               "drawn, whatever the maker's part looks like.")
+# How to read a plan symbol, as `_symbol` and the two generators draw it.
+_KEY = ("Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
+        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are named "
+        "on the block's own axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z "
+        "points out of the page, towards you. A line from the centre to an edge marks a connection on that side. A "
+        "diamond at the centre marks a connection on +z or -z.")
 # Added for a series that records a plate thickness: without one no plate is drawn.
 _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate on that side. A plate on +z or -z "
                "is drawn as the outline of the section around the centre, which can fall on edges of the block and "
@@ -69,7 +74,7 @@ def render_contact_sheet(series: Series, products: list[Product], generated: dic
     """
     page: list[str] = []
     y = _MARGIN
-    for text, size, is_marked in _header(series, products):
+    for text, size, is_marked in _header(series):
         for line in _wrap(text, (_PAGE_WIDTH - 2 * _MARGIN) // 8, break_long_words=False):
             y += size + 6
             page.append(_text(_MARGIN, y, line, size, *_style(is_marked)))
@@ -98,7 +103,7 @@ def render_contact_sheet(series: Series, products: list[Product], generated: dic
     ])
 
 
-def _header(series: Series, products: list[Product]) -> list[tuple[str, int, bool]]:
+def _header(series: Series) -> list[tuple[str, int, bool]]:
     """The lines above the cells, each with its font size and whether it is marked."""
     system = series.connection_system or "none"
     if series.connection_system_published:
@@ -111,12 +116,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         for s in series.sources.values()
     ]
     lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
-    if any(p.kind == "junction" for p in products):
-        plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
-        if series.end_plate is None:
-            plates = ""
-        lines.append((_KEY + plates, 12, False))
-    return lines
+    plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
+    if series.end_plate is None:
+        plates = ""
+    return lines + [(_SIMPLIFIED, 12, False), (_KEY + plates, 12, False)]
 
 
 def _series_facts(series: Series) -> list[tuple[str, bool]]:

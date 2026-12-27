@@ -328,8 +328,8 @@ def test_the_header_gives_every_recorded_series_fact(fixture_catalog, tmp_path):
         "finishes: natural aluminium, black",
         "load tables: Test Box 300 data sheet, 2026-01, page 2",
     ]
-    # After the lines there were already, in this order; the key to the symbols comes last of all.
-    end = next(i for i, line in enumerate(shown) if line.startswith("Key: "))
+    # After the lines there were already, in this order; the note on simplification and the key come last of all.
+    end = next(i for i, line in enumerate(shown) if line.startswith("Every model "))
     assert shown[end - len(expected):end] == expected
     assert shown[end - len(expected) - 1].startswith("[ds] Test Box 300 data sheet")
     estimated = [t.text for t in ET.fromstring(svg).findall(f"{SVG}text") if t.get("class") == "marked"]
@@ -344,6 +344,7 @@ def test_a_series_fact_shows_both_published_figures_and_an_absent_one_has_no_lin
         diagonal_faces=None, joint_hardware="", finishes=(), load_source=None, load_page=None,
     )
     shown = header(render_contact_sheet(series, [], {}, {}))
+    shown = shown[:next(i for i, line in enumerate(shown) if line.startswith("Every model "))]
     assert shown[-1] == "width: 300 mm (300 mm, 11.8 in) [ds]"
     assert shown[-2].startswith("[ds] ")
 
@@ -351,7 +352,9 @@ def test_a_series_fact_shows_both_published_figures_and_an_absent_one_has_no_lin
 def test_the_load_document_is_a_pointer_without_a_page_if_none_is_recorded(fixture_catalog, tmp_path):
     series, *_ = sheet_inputs(fixture_catalog, tmp_path)
     series = dataclasses.replace(series, load_page=None)
-    assert header(render_contact_sheet(series, [], {}, {}))[-1] == "load tables: Test Box 300 data sheet, 2026-01"
+    shown = header(render_contact_sheet(series, [], {}, {}))
+    end = next(i for i, line in enumerate(shown) if line.startswith("Every model "))
+    assert shown[end - 1] == "load tables: Test Box 300 data sheet, 2026-01"
 
 
 def test_each_figure_has_its_own_source_and_page(fixture_catalog, tmp_path):
@@ -704,7 +707,8 @@ def test_a_way_is_drawn_to_the_side_the_key_names_for_it(fixture_catalog, tmp_pa
 def test_the_key_explains_the_symbol_of_a_block(fixture_catalog, tmp_path):
     svg, _ = block_sheet(fixture_catalog, tmp_path, ("+x", "+z"), end_plate=True)
     assert key(svg) == (
-        "Key: a block's ways are named on the block's own axes. In its plan symbol, seen from above, +x points "
+        "Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
+        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are named on the block's own axes. In its plan symbol, seen from above, +x points "
         "right and +y up the page, and +z points out of the page, towards you. A line from the centre to an edge "
         "marks a connection on that side. A diamond at the centre marks a connection on +z or -z. A heavier or "
         "double outline at an edge marks a connection plate on that side. A plate on +z or -z is drawn as the outline "
@@ -719,13 +723,15 @@ def test_the_key_explains_the_symbol_of_a_block(fixture_catalog, tmp_path):
 def test_the_key_says_nothing_of_plates_where_none_is_drawn(fixture_catalog, tmp_path):
     shown = key(block_sheet(fixture_catalog, tmp_path, ("+x",))[0])
     assert shown.endswith("A diamond at the centre marks a connection on +z or -z.")
-    assert "plate" not in shown and "heavier" not in shown
+    # The first sentence, on a straight's symbol, speaks of a plate where one is drawn.
+    assert "plate" not in shown.partition("A block's ways")[2] and "heavier" not in shown
 
 
-def test_a_sheet_of_straights_alone_has_no_key(fixture_catalog, tmp_path):
+def test_a_sheet_of_straights_alone_has_the_key(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     straights = [p for p in products if p.kind == "straight"]
-    assert straights and key(render_contact_sheet(series, straights, generated, thumbs)) == ""
+    assert straights and key(render_contact_sheet(series, straights, generated, thumbs)).startswith(
+        "Key: a straight's plan symbol")
     assert key(render_contact_sheet(series, products, generated, thumbs)).startswith("Key: ")
 
 
@@ -770,7 +776,7 @@ def test_the_key_tells_of_two_bars_where_the_plate_is_two_bars(fixture_catalog, 
     assert shown.endswith(two) is (bars in ("sides", "top-bottom"))
     assert (ring in shown) is (bars in ("all", None))
     series = dataclasses.replace(series, end_plate=None)
-    assert "plate" not in key(render_contact_sheet(series, products, {}, {}))
+    assert "plate" not in key(render_contact_sheet(series, products, {}, {})).partition("A block's ways")[2]
 
 
 def test_an_estimated_cross_od_marks_a_straight_and_no_junction(fixture_catalog, tmp_path):
@@ -809,3 +815,22 @@ def test_the_braces_inside_the_truss_have_their_line_and_their_words(fixture_cat
     without = dataclasses.replace(record, section_braces=())
     shown = " ".join(texts(render_contact_sheet(series, [without], {without.id: generate(without)}, {})))
     assert "section_braces" not in shown and "braces inside" not in shown
+
+
+SIMPLIFIED = ('Every model is simplified. The guide (docs/install.md, "Every model is simplified") says what is never '
+              "drawn, whatever the maker's part looks like.")
+
+
+@pytest.mark.parametrize("kinds", [{"straight"}, {"junction"}, {"straight", "junction"}, set()], ids=str)
+def test_every_sheet_says_that_models_are_simplified_straight_before_the_key(fixture_catalog, tmp_path, kinds):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    svg = render_contact_sheet(series, [p for p in products if p.kind in kinds], {}, {})
+    lines = header(svg)
+    start = next(i for i, line in enumerate(lines) if line.startswith("Key: "))
+    assert " ".join(lines[:start]).endswith(f" {SIMPLIFIED}")
+    assert key(svg).startswith(
+        "Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
+        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are ")
+    sizes = {t.get("font-size") for t in ET.fromstring(svg).findall(f"{SVG}text")
+             if t.text.startswith(("Every model", "Key: "))}
+    assert sizes == {"12"} and "Every model" not in marked(svg)
