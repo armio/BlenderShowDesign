@@ -24,6 +24,8 @@ _LANDED_RAD = math.radians(0.5)
 # Positions of a joint this close in how well they keep the world's vertical are equal in that: float noise.
 # It is also how close the traces of their turning matrices are to turn a piece equally far.
 _TIE = 1e-5
+# An end whose direction is within this of the vertical stands upright: 20 degrees from the vertical.
+_UPRIGHT_RAD = math.radians(20)
 
 
 def connect_objects(
@@ -124,24 +126,34 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
 
 
 def _least_turn(start: Matrix, goal: Matrix, positions: int) -> tuple[Matrix, Matrix]:
-    """The position of the joint that keeps the piece most upright, as (goal frame, movement).
+    """The position of the joint the piece is to take, as (goal frame, movement).
 
     `goal` is turned about its direction to each of the `positions`; in the first the two ups are the same.
-    Of those whose movement keeps the world's vertical equally well, the one that turns the piece least
-    is taken, then the first.
+    If the end's direction before the move, or that of the target end, stands upright, no side of the
+    piece is up: the position that turns it least is taken, and of equal ones that which keeps the
+    world's vertical best. Otherwise the one that keeps the vertical best is taken, and of equal ones
+    that which turns the piece least. Of positions equal in both, the first is taken.
     """
     found = []
     for step in range(positions):
         turned = goal @ Matrix.Rotation(step * math.tau / positions, 4, "X")
         # The opposite direction: half a turn about up.
         found.append((turned, turned @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()))
-    # How far the world's up still points up after the movement.
-    most = max(movement[2][2] for _, movement in found)
-    upright = [(turned, movement) for turned, movement in found if movement[2][2] >= most - _TIE]
-    # The smaller the angle a rotation turns through, the larger its trace.
-    traces = [sum(movement[axis][axis] for axis in range(3)) for _, movement in upright]
-    least = max(traces)
-    return next(each for each, trace in zip(upright, traces) if trace >= least - _TIE)
+
+    def vertical(each):
+        """How far the world's up still points up after the movement."""
+        return each[1][2][2]
+
+    def little(each):
+        """The trace of the movement: the smaller the angle a rotation turns through, the larger it is."""
+        return sum(each[1][axis][axis] for axis in range(3))
+
+    # The X axis of a frame is its direction.
+    upright = any(abs(frame[2][0]) > math.cos(_UPRIGHT_RAD) for frame in (start, goal))
+    for measure in (little, vertical) if upright else (vertical, little):
+        most = max(map(measure, found))
+        found = [each for each in found if measure(each) >= most - _TIE]
+    return found[0]
 
 
 def _own_transform(obj) -> list[tuple[str, tuple]]:

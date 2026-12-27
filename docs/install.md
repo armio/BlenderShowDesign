@@ -61,8 +61,10 @@ arrives with Pack:
 
   Turn a piece roughly the way it should sit before you connect it. Of the
   positions a joint has (four for square truss, two for other sections),
-  Connect takes the one that keeps the piece most upright, and of those the
-  one that turns it least. It does not know which positions the maker allows.
+  Connect takes the one that keeps the piece most upright. For a piece that
+  stands within 20° of the vertical, where no side is up, it takes the one
+  that turns the piece least. It does not know which positions the maker
+  allows.
 - **Standard** and **Simple** switch between the full and the simple model.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.

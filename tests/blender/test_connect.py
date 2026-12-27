@@ -1,7 +1,7 @@
 """Connect: the pieces it moves, where it puts them and what it says."""
 
 import json
-from math import atan2, degrees, radians
+from math import atan2, cos, degrees, radians, sin
 from pathlib import Path
 from time import perf_counter
 
@@ -763,3 +763,81 @@ def test_on_an_upright_end_the_position_that_turns_least_is_taken(bpy, addon, bl
     up = Vector(world_conn(b, "end_a")[2])
     assert degrees(Vector(world_conn(a, "end_b")[2]).angle(up)) == pytest.approx(abs(ends), abs=0.01)
     assert up.y == pytest.approx(-ends / 90, abs=1e-5)
+
+
+def lean(obj, angle, axis="Y", stand=True):
+    """Stand `obj` up, its far end on top (or leave it level), and then lean it `angle` degrees about the world `axis`."""
+    base = Matrix.Rotation(radians(-90 if stand else 0), 4, "Y")
+    obj.rotation_euler = (Matrix.Rotation(radians(angle), 4, axis) @ base).to_euler()
+
+
+def orientation(bpy, obj):
+    bpy.context.view_layer.update()
+    return obj.matrix_world.to_quaternion()
+
+
+def angle_between(first, second):
+    """The angle, in degrees, of the rotation from the orientation `first` to `second`."""
+    angle = degrees(first.rotation_difference(second).angle)
+    return min(angle, 360 - angle)
+
+
+@pytest.mark.parametrize("target, piece, axis, most", [
+    (-0.5, 0.5, "Y", 5), (-2, 2, "Y", 10), (-10, 10, "Y", 25), (5, 1, "X", 10),
+    (-19, 19, "Y", 40),                             # just inside the 20 degrees of a standing end
+])
+def test_a_standing_piece_is_not_spun_about_its_length_on_a_leaning_way(bpy, addon, blend, target, piece, axis, most):
+    a = place(blend, NAME); lean(a, target)
+    b = place(blend, NAME); lean(b, piece, axis); b.location = (0.2, 0.1, 3.3)
+    before = orientation(bpy, b)
+    turned_round_onto(b, "end_a", a, "end_b")
+    assert angle_between(before, orientation(bpy, b)) < most
+
+
+@pytest.mark.parametrize("angle, axis", [(10, "X"), (-10, "X"), (10, "Y"), (-10, "Y")])
+def test_a_level_beam_stood_up_on_a_leaning_way_takes_the_position_it_takes_on_a_plumb_one(bpy, addon, blend, angle, axis):
+    a = place(blend, NAME); lean(a, 0)
+    b = place(blend, NAME); b.location = (0.2, 0.1, 3.3)
+    turned_round_onto(b, "end_a", a, "end_b")
+    plumb = orientation(bpy, b)
+    lean(a, angle, axis); b.location = (0.2, 0.1, 3.3); b.rotation_euler = (0, 0, 0)
+    turned_round_onto(b, "end_a", a, "end_b")
+    assert angle_between(plumb, orientation(bpy, b)) < 15
+
+
+@pytest.mark.parametrize("angle, axis", [(1, "X"), (-1, "X"), (1, "Y"), (-1, "Y")])
+def test_a_leaning_piece_laid_onto_a_level_end_takes_the_position_it_takes_when_plumb(bpy, addon, blend, angle, axis):
+    # Only the piece's own end stands upright here: the end it goes to is level.
+    a = place(blend, NAME)
+    b = place(blend, NAME)
+
+    def laid(by):
+        lean(b, by, axis); b.location = (3.2, 0.1, 0.1)
+        turned_round_onto(b, "end_a", a, "end_b")
+        return orientation(bpy, b)
+
+    assert angle_between(laid(0), laid(angle)) < 5
+
+
+def rafter_copy(blend, pitch, off, swing):
+    """Connect a rafter rising towards +x at `pitch` + `off` to the free way at an apex, and return its up.
+
+    The way lies `swing` degrees round the vertical from the rafter's own side and comes up to the apex at `pitch`.
+    """
+    way = Matrix.Rotation(radians(swing - 180), 4, "Z") @ Vector((cos(radians(pitch)), 0, -sin(radians(pitch))))
+    a = place(blend, NAME); a.rotation_euler = (0, radians(pitch), radians(swing - 180)); a.location = -3 * way
+    own = radians(pitch + off)
+    b = place(blend, NAME); b.rotation_euler = (0, -own, 0)
+    b.location = (0.2 - 3 * cos(own), 0.1, -3 * sin(own))      # its upper end a little off the apex
+    return turned_round_onto(b, "end_b", a, "end_b")
+
+
+@pytest.mark.parametrize("pitch, off", [(45, 0), (45, 1), (45, -1), (30, 0), (60, 0), (69, 0)])
+def test_a_rafter_copied_to_the_other_side_of_a_roof_stays_the_right_way_up(bpy, addon, blend, pitch, off):
+    up = rafter_copy(blend, pitch, off, 180)
+    assert up == pytest.approx((sin(radians(pitch)), 0, cos(radians(pitch))), abs=1e-5)
+
+
+@pytest.mark.parametrize("pitch", [45, 60])
+def test_a_rafter_copied_to_the_next_side_of_a_pyramid_roof_stays_the_right_way_up(bpy, addon, blend, pitch):
+    assert rafter_copy(blend, pitch, 0, 90)[2] == pytest.approx(cos(radians(pitch)), abs=1e-5)
