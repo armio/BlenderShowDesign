@@ -1,0 +1,201 @@
+schema = 1
+
+[series]
+id = "tomcat.ld12-plated"
+brand = "Tomcat"
+brand_id = "tomcat"
+name = "Light Duty 12 in Plated"
+category = "truss"
+profile = "box"
+connection_system = "plated-12"
+connection_system_published = "Plated"
+joint_hardware = "4 connection sets included; connector 5/8-11 x 2"
+finishes = ["brushed natural aluminium", "powder coat on request"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
+height = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "ds", page = "1" }
+chord_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
+brace_od = { mm = 25.4, published = '1"', source = "ds", page = "1" }
+diagonal_faces = "sides"
+load_document = { source = "ds", page = "2" }
+not_published = ["brace_panels"]
+
+[[source]]
+key = "ds"
+url = "https://www.tomcatglobal.com/cdn/shop/files/tomcat-light-duty-truss-12-plated.pdf"
+title = 'Box Truss - Light Duty Truss 12" x 12" - Plated'
+edition = "data valid as of August 19, 2024"
+retrieved = "2026-12-27"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://www.tomcatglobal.com/collections/light-duty-12x12-plated"
+title = 'Light-Duty 12"x12" Plated'
+edition = "undated"
+retrieved = "2026-12-27"
+access = "open"
+
+[[product]]
+id = "tomcat.ld12-plated.1212-024b"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["TC 1212-024B"]
+length = { mm = 609.6, published = "2 ft", source = "ds", page = "1" }
+weight = { kg = 9.525, published = "21 lbs", published_alt = "10 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 9.91 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-030b"
+kind = "straight"
+name = "2.5 ft straight"
+part_numbers = ["TC 1212-030B"]
+length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
+weight = { kg = 11.340, published = "25 lbs", published_alt = "11 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 9.644 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-036b"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["TC 1212-036B"]
+length = { mm = 914.4, published = "3 ft", source = "ds", page = "1" }
+weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 8.613 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-048b"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["TC 1212-048B"]
+length = { mm = 1219.2, published = "4 ft", source = "ds", page = "1" }
+weight = { kg = 14.969, published = "33 lbs", published_alt = "15 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 8.07 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-060b"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["TC 1212-060B"]
+length = { mm = 1524.0, published = "5 ft", source = "ds", page = "1" }
+weight = { kg = 16.329, published = "36 lbs", published_alt = "16 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 7.148 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-072b"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["TC 1212-072B"]
+length = { mm = 1828.8, published = "6 ft", source = "ds", page = "1" }
+weight = { kg = 19.051, published = "42 lbs", published_alt = "19 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 7.03 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-096b"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["TC 1212-096B"]
+length = { mm = 2438.4, published = "8 ft", source = "ds", page = "1" }
+weight = { kg = 23.587, published = "52 lbs", published_alt = "24 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 6.973 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-120b"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["TC 1212-120B"]
+length = { mm = 3048.0, published = "10 ft", source = "ds", page = "1" }
+weight = { kg = 28.123, published = "62 lbs", published_alt = "28 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Product page weight per foot: 6.223 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-144b"
+kind = "straight"
+name = "12 ft straight"
+part_numbers = ["TC 1212-144B"]
+length = { mm = 3657.6, published = "12 ft", published_alt = "3657.6 mm", source = "web", page = "TC 1212-144B" }
+status = "draft"
+status_reason = "The data sheet prints no total weight for this length."
+rev = 1
+not_published = ["weight"]
+notes = "The data sheet does not list this length; it is on the series page and its own product page. Product page weight per foot: 6.211 lbs/ft; not used to work out a total."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-c2b"
+kind = "junction"
+name = "2 way corner"
+part_numbers = ["TC 1212-C2B"]
+ways = ["+x", "-y"]
+size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C2B" } }
+extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
+weight = { kg = 8.165, published = "18 lbs", published_alt = "8 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the height the data sheet prints as 12.38 in."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-c3b"
+kind = "junction"
+name = "3 way corner"
+part_numbers = ["TC 1212-C3B"]
+ways = ["+x", "-x", "-y"]
+size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C3B" } }
+extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
+weight = { kg = 9.979, published = "22 lbs", published_alt = "10 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the height the data sheet prints as 12.38 in."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-c4b"
+kind = "junction"
+name = "4 way corner"
+part_numbers = ["TC 1212-C4B"]
+ways = ["+x", "-x", "+y", "-y"]
+size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C4B" } }
+weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
+status = "draft"
+rev = 1
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.75 in."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-c5b"
+kind = "junction"
+name = "5 way corner"
+part_numbers = ["TC 1212-C5B"]
+weight = { kg = 13.154, published = "29 lbs", published_alt = "13 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The data sheet gives no drawing or dimensions for this block."
+rev = 1
+not_published = ["size", "ways"]
+notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. No source read says which face has no connection."
+
+[[product]]
+id = "tomcat.ld12-plated.1212-c6b"
+kind = "junction"
+name = "6 way corner"
+part_numbers = ["TC 1212-C6B"]
+ways = ["+x", "-x", "+y", "-y", "+z", "-z"]
+weight = { kg = 14.061, published = "31 lbs", published_alt = "14 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The data sheet gives no drawing or dimensions for this block."
+rev = 1
+not_published = ["size"]
+notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. Ways follow from a 6 way block having all six faces; the data sheet does not draw it."
