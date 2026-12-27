@@ -1,0 +1,111 @@
+"""The sidebar tab: the inspector, the selection summary and the finish buttons.
+
+Each panel only lays out what `core` returns. The drawing is in a function of
+its own, so that the tests can call it without a screen.
+"""
+
+import bpy
+
+from .core.inspector import inspector_rows
+from .core.props import is_gear, read_json
+from .core.summary import RIGGING_NOTE, format_power, format_weight, summarise
+from .library import entry_for
+
+
+class BSD_OT_finish_set(bpy.types.Operator):
+    bl_idname = "bsd.finish_set"
+    bl_label = "Set Finish"
+    bl_description = "Set the finish of the selected gear that is made in it"
+    bl_options = {"REGISTER", "UNDO"}
+
+    finish: bpy.props.StringProperty(name="Finish")
+
+    @classmethod
+    def poll(cls, context):
+        return any(is_gear(obj) for obj in context.selected_objects)
+
+    def execute(self, context):
+        changed = 0
+        for obj in context.selected_objects:
+            # A write to an object that is not editable raises nothing, but is lost or damages it.
+            if not (is_gear(obj) and obj.is_editable and self.finish in read_json(obj, "bsd_finishes", [])):
+                continue
+            if obj.get("bsd_finish") != self.finish:
+                obj["bsd_finish"] = self.finish
+                changed += 1
+        if not changed:
+            self.report({"WARNING"}, f"No selected gear was changed to the finish '{self.finish}'")
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+def draw_inspector(layout, context) -> None:
+    obj = context.active_object
+    if obj is None or not is_gear(obj):
+        layout.label(text="No gear selected")
+        return
+
+    found = entry_for(obj)
+    for row in inspector_rows(obj, None if found is None else found[1], obj.is_editable):
+        line = layout.row()
+        line.alert = row.alert
+        line.label(text=f"{row.label}: {row.value}")
+        if row.url:
+            line.operator("wm.url_open", text="", icon="URL").url = row.url
+
+    for finish in read_json(obj, "bsd_finishes", []):
+        if isinstance(finish, str):
+            layout.operator(BSD_OT_finish_set.bl_idname, text=finish).finish = finish
+
+
+def draw_summary(layout, context) -> None:
+    summary = summarise(context.selected_objects)
+    layout.label(text=f"Gear: {summary.count}")
+    layout.label(text=f"Weight: {format_weight(summary.weight_kg)}")
+    layout.label(text=f"Power: {format_power(summary.power_w)}")
+    if summary.without_weight:
+        layout.label(text=f"{summary.without_weight} without weight")
+    if summary.other:
+        layout.label(text=f"{summary.other} other objects not counted")
+    if summary.uncounted:
+        line = layout.row()
+        line.alert = True
+        line.label(text=f"{summary.uncounted} arrayed or instanced: weight may be incomplete")
+    # A label does not wrap, and the whole note must be seen: one label for each sentence.
+    first, second = RIGGING_NOTE.split(". ")
+    note = layout.column()
+    note.label(text=f"{first}.")
+    note.label(text=second)
+
+
+class _SidebarPanel:
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Show Design"
+
+
+class BSD_PT_inspector(_SidebarPanel, bpy.types.Panel):
+    bl_label = "Inspector"
+
+    def draw(self, context):
+        draw_inspector(self.layout, context)
+
+
+class BSD_PT_summary(_SidebarPanel, bpy.types.Panel):
+    bl_label = "Selection Summary"
+
+    def draw(self, context):
+        draw_summary(self.layout, context)
+
+
+_CLASSES = (BSD_OT_finish_set, BSD_PT_inspector, BSD_PT_summary)
+
+
+def register() -> None:
+    for cls in _CLASSES:
+        bpy.utils.register_class(cls)
+
+
+def unregister() -> None:
+    for cls in reversed(_CLASSES):
+        bpy.utils.unregister_class(cls)

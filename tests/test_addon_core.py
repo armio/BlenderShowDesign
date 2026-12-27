@@ -1,0 +1,322 @@
+"""The add-on's parts that need no Blender."""
+
+import ast
+import json
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from bsd_gear.core.index import best_entry, load_index
+from bsd_gear.core.inspector import Row, inspector_rows
+from bsd_gear.core.props import KEYS
+from bsd_gear.core.summary import RIGGING_NOTE, Summary, format_number, format_power, format_weight, summarise
+
+ADDON = Path("addon/bsd_gear")
+
+
+def test_props_copy_is_identical():
+    assert Path("addon/bsd_gear/core/props.py").read_bytes() == Path("src/bsd_library/props.py").read_bytes()
+
+
+def test_core_imports_without_bpy():
+    code = ("import sys; sys.path.insert(0, 'addon'); import bsd_gear.core.summary, bsd_gear.core.inspector, "
+            "bsd_gear.core.index, bsd_gear.core.props; assert 'bpy' not in sys.modules")
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_summary_totals_and_survives_bad_data():           # Review Focus 1 and 4
+    objs = [{"bsd_id": "a.b.c", "bsd_weight_kg": 20.0, "bsd_power_w": 100.0},
+            {"bsd_id": "a.b.c", "bsd_weight_kg": 20.0},
+            {"bsd_id": "a.b.d", "bsd_weight_kg": "heavy"},
+            {}, {"name": "Camera"}]
+    s = summarise(objs)
+    assert (s.count, s.other, s.weight_kg, s.power_w, s.without_weight, s.uncounted) == (3, 2, 40.0, 100.0, 1, 0)
+
+
+def test_inspector_rows_survive_bad_data():                # Review Focus 4
+    rows = inspector_rows({"bsd_id": "a.b.c", "bsd_weight_kg": "heavy", "bsd_sources": "[{broken", "bsd_part_numbers": "[]"}, None, True)
+    assert any(r.label == "Weight" and r.value == "unreadable" and r.alert for r in rows)
+    assert any(r.label == "Source" and r.value == "unreadable" for r in rows)
+    assert any(r.label == "Notice" and r.value == "Not found in an installed library" for r in rows)
+    assert not any(r.label in ("Part numbers", "Power", "Finish") for r in rows)
+
+
+def test_inspector_flags_status_revision_and_lock():       # Review Focus 3 and 4
+    obj = {"bsd_id": "a.b.c", "bsd_rev": 2, "bsd_status": "draft"}
+    alerts = [r.value for r in inspector_rows(obj, {"rev": 3}, False) if r.alert]
+    assert {"draft", "Library has revision 3: run Refresh", "Linked: cannot be changed"} <= set(alerts)
+    older = [r.value for r in inspector_rows(obj, {"rev": 1}, True) if r.alert]
+    assert "Installed library is older (revision 1)" in older and not any("run Refresh" in v for v in older)
+
+
+def test_inspector_survives_a_damaged_revision():          # Review Focus 4
+    rows = inspector_rows({"bsd_id": "a.b.c", "bsd_rev": "one"}, {"rev": 1}, True)
+    assert any(r.label == "Revision" and r.value == "unreadable" and r.alert for r in rows)
+    assert any(r.label == "Notice" and r.value == "Library has revision 1: run Refresh" for r in rows)
+
+
+def test_load_index_never_raises(tmp_path):
+    f = tmp_path / "bsd_index.json"
+    assert load_index(f) is None
+    f.write_text("{broken"); assert load_index(f) is None
+    f.write_text('{"schema": 99}'); assert load_index(f) is None
+
+
+def test_manifest():
+    assert tomllib.loads((ADDON / "blender_manifest.toml").read_text(encoding="utf-8")) == {
+        "schema_version": "1.0.0",
+        "id": "bsd_gear",
+        "version": "0.1.0",
+        "name": "BlenderShowDesign Gear",
+        "tagline": "Inspect, connect and total live-event gear from the open library",
+        "maintainer": "BlenderShowDesign contributors",
+        "type": "add-on",
+        "blender_version_min": "5.2.0",
+        "license": ["SPDX:GPL-3.0-or-later"],
+        "tags": ["Object", "Scene"],
+        "permissions": {"files": "Read the installed gear library"},
+    }
+
+
+def test_imports_inside_the_addon_are_relative():
+    outside = set(sys.stdlib_module_names) | {"bpy"}
+    for path in ADDON.rglob("*.py"):
+        # The exact copy names the build side's types for a type checker only.
+        if path.name == "props.py":
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                names = [node.module]
+            else:
+                continue
+            assert {name.split(".")[0] for name in names} <= outside, f"{path}: {names}"
+
+
+def test_bpy_is_imported_only_inside_register():
+    tree = ast.parse((ADDON / "__init__.py").read_text(encoding="utf-8"))
+    assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
+
+
+def test_number_formats():
+    assert format_number(20.0, 2) == "20" and format_number(20.50, 2) == "20.5" and format_number(1.234, 2) == "1.23"
+    assert format_number(100.0, 1) == "100" and format_number(0.0, 1) == "0" and format_number(2.25001, 1) == "2.3"
+    assert format_weight(20.0) == "20 kg (44.1 lb)" and format_weight(0.0) == "0 kg (0.0 lb)"
+    assert format_power(1250.0) == "1250 W" and format_power(12.34) == "12.3 W"
+
+
+FULL = {
+    "bsd_id": "test.box.3000",
+    "bsd_name": "3 m straight",
+    "bsd_brand": "Test Brand",
+    "bsd_series": "Test Box 300",
+    "bsd_rev": 1,
+    "bsd_status": "approved",
+    "bsd_part_numbers": '["TB-1", "TB-2"]',
+    "bsd_length_mm": 3000.0,
+    "bsd_width_mm": 300.0,
+    "bsd_height_mm": 290.55,
+    "bsd_weight_kg": 20.0,
+    "bsd_power_w": 100,
+    "bsd_finish": "black",
+    "bsd_finishes": '["black"]',
+    "bsd_connection_maker": "test",
+    "bsd_connection_system": "test-plate-300",
+    "bsd_joint_hardware": "4 bolt sets per joint",
+    "bsd_estimated": '["chord_wall"]',
+    "bsd_not_published": '["brace_panels"]',
+    "bsd_sources": json.dumps([
+        {"title": "Sheet A", "edition": "2026-01", "url": "https://example.invalid/a.pdf"},
+        {"title": "Sheet B", "edition": "2026-02", "url": "http://example.invalid/b.pdf"},
+        {"title": "Sheet C", "edition": "2026-03", "url": "file:///etc/passwd"},
+    ]),
+    "bsd_load_doc": json.dumps(
+        {"title": "Loads", "edition": "2", "page": "4", "url": "https://example.invalid/l.pdf"}),
+}
+
+
+def test_inspector_rows_of_a_complete_object():
+    assert inspector_rows(FULL, {"rev": 1}, True) == [
+        Row("Name", "3 m straight"),
+        Row("Brand", "Test Brand"),
+        Row("Series", "Test Box 300"),
+        Row("ID", "test.box.3000"),
+        Row("Revision", "1"),
+        Row("Status", "approved"),
+        Row("Part numbers", "TB-1, TB-2"),
+        Row("Size", "3000 × 300 × 290.6 mm"),
+        Row("Weight", "20 kg (44.1 lb)"),
+        Row("Power", "100 W"),
+        Row("Finish", "black"),
+        Row("Connection", "test / test-plate-300"),
+        Row("Joint hardware", "4 bolt sets per joint"),
+        Row("Estimated", "chord_wall"),
+        Row("Not published", "brace_panels"),
+        Row("Source", "Sheet A, 2026-01", url="https://example.invalid/a.pdf"),
+        Row("Source", "Sheet B, 2026-02", url="http://example.invalid/b.pdf"),
+        Row("Source", "Sheet C, 2026-03"),
+        Row("Load document", "Loads, 2, page 4", url="https://example.invalid/l.pdf"),
+    ]
+
+
+def test_load_document_without_a_page_or_a_web_address():
+    obj = {"bsd_load_doc": json.dumps({"title": "Loads", "edition": "2", "page": "", "url": "ftp://x"})}
+    assert inspector_rows(obj, {"rev": 0}, True)[0] == Row("Load document", "Loads, 2")
+
+
+def test_notices_come_last_in_order():
+    rows = inspector_rows({"bsd_name": "x"}, None, False)
+    assert rows[1:] == [Row("Notice", "Linked: cannot be changed", True),
+                        Row("Notice", "Not found in an installed library", True)]
+    assert inspector_rows({}, {"rev": 2}, True) == [Row("Notice", "Library has revision 2: run Refresh", True)]
+
+
+@pytest.mark.parametrize("rev", [True, 1.0, "1", None])
+def test_a_revision_that_is_no_whole_number_is_lower(rev):
+    obj = {} if rev is None else {"bsd_rev": rev}
+    assert Row("Notice", "Library has revision 0: run Refresh", True) in inspector_rows(obj, {"rev": 0}, True)
+
+
+def test_absent_and_empty_values_are_left_out():
+    empty = {key: "" for key in KEYS}
+    lists = {key: "[]" for key in ("bsd_part_numbers", "bsd_estimated", "bsd_not_published", "bsd_sources")}
+    for obj in ({}, empty, lists, dict.fromkeys(KEYS)):
+        assert inspector_rows(obj, {"rev": 0}, True) in ([], [Row("Notice", "Library has revision 0: run Refresh", True)])
+    assert inspector_rows({"bsd_connection_maker": "test"}, None, True)[:-1] == []
+
+
+@pytest.mark.parametrize("value", [-5, 0, -0.5, float("nan"), float("inf"), True, "20"])
+@pytest.mark.parametrize("label, key", [("Weight", "bsd_weight_kg"), ("Power", "bsd_power_w"),
+                                        ("Size", "bsd_width_mm")])
+def test_a_number_not_above_zero_is_unreadable(label, key, value):
+    obj = {"bsd_length_mm": 1.0, "bsd_width_mm": 1.0, "bsd_height_mm": 1.0, key: value}
+    assert Row(label, "unreadable", True) in inspector_rows(obj, {"rev": 0}, True)
+
+
+def test_a_size_with_a_side_missing_is_unreadable():
+    assert inspector_rows({"bsd_length_mm": 1.0}, None, True)[0] == Row("Size", "unreadable", True)
+
+
+@pytest.mark.parametrize("label, key, text", [
+    ("Source", "bsd_sources", "[1]"),
+    ("Source", "bsd_sources", '[{"title": 5, "edition": "1"}]'),
+    ("Source", "bsd_sources", '[{"title": "a"}]'),
+    ("Source", "bsd_sources", '[{"title": "a", "edition": "1"}, null]'),
+    ("Source", "bsd_sources", '{"title": "a"}'),
+    ("Part numbers", "bsd_part_numbers", "[1, null]"),
+    ("Estimated", "bsd_estimated", '["a", 2]'),
+    ("Not published", "bsd_not_published", "null"),
+    ("Finish", "bsd_finishes", "[3]"),
+    ("Finish", "bsd_finishes", "{broken"),
+    ("Load document", "bsd_load_doc", '{"title": 5}'),
+    ("Load document", "bsd_load_doc", '{"title": "a", "edition": "1", "page": 2}'),
+    ("Load document", "bsd_load_doc", "[]"),
+    ("Load document", "bsd_load_doc", "[" * 100_000),
+])
+def test_bad_json_is_unreadable(label, key, text):
+    rows = inspector_rows({"bsd_finish": "black", key: text}, None, True)
+    assert [r for r in rows if r.label == label] == [Row(label, "unreadable", True)]
+
+
+@pytest.mark.parametrize("url", [None, 5, "", "www.example.invalid"])
+def test_a_source_without_a_web_address_has_no_url(url):
+    obj = {"bsd_sources": json.dumps([{"title": "a", "edition": "1", "url": url}])}
+    assert inspector_rows(obj, None, True)[0] == Row("Source", "a, 1")
+
+
+@pytest.mark.parametrize("value", [5, -1.5, True, ["a"], {"a": 1}])
+def test_every_property_of_the_wrong_type_at_once(value):
+    obj = dict.fromkeys(KEYS, value)
+    rows = inspector_rows(obj, {"rev": 1}, True)
+    assert all(isinstance(r.value, str) for r in rows)
+    numbers_fit = value == 5 and value is not True
+    unreadable = {r.label for r in rows if r.value == "unreadable" and r.alert}
+    expected = {"Name", "Brand", "Series", "ID", "Status", "Part numbers", "Finish", "Connection",
+                "Joint hardware", "Estimated", "Not published", "Source", "Load document"}
+    if not numbers_fit:
+        expected |= {"Revision", "Size", "Weight", "Power"}
+    assert unreadable == expected
+    assert summarise([obj]) == Summary(0, 1, 0.0, 0.0, 0, 0)
+
+
+@pytest.mark.parametrize("value", [-5, 0, float("nan"), "20", True, None])
+def test_summary_ignores_a_weight_and_power_not_above_zero(value):
+    s = summarise([{"bsd_id": "a.b.c", "bsd_weight_kg": value, "bsd_power_w": value}])
+    assert s == Summary(count=1, other=0, weight_kg=0.0, power_w=0.0, without_weight=1, uncounted=0)
+
+
+def test_summary_of_nothing():
+    assert summarise([]) == summarise(iter([])) == Summary(0, 0, 0.0, 0.0, 0, 0)
+
+
+def test_summary_counts_an_object_that_may_stand_for_more_only_once():
+    class Obj(dict):
+        def __init__(self, props, **attributes):
+            super().__init__(props)
+            self.__dict__.update(attributes)
+
+    gear = {"bsd_id": "a.b.c"}
+    array, nodes, other = (SimpleNamespace(type=t) for t in ("ARRAY", "NODES", "BEVEL"))
+    coll = SimpleNamespace(all_objects=[Obj(gear), Obj(gear)])
+    assert summarise([Obj(gear, modifiers=[array, nodes], instance_collection=coll)]).uncounted == 1
+    assert summarise([Obj(gear, modifiers=[other], instance_collection=None)]).uncounted == 0
+    assert summarise([Obj({}, modifiers=[array])]).uncounted == 0
+    assert summarise([Obj({}, instance_collection=SimpleNamespace(all_objects=[Obj({})]))]).uncounted == 0
+
+
+def test_rigging_note():
+    assert RIGGING_NOTE == "Weights are totals of catalog figures. A qualified person must check any rigging."
+
+
+def _entry(**changes):
+    entry = {"rev": 1, "file": "truss/test.blend", "object": "o", "mesh": "m", "mesh_simple": "s", "props": {}}
+    return {**entry, **changes}
+
+
+def _index(entry):
+    return {"schema": 1, "library_version": "0.1.0", "products": {"a.b.c": entry}}
+
+
+def test_load_index_reads_a_good_index(tmp_path):
+    f = tmp_path / "bsd_index.json"
+    f.write_text(json.dumps(_index(_entry())))
+    assert load_index(f) == _index(_entry())
+
+
+@pytest.mark.parametrize("content", [
+    b"", b"[]", b"1", b"null", b"{}", b'{"schema": 1}', b'{"schema": true, "products": {}}',
+    b'{"schema": "1", "products": {}}', b'{"schema": 1, "products": []}', b'{"schema": 2, "products": {}}',
+    b"\xff\xfe\x00", b"[" * 100_000,
+])
+def test_load_index_refuses_what_is_no_index(tmp_path, content):
+    f = tmp_path / "bsd_index.json"
+    f.write_bytes(content)
+    assert load_index(f) is None
+
+
+def test_load_index_of_a_folder(tmp_path):
+    assert load_index(tmp_path) is None
+
+
+def test_best_entry_takes_the_highest_revision_and_the_first_of_a_tie():
+    one, two, also_two = Path("one"), Path("two"), Path("also_two")
+    indexes = [(one, _index(_entry(rev=1))), (two, _index(_entry(rev=2, object="first"))),
+               (also_two, _index(_entry(rev=2)))]
+    assert best_entry(indexes, "a.b.c") == (two, _entry(rev=2, object="first"))
+    assert best_entry(indexes, "a.b.d") is None and best_entry([], "a.b.c") is None
+
+
+@pytest.mark.parametrize("broken", [
+    None, [], "entry", _entry(rev=True), _entry(rev=2.0), _entry(rev="2"), _entry(rev=None), _entry(file=1),
+    _entry(object=None), _entry(mesh=[]), _entry(mesh_simple=2), _entry(props=[]),
+    *({k: v for k, v in _entry(rev=9).items() if k != missing} for missing in _entry()),
+])
+def test_best_entry_passes_over_a_broken_entry(broken):
+    good = (Path("good"), _index(_entry()))
+    assert best_entry([(Path("bad"), _index(broken)), good], "a.b.c") == (Path("good"), _entry())
+    assert best_entry([(Path("bad"), _index(broken))], "a.b.c") is None

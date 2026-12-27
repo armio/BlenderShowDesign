@@ -26,6 +26,15 @@ def bpy():
     return _bpy
 
 
+@pytest.fixture(scope="session")
+def addon(bpy):
+    """The add-on, registered once: registered classes outlive a scene reset."""
+    import bsd_gear
+
+    bsd_gear.register()
+    return bsd_gear
+
+
 @pytest.fixture(autouse=True)
 def clean_scene(bpy):
     bpy.ops.wm.read_factory_settings(use_empty=True)

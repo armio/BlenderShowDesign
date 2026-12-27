@@ -1,0 +1,42 @@
+"""Read the index of an installed library.
+
+The index is a file on someone's disk, so nothing in it is taken on trust.
+"""
+
+import json
+from pathlib import Path
+
+from .props import INDEX_SCHEMA
+
+_TEXT_FIELDS = ("file", "object", "mesh", "mesh_simple")
+
+
+def load_index(path: Path) -> dict | None:
+    """The index at `path`, or None if there is no readable index of the known schema there."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    schema = data.get("schema")
+    # `True == 1` in Python, so the type is checked too.
+    if type(schema) is not int or schema != INDEX_SCHEMA or not isinstance(data.get("products"), dict):
+        return None
+    return data
+
+
+def best_entry(indexes: list[tuple[Path, dict]], product_id: str) -> tuple[Path, dict] | None:
+    """The library folder and entry with the highest revision of the product; the first wins a tie.
+
+    An entry that is not well formed is passed over.
+    """
+    found = [(folder, index["products"].get(product_id)) for folder, index in indexes]
+    return max((pair for pair in found if _is_entry(pair[1])), key=lambda pair: pair[1]["rev"], default=None)
+
+
+def _is_entry(entry) -> bool:
+    return (isinstance(entry, dict)
+            and type(entry.get("rev")) is int
+            and all(isinstance(entry.get(name), str) for name in _TEXT_FIELDS)
+            and isinstance(entry.get("props"), dict))
