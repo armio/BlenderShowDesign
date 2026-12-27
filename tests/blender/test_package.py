@@ -285,8 +285,10 @@ def test_install_guide_carries_the_rigging_note_word_for_word():
 
 def test_the_guide_says_what_the_model_does_with_tube_ends():
     guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
-    for words in ("A maker's chords may run on to the end of the truss beside the bars and show there as open tube "
-                  "ends; the model does not show that.",
+    for words in ("A maker's chords may run on to the end of the truss, or to the face of a corner block, beside the "
+                  "bars and show there as open tube ends; the model does not show that.",
+                  "Every tube of a model is solid and has flat closed ends. A wall thickness in the record is not "
+                  "drawn, and a tube end that shows open on the maker's part shows closed on the model.",
                   "so tube ends show on the sides without a plate",
                   "The panels of a straight are spaced evenly between its end frames",
                   "as twelve round tubes of the chord diameter",
