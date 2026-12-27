@@ -724,3 +724,95 @@ def test_a_junction_must_be_longer_than_two_plates_on_the_axis_of_each_way(mutat
     catalog = mutate(tmp_path, _plate(BOX, BRACE_LINE, mm), (BOX, 'ways = ["+x", "-x", "+y"]', f"ways = {ways}"))
     said = [p.message for p in _errors(catalog) if p.id == "test.box.c3"]
     assert said == ([THICKER] if refused else [])
+
+
+# not_recorded: the maker prints a figure, and the record leaves it out.
+
+NOTES = 'notes = "the page prints one size for every block"'
+
+
+def _unused(listed, *, notes=True):
+    """test.box.c3, a draft with a reason already, with `listed` as its not_recorded."""
+    return (BOX, 'status_reason = "waiting for the second check"',
+            f'status_reason = "size not usable"\nnot_recorded = {listed}' + (f"\n{NOTES}" if notes else ""))
+
+
+NO_SIZE = (BOX, "size = { x =", "#size = { x =")
+NO_C3_WEIGHT = (BOX, 'weight = { kg = 8.0, published = "8 kg", source = "ds", page = "1" }', "")
+
+
+def test_not_recorded_is_read_as_not_published_is(mutate, tmp_path):
+    catalog = mutate(tmp_path, NO_SIZE, _unused('["size"]'))
+    held = {p.id: p.not_recorded for p in catalog.products}
+    assert held["test.box.c3"] == ("size",) and held["test.box.3000"] == ()
+
+
+def test_a_not_recorded_that_is_no_list_of_names_is_reported(mutate, tmp_path):
+    catalog = mutate(tmp_path, _unused("4"))
+    assert _said(catalog) == [("test.box.c3", "not_recorded has the wrong type")]
+
+
+def test_a_series_has_no_not_recorded(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, PANELS, f'{PANELS}\nnot_recorded = ["width"]'))
+    assert _said(catalog) == [("test.boxb", "unknown key 'not_recorded'")]
+
+
+def test_an_explained_draft_junction_may_leave_a_printed_size_out(mutate, tmp_path):
+    catalog = mutate(tmp_path, NO_SIZE, _unused('["size"]'))
+    assert _said(catalog) == [] and _said(catalog, "warning") == []
+
+
+@pytest.mark.parametrize("name, edit", [
+    ("weight", NO_C3_WEIGHT),
+    ("ways", (BOX, 'ways = ["+x", "-x", "+y"]', "")),
+])
+def test_a_required_fact_in_not_recorded_is_excused_on_an_explained_draft(mutate, tmp_path, name, edit):
+    catalog = mutate(tmp_path, edit, _unused(f'["{name}"]'))
+    assert _said(catalog) == [] and _said(catalog, "warning") == []
+
+
+def test_not_recorded_excuses_no_missing_fact_on_a_product_that_is_no_draft(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, 'weight = {', '#weight = {'),
+                     (BOXB, STATUS_B, f'{STATUS_B}\nnot_recorded = ["weight"]\n{NOTES}'))
+    assert ("test.boxb.2000", "weight is missing") in _said(catalog)
+    assert _said(catalog, "warning") == []
+
+
+@pytest.mark.parametrize("name", ["wieght", "width", "load_document", "notes", "size.x", ""])
+def test_not_recorded_names_only_facts_of_a_product(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, _unused(f'["{name}"]'))
+    assert _said(catalog) == [("test.box.c3", f"not_recorded names an unknown fact: {name}")]
+
+
+@pytest.mark.parametrize("name", ["weight", "size", "ways"])
+def test_a_fact_that_is_recorded_may_not_be_in_not_recorded(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, _unused(f'["{name}"]'))
+    assert _said(catalog) == [("test.box.c3", f"{name} is recorded and also listed in not_recorded")]
+
+
+def test_a_size_with_an_axis_missing_may_be_in_not_recorded(mutate, tmp_path):
+    assert _said(mutate(tmp_path, SIZE_Z, _unused('["size"]'))) == []
+
+
+@pytest.mark.parametrize("edits", [
+    (NO_SIZE, _unused('["size"]\nnot_published = ["size"]')),
+    # The series' list speaks for each of its products, so it may not say the opposite either.
+    (NO_C3_WEIGHT, (BOX, 'not_published = ["brace_panels"]', 'not_published = ["brace_panels", "power"]'),
+     _unused('["power", "weight"]\nnot_published = ["weight"]')),
+])
+def test_a_fact_may_not_be_in_both_lists(mutate, tmp_path, edits):
+    catalog = mutate(tmp_path, *edits)
+    names = ["size"] if len(edits) == 2 else ["power", "weight"]
+    assert _said(catalog) == [
+        ("test.box.c3", f"{name} is listed in both not_published and not_recorded") for name in names]
+
+
+@pytest.mark.parametrize("notes", ["", 'notes = "  "'])
+def test_not_recorded_needs_notes(mutate, tmp_path, notes):
+    catalog = mutate(tmp_path, NO_SIZE, _unused(f'["size"]\n{notes}', notes=False))
+    assert _said(catalog) == [
+        ("test.box.c3", "not_recorded needs notes that say what the maker prints and why it is not used")]
+
+
+def test_an_empty_not_recorded_needs_no_notes(mutate, tmp_path):
+    assert _said(mutate(tmp_path, _unused("[]", notes=False))) == []

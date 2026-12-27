@@ -193,6 +193,17 @@ def test_inspector_rows_of_a_complete_object():
     ]
 
 
+def test_the_inspector_shows_what_is_published_but_not_recorded_after_what_is_not_published():
+    rows = inspector_rows(FULL | {"bsd_not_recorded": '["size", "power"]'}, {"rev": 1}, True)
+    after = rows.index(Row("Not published", "brace_panels")) + 1
+    assert rows[after] == Row("Not recorded", "size, power")
+
+
+@pytest.mark.parametrize("held", [{}, {"bsd_not_recorded": ""}, {"bsd_not_recorded": "[]"}])
+def test_a_piece_with_nothing_listed_as_not_recorded_has_no_row(held):
+    assert not any(row.label == "Not recorded" for row in inspector_rows(FULL | held, {"rev": 1}, True))
+
+
 # Half of a surrogate pair, as a name of a connection point.
 CUT_NAME = "\ud800"
 
@@ -274,6 +285,7 @@ def test_a_size_with_a_side_missing_is_unreadable():
     ("Part numbers", "bsd_part_numbers", "[1, null]"),
     ("Estimated", "bsd_estimated", '["a", 2]'),
     ("Not published", "bsd_not_published", "null"),
+    ("Not recorded", "bsd_not_recorded", "[1]"),
     ("Finish", "bsd_finishes", "[3]"),
     ("Finish", "bsd_finishes", "{broken"),
     ("Load document", "bsd_load_doc", '{"title": 5}'),
@@ -300,7 +312,7 @@ def test_every_property_of_the_wrong_type_at_once(value):
     numbers_fit = value == 5 and value is not True
     unreadable = {r.label for r in rows if r.value == "unreadable" and r.alert}
     expected = {"Name", "Brand", "Series", "ID", "Record status", "Part numbers", "Finish", "Connection",
-                "Connections", "Joint hardware", "Estimated", "Not published", "Source", "Load document"}
+                "Connections", "Joint hardware", "Estimated", "Not published", "Not recorded", "Source", "Load document"}
     if not numbers_fit:
         expected |= {"Revision", "Size", "Weight", "Power"}
     assert unreadable == expected

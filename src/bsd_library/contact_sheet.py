@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import estimated_quantities, not_published_names
+from .props import estimated_quantities, not_published_names, not_recorded_names
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -209,9 +209,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
 
-    lines.append(_line("weight", product.weight))
+    lines.append(_line("weight", product.weight, _missing(product, "weight")))
     if product.power is not None:
-        lines.append(_line("power", product.power))
+        lines.append(_line("power", product.power, _missing(product, "power")))
 
     after = [f"status: {product.status}, rev {product.rev}"]
     if product.status_reason:
@@ -227,30 +227,37 @@ def _dimensions(product: Product) -> list[tuple[str, bool]]:
     """A line for each dimension of the product, and whether it is marked as an estimate."""
     if product.kind != "straight":
         if not product.size:
-            return [("size: not published", False)]
-        return [_line(axis, product.size.get(axis)) for axis in "xyz"]
+            return [(f"size: {_missing(product, 'size')}", False)]
+        return [_line(axis, product.size.get(axis), _missing(product, "size")) for axis in "xyz"]
     series = product.series
     section = (series.width, series.height)
     width, height = ("not published" if q is None else _number(q.value) for q in section)
-    lines = [_line("length", product.length),
+    lines = [_line("length", product.length, _missing(product, "length")),
              (f"section: {width} x {height} mm (see the series)", any(q and q.estimated for q in section))]
     if series.cross_section_reference == "centres" and any(section):
         lines.append(("width and height are between chord centres", False))
     return lines
 
 
-def _line(name: str, quantity: Quantity | None) -> tuple[str, bool]:
+def _missing(product: Product, fact: str) -> str:
+    """What the sheet says in the place of an absent figure of the fact."""
+    return "not recorded (see notes)" if fact in not_recorded_names(product) else "not published"
+
+
+def _line(name: str, quantity: Quantity | None, missing: str) -> tuple[str, bool]:
     """The line of one figure of a product, and whether it is marked as an estimate."""
     if quantity is None:
-        return f"{name}: not published", False
+        return f"{name}: {missing}", False
     return f"{name}: {_figure(quantity)}", quantity.estimated
 
 
 def _marked(product: Product, gen: Generated | None) -> str:
-    """The line of what is not published or estimated, or "" if there is nothing."""
+    """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
     notes = [f"{label}: {', '.join(_WORDS.get(name, name) for name in names)}"
-             for label, names in (("Not published", not_published_names(product)), ("estimated", estimated))
+             for label, names in (("Not published", not_published_names(product)),
+                                  ("published but not recorded", not_recorded_names(product)),
+                                  ("estimated", estimated))
              if names]
     return f"! {'; '.join(notes)}" if notes else ""
 

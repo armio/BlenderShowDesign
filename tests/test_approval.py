@@ -162,6 +162,11 @@ def test_the_fingerprint_is_the_sha256_of_canonical_json():
     assert fingerprint(product) == hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def test_what_is_listed_as_not_recorded_is_part_of_the_fingerprint(product):
+    listed = dataclasses.replace(product, not_recorded=("power",))
+    assert fingerprint(listed) != fingerprint(product)
+
+
 def test_a_product_with_fields_that_could_not_be_read_has_a_fingerprint(product):
     series = dataclasses.replace(product.series, finishes=None, width=None, load_source=None)
     damaged = dataclasses.replace(product, series=series, size=None, extent=None, weight=None, rev=None, name=None)

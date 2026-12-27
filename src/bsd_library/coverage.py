@@ -57,8 +57,10 @@ def _details(brand: str, series: list[Series], products: list[Product]) -> list[
     drafts = [f"- `{p.id}`: {p.status_reason or 'no reason given'}" for p in products if p.status == "draft"]
     owners = sorted([*series, *products], key=lambda owner: owner.id or "")
     unpublished = [f"- `{owner.id}`: {', '.join(owner.not_published)}" for owner in owners if owner.not_published]
+    unused = [f"- `{p.id}`: {', '.join(p.not_recorded)}" for p in products if p.not_recorded]
     blocks = [f"### {_line(brand)}"]
-    for title, items in (("Draft products:", drafts), ("Not published by the maker:", unpublished)):
+    for title, items in (("Draft products:", drafts), ("Not published by the maker:", unpublished),
+                         ("Published by the maker but not recorded:", unused)):
         blocks += [title, "\n".join(map(_line, items)) or "- none"]
     return blocks
 

@@ -475,7 +475,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
-         + '\nnotes = "walk note"'),
+         + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
     )
     series = next(s for s in catalog.series if s.id == "test.box")
     products = [p for p in catalog.products if p.series.id == "test.box"]
@@ -503,6 +503,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
         "Product.discontinued": "discontinued", "Product.not_published": "walk_product_fact",
         "Product.notes": "notes: walk note",
+        "Product.not_recorded": "published but not recorded: walk_unused_fact",
     }
     names = {f"{record.__name__}.{field.name}" for record in (Series, Product) for field in dataclasses.fields(record)}
     assert set(expected) | set(NOT_SHOWN) == names and not set(expected) & set(NOT_SHOWN)
@@ -560,6 +561,37 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     record = dataclasses.replace(record, not_published=())
     assert cell_marks(series, record, {record.id: model}) == (
         f"! estimated: {', '.join(words[name] for name in sorted(words))}")
+
+
+def test_a_figure_that_is_printed_but_not_recorded_says_so(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    notes = "the page prints one size for every block"
+    corner = dataclasses.replace(one(products, "test.box.c3"), size={}, extent={}, weight=None,
+                                 not_recorded=("size", "weight"), notes=notes)
+    lines = lines_of(cells(render_contact_sheet(series, [corner], {}, {}))[corner.id])
+    assert "size: not recorded (see notes)" in lines and "weight: not recorded (see notes)" in lines
+    assert not any(line.endswith(": not published") for line in lines)
+    straight = dataclasses.replace(one(products, "test.box.3000"), length=None, not_recorded=("length",))
+    assert "length: not recorded (see notes)" in texts(render_contact_sheet(series, [straight], {}, {}))
+
+
+def test_an_axis_that_is_printed_but_not_recorded_says_so(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    corner = one(products, "test.box.c3")
+    corner = dataclasses.replace(corner, size={a: corner.size[a] for a in "xy"}, not_recorded=("size",))
+    shown = texts(render_contact_sheet(series, [corner], {}, {}))
+    assert "z: not recorded (see notes)" in shown and "x: 320 mm (320 mm) [ds p. 1]" in shown
+
+
+def test_the_marked_line_has_a_part_for_what_is_printed_but_not_recorded(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    listed = dataclasses.replace(one(products, "test.box.3000"), not_recorded=("size", "extent"))
+    assert cell_marks(series, listed, {}) == (
+        "! Not published: number of brace panels; published but not recorded: size, extent (see its lines); "
+        "estimated: chord wall")
+    series = dataclasses.replace(series, not_published=(), chord_wall=None)
+    alone = dataclasses.replace(listed, series=series, not_recorded=("power",))
+    assert cell_marks(series, alone, {}) == "! published but not recorded: power"
 
 
 def test_a_name_that_cannot_apply_to_the_product_is_not_marked(fixture_catalog, tmp_path):

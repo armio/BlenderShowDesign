@@ -80,6 +80,8 @@ class Product:
     discontinued: bool
     not_published: tuple[str, ...]
     notes: str | None
+    # Facts the maker prints a figure for and the record leaves out; `notes` says why.
+    not_recorded: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

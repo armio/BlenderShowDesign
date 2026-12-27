@@ -69,12 +69,26 @@ def test_lists_sit_under_their_brand_with_products_by_id(fixture_catalog):
     assert "### Third Brand" not in md
     test_brand, other_brand = md.split("### Test Brand")[1].split("### Other Brand")
     drafts, unpublished = test_brand.split("Not published by the maker:")
+    unpublished, unused = unpublished.split("Published by the maker but not recorded:")
+    assert unused.strip() == "- none"
     found = [line for line in drafts.splitlines() if line.startswith("- ")]
     assert found == [f"- `{ident}`: no reason given"
                      for ident in ("test.box.1000", "test.box.3000", "test.box.c3", "test.boxb.2000")]
     assert [line for line in unpublished.splitlines() if line.startswith("- ")] == [
         "- `test.box`: brace_panels", "- `test.box.1000`: power", "- `test.boxb`: brace_panels"]
     assert "other." not in test_brand and "`other.box`: brace_panels" in other_brand
+
+
+def test_what_is_printed_but_not_recorded_has_a_block_of_its_own(fixture_catalog):
+    listed = {"test.box.c3": ("size",), "test.box.1000": ("power", "weight")}
+    products = tuple(dataclasses.replace(p, not_recorded=listed.get(p.id, ())) for p in fixture_catalog.products[::-1])
+    md = render_coverage(dataclasses.replace(fixture_catalog, products=products), RANK)
+    test_brand, other_brand = md.split("### Test Brand")[1].split("### Other Brand")
+    before, block = test_brand.split("Published by the maker but not recorded:")
+    assert block.split("\n## ")[0].strip() == "- `test.box.1000`: power, weight\n- `test.box.c3`: size"
+    unpublished = before.split("Not published by the maker:")[1]
+    assert "size" not in unpublished and "test.box.c3" not in unpublished
+    assert other_brand.strip().endswith("Published by the maker but not recorded:\n\n- none")
 
 
 def test_a_started_brand_with_nothing_to_list_says_none(fixture_catalog):
@@ -111,7 +125,7 @@ def test_nothing_and_none_do_not_raise(fixture_catalog):
     assert render_coverage(empty, {}).endswith("\n")
     damaged = _with_series(fixture_catalog, "test.box", id=None, brand=None, not_published=None)
     damaged = _with_series(damaged, "other.box", category=None)
-    products = tuple(dataclasses.replace(p, status=None, status_reason=None, not_published=None)
+    products = tuple(dataclasses.replace(p, status=None, status_reason=None, not_published=None, not_recorded=None)
                      for p in damaged.products)
     md = render_coverage(dataclasses.replace(damaged, products=products), RANK)
     assert "| 1 | Test Brand | 1 | 0 | 0 | 0 |" in md and "Other Brand" not in md

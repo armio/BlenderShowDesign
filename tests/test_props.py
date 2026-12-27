@@ -60,7 +60,8 @@ def test_the_names_of_the_contract():
     assert KEYS == (
         "bsd_id", "bsd_name", "bsd_brand", "bsd_series", "bsd_category", "bsd_kind", "bsd_status", "bsd_rev",
         "bsd_weight_kg", "bsd_power_w", "bsd_length_mm", "bsd_width_mm", "bsd_height_mm", "bsd_finish",
-        "bsd_finishes", "bsd_part_numbers", "bsd_estimated", "bsd_not_published", "bsd_connection_maker",
+        "bsd_finishes", "bsd_part_numbers", "bsd_estimated", "bsd_not_published", "bsd_not_recorded",
+        "bsd_connection_maker",
         "bsd_connection_system", "bsd_connection_system_published", "bsd_joint_hardware", "bsd_connections",
         "bsd_symbol", "bsd_detail", "bsd_sources", "bsd_load_doc", "bsd_library_version")
 
@@ -196,6 +197,17 @@ def test_not_published_joins_the_series_and_the_product(fixture_catalog):
     product = dataclasses.replace(_product(fixture_catalog), not_published=("power",))
     p = build_props(product, generate(product), "0.1.0")
     assert json.loads(p["bsd_not_published"]) == ["brace_panels", "power"]
+
+
+def test_not_recorded_is_the_product_s_list(fixture_catalog):
+    product = _product(fixture_catalog)
+    assert build_props(product, generate(product), "0.1.0")["bsd_not_recorded"] == "[]"
+    listed = dataclasses.replace(product, not_recorded=("power", "weight", "power"))
+    p = build_props(listed, generate(product), "0.1.0")
+    assert json.loads(p["bsd_not_recorded"]) == ["power", "weight"]
+    assert json.loads(p["bsd_not_published"]) == ["brace_panels"]
+    unread = dataclasses.replace(product, not_recorded=None)
+    assert build_props(unread, generate(product), "0.1.0")["bsd_not_recorded"] == "[]"
 
 
 def test_a_field_named_twice_as_not_published_appears_once(fixture_catalog):

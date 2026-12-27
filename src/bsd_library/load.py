@@ -324,6 +324,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         discontinued=table.take("discontinued", _flag, False),
         not_published=table.take("not_published", _texts, ()),
         notes=table.take("notes", _text),
+        not_recorded=table.take("not_recorded", _texts, ()),
     )
     table.close()
     return product

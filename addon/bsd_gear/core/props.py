@@ -41,6 +41,7 @@ KEYS = (
     "bsd_part_numbers",
     "bsd_estimated",
     "bsd_not_published",
+    "bsd_not_recorded",
     "bsd_connection_maker",
     "bsd_connection_system",
     "bsd_connection_system_published",
@@ -96,6 +97,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_part_numbers": json.dumps(product.part_numbers),
         "bsd_estimated": json.dumps(sorted(estimated_quantities(product) | set(gen.estimated))),
         "bsd_not_published": json.dumps(not_published_names(product)),
+        "bsd_not_recorded": json.dumps(not_recorded_names(product)),
         "bsd_connection_maker": series.brand_id,
         "bsd_connection_system": series.connection_system,
         "bsd_connection_system_published": series.connection_system_published,
@@ -116,6 +118,11 @@ def not_published_names(product: "Product") -> list[str]:
     of_series = [name for name in product.series.not_published or ()
                  if name not in other and ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
+
+
+def not_recorded_names(product: "Product") -> list[str]:
+    """What the maker prints of `product` and its record leaves out, each name once."""
+    return list(dict.fromkeys(product.not_recorded or ()))
 
 
 def estimated_quantities(product: "Product") -> set[str]:

@@ -14,7 +14,7 @@ from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import section_outside
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import OTHER_KIND_FIELDS
+from bsd_library.props import OTHER_KIND_FIELDS, not_published_names
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -41,7 +41,8 @@ _ACCESS = ("open", "registration")
 _AXES = ("x", "y", "z")
 _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 
-# The facts each level records, which are also what it may list in not_published.
+# The facts each level records, which are also what it may list in not_published,
+# and a product in not_recorded.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate",
@@ -101,6 +102,7 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
         reported = _check_required(subject, product)
         missing.setdefault(product.series.file, set()).update(reported)
         _check_listed_of_product(subject, product)
+        _check_listed_as_not_recorded(subject, product)
         _warn_of_unrecorded_product_facts(subject, product, reported | _unread(catalog, subject.file, subject.id))
         _check_approval(subject, product, catalog.approved.get(product.id), require_record)
     for series in catalog.series:
@@ -461,9 +463,9 @@ def _check_listed_of_series(subject: _Subject, series: Series, products: list[Pr
     """A series lists its own facts, and facts of its products that none of them records."""
     for name in series.not_published or ():
         if name in _SERIES_FACTS:
-            _check_not_recorded(subject, name, _records(series, name))
+            _check_absent(subject, name, _records(series, name))
         elif name in _PRODUCT_FACTS:
-            _check_not_recorded(subject, name, any(_records(product, name) for product in products))
+            _check_absent(subject, name, any(_records(product, name) for product in products))
         else:
             subject.error(f"not_published names an unknown fact: {name}")
 
@@ -471,12 +473,29 @@ def _check_listed_of_series(subject: _Subject, series: Series, products: list[Pr
 def _check_listed_of_product(subject: _Subject, product: Product) -> None:
     for name in product.not_published or ():
         if name in _PRODUCT_FACTS:
-            _check_not_recorded(subject, name, _records(product, name))
+            _check_absent(subject, name, _records(product, name))
         else:
             subject.error(f"not_published names an unknown fact: {name}")
 
 
-def _check_not_recorded(subject: _Subject, name: str, recorded: bool) -> None:
+def _check_listed_as_not_recorded(subject: _Subject, product: Product) -> None:
+    """A product's facts that the maker prints and the record leaves out."""
+    # With the series' names, which speak for each of its products.
+    unpublished = not_published_names(product)
+    for name in product.not_recorded or ():
+        if name not in _PRODUCT_FACTS:
+            subject.error(f"not_recorded names an unknown fact: {name}")
+            continue
+        if _records(product, name):
+            subject.error(f"{name} is recorded and also listed in not_recorded")
+        if name in unpublished:
+            subject.error(f"{name} is listed in both not_published and not_recorded")
+    if product.not_recorded and not (product.notes or "").strip():
+        subject.error("not_recorded needs notes that say what the maker prints and why it is not used")
+
+
+def _check_absent(subject: _Subject, name: str, recorded: bool) -> None:
+    """A fact listed in not_published must be one the record does not hold."""
     if recorded:
         subject.error(f"{name} is recorded and also listed in not_published")
 
@@ -504,13 +523,19 @@ def _unread(catalog: Catalog, file: str, ident: str | None) -> set[str]:
 def _warn_of_unrecorded_product_facts(subject: _Subject, product: Product, reported: set[str]) -> None:
     series = product.series
     read = _BOX_PRODUCT_READS.get(product.kind, ()) if series.profile == "box" else ()
-    listed = {*(series.not_published or ()), *(product.not_published or ())}
+    listed = {*(series.not_published or ()), *_excused_by_product(product)}
     _warn_of_unrecorded(subject, product, (*read, "weight"), reported | listed)
+
+
+def _excused_by_product(product: Product) -> tuple[str, ...]:
+    """The facts that the product's own lists say it does without."""
+    return (*(product.not_published or ()), *(product.not_recorded or ()))
 
 
 def _check_required(subject: _Subject, product: Product) -> set[str]:
     """Report the missing facts that an explained draft does not excuse, and return their names."""
     series = product.series
+    own = _excused_by_product(product)
     reported: set[str] = set()
 
     def require(field: str, present: object, listed: tuple[str, ...] | None, name: str | None = None) -> None:
@@ -520,12 +545,12 @@ def _check_required(subject: _Subject, product: Product) -> set[str]:
             reported.add(field)
 
     if product.kind == "straight":
-        require("length", product.length, product.not_published)
+        require("length", product.length, own)
     elif product.kind == "junction":
-        require("ways", product.ways, product.not_published)
+        require("ways", product.ways, own)
         for axis in _AXES:
-            require("size", axis in (product.size or {}), product.not_published, f"size.{axis}")
-    require("weight", product.weight, product.not_published)
+            require("size", axis in (product.size or {}), own, f"size.{axis}")
+    require("weight", product.weight, own)
 
     fields = ["profile", "cross_section_reference", "width", "height",
               "connection_system", "connection_system_published"]

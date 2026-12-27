@@ -42,6 +42,7 @@ def inspector_rows(obj, entry: dict | None, editable: bool) -> list[Row]:
         *_text(obj, "Joint hardware", "bsd_joint_hardware"),
         *_list(obj, "Estimated", "bsd_estimated"),
         *_list(obj, "Not published", "bsd_not_published"),
+        *_list(obj, "Not recorded", "bsd_not_recorded"),
         *_sources(obj),
         *_load_document(obj),
     ]

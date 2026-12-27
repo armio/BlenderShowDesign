@@ -93,6 +93,14 @@ def test_draft_without_size_is_skipped_not_fatal(mutate, tmp_path):
     assert report.skipped == {"test.box.c3": "draft: no size"} and len(report.products) == 4
 
 
+def test_draft_whose_printed_size_is_not_recorded_is_skipped_not_fatal(mutate, tmp_path):
+    cat = mutate(tmp_path / "cat", (BOX, "size = { x =", "#size = { x ="),
+                 (BOX, 'status_reason = "waiting for the second check"', 'status_reason = "size not usable"\n'
+                  'not_recorded = ["size"]\nnotes = "the page prints one size for every block"'))
+    report = build(cat, tmp_path / "out")
+    assert report.skipped == {"test.box.c3": "draft: no size"} and len(report.products) == 4
+
+
 def test_shape_without_a_generator_is_skipped(tmp_path, fixture_catalog):      # test.box.1000 is checked, so no approval rule applies
     p = next(p for p in fixture_catalog.products if p.id == "test.box.1000")
     tri = dataclasses.replace(p, series=dataclasses.replace(p.series, profile="triangle", chord_od=None))
