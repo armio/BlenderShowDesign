@@ -1,5 +1,6 @@
 import collections
 import dataclasses
+import itertools
 import math
 
 import pytest
@@ -322,7 +323,10 @@ def test_end_plate_draws_a_flat_ring_at_each_end_of_a_straight(assert_closed_and
     assert (g.simple, g.estimated, g.connections, g.expected_lo, g.expected_hi) == (
         plain.simple, plain.estimated, plain.connections, plain.expected_lo, plain.expected_hi)
     assert_closed_and_outwards(g.standard)
-    assert g.symbol[:len(plain.symbol)] == plain.symbol
+    assert g.symbol[:3] == plain.symbol[:3]
+    # The brace nodes of a plated straight start behind its plates.
+    assert [x for x, _ in g.symbol[3]] == pytest.approx([0.0225 + i * 2.955 / 10 for i in range(11)], abs=1e-9)
+    assert [y for _, y in g.symbol[3]] == [y for _, y in plain.symbol[3]]
     added = g.symbol[len(plain.symbol):]
     assert [[c for point in line for c in point] for line in added] == [
         pytest.approx([x0, -0.15, x1, -0.15, x1, 0.15, x0, 0.15, x0, -0.15], abs=1e-9)
@@ -550,3 +554,76 @@ def test_cross_od_sizes_the_cross_tubes_of_the_side_faces_without_diagonals(fixt
     for x in nodes[1:-1]:
         for y in (-CHORD_YZ, CHORD_YZ):
             assert tubes[(_segment((x, y, -CHORD_YZ), (x, y, CHORD_YZ)), CHORD_SIDES, 0.04)] == 1
+
+
+# The frame behind a connection plate.
+
+def _parts(mesh):
+    """The vertices of every closed part of `mesh`."""
+    part = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while part[i] != i:
+            i = part[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            part[root(i)] = root(face[0])
+    parts = collections.defaultdict(list)
+    for i, vertex in enumerate(mesh.vertices):
+        parts[root(i)].append(vertex)
+    return list(parts.values())
+
+
+def _chord_lines(x0, x1):
+    return [_segment((x0, y, z), (x1, y, z)) for y in (-CHORD_YZ, CHORD_YZ) for z in (-CHORD_YZ, CHORD_YZ)]
+
+
+def test_the_chords_stop_behind_a_plate_that_covers_them(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plated = _series(product, end_plate=_quantity(product, 10.0))
+    for record in (plated, _series(plated, end_plate_bars="sides", end_plate_bar=_quantity(product, 80.0))):
+        g = generate_straight(record)
+        tubes = _tubes(g.standard)
+        assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(0.01, 2.99)] == [1] * 4
+        assert sum(count for (_, sides, _), count in tubes.items() if sides == CHORD_SIDES) == 4
+        for x, y, z in g.standard.vertices:
+            if min(abs(x), abs(x - 3.0)) < 1e-9:
+                assert all(abs(math.hypot(y - cy, z - cz) - 0.025) > 1e-6
+                           for cy in (-CHORD_YZ, CHORD_YZ) for cz in (-CHORD_YZ, CHORD_YZ))
+        assert sorted({round(x, 9) for x, _, _ in g.simple.vertices}) == [0.0, 3.0]
+        assert size_errors(g) == []
+        assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize(("bar", "start"), [(40.0, 0.0), (50.0, 0.01), (49.9999995, 0.01)])
+def test_a_chord_runs_to_the_end_where_the_bars_are_narrower_than_it(fixture_catalog, bar, start):
+    product = _product(fixture_catalog)
+    g = generate_straight(_series(product, end_plate=_quantity(product, 10.0), end_plate_bar=_quantity(product, bar)))
+    tubes = _tubes(g.standard)
+    assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(start, 3.0 - start)] == [1] * 4
+
+
+@pytest.mark.parametrize(("plate", "cross", "first"), [
+    (10.0, None, 0.0225), (10.0, 50.0, 0.035), (None, None, 0.0125), (None, 50.0, 0.025),
+])
+def test_the_end_frames_stand_behind_the_plates(fixture_catalog, plate, cross, first):
+    product = _product(fixture_catalog)
+    changes = {name: _quantity(product, value) for name, value in (("end_plate", plate), ("cross_od", cross))
+               if value is not None}
+    g = generate_straight(_series(product, **changes))
+    last = 3.0 - first
+    assert [g.symbol[3][i][0] for i in (0, -1)] == pytest.approx([first, last], abs=1e-9)
+    tubes = _tubes(g.standard)
+    sides, od = (CHORD_SIDES, 0.05) if cross else (BRACE_SIDES, 0.025)
+    for x in (first, last):
+        for a, b in itertools.pairwise([(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]):
+            member = _segment((x, a[0] * CHORD_YZ, a[1] * CHORD_YZ), (x, b[0] * CHORD_YZ, b[1] * CHORD_YZ))
+            assert tubes[(member, sides, od)] == 1
+    if plate is not None:
+        for points in _parts(g.standard):
+            xs = [x for x, _, _ in points]
+            middle = (min(xs) + max(xs)) / 2
+            if min(abs(middle - first), abs(middle - last)) < 1e-9:
+                assert min(xs) >= 0.01 - 1e-9 and max(xs) <= 2.99 + 1e-9

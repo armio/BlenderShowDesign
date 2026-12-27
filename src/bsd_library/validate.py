@@ -389,8 +389,21 @@ def _check_product(subject: _Subject, product: Product) -> None:
             for axis, quantity in size.items():
                 if _is_size(quantity.value):
                     _check_chords_fit(subject, f"size.{axis}", quantity.value, chord.value)
+            _check_frame_fits(subject, product)
 
     _check_plates_fit(subject, product)
+
+
+def _check_frame_fits(subject: _Subject, product: Product) -> None:
+    """The frame of a block stands behind the plate of each way, where its chords must still fit."""
+    plate, chord = product.series.end_plate, product.series.chord_od
+    if not (_usable(plate) and _usable(chord)):
+        return
+    for axis, quantity in (product.size or {}).items():
+        if _is_size(quantity.value):
+            plates = sum(way in (product.ways or ()) for way in (f"+{axis}", f"-{axis}"))
+            _check_chords_fit(subject, f"size.{axis} less its plates", quantity.value - plates * plate.value,
+                              chord.value)
 
 
 def _check_plates_fit(subject: _Subject, product: Product) -> None:

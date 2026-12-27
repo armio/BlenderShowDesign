@@ -731,7 +731,9 @@ def test_a_straight_must_be_longer_than_its_two_plates(mutate, tmp_path, mm, ref
 def test_a_junction_must_be_longer_than_two_plates_on_the_axis_of_each_way(mutate, tmp_path, ways, mm, refused):
     catalog = mutate(tmp_path, _plate(BOX, BRACE_LINE, mm), (BOX, 'ways = ["+x", "-x", "+y"]', f"ways = {ways}"))
     said = [p.message for p in _errors(catalog) if p.id == "test.box.c3"]
-    assert said == ([THICKER] if refused else [])
+    # Two plates of 154 mm or more leave the two ways on x less than two chords between them.
+    behind = [_less("x", left) for plate, left in ((154.0, 12), (155.0, 10), (159.0, 2), (160.0, 0)) if plate == mm]
+    assert said == behind + ([THICKER] if refused else [])
 
 
 # not_recorded: the maker prints a figure, and the record leaves it out.
@@ -972,3 +974,44 @@ def test_the_holes_are_held_to_the_bars_the_plate_has_and_not_to_a_ring(mutate, 
     for bars, refused in (("top-bottom", []), ("all", [("test.boxb", MISS)])):
         catalog = mutate(tmp_path / bars, height, _added(PLATE, *_bars(bars), *sizes))
         assert _said(catalog) == refused
+
+
+# The frame of a block behind its plates.
+
+def _plated_box(mm):
+    """The edit of box.toml that gives its series a plate of `mm`."""
+    return _plate(BOX, 'diagonal_faces = "all"', mm)
+
+
+def _less(axis, mm, chord=50):
+    return f"size.{axis} less its plates {mm} mm is less than twice chord_od {chord} mm: the chords would overlap"
+
+
+def test_the_frame_of_a_block_must_have_room_between_its_plates(mutate, tmp_path):
+    # test.box.c3 is 320 x 310 x 300 mm with two ways on x, one on y and none on z.
+    assert _said(mutate(tmp_path / "over", _plated_box(111.0))) == [("test.box.c3", _less("x", 98))]
+    assert _said(mutate(tmp_path / "most", _plated_box(110.0))) == []
+
+
+def test_the_room_behind_the_plates_is_checked_beside_the_whole_size(mutate, tmp_path):
+    catalog = mutate(tmp_path, _plated_box(10.0), (BOX, "z = { mm = 300.0, published = \"300 mm\"",
+                                                   "z = { mm = 90.0, published = \"90 mm\""),
+                     (BOX, "y = { mm = 310.0, published = \"310 mm\"", "y = { mm = 105.0, published = \"105 mm\""),
+                     (BOX, '"+y" = { mm = 160.0', '"+y" = { mm = 55.0'), (BOX, '"-y" = { mm = 150.0', '"-y" = { mm = 50.0'))
+    message = "size.{} mm is less than twice chord_od 50 mm: the chords would overlap"
+    assert [m for i, m in _said(catalog) if i == "test.box.c3"] == [
+        message.format("z 90"), _less("y", 95), _less("z", 90)]
+
+
+@pytest.mark.parametrize("edits", [
+    [_plate(BOX, 'diagonal_faces = "all"', 0.0)],
+    [_plated_box(111.0), (BOX, "chord_od   =", "#chord_od =")],
+    [_plated_box(111.0), (BOX, "x = { mm = 320.0", "x = { mm = 0.0")],
+])
+def test_the_room_behind_the_plates_says_nothing_without_the_sizes(mutate, tmp_path, edits):
+    assert not any("less its plates" in message for _, message in _said(mutate(tmp_path, *edits)))
+
+
+def test_a_series_without_a_plate_has_no_room_behind_it_to_check(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, "x = { mm = 320.0", "x = { mm = 90.0"))
+    assert not any("less its plates" in message for _, message in _said(catalog))

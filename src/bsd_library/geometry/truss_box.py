@@ -40,14 +40,19 @@ def generate_straight(product: Product) -> Generated:
     brace = (brace_od, BRACE_SIDES)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, CHORD_SIDES)
 
-    # Chord centre lines sit at +-y and +-z; the brace nodes start half a cross tube in from each end.
+    # Chord centre lines sit at +-y and +-z. The frame stands behind the plates: the brace nodes start half a
+    # cross tube in from their inner faces, and a chord that a plate covers stops there.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
-    inset = cross[0] / 2
+    thickness = 0.0 if series.end_plate is None else series.end_plate.value / 1000
+    # A nanometre of floating-point noise, so that bars as wide as the chords cover them.
+    covered = series.end_plate is not None and plate_bar(series) >= chord_od - 1e-9
+    chord_inset = thickness if covered else 0.0
+    inset = thickness + cross[0] / 2
     nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
 
-    def chords(sides):
+    def chords(sides, start):
         return [
-            tube((0.0, cy, cz), (length, cy, cz), chord_od, sides)
+            tube((start, cy, cz), (length - start, cy, cz), chord_od, sides)
             for cy, cz in ((-y, -z), (y, -z), (y, z), (-y, z))
         ]
 
@@ -91,7 +96,6 @@ def generate_straight(product: Product) -> Generated:
 
     plates, plate_lines = [], []
     if series.end_plate is not None:
-        thickness = series.end_plate.value / 1000
         for x0, x1 in ((0.0, thickness), (length - thickness, length)):
             # Up is z, the second of the two directions across.
             plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi)
@@ -105,8 +109,8 @@ def generate_straight(product: Product) -> Generated:
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)
     return Generated(
-        standard=merge(chords(CHORD_SIDES) + braces + plates),
-        simple=merge(chords(SIMPLE_CHORD_SIDES)),
+        standard=merge(chords(CHORD_SIDES, chord_inset) + braces + plates),
+        simple=merge(chords(SIMPLE_CHORD_SIDES, 0.0)),
         symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights),
                 *plate_lines),
         connections=(

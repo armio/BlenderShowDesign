@@ -524,3 +524,61 @@ def test_a_block_does_not_use_cross_od(fixture_catalog):
     cross = dataclasses.replace(corner.series.brace_od, value=40.0)
     changed = dataclasses.replace(corner, series=dataclasses.replace(corner.series, cross_od=cross))
     assert generate_junction(changed) == generate_junction(corner)
+
+
+# The frame behind the plates of a block.
+
+def _tube_lines(mesh):
+    """Each twelve-sided tube of `mesh` as its two ends, to a micrometre, and all its vertices."""
+    lines, vertices = [], []
+    for faces in _shells(mesh):
+        caps = [face for face in faces if len(face) == 12]
+        if caps:
+            ends = [tuple(round(sum(axis) / 12, 6) for axis in zip(*(mesh.vertices[i] for i in face)))
+                    for face in caps]
+            lines.append(tuple(sorted(ends)))
+            vertices += [mesh.vertices[i] for face in faces for i in face]
+    return sorted(lines), vertices
+
+
+def _lines_along(axis, start, end, first, second):
+    """The four tubes along `axis` from `start` to `end`, at `first` and `second` on the other two axes."""
+    across = [k for k in range(3) if k != axis]
+    found = []
+    for sides in itertools.product(first, second):
+        ends = []
+        for place in (start, end):
+            point = [place] * 3
+            for k, side in zip(across, sides):
+                point[k] = side
+            ends.append(tuple(point))
+        found.append(tuple(ends))
+    return found
+
+
+def test_the_frame_of_a_block_stands_behind_its_plates(assert_closed_and_outwards, fixture_catalog):
+    corner = _corner(fixture_catalog)
+    s = (-0.125, 0.125)
+    expected = sorted(line for axis in range(3) for line in _lines_along(axis, -0.15, 0.15, s, s))
+    for record in (_plated(corner), _sized_plate(corner, "sides", bar=80.0, centres=180.0, hole=16.0)):
+        g = generate_junction(record)
+        lines, vertices = _tube_lines(g.standard)
+        assert lines == expected
+        assert not any(min(abs(x - 0.16), abs(x + 0.16), abs(y - 0.16)) < 1e-9 for x, y, _ in vertices)
+        assert size_errors(g) == []
+        assert_closed_and_outwards(g.standard)
+
+
+def test_the_frame_of_a_block_without_plates_fills_its_box(fixture_catalog):
+    lines, _ = _tube_lines(generate_junction(_corner(fixture_catalog)).standard)
+    assert [line for line in lines if line[0][0] != line[1][0]] == sorted(
+        _lines_along(0, -0.16, 0.16, (-0.125, 0.135), (-0.125, 0.125)))
+
+
+def test_every_side_of_a_plated_block_that_is_a_way_holds_the_frame_back(fixture_catalog):
+    # Six different reaches and one way on each axis, on the low side of x and the high sides of y and z.
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=("-x", "+y", "+z"))
+    _, vertices = _tube_lines(generate_junction(_plated(product)).standard)
+    mesh = MeshData(tuple(vertices), ())
+    assert [c for point in bounds(mesh) for c in point] == pytest.approx(
+        [-0.18, -0.17, -0.14, 0.21, 0.17, 0.15], abs=1e-9)

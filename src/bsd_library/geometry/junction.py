@@ -39,8 +39,12 @@ def generate_junction(product: Product) -> Generated:
     chord_od = product.series.chord_od.value / 1000
     width, height = section_outside(product.series)
     plates, plate_lines = [], []
+    # The block in which the frame is built: behind the plate of each way.
+    frame_lo, frame_hi = lo, hi
     if product.series.end_plate is not None:
         thickness = product.series.end_plate.value / 1000
+        frame_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
+        frame_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
         # In the order of the faces, so that the order of `ways` does not show.
         for way in (face for face in _FACES if face in product.ways):
             axis = "xyz".index(way[1])
@@ -69,7 +73,7 @@ def generate_junction(product: Product) -> Generated:
         if r > 0:
             centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
     return Generated(
-        standard=merge([*_edge_chords(lo, hi, chord_od), *plates]),
+        standard=merge([*_edge_chords(frame_lo, frame_hi, chord_od), *plates]),
         simple=box(lo, hi),
         symbol=(outline, *centre_lines, *plate_lines),
         connections=tuple(connections),
