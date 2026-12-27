@@ -2,11 +2,13 @@
 
 import dataclasses
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 from helpers import NAME, only
@@ -150,8 +152,7 @@ def test_report_lists_the_files_written(tmp_path, fixture_catalog):
 def test_blend_files_are_compressed_and_keep_no_backup(tmp_path, fixture_catalog):
     build(fixture_catalog, tmp_path)
     assert (tmp_path / "truss/test.blend").read_bytes()[:4] == b"\x28\xb5\x2f\xfd"  # Zstandard
-    # Without an index nothing is deleted first, so saving over a file would leave a .blend1.
-    (tmp_path / "bsd_index.json").unlink()
+    # The files of the first build are still there when the second one takes their place.
     build(fixture_catalog, tmp_path)
     assert files_in(tmp_path) == WRITTEN
 
@@ -347,13 +348,126 @@ from bsd_library.load import load_catalog
 build.validate = lambda catalog: []
 catalog = load_catalog(Path(sys.argv[1]))
 record = next(p for p in catalog.products if p.id == "test.box.3000")
-series = dataclasses.replace(record.series, brand="", name="", category="")
+series = dataclasses.replace(record.series, brand="", name="")
 catalog = dataclasses.replace(catalog, products=(dataclasses.replace(record, series=series),))
 build.build_library(catalog, Path(sys.argv[2]), release=False, library_version="0.1.0")
 """
     command = [sys.executable, "-c", script, str(fixtures_dir), str(tmp_path)]
     run = subprocess.run(command, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
+
+
+def test_no_built_file_holds_a_path_of_the_building_machine(fixtures_dir, tmp_path):
+    zstandard = pytest.importorskip("zstandard")  # comes with bpy
+    home, temp = tmp_path / "bsd-home-marker", tmp_path / "bsd-temp-marker"
+    home.mkdir()
+    temp.mkdir()
+    # In a process of its own, so that Blender reads both folders when it is imported.
+    script = """
+import sys
+from pathlib import Path
+from bsd_library.blender import build
+from bsd_library.load import load_catalog
+
+temp = Path(sys.argv[2])
+build.build_library(load_catalog(Path(sys.argv[1])), temp / "library", release=False,
+                    library_version="0.1.0", thumb_dir=temp / "thumbs")
+"""
+    env = {**os.environ, "HOME": str(home), "TMPDIR": str(temp), "BLENDER_USER_RESOURCES": str(home / "resources")}
+    run = subprocess.run([sys.executable, "-c", script, str(fixtures_dir), str(temp)], env=env,
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    blends = sorted((temp / "library").rglob("*.blend"))
+    assert len(blends) == 2
+    # The last two are the end of a thumbnail's temporary path, which a shorter value leaves behind it.
+    for mark in (b"bsd-home-marker", b"bsd-temp-marker", b"bsd-thumb-", b"thumbnail.png"):
+        for blend in blends:
+            with blend.open("rb") as file, zstandard.ZstdDecompressor().stream_reader(
+                    file, read_across_frames=True) as reader:
+                data = reader.read()
+            assert data.startswith(b"BLENDER") and mark not in data, f"{blend.name} holds {mark}"
+
+
+@pytest.mark.parametrize(
+    "changes", [{"category": ""}, {"brand_id": ""}, {"category": ".."}],
+    ids=["empty-category", "empty-brand-id", "parent-category"],
+)
+def test_build_writes_no_file_outside_the_folder(tmp_path, fixture_catalog, monkeypatch, changes):
+    record = product(fixture_catalog, "test.box.3000")
+    record = dataclasses.replace(record, series=dataclasses.replace(record.series, **changes))
+    monkeypatch.setattr(build_module, "validate", lambda catalog: [])
+    # A save is where a file would appear, and an empty category would put it at the root of the file system.
+    monkeypatch.setattr(build_module, "_save_blend", lambda path: pytest.fail(f"saved {path}"))
+    with pytest.raises(BuildError) as raised:
+        build(only(fixture_catalog, record), tmp_path / "out")
+    (problem,) = raised.value.problems
+    assert (problem.level, problem.file, problem.id) == ("error", "truss/test/box.toml", "test.box.3000")
+    assert "would not be inside the output folder" in problem.message
+    assert not (tmp_path / "out").exists() and files_in(tmp_path) == []
+
+
+@pytest.mark.parametrize("mine, first", [
+    (["blender_assets.cats.txt"], "blender_assets.cats.txt"),
+    (["truss/test.blend"], "truss/test.blend"),
+    (["blender_assets.cats.txt", "truss/test.blend", "truss/other.blend"], "truss/other.blend"),
+], ids=["catalog-file", "blend", "all"])
+def test_a_library_of_someone_else_is_not_overwritten(tmp_path, fixture_catalog, mine, first):
+    for name in [*mine, "notes.txt"]:
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_bytes(f"mine: {name}".encode())
+    before = contents(tmp_path)
+    with pytest.raises(BuildError) as raised:
+        build(fixture_catalog, tmp_path)
+    (problem,) = raised.value.problems
+    assert (problem.level, problem.file, problem.id) == ("error", str(tmp_path), None)
+    assert problem.message == (f"{tmp_path / first} exists, and this folder holds no library built by this tool: "
+                               "choose an empty folder")
+    assert contents(tmp_path) == before
+
+
+def test_a_folder_of_other_files_takes_a_library(tmp_path, fixture_catalog):
+    (tmp_path / "truss").mkdir()
+    (tmp_path / "truss/mine.blend").write_bytes(b"mine")
+    build(fixture_catalog, tmp_path)
+    assert files_in(tmp_path) == sorted([*WRITTEN, "truss/mine.blend"])
+    assert (tmp_path / "truss/mine.blend").read_bytes() == b"mine"
+
+
+# The new build writes truss/other.blend, the catalog file and the index, and not truss/test.blend.
+@pytest.mark.parametrize("failing", [1, 2, 3])
+def test_a_build_that_fails_while_moving_files_loses_none(tmp_path, fixture_catalog, monkeypatch, failing):
+    build(fixture_catalog, tmp_path)
+    before = contents(tmp_path)
+    moved = []
+    replace = Path.replace
+
+    def fail(self, target):
+        if len(moved) + 1 == failing:
+            raise OSError("the disk is full")
+        moved.append(Path(target).relative_to(tmp_path).as_posix())
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", fail)
+    other = product(fixture_catalog, "other.box.2000")
+    with pytest.raises(OSError, match="the disk is full"):
+        build_library(only(fixture_catalog, other), tmp_path, release=False, library_version="0.2.0")
+    after = contents(tmp_path)
+    assert sorted(after) == WRITTEN and "bsd_index.json" not in moved
+    assert {name: after[name] for name in WRITTEN if name not in moved} == {
+        name: before[name] for name in WRITTEN if name not in moved}
+
+
+def test_a_folder_that_cannot_be_made_keeps_the_old_library(tmp_path, fixture_catalog):
+    build(fixture_catalog, tmp_path)
+    (tmp_path / "lighting").write_bytes(b"a file where the new build wants a folder")
+    before = contents(tmp_path)
+    other = product(fixture_catalog, "other.box.2000")
+    # No longer approved, and at a new revision: an approved record may not change.
+    lamp = dataclasses.replace(other, status="checked", rev=2,
+                               series=dataclasses.replace(other.series, category="lighting"))
+    with pytest.raises(FileExistsError):
+        build(only(fixture_catalog, lamp), tmp_path)
+    assert contents(tmp_path) == before
 
 
 def test_build_refuses_a_brand_id_that_leaves_the_folder(mutate, tmp_path):
