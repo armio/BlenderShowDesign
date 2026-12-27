@@ -466,3 +466,25 @@ def test_contact_sheet_of_one_series_still_reports_a_missing_approved_id(mutate,
     assert main(command) == 1
     assert "approved.json: test.boxb.2000: error: recorded as approved but missing" in capsys.readouterr().out
     assert not out.exists()
+
+
+def inside_the_outline(bpy, png):
+    """The brightest channel, from 0 to 255, of every opaque pixel of the image."""
+    image = bpy.data.images.load(str(png))
+    values = list(image.pixels)
+    bpy.data.images.remove(image)
+    return [max(values[i:i + 3]) * 255 for i in range(0, len(values), 4) if values[i + 3] > 0.99]
+
+
+def test_no_member_casts_a_shadow_on_another(bpy, tmp_path, fixture_catalog):
+    """A shadow across a tube reads as a band round it, which the model does not have."""
+    two = tuple(p for p in fixture_catalog.products if p.id in ("test.box.1000", "test.box.c3"))
+    build_library(only(fixture_catalog, *two), tmp_path / "lib", release=False,
+                  library_version="0.1.0", thumb_dir=tmp_path / "t")
+    for product in two:
+        shades = sorted(inside_the_outline(bpy, tmp_path / "t" / f"{product.id}.png"))
+        # The share of near-black pixels: below 48 of 255.
+        dark = sum(shade < 48 for shade in shades) / len(shades)
+        assert dark < 0.005, f"{product.id}: {dark:.2%} of the object is near black"
+        # The angle of the light still shades it.
+        assert shades[len(shades) * 95 // 100] - shades[len(shades) // 20] > 40

@@ -63,6 +63,8 @@ def _photograph(obj: bpy.types.Object, png: Path, size: int) -> None:
         _frame(camera, obj)
         sun.rotation_euler = _TO_SUN.to_track_quat("Z", "Y").to_euler()
         sun.data.energy = _SUN_STRENGTH
+        # A shadow of one member across another reads as a band that the model does not have.
+        sun.data.use_shadow = False
         bpy.context.view_layer.update()
         # The order counts: each image setting limits what the next one accepts.
         with _changed([
