@@ -582,3 +582,110 @@ def test_every_side_of_a_plated_block_that_is_a_way_holds_the_frame_back(fixture
     mesh = MeshData(tuple(vertices), ())
     assert [c for point in bounds(mesh) for c in point] == pytest.approx(
         [-0.18, -0.17, -0.14, 0.21, 0.17, 0.15], abs=1e-9)
+
+
+# The frame on the truss lines on a side without a way. The section is 300 mm square outside, the chords 50 mm.
+
+# Larger than the section on -x, which has no way below, and on the ways themselves.
+LONG = {"px": 160.0, "mx": 160.0, "py": 150.0, "my": 160.0, "pz": 150.0, "mz": 150.0}
+
+
+def _long(catalog):
+    return dataclasses.replace(_with_extents(_corner(catalog), **LONG), ways=("+x", "-y"))
+
+
+def _places(lines, along, on):
+    """Where on the axis `on` the four tubes along the axis `along` stand."""
+    found = [start[on] for start, end in lines if start[along] != end[along]]
+    assert len(found) == 4
+    return sorted(set(found))
+
+
+def _runs(lines, along):
+    """Where the four tubes along the axis `along` start and end."""
+    found = [(start[along], end[along]) for start, end in lines if start[along] != end[along]]
+    assert len(found) == 4
+    return sorted(set(found))
+
+
+def test_the_members_across_stand_on_the_truss_lines_on_a_side_without_a_way(
+        assert_closed_and_outwards, fixture_catalog):
+    product = _long(fixture_catalog)
+    s = (-0.125, 0.125)
+    expected = sorted(_lines_along(0, -0.16, 0.15, s, s) + _lines_along(1, -0.15, 0.15, s, s)
+                      + _lines_along(2, -0.15, 0.15, s, s))
+    for record in (_plated(product), _sized_plate(product, "sides", bar=80.0, centres=180.0, hole=16.0)):
+        g = generate_junction(record)
+        lines, vertices = _tube_lines(g.standard)
+        assert lines == expected
+        assert min(x for x, _, _ in vertices) == pytest.approx(-0.16, abs=1e-9)
+        assert size_errors(g) == []
+        assert_closed_and_outwards(g.standard)
+
+
+def test_a_block_without_plates_keeps_its_frame_at_its_faces(fixture_catalog):
+    lines, _ = _tube_lines(generate_junction(_long(fixture_catalog)).standard)
+    x, y, z = (-0.135, 0.135), (-0.135, 0.125), (-0.125, 0.125)
+    assert lines == sorted(_lines_along(0, -0.16, 0.16, y, z) + _lines_along(1, -0.16, 0.15, x, z)
+                           + _lines_along(2, -0.15, 0.15, x, y))
+
+
+def test_a_side_without_a_way_no_larger_than_the_section_keeps_its_face(fixture_catalog):
+    extents = {"px": 160.0, "mx": 150.0, "py": 150.0, "my": 160.0, "pz": 150.0, "mz": 140.0}
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **extents), ways=("+x", "-y"))
+    lines, _ = _tube_lines(generate_junction(_plated(product)).standard)
+    assert _places(lines, 1, 0) == _places(lines, 2, 0) == [-0.125, 0.125]
+    assert _places(lines, 0, 2)[0] == _places(lines, 1, 2)[0] == -0.115
+
+
+def test_a_side_is_held_to_the_section_only_by_a_way_on_another_axis(fixture_catalog):
+    extents = {"px": 160.0, "mx": 160.0, "py": 180.0, "my": 170.0, "pz": 150.0, "mz": 150.0}
+    product = _plated(_with_extents(_corner(fixture_catalog), **extents))
+    lines, _ = _tube_lines(generate_junction(dataclasses.replace(product, ways=("+x", "-x"))).standard)
+    assert _places(lines, 0, 1) == [-0.125, 0.125]
+    assert _runs(lines, 1) == [(-0.17, 0.18)]
+    lines, _ = _tube_lines(generate_junction(dataclasses.replace(product, ways=("+y",))).standard)
+    assert _places(lines, 0, 1)[0] == _places(lines, 2, 1)[0] == -0.145
+    assert _places(lines, 1, 0) == _places(lines, 2, 0) == [-0.125, 0.125]
+
+
+def test_the_section_across_a_way_is_laid_out_as_its_plate_is(fixture_catalog):
+    product = _with_extents(_corner(fixture_catalog), **SIX)
+    height = dataclasses.replace(product.series.height, value=260.0)
+    product = _plated(product, height=height)
+    lines, _ = _tube_lines(generate_junction(dataclasses.replace(product, ways=("+x",))).standard)
+    assert _places(lines, 0, 2) == _places(lines, 1, 2) == [-0.105, 0.105]
+    assert _places(lines, 0, 1) == _places(lines, 2, 1) == [-0.125, 0.125]
+    lines, _ = _tube_lines(generate_junction(dataclasses.replace(product, ways=("+z",))).standard)
+    assert _places(lines, 1, 0) == _places(lines, 2, 0) == [-0.125, 0.125]
+    assert _places(lines, 0, 1) == _places(lines, 2, 1) == [-0.105, 0.105]
+
+
+def test_every_way_side_still_holds_the_frame_back_by_the_plate(fixture_catalog):
+    lines, vertices = _tube_lines(generate_junction(_plated(_long(fixture_catalog))).standard)
+    assert [end for _, end in _runs(lines, 0)] == [0.15]
+    assert [start for start, _ in _runs(lines, 1)] == [-0.15]
+    assert not any(min(abs(x - 0.16), abs(y + 0.16)) < 1e-9 for x, y, _ in vertices)
+
+
+@pytest.mark.parametrize(("ways", "places"), [(("+x", "+y"), [-0.125, 0.175]), (("-x", "-y"), [-0.155, 0.125])])
+def test_a_way_side_larger_than_the_section_keeps_the_frame_at_its_plate(fixture_catalog, ways, places):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=ways)
+    lines, _ = _tube_lines(generate_junction(_plated(product)).standard)
+    # The plates of +x and -x stand at 0.2 and -0.18, the section of the way on y ends at 0.15.
+    assert _places(lines, 1, 0) == _places(lines, 2, 0) == places
+
+
+@pytest.mark.parametrize(("height", "places"), [(260.0, [-0.125, 0.125]), (330.0, [-0.14, 0.14])])
+def test_the_largest_section_along_an_axis_holds_the_frame(fixture_catalog, height, places):
+    # Along y the way on x measures the width of 300 mm and the way on z the height.
+    product = _with_extents(_corner(fixture_catalog), **SIX)
+    height = dataclasses.replace(product.series.height, value=height)
+    product = dataclasses.replace(_plated(product, height=height), ways=("+x", "+z"))
+    lines, _ = _tube_lines(generate_junction(product).standard)
+    assert _places(lines, 0, 1) == _places(lines, 2, 1) == places
+
+
+def test_a_plated_block_without_a_way_keeps_its_frame_at_its_faces(fixture_catalog):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=())
+    assert generate_junction(_plated(product)).standard == generate_junction(product).standard

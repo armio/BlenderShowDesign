@@ -39,12 +39,14 @@ def generate_junction(product: Product) -> Generated:
     chord_od = product.series.chord_od.value / 1000
     width, height = section_outside(product.series)
     plates, plate_lines = [], []
-    # The block in which the frame is built: behind the plate of each way.
-    frame_lo, frame_hi = lo, hi
+    # The frame: a tube runs along its axis from one side of the run box to the other, and its centre line stands half
+    # a chord inside the stand box on the other two axes.
+    run_lo, run_hi = stand_lo, stand_hi = lo, hi
     if product.series.end_plate is not None:
         thickness = product.series.end_plate.value / 1000
-        frame_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
-        frame_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
+        run_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
+        run_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
+        stand_lo, stand_hi = _stand_box(product.ways, run_lo, run_hi, (width, height))
         # In the order of the faces, so that the order of `ways` does not show.
         for way in (face for face in _FACES if face in product.ways):
             axis = "xyz".index(way[1])
@@ -73,7 +75,7 @@ def generate_junction(product: Product) -> Generated:
         if r > 0:
             centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
     return Generated(
-        standard=merge([*_edge_chords(frame_lo, frame_hi, chord_od), *plates]),
+        standard=merge([*_edge_chords((run_lo, run_hi), (stand_lo, stand_hi), chord_od), *plates]),
         simple=box(lo, hi),
         symbol=(outline, *centre_lines, *plate_lines),
         connections=tuple(connections),
@@ -94,14 +96,37 @@ def _clipped(plan: tuple[float, float, float, float], lo: Vec3, hi: Vec3) -> lis
     return [rectangle(x0, y0, x1, y1)] if x1 - x0 > 1e-9 and y1 - y0 > 1e-9 else []
 
 
-def _edge_chords(lo: Vec3, hi: Vec3, od: float) -> Iterator[MeshData]:
-    """A tube along each of the twelve edges of the box, set in so that the frame stays inside it."""
-    inner = [(low + od / 2, high - od / 2) for low, high in zip(lo, hi)]
+def _stand_box(ways: tuple[str, ...], run_lo: Vec3, run_hi: Vec3, section: tuple[float, float]) -> tuple[Vec3, Vec3]:
+    """The run box, with each side that is not a way held to the section of the trusses that join across it.
+
+    Such a side of the run box is the face of the block. `section` is the outside width and height of a truss.
+    """
+    lo, hi = list(run_lo), list(run_hi)
+    for axis, name in enumerate("xyz"):
+        # A truss on a way has the width along the first of the two directions across the way, as its plate does.
+        half = max((section[[k for k in "xyz" if k != way[1]].index(name)] / 2 for way in ways if way[1] != name),
+                   default=None)
+        if half is None:
+            continue
+        # A block that reaches no further than the section, but for noise of the arithmetic, keeps its face.
+        if f"-{name}" not in ways and -lo[axis] > half + 1e-9:
+            lo[axis] = -half
+        if f"+{name}" not in ways and hi[axis] > half + 1e-9:
+            hi[axis] = half
+    return tuple(lo), tuple(hi)
+
+
+def _edge_chords(run: tuple[Vec3, Vec3], stand: tuple[Vec3, Vec3], od: float) -> Iterator[MeshData]:
+    """A tube along each of the twelve edges of a frame.
+
+    Each runs the length of the `run` box, its centre line half its diameter inside the `stand` box.
+    """
+    inner = [(low + od / 2, high - od / 2) for low, high in zip(*stand)]
     for axis in range(3):
         first, second = (k for k in range(3) if k != axis)
         for a, b in itertools.product(inner[first], inner[second]):
             start = [0.0, 0.0, 0.0]
             start[first], start[second] = a, b
             end = list(start)
-            start[axis], end[axis] = lo[axis], hi[axis]
+            start[axis], end[axis] = run[0][axis], run[1][axis]
             yield tube(tuple(start), tuple(end), od, CHORD_SIDES)
