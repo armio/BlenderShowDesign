@@ -9,8 +9,8 @@ import pytest
 
 from bsd_library import props
 from bsd_library.geometry import generate
-from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, USER_KEYS, build_props, cited_sources, is_gear, read_float,
-                               read_json, read_str)
+from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, OTHER_KIND_FIELDS, USER_KEYS, build_props, cited_sources,
+                               is_gear, not_published_names, read_float, read_json, read_str)
 
 
 def _product(catalog, ident="test.box.3000"):
@@ -308,3 +308,34 @@ def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_cat
     guessed = dataclasses.replace(quantity, estimated=True)
     changed = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: guessed}))
     assert name in json.loads(build_props(changed, generate(changed), "0.1.0")["bsd_estimated"])
+
+
+@pytest.mark.parametrize(("ident", "names"), [
+    ("test.box.3000", ["brace_panels", "length", "chord_wall", "weight", "power"]),
+    ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
+])
+def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
+    product = _product(fixture_catalog, ident)
+    listed = ("brace_panels", "size", "extent", "ways", "length", "chord_wall", "weight")
+    series = dataclasses.replace(product.series, not_published=listed)
+    # The product's own names are its own to list, and a name the series lists too appears once.
+    own = dataclasses.replace(product, series=series, not_published=("power", "weight"))
+    expected = [name for name in listed if name in names] + ["power"]
+    assert not_published_names(own) == expected
+    assert json.loads(build_props(own, generate(product), "0.1.0")["bsd_not_published"]) == expected
+
+
+def test_a_products_own_name_stays_whatever_its_kind(fixture_catalog):
+    product = dataclasses.replace(_product(fixture_catalog, "test.box.c3"), not_published=("length",))
+    series = dataclasses.replace(product.series, not_published=())
+    assert not_published_names(dataclasses.replace(product, series=series)) == ["length"]
+
+
+def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
+    product = _product(fixture_catalog)
+    series = dataclasses.replace(product.series, not_published=None)
+    assert not_published_names(dataclasses.replace(product, series=series, not_published=None, kind=None)) == []
+
+
+def test_the_fields_of_one_kind():
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}

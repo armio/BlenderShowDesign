@@ -14,6 +14,7 @@ from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import section_outside
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
+from bsd_library.props import OTHER_KIND_FIELDS
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -49,8 +50,6 @@ _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_pan
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
-# The product fields that only the other kind has.
-_OTHER_KIND = {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
 
 # How far a published figure may be from the SI value beside it.
 _TOLERANCE = {"mm": 0.05, "kg": 0.005, "W": 0.5}
@@ -303,7 +302,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
     if product.brace_panels is not None and product.brace_panels < 1:
         subject.error("brace_panels is below 1")
 
-    for field in _OTHER_KIND.get(product.kind, ()):
+    for field in OTHER_KIND_FIELDS.get(product.kind, ()):
         if getattr(product, field) not in (None, (), {}):
             subject.error(f"unknown key {field!r} for a {product.kind}")
 

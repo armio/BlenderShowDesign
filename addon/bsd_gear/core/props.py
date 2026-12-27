@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
+# The product fields that only the other kind has.
+OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
 # The properties a user may change on a placed object.
 USER_KEYS = ("bsd_finish", "bsd_detail")
 KEYS = (
@@ -91,7 +93,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_finishes": json.dumps(series.finishes),
         "bsd_part_numbers": json.dumps(product.part_numbers),
         "bsd_estimated": json.dumps(sorted(estimated_quantities(product) | set(gen.estimated))),
-        "bsd_not_published": json.dumps(list(dict.fromkeys(series.not_published + product.not_published))),
+        "bsd_not_published": json.dumps(not_published_names(product)),
         "bsd_connection_maker": series.brand_id,
         "bsd_connection_system": series.connection_system,
         "bsd_connection_system_published": series.connection_system_published,
@@ -104,6 +106,13 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_library_version": library_version,
     }
     return {key: value for key, value in values.items() if value is not None and value != ""}
+
+
+def not_published_names(product: "Product") -> list[str]:
+    """What is not published of `product`: the series' names that its kind can hold, then its own."""
+    other = OTHER_KIND_FIELDS.get(product.kind, ())
+    of_series = [name for name in product.series.not_published or () if name not in other]
+    return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
 
 
 def estimated_quantities(product: "Product") -> set[str]:
