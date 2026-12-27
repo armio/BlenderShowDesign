@@ -68,6 +68,11 @@ def joint_turns(series: Series) -> int:
     return 4 if abs(width - height) < _SQUARE_M else 2
 
 
+def rectangle(x0: float, y0: float, x1: float, y1: float) -> tuple[tuple[float, float], ...]:
+    """A closed polyline of the plan symbol around the rectangle between two corners."""
+    return ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))
+
+
 def generate(product: Product) -> Generated:
     """The model of `product`, from the generator for its profile and kind."""
     generator = _generator(product)

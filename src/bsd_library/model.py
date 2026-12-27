@@ -57,6 +57,7 @@ class Series:
     brace_wall: Quantity | None = None
     brace_pitch: Quantity | None = None
     brace_verticals: bool = False
+    end_plate: Quantity | None = None
 
 
 @dataclass(frozen=True)

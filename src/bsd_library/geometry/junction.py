@@ -4,8 +4,8 @@ import itertools
 from collections.abc import Iterator
 
 from ..model import Product
-from . import Connection, Generated, joint_turns
-from .mesh import MeshData, Vec3, box, merge, tube
+from . import Connection, Generated, joint_turns, rectangle, section_outside
+from .mesh import MeshData, Vec3, box, merge, ring, tube
 
 CHORD_SIDES = 12
 
@@ -35,11 +35,28 @@ def generate_junction(product: Product) -> Generated:
         up = (1.0, 0.0, 0.0) if way[1] == "z" else (0.0, 0.0, 1.0)
         connections.append(Connection(way, tuple(pos), tuple(direction), up, turns))
 
-    outline = ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]), (lo[0], lo[1]))
+    chord_od = product.series.chord_od.value / 1000
+    plates, plate_lines = [], []
+    if product.series.end_plate is not None:
+        width, height = section_outside(product.series)
+        thickness = product.series.end_plate.value / 1000
+        # In the order of the faces, so that the order of `ways` does not show.
+        for way in (face for face in _FACES if face in product.ways):
+            axis = "xyz".index(way[1])
+            span = (reach[way] - thickness, reach[way]) if way[0] == "+" else (-reach[way], thickness - reach[way])
+            plates += ring(axis, span, width, height, chord_od, lo, hi)
+            if way[1] == "x":
+                plate_lines.append(rectangle(span[0], -width / 2, span[1], width / 2))
+            elif way[1] == "y":
+                plate_lines.append(rectangle(-width / 2, span[0], width / 2, span[1]))
+            else:
+                plate_lines.append(rectangle(-width / 2, -height / 2, width / 2, height / 2))
+
+    outline = rectangle(lo[0], lo[1], hi[0], hi[1])
     return Generated(
-        standard=merge(_edge_chords(lo, hi, product.series.chord_od.value / 1000)),
+        standard=merge([*_edge_chords(lo, hi, chord_od), *plates]),
         simple=box(lo, hi),
-        symbol=(outline,),
+        symbol=(outline, *plate_lines),
         connections=tuple(connections),
         expected_lo=lo,
         expected_hi=hi,

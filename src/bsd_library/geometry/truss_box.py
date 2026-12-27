@@ -3,8 +3,8 @@
 import math
 
 from ..model import Product
-from . import Connection, Generated, joint_turns, section_outside
-from .mesh import Vec3, merge, tube
+from . import Connection, Generated, joint_turns, rectangle, section_outside
+from .mesh import Vec3, merge, ring, tube
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -71,9 +71,8 @@ def generate_straight(product: Product) -> Generated:
     braces = [tube(p0, p1, brace_od, BRACE_SIDES) for p0, p1 in members]
 
     half_width, half_height = width / 2, height / 2
-    outline = (
-        (0.0, -half_width), (length, -half_width), (length, half_width), (0.0, half_width), (0.0, -half_width)
-    )
+    lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
+    outline = rectangle(0.0, -half_width, length, half_width)
     inner_edges = [((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od)]
     if top_has_diagonals:
         # The diagonals join end to end, so they draw as one zigzag.
@@ -81,18 +80,26 @@ def generate_straight(product: Product) -> Generated:
     else:
         top_lines = [(start[:2], end[:2]) for start, end in top]
 
+    plates, plate_lines = [], []
+    if series.end_plate is not None:
+        thickness = series.end_plate.value / 1000
+        for x0, x1 in ((0.0, thickness), (length - thickness, length)):
+            plates += ring(0, (x0, x1), width, height, chord_od, lo, hi)
+            plate_lines.append(rectangle(x0, -half_width, x1, half_width))
+
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)
     return Generated(
-        standard=merge(chords(CHORD_SIDES) + braces),
+        standard=merge(chords(CHORD_SIDES) + braces + plates),
         simple=merge(chords(SIMPLE_CHORD_SIDES)),
-        symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights)),
+        symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights),
+                *plate_lines),
         connections=(
             Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up, turns),
             Connection("end_b", (length, 0.0, 0.0), (1.0, 0.0, 0.0), up, turns),
         ),
-        expected_lo=(0.0, -half_width, -half_height),
-        expected_hi=(length, half_width, half_height),
+        expected_lo=lo,
+        expected_hi=hi,
         estimated=tuple(estimated),
     )
 

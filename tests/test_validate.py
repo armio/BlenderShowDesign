@@ -648,7 +648,7 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 # The optional facts of the bracing and the connection plates.
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
-NEW_SIZES = ["brace_pitch", "brace_wall"]
+NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate"]
 
 
 def _added(*lines):
@@ -698,3 +698,29 @@ def test_brace_verticals_is_false_unless_the_series_says_true(mutate, tmp_path):
 def test_brace_verticals_of_another_type_is_an_error(mutate, tmp_path, value):
     catalog = mutate(tmp_path, _added(f"brace_verticals = {value}"))
     assert _said(catalog) == [("test.boxb", "brace_verticals has the wrong type")]
+
+
+THICKER = "end_plate is thicker than half the product"
+
+
+def _plate(file, anchor, mm):
+    line = f'end_plate = {{ mm = {mm}, estimated = true, basis = "scaled" }}'
+    return (file, anchor, f"{anchor}\n{line}")
+
+
+@pytest.mark.parametrize(("mm", "refused"), [(499.0, []), (500.0, ["test.box.1000"]), (501.0, ["test.box.1000"])])
+def test_a_straight_must_be_longer_than_its_two_plates(mutate, tmp_path, mm, refused):
+    # test.box has straights of 1 m and 3 m; test.box.c3 is 320 x 310 x 300 mm.
+    catalog = mutate(tmp_path, _plate(BOX, BRACE_LINE, mm))
+    assert [p.id for p in _errors(catalog) if p.message == THICKER and p.id != "test.box.c3"] == refused
+
+
+@pytest.mark.parametrize(("ways", "mm", "refused"), [
+    ('["+x", "-x", "+y"]', 154.0, False), ('["+x", "-x", "+y"]', 155.0, True),     # y is 310 mm
+    ('["+x", "-x"]', 159.0, False), ('["+x", "-x"]', 160.0, True),                 # x is 320 mm
+    ('["+x", "+z"]', 149.0, False), ('["+x", "-z"]', 150.0, True),                 # z is 300 mm
+])
+def test_a_junction_must_be_longer_than_two_plates_on_the_axis_of_each_way(mutate, tmp_path, ways, mm, refused):
+    catalog = mutate(tmp_path, _plate(BOX, BRACE_LINE, mm), (BOX, 'ways = ["+x", "-x", "+y"]', f"ways = {ways}"))
+    said = [p.message for p in _errors(catalog) if p.id == "test.box.c3"]
+    assert said == ([THICKER] if refused else [])

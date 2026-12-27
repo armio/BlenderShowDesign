@@ -280,3 +280,57 @@ def test_brace_verticals_adds_uprights_to_the_faces_with_diagonals(
     assert len(uprights) == (9 if "top" in with_diagonals else 0)
     for line, x in zip(uprights, inner):
         assert [c for point in line for c in point] == pytest.approx([x, -s, x, s], abs=1e-9)
+
+
+# Connection plates.
+
+def _quantity(product, value):
+    return dataclasses.replace(product.series.brace_od, value=value)
+
+
+def _box_shells(mesh):
+    """The bounding box of every closed part of `mesh` that has the eight corners of a box."""
+    part = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while part[i] != i:
+            i = part[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            part[root(i)] = root(face[0])
+    shells = collections.defaultdict(list)
+    for i, vertex in enumerate(mesh.vertices):
+        shells[root(i)].append(vertex)
+    return sorted(
+        tuple(tuple(round(end(axis), 6) for axis in zip(*points)) for end in (min, max))
+        for points in shells.values() if len(points) == 8)
+
+
+def test_end_plate_draws_a_flat_ring_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(_series(product, end_plate=_quantity(product, 10.0)))
+    # 300 mm square outside with 50 mm chords: two uprights and two crossbars between them.
+    ring = [((-0.15, -0.15), (-0.1, 0.15)), ((0.1, -0.15), (0.15, 0.15)),
+            ((-0.1, -0.15), (0.1, -0.1)), ((-0.1, 0.1), (0.1, 0.15))]
+    expected = sorted(((x0, *lo), (x1, *hi)) for x0, x1 in ((0.0, 0.01), (2.99, 3.0)) for lo, hi in ring)
+    assert _box_shells(g.standard) == expected and _box_shells(plain.standard) == []
+    assert len(g.standard.faces) == len(plain.standard.faces) + 8 * 6
+    assert size_errors(g) == []
+    assert (g.simple, g.estimated, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.estimated, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert_closed_and_outwards(g.standard)
+    assert g.symbol[:len(plain.symbol)] == plain.symbol
+    added = g.symbol[len(plain.symbol):]
+    assert [[c for point in line for c in point] for line in added] == [
+        pytest.approx([x0, -0.15, x1, -0.15, x1, 0.15, x0, 0.15, x0, -0.15], abs=1e-9)
+        for x0, x1 in ((0.0, 0.01), (2.99, 3.0))]
+
+
+def test_a_plate_on_a_section_of_two_chords_has_no_empty_crossbar(assert_closed_and_outwards, fixture_catalog):
+    product = _sized(_product(fixture_catalog), 100.0, 300.0)
+    g = generate_straight(_series(product, end_plate=_quantity(product, 10.0)))
+    assert len(_box_shells(g.standard)) == 2 * 2
+    assert_closed_and_outwards(g.standard)

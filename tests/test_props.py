@@ -299,7 +299,7 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
         assert points and all(list(point) == ["name", "pos", "dir", "up", "turns"] for point in points)
 
 
-@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall"])
+@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate"])
 def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
     product = _product(fixture_catalog)
     quantity = dataclasses.replace(product.series.brace_od, value=40.0)

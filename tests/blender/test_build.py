@@ -654,3 +654,19 @@ def test_a_command_that_builds_prints_the_warnings_and_goes_on(mutate, tmp_path,
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == f"{boxb}: test.boxb: warning: {NO_LOAD}"
     assert sum("warning:" in line for line in lines) == 1
+
+
+def test_a_series_with_connection_plates_builds(tmp_path, mutate, fixture_catalog):
+    brace = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
+    plate = 'end_plate = { mm = 10.0, estimated = true, basis = "drawn" }'
+    # The plate changes an approved record, so that product takes a higher revision.
+    catalog = mutate(tmp_path / "cat", (BOX, brace, f"{brace}\n{plate}"), (BOX, "rev = 1", "rev = 2"),
+                     (BOX, 'status = "approved"', 'status = "checked"'))
+    report = build(catalog, tmp_path / "out")
+    assert {"test.box.3000", "test.box.c3"} <= set(report.products) and report.skipped == {}
+    entries = json.loads((tmp_path / "out" / "bsd_index.json").read_text())["products"]
+    for ident in ("test.box.3000", "test.box.c3"):
+        with_plates, without = (generate(product(source, ident)) for source in (catalog, fixture_catalog))
+        assert entries[ident]["mesh"] == f"{ident}@{digest(merge([with_plates.standard, with_plates.simple]))}"
+        assert with_plates.standard != without.standard
+        assert "end_plate" in json.loads(entries[ident]["props"]["bsd_estimated"])

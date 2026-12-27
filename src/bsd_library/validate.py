@@ -43,7 +43,8 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 # The facts each level records, which are also what it may list in not_published.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
-                 "brace_wall", "brace_pitch", "diagonal_faces", "load_document")
+                 "brace_wall", "brace_pitch", "end_plate",
+                 "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
@@ -208,6 +209,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "brace_od", series.brace_od)
     _check_quantity(subject, series, "brace_wall", series.brace_wall)
     _check_quantity(subject, series, "brace_pitch", series.brace_pitch)
+    _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_section(subject, series)
 
     for source in series.sources.values():
@@ -324,6 +326,24 @@ def _check_product(subject: _Subject, product: Product) -> None:
             for axis, quantity in size.items():
                 if _is_size(quantity.value):
                     _check_chords_fit(subject, f"size.{axis}", quantity.value, chord.value)
+
+    _check_plates_fit(subject, product)
+
+
+def _check_plates_fit(subject: _Subject, product: Product) -> None:
+    """The two plates at opposite ends of a straight, or of a way's axis, must leave room between them."""
+    plate = product.series.end_plate
+    if plate is None or not _is_size(plate.value):
+        return
+    if product.kind == "straight":
+        lengths = [product.length]
+    elif product.kind == "junction":
+        size = product.size or {}
+        lengths = [size.get(way[1]) for way in product.ways or () if way in _FACES]
+    else:
+        return
+    if any(q is not None and _is_size(q.value) and q.value <= 2 * plate.value for q in lengths):
+        subject.error("end_plate is thicker than half the product")
 
 
 def _check_ways(subject: _Subject, ways: tuple[str, ...]) -> None:

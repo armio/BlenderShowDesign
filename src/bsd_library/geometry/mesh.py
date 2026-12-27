@@ -2,7 +2,7 @@
 
 import hashlib
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 Vec3 = tuple[float, float, float]
@@ -53,6 +53,30 @@ def box(lo: Vec3, hi: Vec3) -> MeshData:
         (0, 2, 3, 1), (4, 5, 7, 6),  # -z, +z
     )
     return MeshData(vertices, faces)
+
+
+def ring(
+    axis: int, span: tuple[float, float], width: float, height: float, bar: float, lo: Vec3, hi: Vec3
+) -> Iterator[MeshData]:
+    """A flat rectangular ring across the main axis `axis`, between the two places `span` on it.
+
+    Its outline is `width` by `height`, in the order of the other two axes, and centred
+    on the axis; its bars are `bar` wide. It is built as two uprights and two crossbars
+    between them, each cut off at the box from `lo` to `hi`; one left empty is left out.
+    """
+    first, second = (k for k in range(3) if k != axis)
+    w, h = width / 2, height / 2
+    bars = (
+        ((-w, bar - w), (-h, h)), ((w - bar, w), (-h, h)),
+        ((bar - w, w - bar), (-h, bar - h)), ((bar - w, w - bar), (h - bar, h)),
+    )
+    for across, up in bars:
+        ends = {axis: span, first: across, second: up}
+        low = tuple(max(ends[k][0], lo[k]) for k in range(3))
+        high = tuple(min(ends[k][1], hi[k]) for k in range(3))
+        # More than the noise of the arithmetic above, so that no sliver is made.
+        if all(b - a > 1e-9 for a, b in zip(low, high)):
+            yield box(low, high)
 
 
 def merge(parts: Iterable[MeshData]) -> MeshData:

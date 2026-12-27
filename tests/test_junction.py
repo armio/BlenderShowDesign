@@ -216,3 +216,87 @@ def test_symbol_is_the_expected_box_in_plan(fixture_catalog):
     assert len(g.symbol) == 1
     assert [c for point in g.symbol[0] for c in point] == pytest.approx(
         [-0.19, -0.17, 0.21, -0.17, 0.21, 0.18, -0.19, 0.18, -0.19, -0.17], abs=1e-9)
+
+
+# Connection plates.
+
+def _plated(product, mm=10.0, **series_changes):
+    plate = dataclasses.replace(product.series.brace_od, value=mm)
+    return dataclasses.replace(product, series=dataclasses.replace(product.series, end_plate=plate, **series_changes))
+
+
+def _part_boxes(mesh):
+    """The bounding box of every part of `mesh` with eight vertices, to a micrometre."""
+    boxes = []
+    for faces in _shells(mesh):
+        points = [mesh.vertices[i] for i in {i for face in faces for i in face}]
+        if len(points) == 8:
+            boxes.append(tuple(tuple(round(end(axis), 6) for axis in zip(*points)) for end in (min, max)))
+    return sorted(boxes)
+
+
+def test_two_and_three_way_blocks_differ_only_with_a_plate(fixture_catalog):
+    corner = _corner(fixture_catalog)
+    two = dataclasses.replace(corner, ways=("+x", "-x"))
+    assert generate_junction(two).standard == generate_junction(corner).standard
+    assert generate_junction(two).symbol == generate_junction(corner).symbol
+    assert generate_junction(_plated(two)).standard != generate_junction(_plated(corner)).standard
+    assert generate_junction(_plated(two)).symbol != generate_junction(_plated(corner)).symbol
+
+
+@pytest.mark.parametrize(("way", "boxes"), [
+    # The block spans x -0.19..0.21, y -0.17..0.18, z -0.14..0.16; the section is 300 x 260 mm, chords 50 mm.
+    ("+x", [((0.2, -0.15, -0.13), (0.21, -0.1, 0.13)), ((0.2, 0.1, -0.13), (0.21, 0.15, 0.13)),
+            ((0.2, -0.1, -0.13), (0.21, 0.1, -0.08)), ((0.2, -0.1, 0.08), (0.21, 0.1, 0.13))]),
+    ("-y", [((-0.15, -0.17, -0.13), (-0.1, -0.16, 0.13)), ((0.1, -0.17, -0.13), (0.15, -0.16, 0.13)),
+            ((-0.1, -0.17, -0.13), (0.1, -0.16, -0.08)), ((-0.1, -0.17, 0.08), (0.1, -0.16, 0.13))]),
+    # On z the ring is W along x and H along y.
+    ("+z", [((-0.15, -0.13, 0.15), (-0.1, 0.13, 0.16)), ((0.1, -0.13, 0.15), (0.15, 0.13, 0.16)),
+            ((-0.1, -0.13, 0.15), (0.1, -0.08, 0.16)), ((-0.1, 0.08, 0.15), (0.1, 0.13, 0.16))]),
+])
+def test_the_ring_of_a_way_lies_on_its_face(fixture_catalog, way, boxes):
+    product = _with_extents(_corner(fixture_catalog), **SIX)
+    height = dataclasses.replace(product.series.height, value=260.0)
+    g = generate_junction(dataclasses.replace(_plated(product, height=height), ways=(way,)))
+    assert _part_boxes(g.standard) == sorted(boxes)
+
+
+def test_rings_are_clipped_to_the_block_and_empty_boxes_left_out(assert_closed_and_outwards, fixture_catalog):
+    # The block ends at y = 0.12 and at z = -0.09, inside the 300 mm section.
+    product = _with_extents(_corner(fixture_catalog), **{**SIX, "py": 120.0, "my": 230.0, "mz": 90.0, "pz": 210.0})
+    g = generate_junction(dataclasses.replace(_plated(product), ways=("+x",)))
+    assert _part_boxes(g.standard) == sorted([
+        ((0.2, -0.15, -0.09), (0.21, -0.1, 0.15)), ((0.2, 0.1, -0.09), (0.21, 0.12, 0.15)),
+        ((0.2, -0.1, 0.1), (0.21, 0.1, 0.15))])          # the lower crossbar, below z = -0.09, is gone
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize("ways", [ways for count in (2, 6) for ways in itertools.combinations(FACES, count)],
+                         ids=",".join)
+def test_a_plated_block_stays_closed_and_inside_its_box(assert_closed_and_outwards, fixture_catalog, ways):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=ways)
+    plain, g = generate_junction(product), generate_junction(_plated(product))
+    assert size_errors(g) == [] and bounds(g.standard) == bounds(plain.standard)
+    assert len(_part_boxes(g.standard)) == 4 * len(ways) and len(g.symbol) == 1 + len(ways)
+    assert (g.simple, g.estimated, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.estimated, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert_closed_and_outwards(g.standard)
+
+
+def test_the_symbol_of_a_plated_block_shows_each_way(fixture_catalog):
+    product = _with_extents(_corner(fixture_catalog), **SIX)
+    height = dataclasses.replace(product.series.height, value=260.0)
+    product = dataclasses.replace(_plated(product, height=height), ways=("+x", "-y", "-z"))
+    g = generate_junction(product)
+    assert [[c for point in line for c in point] for line in g.symbol[1:]] == [
+        pytest.approx([0.2, -0.15, 0.21, -0.15, 0.21, 0.15, 0.2, 0.15, 0.2, -0.15], abs=1e-9),
+        pytest.approx([-0.15, -0.17, 0.15, -0.17, 0.15, -0.16, -0.15, -0.16, -0.15, -0.17], abs=1e-9),
+        pytest.approx([-0.15, -0.13, 0.15, -0.13, 0.15, 0.13, -0.15, 0.13, -0.15, -0.13], abs=1e-9)]
+
+
+def test_the_order_of_ways_does_not_change_the_plates(fixture_catalog):
+    corner = _plated(_corner(fixture_catalog))
+    turned = generate_junction(dataclasses.replace(corner, ways=("+y", "-x", "+x")))
+    g = generate_junction(corner)
+    assert (turned.standard, turned.symbol) == (g.standard, g.symbol)
