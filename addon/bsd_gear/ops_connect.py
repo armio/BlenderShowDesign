@@ -19,6 +19,9 @@ _TAKEN_M = 0.001
 _SCALE_NOISE = 0.0001
 # An axis shorter than this has been scaled away.
 _NO_AXIS = 1e-6
+# A point that ends up this close to its goal, in metres and in each axis's angle, has landed.
+_LANDED_M = 0.001
+_LANDED_RAD = math.radians(0.5)
 
 
 def connect_objects(
@@ -34,6 +37,9 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
     moving = dict.fromkeys(moving)
     others = [obj for obj in dict.fromkeys(others) if obj not in moving]
     points = {obj: found for obj in (*moving, *others) if is_gear(obj) and (found := read_connections(obj))}
+    # What is parented to a moving piece moves along with it, so it is no target for any piece.
+    targets = [obj for obj in others if obj in points and not any(p in moving for p in _parents(obj))]
+    where = _Points(points, targets)
 
     results = {}
     moved = linked = unreadable = 0
@@ -47,9 +53,11 @@ def _connect(moving, others, allow_mismatch: bool) -> tuple[list[tuple[str, str]
         elif obj not in points:
             unreadable += 1
         else:
-            report, has_moved = _connect_one(obj, others, points, allow_mismatch)
+            report, has_moved = _connect_one(obj, points[obj], where, allow_mismatch)
+            if has_moved:
+                where.follow(obj)
             moved += has_moved
-            results[obj] = [report] if report else []
+            results[obj] = [report]
             if any(abs(scale - 1) > _SCALE_NOISE for scale in obj.matrix_world.to_scale()):
                 results[obj].append(("WARNING", f"{obj.name} is scaled, so its size no longer matches its record."))
     reports = [report for obj in moving for report in results.get(obj, ())]
@@ -73,19 +81,12 @@ def _parents_first(moving: dict) -> dict:
     )
 
 
-def _connect_one(obj, others, points, allow_mismatch: bool) -> tuple[tuple[str, str] | None, bool]:
-    """Move `obj` if there is a point for it; return its report, if it has one, and whether it moved."""
-    own = [(frame, point) for point in points[obj] if (frame := _frame(obj.matrix_world, point))]
-    # With none of its own points left by its scale, the scale warning says all there is to say.
+def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tuple[str, str], bool]:
+    """Move `obj` if there is a point for it; return its report and whether it moved."""
+    own = [(frame, point) for point in own_points if (frame := _frame(obj.matrix_world, point))]
     if not own:
-        return None, False
-    open_points = [
-        (target, frame)
-        # What is parented to the moving object moves along with it, so the two could never meet.
-        for target in others if target in points and obj not in _parents(target)
-        for point in points[target]
-        if (frame := _frame(target.matrix_world, point)) and _is_open(frame.translation, (obj, target), points)
-    ]
+        return ("WARNING", f"Could not connect {obj.name}: its scale leaves its connection points no direction."), False
+    open_points = where.open_targets(obj)
 
     candidates = [(target, frame) for target, frame in open_points if allow_mismatch or matches(obj, target)]
     nearest = _nearest(own, candidates)
@@ -97,15 +98,104 @@ def _connect_one(obj, others, points, allow_mismatch: bool) -> tuple[tuple[str, 
                            "Turn on Allow mismatch to snap to it anyway."), False
 
     (start, point), target, goal = nearest
+    was = _own_transform(obj)
     # The same up, and the opposite direction: half a turn about up.
-    if not _move(obj, goal @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()):
-        return None, False
-    # Under an unevenly scaled parent, turning with the scale kept can carry the point off: bring it back.
-    _move(obj, Matrix.Translation(goal.translation - obj.matrix_world @ Vector(point["pos"])))
+    if _move(obj, goal @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()):
+        # Under an unevenly scaled parent, turning with the scale kept can carry the point off: bring it back.
+        _move(obj, Matrix.Translation(goal.translation - obj.matrix_world @ Vector(point["pos"])))
+    # A constraint or a parent's scale can keep the piece from going where it was put.
+    if not _landed(obj, point, goal):
+        for name, value in was:
+            setattr(obj, name, value)
+        bpy.context.view_layer.update()
+        return ("WARNING", f"Could not connect {obj.name} to {target.name}: it did not reach the point. "
+                           "Check its constraints and its parent's scale."), False
     if matches(obj, target):
         return ("INFO", f"Connected {obj.name} to {target.name}."), True
     return ("WARNING", f"Snapped {describe(obj)} to {describe(target)}. "
                        "These do not match and are not shown as compatible."), True
+
+
+def _own_transform(obj) -> list[tuple[str, tuple]]:
+    """The location, rotation and scale of `obj` itself, the rotation in the mode it uses."""
+    rotation = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle"}.get(
+        obj.rotation_mode, "rotation_euler")
+    return [(name, tuple(getattr(obj, name))) for name in ("location", rotation, "scale")]
+
+
+def _landed(obj, point: dict, goal: Matrix) -> bool:
+    """Whether `point` of `obj` is on the point framed by `goal`, facing it, with the same up."""
+    frame = _frame(obj.matrix_world, point)
+    if frame is None or math.dist(frame.translation, goal.translation) > _LANDED_M:
+        return False
+    axes, wanted = frame.to_3x3(), goal.to_3x3()
+    return (-axes.col[0]).angle(wanted.col[0]) <= _LANDED_RAD and axes.col[2].angle(wanted.col[2]) <= _LANDED_RAD
+
+
+class _Points:
+    """Where the connection points are, worked out once and again only for what a move takes along.
+
+    The positions are kept in a grid of cells as wide as the taken distance, so that whether a point
+    is taken is found in the cells around it and not by walking the scene.
+    """
+
+    def __init__(self, points: dict, targets: list):
+        self._points = points
+        self._frames = dict.fromkeys(targets)
+        self._cells: dict[tuple, list] = {}
+        self._held: dict = {}
+        self._under: dict = {}
+        # A constraint can make a piece follow another that is not its parent.
+        self._constrained = [obj for obj in points if any(each.constraints for each in (obj, *_parents(obj)))]
+        for obj in points:
+            for parent in _parents(obj):
+                self._under.setdefault(parent, []).append(obj)
+            self._place(obj)
+
+    def follow(self, obj) -> None:
+        """Take note that `obj` has been moved."""
+        for each in dict.fromkeys((obj, *self._under.get(obj, ()), *self._constrained)):
+            self._place(each)
+
+    def open_targets(self, moving) -> list[tuple]:
+        """The open points `moving` could go to, as (target, frame), in the order of the targets."""
+        return [
+            (target, frame)
+            for target, frames in self._frames.items()
+            for frame in frames
+            if self._is_open(frame.translation, (moving, target))
+        ]
+
+    def _place(self, obj) -> None:
+        """Put the points of `obj` where they now are, in place of where they were."""
+        for cell in self._held.pop(obj, ()):
+            self._cells[cell] = [entry for entry in self._cells[cell] if entry[0] != obj]
+        matrix = obj.matrix_world
+        held = self._held[obj] = []
+        for point in self._points[obj]:
+            position = matrix @ Vector(point["pos"])
+            # A number too large for a matrix is infinitely far from everything, and has no cell.
+            if all(map(math.isfinite, position)):
+                cell = _cell(position)
+                self._cells.setdefault(cell, []).append((obj, position))
+                held.append(cell)
+        if obj in self._frames:
+            self._frames[obj] = [frame for point in self._points[obj] if (frame := _frame(matrix, point))]
+
+    def _is_open(self, position: Vector, own: tuple) -> bool:
+        """Whether no piece but the two of `own` has a point at `position`."""
+        if not all(map(math.isfinite, position)):
+            return True
+        x, y, z = _cell(position)
+        return not any(
+            math.dist(position, there) <= _TAKEN_M and other not in own
+            for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1)
+            for other, there in self._cells.get((x + dx, y + dy, z + dz), ())
+        )
+
+
+def _cell(position: Vector) -> tuple[int, int, int]:
+    return tuple(math.floor(number / _TAKEN_M) for number in position)
 
 
 def _frame(matrix: Matrix, point: dict) -> Matrix | None:
@@ -126,15 +216,6 @@ def _frame(matrix: Matrix, point: dict) -> Matrix | None:
     frame = Matrix((direction, up.cross(direction), up)).transposed().to_4x4()
     frame.translation = matrix @ Vector(point["pos"])
     return frame
-
-
-def _is_open(position: Vector, own: tuple, points: dict) -> bool:
-    """Whether no piece but the two of `own` has a point at `position`."""
-    return not any(
-        math.dist(position, other.matrix_world @ Vector(point["pos"])) <= _TAKEN_M
-        for other, found in points.items() if other not in own
-        for point in found
-    )
 
 
 def _nearest(own: list[tuple], targets: list) -> tuple | None:

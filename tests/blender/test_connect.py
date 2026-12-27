@@ -2,6 +2,7 @@
 
 from math import radians
 from pathlib import Path
+from time import perf_counter
 
 import pytest
 from helpers import NAME, NAME_B, NAME_OTHER, place, place_linked, select_only, world_conn
@@ -60,6 +61,10 @@ def test_end_taken_earlier_in_the_same_call_is_not_open(bpy, addon, blend):
     assert connect_objects([b, c], [a], False) == [("INFO", f"Connected {b.name} to {a.name}."), ("INFO", f"Connected {c.name} to {a.name}.")]
     assert joined(a, "end_b", b, "end_a") and joined(a, "end_a", c, "end_a")
 
+
+# Seconds. Ten times what the call takes, and well below the 4 to 5 s it took when every point was
+# compared with every other.
+LARGE_SCENE_S = 1.5
 
 REFUSED = "No matching open end. The nearest open end is test / test-plate-300. Turn on Allow mismatch to snap to it anyway."
 
@@ -229,7 +234,7 @@ def test_a_zero_scale_keeps_the_rotation_that_the_move_needs(bpy, addon, blend):
 def test_a_zero_scale_along_the_ends_leaves_the_object(bpy, addon, blend):
     a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (0, 1, 1)
     before = pose(bpy, b)
-    assert connect_objects([b], [a], False) == [scaled(b)]
+    assert connect_objects([b], [a], False) == [no_direction(b), scaled(b)]
     assert pose(bpy, b) == before
 
 
@@ -245,7 +250,9 @@ def test_a_parent_with_a_zero_scale_leaves_the_object(bpy, addon, blend, scale):
     a = place(blend, NAME)
     b = place(blend, NAME); b.parent = rig; b.location = (3.4, 0.5, 0.2); b.rotation_euler = (0.3, 0.2, 0.1)
     before = pose(bpy, b)
-    assert connect_objects([b], [a], False) == [scaled(b)]
+    # Flat on all three axes, no point keeps a direction; flat on one, they do, but no move can be made.
+    result = no_direction(b) if scale == (0, 0, 0) else missed(b, a)
+    assert connect_objects([b], [a], False) == [result, scaled(b)]
     assert pose(bpy, b) == before and tuple(b.scale) == (1, 1, 1)
 
 
@@ -404,3 +411,150 @@ def test_a_parent_moves_before_its_child(bpy, addon, blend, between):  # Review 
     child.scale = (1, 1, 2)
     assert connect_objects([child, par], [a], False) == [connected(child, a), scaled(child), connected(par, a)]
     assert joined(a, "end_b", child, "end_a") and joined(a, "end_a", par, "end_b")
+
+
+def missed(obj, target):
+    return ("WARNING", f"Could not connect {obj.name} to {target.name}: it did not reach the point. "
+                       "Check its constraints and its parent's scale.")
+
+
+def no_direction(obj):
+    return ("WARNING", f"Could not connect {obj.name}: its scale leaves its connection points no direction.")
+
+
+def own_transform(obj):
+    return (tuple(obj.location), tuple(obj.rotation_euler), tuple(obj.rotation_quaternion),
+            tuple(obj.rotation_axis_angle), tuple(obj.scale))
+
+
+def limit_location(bpy, obj):
+    """Hold `obj` where it is."""
+    limit = obj.constraints.new("LIMIT_LOCATION")
+    for axis, value in zip("xyz", obj.location):
+        for end in ("min", "max"):
+            setattr(limit, f"use_{end}_{axis}", True)
+            setattr(limit, f"{end}_{axis}", value)
+
+
+def copy_location(bpy, obj):
+    holder = linked_to_scene(bpy, "Holder"); holder.location = obj.location
+    obj.constraints.new("COPY_LOCATION").target = holder
+
+
+@pytest.mark.parametrize("mode", ["XYZ", "ZXY", "QUATERNION", "AXIS_ANGLE"])
+@pytest.mark.parametrize("hold", [limit_location, copy_location])
+def test_a_constraint_that_holds_the_object(bpy, addon, blend, hold, mode):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.rotation_mode = mode
+    hold(bpy, b)
+    before, was = pose(bpy, b), own_transform(b)
+    assert connect_objects([b], [a], False) == [missed(b, a)]
+    assert own_transform(b) == was and pose(bpy, b) == before
+    select_only(b)
+    assert bpy.ops.bsd.connect() == {"CANCELLED"} and own_transform(b) == was
+
+
+def test_an_object_held_back_keeps_its_scale_warning_and_the_rest_move(bpy, addon, blend):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (1, 1, 2); limit_location(bpy, b)
+    c = place(blend, NAME); c.location = (-3.4, 0.5, 0.2); select_only(b, c)
+    assert connect_objects([b, c], [a], False) == [missed(b, a), scaled(b), connected(c, a)]
+
+
+def test_a_mismatched_snap_that_does_not_land(bpy, addon, blend):
+    a = place(blend, NAME); p = place(blend, NAME_B); p.location = (3.2, 0, 0); limit_location(bpy, p)
+    assert connect_objects([p], [a], True) == [missed(p, a)]
+
+
+def test_a_direction_that_is_off_is_not_connected(bpy, addon, blend):
+    rig = linked_to_scene(bpy, "Rig"); rig.scale = (1, 2, 1)
+    a = place(blend, NAME); a.rotation_euler = (0, 0, radians(30))
+    b = place(blend, NAME); b.parent = rig; b.location = (3.4, 0.5, 0.2); b.rotation_euler = (0, 0, radians(30))
+    before, was = pose(bpy, b), own_transform(b)
+    assert connect_objects([b], [a], False) == [missed(b, a), scaled(b)]
+    assert own_transform(b) == was and pose(bpy, b) == before
+
+
+def test_an_up_that_is_off_is_not_connected(bpy, addon, blend):
+    rig = linked_to_scene(bpy, "Rig"); rig.scale = (1, 2, 1)
+    a = place(blend, NAME); a.rotation_euler = (radians(30), 0, 0)         # rolled: the ends stay along X
+    b = place(blend, NAME); b.parent = rig; b.location = (3.4, 0.25, 0.2)
+    assert connect_objects([b], [a], False) == [missed(b, a), scaled(b)]
+
+
+def test_a_child_of_constraint_that_lands(bpy, addon, blend):
+    holder = linked_to_scene(bpy, "Holder"); holder.location = (2, 1, 0); holder.rotation_euler = (0, 0, 1)
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    child = b.constraints.new("CHILD_OF"); child.target = holder
+    child.inverse_matrix = pose(bpy, holder).inverted()                  # as Set Inverse leaves it
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert joined(a, "end_b", b, "end_a")
+
+
+def test_a_target_that_another_selected_piece_carries(bpy, addon, blend):   # Review Focus 1
+    a = place(blend, NAME)
+    free = place(blend, NAME); free.location = (-9, 20, 0)
+    m1 = place(blend, NAME); m1.location = (1, 20, 0)
+    m2 = place(blend, NAME); m2.location = (3.4, 0.5, 0.2)
+    d = place(blend, NAME); child_of(bpy, m2, d, (-2.4, 20, 0))            # its end_b is 0.4 from m1
+    assert connect_objects([m1, m2], [a, d, free], False) == [connected(m1, free), connected(m2, a)]
+    assert joined(free, "end_b", m1, "end_a") and joined(a, "end_b", m2, "end_a")
+
+
+@pytest.mark.parametrize("offset", [(-0.0009, 0, 0), (0, -0.0009, 0), (0, 0, -0.0009), (-0.0005, -0.0005, -0.0005)])
+def test_a_taken_end_is_found_on_any_side(bpy, addon, blend, offset):
+    a = place(blend, NAME)
+    beside = place(blend, NAME); beside.location = (3 + offset[0], offset[1], offset[2])
+    c = place(blend, NAME); c.location = (3.1, -0.2, 0)
+    assert connect_objects([c], [a, beside], False) == [connected(c, beside)]
+
+
+def test_an_end_that_a_piece_has_left_is_open_again(bpy, addon, blend):
+    t = place(blend, NAME)
+    u = place(blend, NAME_B); u.location = (20, 0, 0)
+    m = place(blend, NAME_B); m.location = (3, 0, 0)                        # sits on t, which it does not match
+    n = place(blend, NAME); n.location = (3.1, 0.2, 0)
+    assert connect_objects([m, n], [t, u], False) == [connected(m, u), connected(n, t)]
+    assert joined(t, "end_b", n, "end_a")
+
+
+def test_what_is_carried_along_closes_the_end_it_arrives_at(bpy, addon, blend):
+    a = place(blend, NAME)
+    far = place(blend, NAME); far.location = (-3, 1, 0)                     # its end_b is at (0, 1, 0)
+    m = place(blend, NAME); m.location = (3.2, 5, 0)
+    carried = place(blend, NAME); child_of(bpy, m, carried, (0.2, 6, 0))    # arrives at (0, 1, 0) with m
+    n = place(blend, NAME); n.location = (0.1, 1.2, 0)
+    reports = connect_objects([m, n], [a, carried, far], False)
+    assert reports[0] == connected(m, a)
+    assert world_conn(carried, "end_a")[0] == pytest.approx((0, 1, 0), abs=1e-5)
+    assert world_conn(n, "end_a")[0] != pytest.approx((0, 1, 0), abs=0.01)
+
+
+def test_connecting_in_a_large_scene_is_quick(bpy, addon, blend):
+    first = place(blend, NAME)
+    pieces = [first] + [first.copy() for _ in range(299)]
+    for i, piece in enumerate(pieces):
+        if i:
+            bpy.context.scene.collection.objects.link(piece)
+        piece.location = (10 * (i % 20), 3 * (i // 20), 0)
+    moving, others = pieces[:20], pieces[20:]
+    for piece, target in zip(moving, others):
+        x, y, z = target.location
+        piece.location = (x + 3.4, y + 0.3, z)
+    started = perf_counter()
+    reports = connect_objects(moving, others, False)
+    taken = perf_counter() - started
+    assert reports == [connected(piece, target) for piece, target in zip(moving, others)]
+    assert taken < LARGE_SCENE_S
+
+
+def test_a_target_that_follows_through_a_constraint_is_found_where_it_went(bpy, addon, blend):
+    a = place(blend, NAME)
+    m = place(blend, NAME); m.location = (3.2, 5, 0)
+    holder = linked_to_scene(bpy, "Holder")
+    follower = place(blend, NAME); follower.location = (20, 0, 0)
+    follow = follower.constraints.new("CHILD_OF"); follow.target = m
+    follow.inverse_matrix = pose(bpy, m).inverted()                      # goes 5 down when m does
+    n = place(blend, NAME); n.location = (23.1, -4.8, 0)
+    assert connect_objects([m, n], [a, follower, holder], False) == [connected(m, a), connected(n, follower)]
+    assert joined(follower, "end_b", n, "end_a")
