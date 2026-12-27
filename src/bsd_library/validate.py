@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Callable
 from datetime import date
 
+from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import section_outside
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
 from bsd_library.units import resolution, to_si
@@ -60,8 +61,11 @@ class _Subject:
         self.problems.append(Problem("warning", self.file, self.id, message))
 
 
-def validate(catalog: Catalog) -> list[Problem]:
-    """Return the loader's problems followed by every broken rule."""
+def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
+    """Return the loader's problems followed by every broken rule.
+
+    Without `require_record`, an approved product need not be in the record yet.
+    """
     problems = list(catalog.problems)
     for series in catalog.series:
         _check_series(_Subject(problems, series.file, series.id), series)
@@ -73,6 +77,7 @@ def validate(catalog: Catalog) -> list[Problem]:
         _check_display_name(subject, product, names)
         _check_product(subject, product)
         _check_required(subject, product)
+        _check_approval(subject, product, catalog.approved.get(product.id), require_record)
     for file, keys in catalog.raw_keys.items():
         for owner, key in keys:
             _Subject(problems, file, owner).error(f"unknown key {key!r}")
@@ -345,6 +350,21 @@ def _check_published_alt(subject: _Subject, field: str, quantity: Quantity) -> N
         subject.error(message)
     elif difference > step / 2 + _SLACK:
         subject.warning(message)
+
+
+def _check_approval(subject: _Subject, product: Product, entry: dict | None, require_record: bool) -> None:
+    """Hold an approved record still: a change to it takes a higher revision."""
+    rev = product.rev
+    if rev is None:  # the wrong type, which the loader has reported
+        return
+    if require_record and product.status == "approved" and (entry is None or entry["rev"] != rev):
+        subject.error('approved but not recorded: run "python -m bsd_library approve" after the owner\'s review')
+    if entry is None:
+        return
+    if rev < entry["rev"]:
+        subject.error(f"revision is lower than the approved revision {entry['rev']}")
+    elif rev == entry["rev"] and fingerprint(product) != entry["fingerprint"]:
+        subject.error(changed_message(rev))
 
 
 def _check_required(subject: _Subject, product: Product) -> None:

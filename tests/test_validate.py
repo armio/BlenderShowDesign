@@ -1,11 +1,30 @@
 """The rules that guard every catalog entry, and the source check."""
 
+import json
+
 import pytest
 
+from bsd_library.approval import fingerprint
 from bsd_library.load import load_catalog
 from bsd_library.validate import check_sources, validate
 
 BOX, BOXB = "truss/test/box.toml", "truss/test/boxb.toml"
+
+
+@pytest.fixture
+def mutate(mutate):
+    """The shared `mutate`, then the copy's record made anew.
+
+    These tests edit approved products to test other rules, so what they edit counts as approved.
+    """
+    def recorded(dest, *edits):
+        entries = {p.id: {"rev": p.rev, "fingerprint": fingerprint(p)} for p in mutate(dest, *edits).products
+                   if p.status == "approved" and p.rev and p.rev >= 1}
+        (dest / "approved.json").write_text(json.dumps(entries), encoding="utf-8")
+        return load_catalog(dest)
+
+    return recorded
+
 
 def test_fixture_is_clean(fixture_catalog):
     assert [p for p in validate(fixture_catalog) if p.level == "error"] == []

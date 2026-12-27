@@ -169,7 +169,9 @@ def test_rebuild_leaves_other_files_alone(tmp_path, fixture_catalog):
 
 def test_one_file_per_category_and_brand(bpy, tmp_path, fixture_catalog):
     other = product(fixture_catalog, "other.box.2000")
-    lamp = dataclasses.replace(other, series=dataclasses.replace(other.series, category="lighting"))
+    # No longer approved, and at a new revision: an approved record may not change.
+    lamp = dataclasses.replace(other, status="checked", rev=2,
+                               series=dataclasses.replace(other.series, category="lighting"))
     build(only(fixture_catalog, lamp, product(fixture_catalog, "test.box.3000")), tmp_path)
     assert files_in(tmp_path)[2:] == ["lighting/other.blend", "truss/test.blend"]
     assert "Lighting/Other Brand/Other Box" in (tmp_path / "blender_assets.cats.txt").read_text()
@@ -513,6 +515,7 @@ def test_a_draft_without_a_cross_section_reference_is_skipped(mutate, tmp_path):
         (BOX, 'not_published = ["brace_panels"]', 'not_published = ["cross_section_reference"]'),
         *((BOX, f'status = "{status}"', 'status = "draft"\nstatus_reason = "reference not printed"')
           for status in ("approved", "checked")),
+        (BOX, "rev = 1", "rev = 2"),  # an approved record may not change
     )
     report = build(cat, tmp_path / "out")
     assert report.skipped == {

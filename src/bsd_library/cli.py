@@ -9,10 +9,11 @@ import urllib.request
 from importlib.metadata import version
 from pathlib import Path
 
+from bsd_library.approval import ApprovalError, record
 from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.coverage import load_rankings, render_coverage
 from bsd_library.geometry import generate
-from bsd_library.load import load_catalog
+from bsd_library.load import APPROVED_FILENAME, load_catalog
 from bsd_library.model import Catalog, Problem
 from bsd_library.validate import check_sources, validate
 
@@ -40,6 +41,7 @@ def _parser() -> argparse.ArgumentParser:
 
     add("validate", _validate, "check every catalog entry")
     add("check-sources", _check_sources, "check that every source address still answers")
+    add("approve", _approve, "record what the owner has approved")
     build = add("build", _build, "build the Blender asset library")
     build.add_argument("--out", type=Path, required=True, metavar="DIR", help="folder to write the library to")
     build.add_argument("--release", action="store_true", help="build approved products only")
@@ -76,6 +78,26 @@ def _check_sources(args: argparse.Namespace) -> int:
     if catalog is None:
         return 1
     return _report([*catalog.problems, *check_sources(catalog, _fetch)])
+
+
+def _approve(args: argparse.Namespace) -> int:
+    catalog = _load(args.catalog)
+    if catalog is None:
+        return 1
+    # An approved product that is not recorded yet is what this command is for.
+    problems = validate(catalog, require_record=False)
+    if any(problem.level == "error" for problem in problems):
+        return _report(problems)
+    try:
+        recorded = record(catalog, args.catalog)
+    except ApprovalError as error:
+        return _report([Problem("error", str(args.catalog / APPROVED_FILENAME), error.id, error.message)])
+    revs = {product.id: product.rev for product in catalog.products}
+    for ident in recorded:
+        print(f"recorded {ident} at revision {revs[ident]}")
+    if not recorded:
+        print("nothing to record")
+    return 0
 
 
 def _file_as_folder(option: str, path: Path | None) -> Problem | None:

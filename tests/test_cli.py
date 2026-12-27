@@ -27,7 +27,9 @@ def test_validate_reports_a_duplicated_id(mutate, tmp_path, capsys):
 
 
 def test_validate_passes_with_only_a_warning(mutate, tmp_path, capsys):
-    mutate(tmp_path, (BOX, '"44 lbs"', '"45 lbs"'))
+    # No longer approved, and at a new revision: an approved record may not change.
+    mutate(tmp_path, (BOX, '"44 lbs"', '"45 lbs"'), (BOX, "rev = 1", "rev = 2"),
+           (BOX, 'status = "approved"', 'status = "checked"'))
     assert main(["validate", "--catalog", str(tmp_path)]) == 0
     assert "test.box.3000: warning: " in capsys.readouterr().out
 

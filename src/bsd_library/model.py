@@ -4,7 +4,7 @@ The loader leaves a field as None when the file gives it the wrong type, whateve
 the annotation says, and reports that in a Problem.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -91,3 +91,5 @@ class Catalog:
     products: tuple[Product, ...]
     problems: tuple[Problem, ...]
     raw_keys: dict[str, tuple[tuple[str | None, str], ...]]
+    # What was approved: {id: {"rev": int, "fingerprint": str}}.
+    approved: dict[str, dict] = field(default_factory=dict)

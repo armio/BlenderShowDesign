@@ -1,13 +1,16 @@
-"""Read the catalog's TOML files into the model.
+"""Read the catalog's TOML files and its record of approvals into the model.
 
 Bad content never raises: it becomes a Problem, and keys the loader does not
 know are listed for the validator.
 """
 
+import json
 import tomllib
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
+
+APPROVED_FILENAME = "approved.json"
 
 # The key a quantity table carries its value under, and the unit it then has.
 _UNITS = {"mm": "mm", "kg": "kg", "w": "W"}
@@ -18,7 +21,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 
 
 def load_catalog(root: Path) -> Catalog:
-    """Load every <root>/<category>/<brand>/<series>.toml."""
+    """Load every <root>/<category>/<brand>/<series>.toml and <root>/approved.json."""
     series: list[Series] = []
     products: list[Product] = []
     problems: list[Problem] = []
@@ -36,7 +39,33 @@ def load_catalog(root: Path) -> Catalog:
         problems += file.problems
         if file.unknown:
             raw_keys[name] = tuple(file.unknown)
-    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys)
+    approved, problem = read_approved(root)
+    if problem is not None:
+        problems.append(Problem("error", APPROVED_FILENAME, None, problem))
+    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved)
+
+
+def read_approved(root: Path) -> tuple[dict[str, dict], str | None]:
+    """Return the entries of <root>/approved.json and, if it cannot be read, why.
+
+    A missing file has no entries, and neither has one that cannot be read.
+    """
+    try:
+        data = json.loads((root / APPROVED_FILENAME).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}, None
+    except (OSError, ValueError, RecursionError) as error:
+        return {}, f"cannot read the file: {error}"
+    if not isinstance(data, dict) or not all(map(_is_approval, data.values())):
+        return {}, 'is not {id: {"rev": whole number of at least 1, "fingerprint": text}}'
+    return data, None
+
+
+def _is_approval(entry) -> bool:
+    if not isinstance(entry, dict) or entry.keys() != {"rev", "fingerprint"}:
+        return False
+    rev = _whole(entry["rev"])
+    return rev is not None and rev >= 1 and _text(entry["fingerprint"]) is not None
 
 
 class _File:
