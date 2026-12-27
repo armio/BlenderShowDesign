@@ -162,6 +162,10 @@ def _coverage(args: argparse.Namespace) -> int:
     catalog = _load(args.catalog)
     if catalog is None:
         return 1
+    # A file or a field that could not be read would leave the page short without saying so.
+    problems = validate(catalog)
+    if any(problem.level == "error" for problem in problems):
+        return _report(problems)
     path = args.catalog / "rankings.toml"
     try:
         rankings = load_rankings(path)

@@ -177,3 +177,21 @@ def test_out_that_is_a_folder_is_refused_first(tmp_path, capsys):
 def test_missing_catalog_folder_writes_nothing(tmp_path):
     out = tmp_path / "coverage.md"
     assert main(_args(tmp_path / "absent", out)) == 1 and not out.exists()
+
+
+@pytest.mark.parametrize("old, new, said", [
+    ("schema = 1", "schema = = 1", "cannot read the file"),
+    ('status = "approved"', 'status = "aproved"', "status 'aproved' is not one of"),
+    ('status = "approved"', "status = 1", "status"),
+    ('not_published = ["brace_panels"]', 'not_published = "brace_panels"', "not_published"),
+])
+@pytest.mark.parametrize("check", [(), ("--check",)])
+def test_a_catalog_with_errors_is_reported_and_no_page_is_made(tmp_path, mutate, capsys, old, new, said, check):
+    catalog = tmp_path / "catalog"
+    mutate(catalog, ("truss/other/box.toml", old, new))
+    out = tmp_path / "coverage.md"
+    out.write_text("as it was")
+    assert main(_args(catalog, out, *check)) == 1
+    printed = capsys.readouterr().out
+    assert ": error: " in printed and said in printed and "wrote" not in printed
+    assert "differs" not in printed and out.read_text() == "as it was"
