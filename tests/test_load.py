@@ -1,3 +1,5 @@
+from bsd_library.load import load_catalog
+
 BOX = "truss/test/box.toml"
 
 def test_loads_fixture(fixture_catalog):
@@ -41,3 +43,18 @@ def test_repeated_source_key_keeps_the_first(mutate, tmp_path):
     assert [(pr.level, pr.file, pr.message) for pr in cat.problems] == [("error", BOX, "source 2: key 'ds' is used twice")]
     series = next(s for s in cat.series if s.id == "test.box")
     assert series.sources["ds"].url == "https://example.invalid/test-box-300.pdf"
+
+
+def test_a_catalog_file_in_the_wrong_place_is_an_error_naming_it(mutate, tmp_path):
+    mutate(tmp_path)
+    wrong = ["truss/tomcat.toml", "truss/test/sub/x.toml", "truss/test/UPPER.TOML", "x.toml", "Rankings.toml",
+             "truss/rankings.toml"]
+    for name in wrong:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("schema = 1\n", encoding="utf-8")
+    (tmp_path / "truss/notes.txt").write_text("not a catalog file", encoding="utf-8")
+    cat = load_catalog(tmp_path)
+    message = "not loaded: a series file belongs at <category>/<brand_id>/<name>.toml"
+    assert [(p.level, p.file, p.id, p.message) for p in cat.problems] == [
+        ("error", name, None, message) for name in sorted(wrong)]
+    assert len(cat.products) == 5

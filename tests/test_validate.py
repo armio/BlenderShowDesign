@@ -271,18 +271,19 @@ def test_every_status_but_200_is_an_error_naming_it(fixture_catalog, status):
     assert all(p.level == "error" and f"status {status} " in p.message for p in problems)
 
 
-def _panels(count):  # on test.box.3000
-    return (BOX, 'name = "3 m straight"', f'name = "3 m straight"\nbrace_panels = {count}')
+def _panels(count):  # on test.box.3000, whose series then no longer lists them as not published
+    return [(BOX, 'name = "3 m straight"', f'name = "3 m straight"\nbrace_panels = {count}'),
+            (BOX, 'not_published = ["brace_panels"]', "not_published = []")]
 
 
 @pytest.mark.parametrize("count", [0, -3])
 def test_brace_panels_below_one_is_an_error_naming_the_file_and_id(mutate, tmp_path, count):
-    errors = _errors(mutate(tmp_path, _panels(count)))
+    errors = _errors(mutate(tmp_path, *_panels(count)))
     assert [(p.file, p.id, p.message) for p in errors] == [(BOX, "test.box.3000", "brace_panels is below 1")]
 
 
 def test_one_brace_panel_is_allowed(mutate, tmp_path):
-    assert _errors(mutate(tmp_path, _panels(1))) == []
+    assert _errors(mutate(tmp_path, *_panels(1))) == []
 
 
 BRAND = 'brand = "Test Brand"'
@@ -424,3 +425,221 @@ def test_a_series_file_outside_its_folder_is_an_error(mutate, tmp_path, folder):
     assert [(p.level, p.file, p.id, p.message) for p in problems] == [
         ("error", f"{folder}/box.toml", "other.box", "file must be in the folder truss/other/")
     ]
+
+
+def _said(catalog, level="error"):
+    return [(p.id, p.message) for p in validate(catalog) if p.level == level]
+
+
+DS_TITLE = 'title = "Test Box B data sheet"'
+DS_EDITION = 'edition = "2026-01"'
+LOAD = 'load_document = { source = "ds", page = "2" }'
+
+
+@pytest.mark.parametrize("old,new,message", [
+    (DS_TITLE, "", "source 'ds': title is missing"),
+    (DS_TITLE, 'title = "  "', "source 'ds': title is missing"),
+    (DS_EDITION, "", "source 'ds': edition is missing"),
+    (DS_EDITION, 'edition = ""', "source 'ds': edition is missing"),
+    (LOAD, 'load_document = { page = "2" }', "load_document lacks source"),
+    (LOAD, 'load_document = { source = " ", page = "2" }', "load_document lacks source"),
+    (LOAD, 'load_document = { source = "ds" }', "load_document lacks page"),
+    (LOAD, 'load_document = { source = "ds", page = " " }', "load_document lacks page"),
+    (LOAD, 'load_document = { source = "nope", page = "2" }', "load_document names a missing source 'nope'"),
+])
+def test_an_incomplete_source_is_an_error(mutate, tmp_path, old, new, message):
+    assert ("test.boxb", message) in _said(mutate(tmp_path, (BOXB, old, new)))
+
+
+def test_an_undated_source_is_allowed(mutate, tmp_path):
+    assert _said(mutate(tmp_path, (BOXB, DS_EDITION, 'edition = "undated"'))) == []
+
+
+NO_LOAD = "no load_document recorded and load_document is not listed in not_published"
+PANELS = 'not_published = ["brace_panels"]'
+
+
+def test_a_series_without_a_load_document_is_warned_of(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, LOAD, ""))
+    assert _said(catalog) == [] and _said(catalog, "warning") == [("test.boxb", NO_LOAD)]
+
+
+def test_a_load_document_listed_as_not_published_is_no_warning(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, LOAD, ""), (BOXB, PANELS, 'not_published = ["brace_panels", "load_document"]'))
+    assert _said(catalog) == [] and _said(catalog, "warning") == []
+
+
+def test_the_fixture_has_no_warnings(fixture_catalog):
+    assert validate(fixture_catalog) == []
+
+
+STATUS_B = 'status = "approved"'
+
+
+def _listed_on_boxb_product(names):
+    return (BOXB, STATUS_B, f'{STATUS_B}\nnot_published = {names}')
+
+
+@pytest.mark.parametrize("name", ["wieght", "width", "status", "name", "rev", "size.x", ""])
+def test_a_product_may_list_only_its_own_facts(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, _listed_on_boxb_product(f'["{name}"]'))
+    assert _said(catalog) == [("test.boxb.2000", f"not_published names an unknown fact: {name}")]
+
+
+@pytest.mark.parametrize("name", ["brace_pannels", "brand", "id", "category", "file", "sources"])
+def test_a_series_may_list_only_facts(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]'))
+    assert _said(catalog) == [("test.boxb", f"not_published names an unknown fact: {name}")]
+
+
+SERIES_FACTS = ["profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
+                "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
+                "diagonal_faces", "load_document"]
+
+
+@pytest.mark.parametrize("name", [*SERIES_FACTS, "length", "weight"])
+def test_a_series_fact_that_is_listed_and_recorded_is_an_error(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]'))
+    assert _said(catalog) == [("test.boxb", f"{name} is recorded and also listed in not_published")]
+
+
+@pytest.mark.parametrize("name", ["part_numbers", "size", "extent", "ways", "brace_panels", "power"])
+def test_a_series_may_list_a_product_fact_that_none_records(mutate, tmp_path, name):
+    listed = '["brace_panels"]' if name == "brace_panels" else f'["brace_panels", "{name}"]'
+    catalog = mutate(tmp_path, (BOXB, PANELS, f"not_published = {listed}"))
+    assert _said(catalog) == []
+
+
+def test_a_series_entry_for_a_product_fact_is_an_error_when_any_product_records_it(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, 'name = "1 m straight"', 'name = "1 m straight"\nbrace_panels = 2'))
+    assert _said(catalog) == [("test.box", "brace_panels is recorded and also listed in not_published")]
+
+
+@pytest.mark.parametrize("name", ["weight", "length"])
+def test_a_product_fact_that_is_listed_and_recorded_is_an_error(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, _listed_on_boxb_product(f'["{name}"]'))
+    assert _said(catalog) == [("test.boxb.2000", f"{name} is recorded and also listed in not_published")]
+
+
+def _drafted(*listed):
+    """test.box.c3 is a draft with a reason already."""
+    return (BOX, 'status_reason = "waiting for the second check"',
+            f'status_reason = "size not printed"\nnot_published = {list(listed)}'.replace("'", '"'))
+
+
+SIZE_Z = (BOX, ', z = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }', "")
+
+
+def test_a_size_with_an_axis_missing_may_be_listed(mutate, tmp_path):
+    assert _said(mutate(tmp_path, SIZE_Z, _drafted("size"))) == []
+
+
+def test_a_size_with_every_axis_may_not_be_listed(mutate, tmp_path):
+    assert _said(mutate(tmp_path, _drafted("size"))) == [
+        ("test.box.c3", "size is recorded and also listed in not_published")]
+
+
+def _unrecorded(name):
+    return f"{name} is not recorded and not listed in not_published"
+
+
+@pytest.mark.parametrize("name,line", [
+    ("chord_wall", 'chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }'),
+    ("diagonal_faces", 'diagonal_faces = "all"'),
+])
+def test_an_absent_series_fact_the_generator_reads_is_warned_of(mutate, tmp_path, name, line):
+    catalog = mutate(tmp_path, (BOXB, line, ""))
+    assert _said(catalog) == [] and _said(catalog, "warning") == [("test.boxb", _unrecorded(name))]
+
+
+def test_absent_brace_panels_are_warned_of_on_each_straight_only(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, PANELS, "not_published = []"))
+    assert _said(catalog, "warning") == [
+        ("test.box.3000", _unrecorded("brace_panels")), ("test.box.1000", _unrecorded("brace_panels"))]
+
+
+def test_brace_panels_listed_on_the_product_are_no_warning(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, PANELS, "not_published = []"), _listed_on_boxb_product('["brace_panels"]'))
+    assert _said(catalog) == [] and _said(catalog, "warning") == []
+
+
+def test_a_missing_fact_reported_as_an_error_is_not_warned_of_too(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, "brace_od   =", "#brace_od ="), (BOXB, "weight =", "#weight ="),
+                     (BOXB, "length =", "#length ="))
+    assert _said(catalog, "warning") == []
+    assert sorted(message for _, message in _said(catalog)) == [
+        "brace_od is missing", "length is missing", "weight is missing"]
+
+
+def test_a_profile_without_a_generator_reads_no_facts(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, 'profile = "box"', 'profile = "ladder"'),
+                     (BOXB, 'diagonal_faces = "all"', ""), (BOXB, PANELS, "not_published = []"))
+    assert _said(catalog, "warning") == []
+
+
+NAME_2M = 'name = "2 m straight"'
+FIGURE = '{ mm = 100.0, published = "100 mm", source = "ds", page = "1" }'
+NAME_C3 = 'name = "3 way corner"'
+
+
+@pytest.mark.parametrize("file,anchor,line,field,kind", [
+    (BOXB, NAME_2M, 'ways = ["+x", "-x"]', "ways", "straight"),
+    (BOXB, NAME_2M, f"size = {{ x = {FIGURE} }}", "size", "straight"),
+    (BOXB, NAME_2M, f'extent = {{ "+x" = {FIGURE} }}', "extent", "straight"),
+    (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
+    (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
+])
+def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
+    edits = [(file, anchor, f"{anchor}\n{line}")]
+    if field == "brace_panels":
+        edits.append((file, PANELS, "not_published = []"))
+    assert f"unknown key {field!r} for a {kind}" in [m for _, m in _said(mutate(tmp_path, *edits))]
+
+
+ESTIMATE = 'basis = "scaled from the end view, ds p1"'
+
+
+@pytest.mark.parametrize("new,message", [
+    (f'{ESTIMATE}, source = "nope"', "chord_wall names a source that does not exist: 'nope'"),
+    (f'{ESTIMATE}, published_alt = "3 mm"', "chord_wall is estimated and has a published figure"),
+    (f'{ESTIMATE}, published = "3 mm"', "chord_wall is estimated and has a published figure"),
+    ('basis = "   "', "chord_wall is estimated and lacks basis"),
+])
+def test_the_rules_for_an_estimate(mutate, tmp_path, new, message):
+    assert _said(mutate(tmp_path, (BOXB, ESTIMATE, new))) == [("test.boxb", message)]
+
+
+def test_an_estimate_may_name_a_source_that_exists(mutate, tmp_path):
+    assert _said(mutate(tmp_path, (BOXB, ESTIMATE, f'{ESTIMATE}, source = "ds", page = "1"'))) == []
+
+
+def test_a_series_id_used_by_two_files_is_an_error_in_each(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, 'id = "test.boxb"\n', 'id = "test.box"\n'),
+                     (BOXB, 'id = "test.boxb.2000"', 'id = "test.box.2000"'))
+    message = f"series ID is used by more than one file: {BOX}, {BOXB}"
+    assert [(p.file, p.id, p.message) for p in validate(catalog) if p.level == "error"] == [
+        (BOX, "test.box", message), (BOXB, "test.box", message)]
+
+
+@pytest.mark.parametrize("value", ["test-plate-300 ", "Plate 300", "test_plate"])
+def test_a_connection_system_must_be_a_slug(mutate, tmp_path, value):
+    catalog = mutate(tmp_path, (BOXB, 'connection_system = "test-pin-300"', f'connection_system = "{value}"'))
+    assert _said(catalog) == [
+        ("test.boxb", f"connection_system {value!r} is not lowercase letters, digits and hyphens")]
+
+
+@pytest.mark.parametrize("ident", ["acme.box", "testbox", "tes.box"])
+def test_a_series_id_starts_with_its_brand_id(mutate, tmp_path, ident):
+    catalog = mutate(tmp_path, (BOXB, 'id = "test.boxb"\n', f'id = "{ident}"\n'),
+                     (BOXB, 'id = "test.boxb.2000"', f'id = "{ident}.2000"'))
+    assert (ident, "series ID does not start with its brand_id 'test'") in _said(catalog)
+
+
+@pytest.mark.parametrize("field,line", [
+    ("chord_wall", 'chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }'),
+    ("diagonal_faces", 'diagonal_faces = "all"'),
+    ("load_document", LOAD),
+])
+def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, field, line):
+    catalog = mutate(tmp_path, (BOXB, line, f"{field} = 3"))
+    assert _said(catalog) == [("test.boxb", f"{field} has the wrong type")] and _said(catalog, "warning") == []

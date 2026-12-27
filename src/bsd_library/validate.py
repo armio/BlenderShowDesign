@@ -12,6 +12,7 @@ from datetime import date
 
 from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import section_outside
+from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
 from bsd_library.units import resolution, to_si
 
@@ -38,6 +39,17 @@ _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
 _AXES = ("x", "y", "z")
 _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
+
+# The facts each level records, which are also what it may list in not_published.
+_SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
+                 "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
+                 "diagonal_faces", "load_document")
+_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
+# What the box generators read, beyond what every product must record anyway.
+_BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
+_BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
+# The product fields that only the other kind has.
+_OTHER_KIND = {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
 
 # How far a published figure may be from the SI value beside it.
 _TOLERANCE = {"mm": 0.05, "kg": 0.005, "W": 0.5}
@@ -67,8 +79,18 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
     Without `require_record`, an approved product need not be in the record yet.
     """
     problems = list(catalog.problems)
+    files: dict[str, list[str]] = {}
     for series in catalog.series:
-        _check_series(_Subject(problems, series.file, series.id), series)
+        if series.id:
+            files.setdefault(series.id, []).append(series.file)
+    for series in catalog.series:
+        subject = _Subject(problems, series.file, series.id)
+        _check_series(subject, series)
+        if len(files.get(series.id, ())) > 1:
+            subject.error(f"series ID is used by more than one file: {', '.join(files[series.id])}")
+        _check_listed_of_series(subject, series, [p for p in catalog.products if p.series.file == series.file])
+    # The facts reported as missing, by series file; they are not warned of as well.
+    missing: dict[str, set[str]] = {}
     ids: dict[str, str] = {}
     names: dict[str, str] = {}
     for product in catalog.products:
@@ -76,8 +98,20 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
         _check_id(subject, product, ids)
         _check_display_name(subject, product, names)
         _check_product(subject, product)
-        _check_required(subject, product)
+        reported = _check_required(subject, product)
+        missing.setdefault(product.series.file, set()).update(reported)
+        _check_listed_of_product(subject, product)
+        _warn_of_unrecorded_product_facts(subject, product, reported | _unread(catalog, subject.file, subject.id))
         _check_approval(subject, product, catalog.approved.get(product.id), require_record)
+    for series in catalog.series:
+        subject = _Subject(problems, series.file, series.id)
+        reported = missing.get(series.file, set()) | _unread(catalog, series.file, series.id)
+        _warn_of_unrecorded_series_facts(subject, series, reported)
+    held = {product.id for product in catalog.products}
+    for ident in sorted(set(catalog.approved) - held):
+        _Subject(problems, APPROVED_FILENAME, ident).error(
+            "recorded as approved but missing from the catalog: an approved ID is never renamed or removed; "
+            "restore it and mark it discontinued")
     for file, keys in catalog.raw_keys.items():
         for owner, key in keys:
             _Subject(problems, file, owner).error(f"unknown key {key!r}")
@@ -93,6 +127,7 @@ def display_name(product: Product) -> str | None:
 def check_sources(catalog: Catalog, fetch: Callable[[str], int]) -> list[Problem]:
     """Fetch every distinct source address once and report those that do not answer 200.
 
+    A source behind a registration that refuses with 401 or 403 is only a warning.
     `fetch` returns the final HTTP status of an address, after redirects.
     """
     problems: list[Problem] = []
@@ -108,7 +143,9 @@ def check_sources(catalog: Catalog, fetch: Callable[[str], int]) -> list[Problem
             except Exception as error:
                 subject.error(f"cannot fetch {source.url}: {error}")
             else:
-                if status != 200:
+                if status in (401, 403) and source.access == "registration":
+                    subject.warning(f"answers {status}: behind a registration, not checked")
+                elif status != 200:
                     subject.error(f"status {status} from {source.url}")
     return problems
 
@@ -134,6 +171,12 @@ def _check_names(subject: _Subject, series: Series) -> None:
         value = getattr(series, field)
         if _check_named(subject, field, value) and not _SLUG.fullmatch(value):
             subject.error(f"{field} {value!r} is not lowercase letters, digits and hyphens")
+    # A blank connection system is reported as a missing fact.
+    if series.connection_system and not _SLUG.fullmatch(series.connection_system):
+        subject.error(f"connection_system {series.connection_system!r} is not lowercase letters, digits and hyphens")
+    brand_id = series.brand_id
+    if series.id is not None and brand_id and _SLUG.fullmatch(brand_id) and not series.id.startswith(f"{brand_id}."):
+        subject.error(f"series ID does not start with its brand_id {brand_id!r}")
     for field in ("brand", "name"):
         value = getattr(series, field)
         if _check_named(subject, field, value) and any(
@@ -172,8 +215,20 @@ def _check_series(subject: _Subject, series: Series) -> None:
         if source.retrieved is not None and not _is_date(source.retrieved):
             subject.error(f"{label}: retrieved {source.retrieved!r} is not an ISO date")
         _check_choice(subject, f"{label}: access", source.access, _ACCESS)
-    if series.load_source is not None and series.load_source not in series.sources:
-        subject.error(f"load_document names a missing source {series.load_source!r}")
+        _check_named(subject, f"{label}: title", source.title)
+        _check_named(subject, f"{label}: edition", source.edition)
+    _check_load_document(subject, series)
+
+
+def _check_load_document(subject: _Subject, series: Series) -> None:
+    source, page = series.load_source, series.load_page
+    if source is not None:
+        if not source.strip():
+            subject.error("load_document lacks source")
+        elif source not in series.sources:
+            subject.error(f"load_document names a missing source {source!r}")
+    if page is not None and not page.strip():
+        subject.error("load_document lacks page")
 
 
 def _check_section(subject: _Subject, series: Series) -> None:
@@ -244,6 +299,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
     if product.brace_panels is not None and product.brace_panels < 1:
         subject.error("brace_panels is below 1")
 
+    for field in _OTHER_KIND.get(product.kind, ()):
+        if getattr(product, field) not in (None, (), {}):
+            subject.error(f"unknown key {field!r} for a {product.kind}")
+
     size = product.size or {}
     extent = product.extent or {}
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
@@ -293,16 +352,16 @@ def _check_quantity(subject: _Subject, series: Series, field: str, quantity: Qua
     if quantity.estimated:
         if not may_estimate:
             subject.error(f"{field} may not be estimated")
-        if not quantity.basis:
+        if not (quantity.basis or "").strip():
             subject.error(f"{field} is estimated and lacks basis")
-        if quantity.published is not None:
+        if quantity.published is not None or quantity.published_alt is not None:
             subject.error(f"{field} is estimated and has a published figure")
     else:
         for key in ("published", "source", "page"):
             if not getattr(quantity, key):
                 subject.error(f"{field} lacks {key}")
-        if quantity.source and quantity.source not in series.sources:
-            subject.error(f"{field} names a source that does not exist: {quantity.source!r}")
+    if quantity.source and quantity.source not in series.sources:
+        subject.error(f"{field} names a source that does not exist: {quantity.source!r}")
     _check_published(subject, field, quantity)
     _check_published_alt(subject, field, quantity)
 
@@ -367,14 +426,77 @@ def _check_approval(subject: _Subject, product: Product, entry: dict | None, req
         subject.error(changed_message(rev))
 
 
-def _check_required(subject: _Subject, product: Product) -> None:
-    """Report the missing facts that an explained draft does not excuse."""
+def _records(owner: Series | Product, fact: str) -> bool:
+    """Whether the series or product holds the fact."""
+    if fact == "load_document":
+        return owner.load_source is not None or owner.load_page is not None
+    value = getattr(owner, fact)
+    if fact == "size":
+        return len(value or {}) == len(_AXES)
+    return value not in (None, "", (), {})
+
+
+def _check_listed_of_series(subject: _Subject, series: Series, products: list[Product]) -> None:
+    """A series lists its own facts, and facts of its products that none of them records."""
+    for name in series.not_published or ():
+        if name in _SERIES_FACTS:
+            _check_not_recorded(subject, name, _records(series, name))
+        elif name in _PRODUCT_FACTS:
+            _check_not_recorded(subject, name, any(_records(product, name) for product in products))
+        else:
+            subject.error(f"not_published names an unknown fact: {name}")
+
+
+def _check_listed_of_product(subject: _Subject, product: Product) -> None:
+    for name in product.not_published or ():
+        if name in _PRODUCT_FACTS:
+            _check_not_recorded(subject, name, _records(product, name))
+        else:
+            subject.error(f"not_published names an unknown fact: {name}")
+
+
+def _check_not_recorded(subject: _Subject, name: str, recorded: bool) -> None:
+    if recorded:
+        subject.error(f"{name} is recorded and also listed in not_published")
+
+
+def _warn_of_unrecorded(subject: _Subject, owner: Series | Product, facts: tuple[str, ...],
+                        excused: set[str]) -> None:
+    for fact in facts:
+        if fact not in excused and not _records(owner, fact):
+            subject.warning(f"{fact} is not recorded and not listed in not_published")
+
+
+def _warn_of_unrecorded_series_facts(subject: _Subject, series: Series, reported: set[str]) -> None:
+    excused = reported | set(series.not_published or ())
+    if "load_document" not in excused and not _records(series, "load_document"):
+        subject.warning("no load_document recorded and load_document is not listed in not_published")
+    if series.profile == "box":
+        _warn_of_unrecorded(subject, series, _BOX_SERIES_READS, excused)
+
+
+def _unread(catalog: Catalog, file: str, ident: str | None) -> set[str]:
+    """The fields of one series or product that the loader has reported as unreadable."""
+    return {p.message.split()[0].split(".")[0] for p in catalog.problems if p.file == file and p.id == ident}
+
+
+def _warn_of_unrecorded_product_facts(subject: _Subject, product: Product, reported: set[str]) -> None:
     series = product.series
+    read = _BOX_PRODUCT_READS.get(product.kind, ()) if series.profile == "box" else ()
+    listed = {*(series.not_published or ()), *(product.not_published or ())}
+    _warn_of_unrecorded(subject, product, (*read, "weight"), reported | listed)
+
+
+def _check_required(subject: _Subject, product: Product) -> set[str]:
+    """Report the missing facts that an explained draft does not excuse, and return their names."""
+    series = product.series
+    reported: set[str] = set()
 
     def require(field: str, present: object, listed: tuple[str, ...] | None, name: str | None = None) -> None:
         excused = product.status == "draft" and product.status_reason and field in (listed or ())
         if not present and not excused:
             subject.error(f"{name or field} is missing")
+            reported.add(field)
 
     if product.kind == "straight":
         require("length", product.length, product.not_published)
@@ -390,3 +512,4 @@ def _check_required(subject: _Subject, product: Product) -> None:
         fields += ["chord_od", "brace_od"]
     for field in fields:
         require(field, getattr(series, field), series.not_published)
+    return reported

@@ -2,8 +2,10 @@
 
 import argparse
 import dataclasses
+import queue
 import sys
 import tempfile
+import threading
 import urllib.error
 import urllib.request
 from importlib.metadata import version
@@ -13,12 +15,14 @@ from bsd_library.approval import ApprovalError, record
 from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.coverage import load_rankings, render_coverage
 from bsd_library.geometry import generate
-from bsd_library.load import APPROVED_FILENAME, load_catalog
+from bsd_library.load import APPROVED_FILENAME, RANKINGS_FILENAME, load_catalog
 from bsd_library.model import Catalog, Problem
 from bsd_library.validate import check_sources, validate
 
 _CLIENT = "bsd-library-check"
+# How long one read of an answer may take, and how long the whole request.
 _TIMEOUT_S = 30
+_DEADLINE_S = 60
 
 
 def main(argv: list[str]) -> int:
@@ -58,21 +62,29 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _load(root: Path) -> Catalog | None:
-    """Load the catalog for a command, or report that there is no such folder and return None."""
+    """Load the catalog for a command and print its warnings; a command then reports only errors.
+
+    If there is no such folder, report that and return None.
+    """
     if not root.is_dir():
         _report([Problem("error", str(root), None, "catalog folder not found")])
         return None
     catalog = load_catalog(root)
     if not (catalog.series or catalog.products or catalog.problems):
         _report([Problem("warning", str(root), None, "no catalog files found")])
+    _report([problem for problem in validate(catalog) if problem.level == "warning"])
     return catalog
+
+
+def _errors(problems: list[Problem]) -> list[Problem]:
+    return [problem for problem in problems if problem.level == "error"]
 
 
 def _validate(args: argparse.Namespace) -> int:
     catalog = _load(args.catalog)
     if catalog is None:
         return 1
-    return _report(validate(catalog))
+    return _report(_errors(validate(catalog)))
 
 
 def _check_sources(args: argparse.Namespace) -> int:
@@ -87,9 +99,9 @@ def _approve(args: argparse.Namespace) -> int:
     if catalog is None:
         return 1
     # An approved product that is not recorded yet is what this command is for.
-    problems = validate(catalog, require_record=False)
-    if any(problem.level == "error" for problem in problems):
-        return _report(problems)
+    errors = _errors(validate(catalog, require_record=False))
+    if errors:
+        return _report(errors)
     path = str(args.catalog / APPROVED_FILENAME)
     try:
         recorded = record(catalog, args.catalog)
@@ -126,7 +138,7 @@ def _build(args: argparse.Namespace) -> int:
         report = build_library(catalog, args.out, release=args.release,
                                library_version=version("bsd-library"), thumb_dir=args.thumbs)
     except BuildError as error:
-        return _report(error.problems)
+        return _report(_errors(error.problems))
     for ident in report.products:
         print(f"built {ident}")
     _print_skipped(report.skipped)
@@ -150,7 +162,10 @@ def _contact_sheet(args: argparse.Namespace) -> int:
         if not series:
             return _report([Problem("error", str(args.catalog), args.series, "no series with this ID")])
         products = tuple(p for p in catalog.products if p.series.id == args.series)
-        catalog = dataclasses.replace(catalog, products=products)
+        # The record is narrowed with them: the other series' products are not missing from the catalog.
+        others = {p.id for p in catalog.products if p.series.id != args.series}
+        approved = {ident: entry for ident, entry in catalog.approved.items() if ident not in others}
+        catalog = dataclasses.replace(catalog, products=products, approved=approved)
     # Imported here so that the other commands work where Blender is not installed.
     from bsd_library.blender.build import BuildError, build_library
 
@@ -164,13 +179,13 @@ def _contact_sheet(args: argparse.Namespace) -> int:
                 report = build_library(catalog, Path(scratch) / "library", release=False,
                                        library_version=version("bsd-library"), thumb_dir=thumb_dir)
             except BuildError as error:
-                return _report(error.problems)
+                return _report(_errors(error.problems))
             built = report.products
             _print_skipped(report.skipped)
         else:
-            problems = validate(catalog)
-            if any(problem.level == "error" for problem in problems):
-                return _report(problems)
+            errors = _errors(validate(catalog))
+            if errors:
+                return _report(errors)
         generated = {p.id: generate(p) for p in catalog.products if p.id in built}
         thumbs = {ident: thumb_dir / f"{ident}.png" for ident in built}
         for one in series:
@@ -190,14 +205,21 @@ def _coverage(args: argparse.Namespace) -> int:
     if catalog is None:
         return 1
     # A file or a field that could not be read would leave the page short without saying so.
-    problems = validate(catalog)
-    if any(problem.level == "error" for problem in problems):
-        return _report(problems)
-    path = args.catalog / "rankings.toml"
+    errors = _errors(validate(catalog))
+    if errors:
+        return _report(errors)
+    path = args.catalog / RANKINGS_FILENAME
     try:
         rankings = load_rankings(path)
     except (OSError, ValueError, RecursionError) as error:
         return _report([Problem("error", str(path), None, f"cannot read the rankings: {error}")])
+    unplaced = [
+        Problem("error", series.file, series.id, f"category {series.category!r} has no table in "
+                f"{RANKINGS_FILENAME}, so the series would be left off the page")
+        for series in catalog.series if series.category not in rankings
+    ]
+    if unplaced:
+        return _report(unplaced)
     page = render_coverage(catalog, rankings)
     if not args.check:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -231,7 +253,7 @@ def _package(args: argparse.Namespace) -> int:
         _print_skipped(report.skipped)
         print(f"wrote {library}")
     except BuildError as error:
-        return _report(error.problems)
+        return _report(_errors(error.problems))
     except PackageError as error:
         return _report([Problem("error", str(error.path), None, line) for line in error.message.splitlines()])
     except OSError as error:
@@ -252,6 +274,30 @@ def _report(problems: list[Problem]) -> int:
 
 
 def _fetch(url: str) -> int:
+    """GET an address and return the status it ends at, giving up on the whole request in the end.
+
+    The socket's own limit is on each read, so an answer that comes in drips would never reach it.
+    """
+    outcome: queue.SimpleQueue = queue.SimpleQueue()
+
+    def ask() -> None:
+        try:
+            outcome.put((_status(url), None))
+        except Exception as error:
+            outcome.put((None, error))
+
+    # A daemon, so that a request given up on does not keep the command from ending.
+    threading.Thread(target=ask, daemon=True).start()
+    try:
+        status, error = outcome.get(timeout=_DEADLINE_S)
+    except queue.Empty:
+        raise TimeoutError(f"no answer within {_DEADLINE_S} s") from None
+    if error is not None:
+        raise error
+    return status
+
+
+def _status(url: str) -> int:
     """GET an address and return the status it ends at, naming only this client."""
     request = urllib.request.Request(url, headers={"User-Agent": _CLIENT})
     try:

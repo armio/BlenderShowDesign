@@ -1,7 +1,7 @@
 """Thumbnails: the picture of each asset, and what rendering it leaves behind."""
 
 import contextlib
-import dataclasses
+import json
 import os
 import time
 import xml.etree.ElementTree as ET
@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from helpers import only
 
 from bsd_library.blender import build as build_module
 from bsd_library.blender import thumbnails
@@ -19,7 +20,7 @@ from bsd_library.cli import main
 
 def test_thumbnails_become_previews_and_leave_nothing_behind(bpy, tmp_path, fixture_catalog):
     two = tuple(p for p in fixture_catalog.products if p.id in ("test.box.3000", "test.box.1000"))
-    build_library(dataclasses.replace(fixture_catalog, products=two), tmp_path / "lib", release=False,
+    build_library(only(fixture_catalog, *two), tmp_path / "lib", release=False,
                   library_version="0.1.0", thumb_dir=tmp_path / "t")
     assert (tmp_path / "t/test.box.3000.png").stat().st_size > 1000
     bpy.ops.wm.open_mainfile(filepath=str(tmp_path / "lib/truss/test.blend"))
@@ -347,7 +348,7 @@ def test_each_product_has_its_own_picture(bpy, tmp_path, fixture_catalog):
     two = sorted((p for p in fixture_catalog.products if p.id in ("test.box.3000", "test.box.1000")),
                  key=lambda p: p.id)
     thumbs = tmp_path / "any name at all"
-    build_library(dataclasses.replace(fixture_catalog, products=tuple(two)), tmp_path / "lib", release=False,
+    build_library(only(fixture_catalog, *two), tmp_path / "lib", release=False,
                   library_version="0.1.0", thumb_dir=thumbs)
     pngs = [thumbs / f"{p.id}.png" for p in two]
     assert pngs[0].read_bytes() != pngs[1].read_bytes()
@@ -365,7 +366,7 @@ def test_each_product_has_its_own_picture(bpy, tmp_path, fixture_catalog):
 def test_braces_in_the_folder_name_are_no_template(bpy, tmp_path, fixture_catalog):
     two = tuple(p for p in fixture_catalog.products if p.id in ("test.box.3000", "test.box.1000"))
     thumbs = tmp_path / "t{y}" / "{blend_name}"
-    build_library(dataclasses.replace(fixture_catalog, products=two), tmp_path / "lib", release=False,
+    build_library(only(fixture_catalog, *two), tmp_path / "lib", release=False,
                   library_version="0.1.0", thumb_dir=thumbs)
     assert sorted(os.listdir(thumbs)) == ["test.box.1000.png", "test.box.3000.png"]
 
@@ -393,8 +394,12 @@ def test_the_temporary_render_folder_is_removed(bpy, tmp_path, monkeypatch, fail
 
 
 def without_products(folder, mutate):
-    """The fixture catalog in `folder`, with no product in the series test.boxb."""
+    """The fixture catalog in `folder`, with no product in the series test.boxb and none recorded."""
     mutate(folder)
+    record = folder / "approved.json"
+    entries = json.loads(record.read_text(encoding="utf-8"))
+    del entries["test.boxb.2000"]
+    record.write_text(json.dumps(entries), encoding="utf-8")
     path = folder / "truss/test/boxb.toml"
     path.write_text(path.read_text(encoding="utf-8").partition("[[product]]")[0], encoding="utf-8")
 
@@ -450,4 +455,14 @@ def test_a_series_file_in_the_wrong_folder_writes_no_sheet(mutate, tmp_path, cap
     assert capsys.readouterr().out.splitlines() == [
         "truss/wrong/box.toml: other.box: error: file must be in the folder truss/other/"
     ]
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("series", ["test.boxb", "other.box"])
+def test_contact_sheet_of_one_series_still_reports_a_missing_approved_id(mutate, tmp_path, capsys, series):
+    mutate(tmp_path / "cat", ("truss/test/boxb.toml", 'id = "test.boxb.2000"', 'id = "test.boxb.2001"'))
+    out = tmp_path / "sheets"
+    command = ["contact-sheet", "--catalog", str(tmp_path / "cat"), "--out", str(out), "--series", series]
+    assert main(command) == 1
+    assert "approved.json: test.boxb.2000: error: recorded as approved but missing" in capsys.readouterr().out
     assert not out.exists()

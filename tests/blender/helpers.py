@@ -1,5 +1,6 @@
 """Shared helpers for the Blender tests: the fixture objects and the ways to place them."""
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -9,6 +10,12 @@ from mathutils import Vector
 NAME = "Test Brand Test Box 300 3 m straight"
 NAME_B = "Test Brand Test Box B 2 m straight"
 NAME_OTHER = "Other Brand Other Box 2 m straight"
+
+
+def only(catalog, *products):
+    """The catalog with these products and no others, and with the record of just these."""
+    approved = {p.id: catalog.approved[p.id] for p in products if p.id in catalog.approved}
+    return dataclasses.replace(catalog, products=products, approved=approved)
 
 
 def place(blend: Path, name: str) -> bpy.types.Object:

@@ -267,9 +267,22 @@ def test_a_revision_below_the_approved_one_is_an_error(fixture_catalog):
     assert _errors(cat) == [("test.box.3000", LOWER.format(4))]
 
 
-def test_a_draft_at_a_higher_revision_and_an_entry_for_no_product_are_fine(fixture_catalog):
+MISSING = ("recorded as approved but missing from the catalog: an approved ID is never renamed or removed; "
+           "restore it and mark it discontinued")
+
+
+def test_an_entry_for_no_product_is_an_error_on_its_id(fixture_catalog):
     approved = {**fixture_catalog.approved, "test.gone.1": {"rev": 9, "fingerprint": "x"}}
-    assert _errors(dataclasses.replace(fixture_catalog, approved=approved)) == []
+    catalog = dataclasses.replace(fixture_catalog, approved=approved)
+    for require_record in (True, False):
+        problems = validate(catalog, require_record=require_record)
+        assert [(p.level, p.file, p.id, p.message) for p in problems] == [
+            ("error", "approved.json", "test.gone.1", MISSING)]
+
+
+def test_a_renamed_approved_product_is_reported(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'id = "test.box.3000"', 'id = "test.box.3001"'))
+    assert ("test.box.3000", MISSING) in _errors(cat)
 
 
 def test_the_rules_do_not_raise_on_a_revision_that_could_not_be_read(mutate, tmp_path):

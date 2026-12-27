@@ -12,6 +12,8 @@ from pathlib import Path
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
 
 APPROVED_FILENAME = "approved.json"
+# The order of the brands, for the coverage page: the one .toml file that is no series.
+RANKINGS_FILENAME = "rankings.toml"
 
 # The key a quantity table carries its value under, and the unit it then has.
 _UNITS = {"mm": "mm", "kg": "kg", "w": "W"}
@@ -22,12 +24,22 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 
 
 def load_catalog(root: Path) -> Catalog:
-    """Load every <root>/<category>/<brand>/<series>.toml and <root>/approved.json."""
+    """Load every <root>/<category>/<brand>/<series>.toml and <root>/approved.json.
+
+    Any other .toml file under the root but rankings.toml at the top is a problem.
+    """
     series: list[Series] = []
     products: list[Product] = []
     problems: list[Problem] = []
     raw_keys: dict[str, tuple[tuple[str | None, str], ...]] = {}
     files = {path.relative_to(root).as_posix(): path for path in root.glob("*/*/*.toml")}
+    misplaced = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*") if path.suffix.lower() == ".toml" and path.is_file()
+    } - {*files, RANKINGS_FILENAME}
+    for name in sorted(misplaced):
+        message = "not loaded: a series file belongs at <category>/<brand_id>/<name>.toml"
+        problems.append(Problem("error", name, None, message))
     for name, path in sorted(files.items()):
         file = _File(name)
         try:
@@ -242,8 +254,9 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
     load_document = table.take("load_document", _table)
     if load_document is not None:
         document = table.child("load_document", load_document)
-        load_source = document.take("source", _text)
-        load_page = document.take("page", _text)
+        # "" for a key the table lacks, so that None says that there is no table at all.
+        load_source = document.take("source", _text, "")
+        load_page = document.take("page", _text, "")
         document.close()
 
     one_series = Series(

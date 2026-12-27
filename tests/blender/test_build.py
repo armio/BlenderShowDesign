@@ -9,8 +9,9 @@ import uuid
 from importlib.metadata import version
 
 import pytest
-from helpers import NAME
+from helpers import NAME, only
 
+from bsd_library.approval import fingerprint
 from bsd_library.blender import build as build_module
 from bsd_library.blender.build import BuildError, build_library, catalog_uuid
 from bsd_library.cli import main
@@ -31,10 +32,6 @@ def files_in(folder):
 
 def product(catalog, ident):
     return next(p for p in catalog.products if p.id == ident)
-
-
-def only(catalog, *products):
-    return dataclasses.replace(catalog, products=products)
 
 
 def none_built(catalog):
@@ -76,7 +73,7 @@ def test_build_is_repeatable(tmp_path, fixture_catalog):
 def test_rebuild_removes_files_it_no_longer_writes(tmp_path, fixture_catalog):
     build(fixture_catalog, tmp_path)
     other = tuple(p for p in fixture_catalog.products if p.series.brand_id == "other")
-    build(dataclasses.replace(fixture_catalog, products=other), tmp_path)
+    build(only(fixture_catalog, *other), tmp_path)
     assert not (tmp_path / "truss/test.blend").exists() and (tmp_path / "truss/other.blend").exists()
     assert not list(tmp_path.rglob("*.blend1"))
 
@@ -97,7 +94,7 @@ def test_draft_without_size_is_skipped_not_fatal(mutate, tmp_path):
 def test_shape_without_a_generator_is_skipped(tmp_path, fixture_catalog):      # test.box.1000 is checked, so no approval rule applies
     p = next(p for p in fixture_catalog.products if p.id == "test.box.1000")
     tri = dataclasses.replace(p, series=dataclasses.replace(p.series, profile="triangle", chord_od=None))
-    report = build(dataclasses.replace(fixture_catalog, products=(tri,)), tmp_path)
+    report = build(only(fixture_catalog, tri), tmp_path)
     assert report.products == [] and report.skipped == {"test.box.1000": "no generator: triangle straight"}
     assert not (tmp_path / "truss/test.blend").exists()
 
@@ -215,10 +212,11 @@ def test_draft_lacking_a_fact_is_skipped_by_its_first_name(
     tmp_path, fixture_catalog, ident, product_changes, series_changes, field
 ):
     record = product(fixture_catalog, ident)
-    excused = ("length", "ways", "size", "width", "height", "chord_od", "brace_od")
+    # Each level lists the facts it was made to lack: a fact that is recorded may not be listed.
     record = dataclasses.replace(
-        record, **product_changes, status="draft", status_reason="not printed", not_published=excused,
-        series=dataclasses.replace(record.series, **series_changes, not_published=excused),
+        record, **product_changes, status="draft", status_reason="not printed",
+        not_published=tuple(product_changes),
+        series=dataclasses.replace(record.series, **series_changes, not_published=tuple(series_changes)),
     )
     report = build(only(fixture_catalog, record), tmp_path)
     assert report.products == [] and report.skipped == {ident: f"draft: no {field}"}
@@ -242,7 +240,12 @@ def test_a_missing_generator_is_reported_before_the_status(tmp_path, fixture_cat
 
 
 def test_validation_comes_before_any_model(mutate, tmp_path, monkeypatch):
-    cat = mutate(tmp_path / "cat", (BOX, "rev = 2", "rev = 2\nbrace_panels = 0"))
+    # One straight gets the bad count, so the series no longer lists the panels and the other straight does.
+    cat = mutate(tmp_path / "cat", (BOX, "rev = 2", "rev = 2\nbrace_panels = 0"),
+                 (BOX, 'not_published = ["brace_panels"]', "not_published = []"),
+                 (BOX, 'name = "3 m straight"', 'name = "3 m straight"\nnot_published = ["brace_panels"]'))
+    cat = dataclasses.replace(cat, approved={
+        p.id: {"rev": p.rev, "fingerprint": fingerprint(p)} for p in cat.products if p.status == "approved"})
     monkeypatch.setattr(build_module, "generate", lambda product: pytest.fail("a model was generated"))
     with pytest.raises(BuildError) as raised:
         build(cat, tmp_path / "out")
@@ -522,3 +525,18 @@ def test_a_draft_without_a_cross_section_reference_is_skipped(mutate, tmp_path):
         ident: "draft: no cross_section_reference" for ident in ("test.box.3000", "test.box.1000", "test.box.c3")
     }
     assert sorted(report.products) == ["other.box.2000", "test.boxb.2000"]
+
+
+NO_LOAD = "no load_document recorded and load_document is not listed in not_published"
+
+
+@pytest.mark.parametrize("command", ["build", "contact-sheet", "package"])
+def test_a_command_that_builds_prints_the_warnings_and_goes_on(mutate, tmp_path, capsys, command):
+    # test.boxb.2000 is checked, so that the change to its series needs no record.
+    boxb = "truss/test/boxb.toml"
+    mutate(tmp_path / "cat", (boxb, 'load_document = { source = "ds", page = "2" }', ""),
+           (boxb, "rev = 1", "rev = 2"), (boxb, 'status = "approved"', 'status = "checked"'))
+    assert main([command, "--catalog", str(tmp_path / "cat"), "--out", str(tmp_path / "out")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"{boxb}: test.boxb: warning: {NO_LOAD}"
+    assert sum("warning:" in line for line in lines) == 1
