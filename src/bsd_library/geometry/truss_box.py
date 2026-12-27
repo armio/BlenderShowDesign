@@ -1,5 +1,7 @@
 """Box truss. A straight runs along +X from x = 0, centred on y and z."""
 
+import math
+
 from ..model import Product
 from . import Connection, Generated, joint_turns, section_outside
 from .mesh import Vec3, merge, tube
@@ -21,7 +23,11 @@ def generate_straight(product: Product) -> Generated:
     estimated = []
     panels = product.brace_panels
     if panels is None:
-        panels = max(1, round(length / height))
+        if series.brace_pitch is None:
+            panels = max(1, round(length / height))
+        else:
+            # Halves go up, which round() would not do.
+            panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
         estimated.append("brace_panels")
     diagonals = series.diagonal_faces
     if diagonals is None:
@@ -52,7 +58,17 @@ def generate_straight(product: Product) -> Generated:
     left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals)
     right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals)
 
-    braces = [tube(p0, p1, brace_od, BRACE_SIDES) for p0, p1 in end_frames + top + bottom + left + right]
+    # A face without diagonals has its uprights already.
+    top_uprights, uprights = [], []
+    if series.brace_verticals:
+        if top_has_diagonals:
+            top_uprights = _uprights(nodes, (-y, z), (y, z))
+            uprights += top_uprights + _uprights(nodes, (-y, -z), (y, -z))
+        if sides_have_diagonals:
+            uprights += _uprights(nodes, (-y, -z), (-y, z)) + _uprights(nodes, (y, -z), (y, z))
+
+    members = end_frames + top + bottom + left + right + uprights
+    braces = [tube(p0, p1, brace_od, BRACE_SIDES) for p0, p1 in members]
 
     half_width, half_height = width / 2, height / 2
     outline = (
@@ -70,7 +86,7 @@ def generate_straight(product: Product) -> Generated:
     return Generated(
         standard=merge(chords(CHORD_SIDES) + braces),
         simple=merge(chords(SIMPLE_CHORD_SIDES)),
-        symbol=(outline, *inner_edges, *top_lines),
+        symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights)),
         connections=(
             Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up, turns),
             Connection("end_b", (length, 0.0, 0.0), (1.0, 0.0, 0.0), up, turns),
@@ -90,6 +106,11 @@ def _face_braces(
     `low`. Without, there is one straight member across at each inner node.
     """
     if not diagonals:
-        return [((x, *low), (x, *high)) for x in nodes[1:-1]]
+        return _uprights(nodes, low, high)
     chords = (low, high)
     return [((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])) for i, (x0, x1) in enumerate(zip(nodes, nodes[1:]))]
+
+
+def _uprights(nodes: list[float], low: tuple[float, float], high: tuple[float, float]) -> list[Segment]:
+    """One straight member across a face at each inner node."""
+    return [((x, *low), (x, *high)) for x in nodes[1:-1]]

@@ -54,6 +54,9 @@ class Series:
     not_published: tuple[str, ...]
     sources: dict[str, Source]
     file: str
+    brace_wall: Quantity | None = None
+    brace_pitch: Quantity | None = None
+    brace_verticals: bool = False
 
 
 @dataclass(frozen=True)

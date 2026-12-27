@@ -297,3 +297,14 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
     for product in fixture_catalog.products:
         points = json.loads(build_props(product, generate(product), "0.1.0")["bsd_connections"])
         assert points and all(list(point) == ["name", "pos", "dir", "up", "turns"] for point in points)
+
+
+@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall"])
+def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
+    product = _product(fixture_catalog)
+    quantity = dataclasses.replace(product.series.brace_od, value=40.0)
+    cited = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: quantity}))
+    assert set(build_props(cited, generate(cited), "0.1.0")) == set(build_props(product, generate(product), "0.1.0"))
+    guessed = dataclasses.replace(quantity, estimated=True)
+    changed = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: guessed}))
+    assert name in json.loads(build_props(changed, generate(changed), "0.1.0")["bsd_estimated"])

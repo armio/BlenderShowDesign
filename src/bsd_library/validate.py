@@ -43,7 +43,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 # The facts each level records, which are also what it may list in not_published.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
-                 "diagonal_faces", "load_document")
+                 "brace_wall", "brace_pitch", "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
@@ -206,6 +206,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
                     may_estimate=series.cross_section_reference != "centres")
     _check_quantity(subject, series, "chord_wall", series.chord_wall)
     _check_quantity(subject, series, "brace_od", series.brace_od)
+    _check_quantity(subject, series, "brace_wall", series.brace_wall)
+    _check_quantity(subject, series, "brace_pitch", series.brace_pitch)
     _check_section(subject, series)
 
     for source in series.sources.values():

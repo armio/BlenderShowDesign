@@ -228,3 +228,55 @@ def test_a_square_section_joins_at_four_turns_and_any_other_at_two(
     product = next(p for p in fixture_catalog.products if p.id == ident)
     g = generate(_sized(product, width, height, reference))
     assert g.connections and [c.turns for c in g.connections] == [turns] * len(g.connections)
+
+
+# The spacing the maker draws.
+
+def _series(product, **changes):
+    return dataclasses.replace(product, series=dataclasses.replace(product.series, **changes))
+
+
+def _mm(product, value):
+    """A quantity of `value` millimetres."""
+    return dataclasses.replace(product.series.brace_od, value=value)
+
+
+@pytest.mark.parametrize(("pitch", "panels"), [(500.0, 6), (400.0, 8), (2000.0, 2), (1200.0, 3), (6000.0, 1),
+                                               (90000.0, 1)])
+def test_brace_pitch_counts_the_panels_of_the_length_with_halves_going_up(fixture_catalog, pitch, panels):
+    product = _product(fixture_catalog)                        # 3000 mm: 400 gives 7.5 and 1200 gives 2.5
+    g = generate_straight(_series(product, brace_pitch=_mm(product, pitch)))
+    assert [x for x, _ in g.symbol[3]] == pytest.approx(_nodes(panels), abs=1e-9)
+    assert g.estimated == ("brace_panels", "frame_layout")
+
+
+def test_recorded_brace_panels_win_over_the_pitch(fixture_catalog):
+    product = _product(fixture_catalog)
+    given = dataclasses.replace(_series(product, brace_pitch=_mm(product, 500.0)), brace_panels=4)
+    g = generate_straight(given)
+    assert len(g.symbol[3]) == 4 + 1 and g.estimated == ("frame_layout",)
+
+
+# Uprights between the diagonals.
+
+@pytest.mark.parametrize(
+    ("diagonal_faces", "with_diagonals"),
+    [("all", {"top", "bottom", "left", "right"}), ("sides", {"left", "right"}), ("top-bottom", {"top", "bottom"})],
+)
+def test_brace_verticals_adds_uprights_to_the_faces_with_diagonals(
+        assert_closed_and_outwards, fixture_catalog, diagonal_faces, with_diagonals):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_series(product, diagonal_faces=diagonal_faces))
+    g = generate_straight(_series(product, diagonal_faces=diagonal_faces, brace_verticals=True))
+    s, inner = CHORD_YZ, _nodes(10)[1:-1]
+    faces = {"top": ((-s, s), (s, s)), "bottom": ((-s, -s), (s, -s)),
+             "left": ((-s, -s), (-s, s)), "right": ((s, -s), (s, s))}
+    added = [_segment((x, *faces[name][0]), (x, *faces[name][1])) for name in with_diagonals for x in inner]
+    assert _brace_lines(g.standard) == _brace_lines(plain.standard) + collections.Counter(added)
+    assert (g.simple, g.estimated) == (plain.simple, plain.estimated)
+    assert_closed_and_outwards(g.standard)
+    assert g.symbol[:len(plain.symbol)] == plain.symbol
+    uprights = g.symbol[len(plain.symbol):]
+    assert len(uprights) == (9 if "top" in with_diagonals else 0)
+    for line, x in zip(uprights, inner):
+        assert [c for point in line for c in point] == pytest.approx([x, -s, x, s], abs=1e-9)

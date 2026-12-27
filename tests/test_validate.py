@@ -643,3 +643,58 @@ def test_a_series_id_starts_with_its_brand_id(mutate, tmp_path, ident):
 def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, field, line):
     catalog = mutate(tmp_path, (BOXB, line, f"{field} = 3"))
     assert _said(catalog) == [("test.boxb", f"{field} has the wrong type")] and _said(catalog, "warning") == []
+
+
+# The optional facts of the bracing and the connection plates.
+
+BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
+NEW_SIZES = ["brace_pitch", "brace_wall"]
+
+
+def _added(*lines):
+    """The edit of boxb.toml that adds lines to its series."""
+    return (BOXB, BRACE_LINE, "\n".join([BRACE_LINE, *lines]))
+
+
+def _series_b(catalog):
+    return next(s for s in catalog.series if s.id == "test.boxb")
+
+
+@pytest.mark.parametrize("name", NEW_SIZES)
+@pytest.mark.parametrize("figure", ['mm = 40.0, published = "40 mm", source = "ds", page = "1"',
+                                    'mm = 40.0, estimated = true, basis = "scaled"'], ids=["cited", "estimated"])
+def test_a_new_size_is_loaded_and_valid_cited_or_estimated(mutate, tmp_path, name, figure):
+    catalog = mutate(tmp_path, _added(f"{name} = {{ {figure} }}"))
+    assert getattr(_series_b(catalog), name).value == 40.0 and _said(catalog) == []
+
+
+@pytest.mark.parametrize("name", NEW_SIZES)
+@pytest.mark.parametrize(("figure", "message"), [
+    ('mm = 0.0, estimated = true, basis = "scaled"', "{} must be a finite number above zero"),
+    ("mm = 40.0, estimated = true", "{} is estimated and lacks basis"),
+    ("mm = 40.0", "{} lacks published"),
+])
+def test_a_new_size_is_held_to_the_rules_for_a_figure(mutate, tmp_path, name, figure, message):
+    catalog = mutate(tmp_path, _added(f"{name} = {{ {figure} }}"))
+    assert ("test.boxb", message.format(name)) in _said(catalog)
+
+
+@pytest.mark.parametrize("name", NEW_SIZES)
+def test_a_new_size_may_be_listed_as_not_published_unless_it_is_recorded(mutate, tmp_path, name):
+    listed = (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]')
+    assert _said(mutate(tmp_path / "listed", listed)) == []
+    both = mutate(tmp_path / "both", listed, _added(f'{name} = {{ mm = 40.0, estimated = true, basis = "scaled" }}'))
+    assert _said(both) == [("test.boxb", f"{name} is recorded and also listed in not_published")]
+
+
+def test_brace_verticals_is_false_unless_the_series_says_true(mutate, tmp_path):
+    assert _series_b(mutate(tmp_path / "absent")).brace_verticals is False
+    for text, value in (("true", True), ("false", False)):
+        catalog = mutate(tmp_path / text, _added(f"brace_verticals = {text}"))
+        assert _series_b(catalog).brace_verticals is value and _said(catalog) == []
+
+
+@pytest.mark.parametrize("value", ['"yes"', "1", "[true]"])
+def test_brace_verticals_of_another_type_is_an_error(mutate, tmp_path, value):
+    catalog = mutate(tmp_path, _added(f"brace_verticals = {value}"))
+    assert _said(catalog) == [("test.boxb", "brace_verticals has the wrong type")]

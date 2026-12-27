@@ -109,7 +109,8 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
 def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates."""
     series = product.series
-    quantities = [(name, getattr(series, name)) for name in ("width", "height", "chord_od", "chord_wall", "brace_od")]
+    names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch")
+    quantities = [(name, getattr(series, name)) for name in names]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]

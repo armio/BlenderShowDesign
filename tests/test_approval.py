@@ -456,3 +456,11 @@ def test_approve_of_an_absent_folder(tmp_path, capsys):
 def test_the_real_record_loads(fixtures_dir):
     catalog = load_catalog(fixtures_dir.parents[2] / "catalog")
     assert [p for p in catalog.problems if p.file == "approved.json"] == []
+
+
+def test_brace_verticals_counts_only_when_true(product, mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    absent = fingerprint(product)
+    false = mutate(tmp_path / "false", (BOX, line, f"{line}\nbrace_verticals = false"))
+    true = mutate(tmp_path / "true", (BOX, line, f"{line}\nbrace_verticals = true"))
+    assert fingerprint(_box(false)) == absent != fingerprint(_box(true))

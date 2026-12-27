@@ -282,6 +282,9 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         not_published=table.take("not_published", _texts, ()),
         sources=sources,
         file=file.name,
+        brace_wall=table.quantity("brace_wall", "mm"),
+        brace_pitch=table.quantity("brace_pitch", "mm"),
+        brace_verticals=table.take("brace_verticals", _flag, False),
     )
     table.close()
     return one_series

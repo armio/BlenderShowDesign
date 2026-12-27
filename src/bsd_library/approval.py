@@ -31,7 +31,9 @@ def fingerprint(product: Product) -> str:
     cited = cited_sources(product)
     facts = _plain({
         "product": _record(product, _NOT_PRODUCT_FACTS),
-        "series": _record(series, _NOT_SERIES_FACTS),
+        # A false brace_verticals says what a record without the field says, so it is left out like one.
+        "series": _record(series, _NOT_SERIES_FACTS if series.brace_verticals
+                          else (*_NOT_SERIES_FACTS, "brace_verticals")),
         "sources": {key: source for key, source in series.sources.items() if key in cited},
     })
     text = json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)

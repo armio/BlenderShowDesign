@@ -83,11 +83,13 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     facts = []
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
-    for name in ("width", "height", "chord_od", "chord_wall", "brace_od"):
+    for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
-    for name, value in (("diagonal_faces", series.diagonal_faces), ("joint_hardware", series.joint_hardware),
+    for name, value in (("diagonal_faces", series.diagonal_faces),
+                        ("brace_verticals", "yes" if series.brace_verticals else ""),
+                        ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
         if value:
             facts.append((f"{name}: {value}", False))
