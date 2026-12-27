@@ -45,7 +45,7 @@ def test_contact_sheet_shows_every_product(fixture_catalog, tmp_path):
     for text in ("test.box.3000", "3 m straight", "TB-3000", "3000", "20 kg", "44 lbs", "approved", "rev 1"):
         assert text in svg
     assert svg.count("data:image/png;base64,") == len(products) == 3
-    assert "estimated" in svg and "brace_panels" in svg and "test-plate-300" in svg
+    assert "estimated" in svg and "number of brace panels" in " ".join(texts(svg)) and "test-plate-300" in svg
 
 
 def symbol(svg, ident):
@@ -101,7 +101,7 @@ def test_characters_that_break_xml_are_escaped(fixture_catalog, tmp_path):
     series = dataclasses.replace(series, brand='Q&"A" <co>', connection_system="a<b")
     svg = render_contact_sheet(series, [record], generated, thumbs)
     shown = "\n".join(texts(svg))
-    for text in ('A & B <12" \ufffd', "<&>", 'published: 12"', 'Q&"A" <co>', "a<b"):
+    for text in ('A & B <12" \ufffd', "<&>", 'length: 3000 mm (12")', 'Q&"A" <co>', "a<b"):
         assert text in shown
     assert symbol(svg, "test.box.3000")
 
@@ -130,13 +130,15 @@ def test_sizes_and_the_marked_line(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     svg = render_contact_sheet(series, products, generated, thumbs)
     shown = texts(svg)
-    assert "size: 3000 x 300 x 300 mm" in shown and "published: 3 m, 300 mm, 300 mm" in shown
-    assert "size: 320 x 310 x 300 mm" in shown and "published: 320 mm, 310 mm, 300 mm" in shown
-    assert "weight: 20 kg" in shown and "published: 20 kg, 44 lbs" in shown
+    assert "length: 3000 mm (3 m) [ds p. 1]" in shown and "section: 300 x 300 mm (see the series)" in shown
+    for line in ("x: 320 mm (320 mm) [ds p. 1]", "y: 310 mm (310 mm) [ds p. 1]", "z: 300 mm (300 mm) [ds p. 1]"):
+        assert line in shown
+    assert "weight: 20 kg (20 kg, 44 lbs) [ds p. 1]" in shown
     marked = [t.text for t in ET.fromstring(svg).iter(f"{SVG}text") if t.get("class") == "marked"]
     joined = " ".join(marked)
     # From the record, from the generator and from not_published.
-    for text in ("chord_wall", "extent", "frame_layout", "brace_panels", "Not published:"):
+    for text in ("chord wall", "where the centre is", "layout of frame and bracing (simplified)",
+                 "number of brace panels", "Not published:"):
         assert text in joined
     assert "rev 2" in svg and "checked" in svg and "status: draft" in svg
 
@@ -144,7 +146,8 @@ def test_sizes_and_the_marked_line(fixture_catalog, tmp_path):
 def test_estimates_of_the_record_are_listed_without_a_model(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     svg = render_contact_sheet(series, [one(products, "test.box.c3")], {}, {})
-    assert "estimated: chord_wall, extent" in " ".join(texts(svg)) and "frame_layout" not in svg
+    assert "estimated: chord wall, where the centre is" in " ".join(texts(svg)) and "frame_layout" not in svg
+    assert "layout of frame" not in svg
     assert "<polyline" not in svg and "<image" not in svg and "no model" in svg
 
 
@@ -154,16 +157,18 @@ def test_a_missing_axis_leaves_the_others(fixture_catalog, tmp_path):
     two_axes = dataclasses.replace(corner, size={a: corner.size[a] for a in "xy"})
     no_height = dataclasses.replace(straight, series=dataclasses.replace(series, height=None))
     no_length = dataclasses.replace(straight, length=None)
-    for record, size, published in (
-        (two_axes, "size: 320 x 310 x not published mm", "published: 320 mm, 310 mm"),
-        (no_height, "size: 3000 x 300 x not published mm", "published: 3 m, 300 mm"),
-        (no_length, "size: not published x 300 x 300 mm", "published: 300 mm, 300 mm"),
+    for record, expected in (
+        (two_axes, ["x: 320 mm (320 mm) [ds p. 1]", "y: 310 mm (310 mm) [ds p. 1]", "z: not published"]),
+        (no_height, ["length: 3000 mm (3 m) [ds p. 1]", "section: 300 x not published mm (see the series)"]),
+        (no_length, ["length: not published", "section: 300 x 300 mm (see the series)"]),
     ):
         lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
-        assert lines[lines.index(size) + 1:][:2] == [published, "[ds p. 1]"]
+        first = lines.index(expected[0])
+        assert lines[first:first + len(expected)] == expected
         assert "size: not published" not in lines
     none = dataclasses.replace(corner, size={})
-    assert "size: not published" in texts(render_contact_sheet(series, [none], generated, thumbs))
+    lines = texts(render_contact_sheet(series, [none], generated, thumbs))
+    assert "size: not published" in lines and not any(line.startswith(("x:", "y:", "z:")) for line in lines)
 
 
 def test_figures_with_many_decimals_are_shown_as_recorded(fixture_catalog, tmp_path):
@@ -180,7 +185,9 @@ def test_figures_with_many_decimals_are_shown_as_recorded(fixture_catalog, tmp_p
         weight=dataclasses.replace(record.weight, value=19.9581),
     )
     shown = texts(render_contact_sheet(series, [record], generated, thumbs))
-    assert "size: 287.3375 x 0.00001 x 3000 mm" in shown and "weight: 19.9581 kg" in shown
+    assert "length: 287.3375 mm (3 m) [ds p. 1]" in shown
+    assert "section: 0.00001 x 3000 mm (see the series)" in shown
+    assert "weight: 19.9581 kg (20 kg, 44 lbs) [ds p. 1]" in shown
 
 
 def test_a_product_with_a_model_and_no_thumbnail(fixture_catalog, tmp_path):
@@ -345,19 +352,45 @@ def test_the_load_document_is_a_pointer_without_a_page_if_none_is_recorded(fixtu
     assert header(render_contact_sheet(series, [], {}, {}))[-1] == "load tables: Test Box 300 data sheet, 2026-01"
 
 
-def test_size_and_weight_are_followed_by_their_source_and_page(fixture_catalog, tmp_path):
+def test_each_figure_has_its_own_source_and_page(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     record = one(products, "test.box.3000")
     lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
-    assert lines[lines.index("published: 3 m, 300 mm, 300 mm") + 1] == "[ds p. 1]"
-    assert lines[lines.index("published: 20 kg, 44 lbs") + 1] == "[ds p. 1]"
-    # Figures of one size from more than one place name each of them.
+    assert "length: 3000 mm (3 m) [ds p. 1]" in lines and "weight: 20 kg (20 kg, 44 lbs) [ds p. 1]" in lines
+    # No line of figures or of sources on its own.
+    assert not any(line.startswith(("published:", "[")) for line in lines)
     record = dataclasses.replace(
         record, length=dataclasses.replace(record.length, page="4"),
         weight=dataclasses.replace(record.weight, source="cat", page="7"),
     )
     lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
-    assert "[ds p. 4; ds p. 1]" in lines and "[cat p. 7]" in lines
+    assert "length: 3000 mm (3 m) [ds p. 4]" in lines and "weight: 20 kg (20 kg, 44 lbs) [cat p. 7]" in lines
+
+
+def test_an_estimated_dimension_gives_its_basis_on_a_marked_line(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    corner, straight = one(products, "test.box.c3"), one(products, "test.box.3000")
+
+    def guessed(quantity):
+        return dataclasses.replace(quantity, estimated=True, basis="drawn", published=None, published_alt=None,
+                                   source=None, page=None)
+
+    def marked_lines(record):
+        cell = cells(render_contact_sheet(series, [record], generated, thumbs))[record.id]
+        texts_of = cell.findall(f"{SVG}text")
+        # The "!" line and what it wraps onto come last.
+        end = next((i for i, t in enumerate(texts_of) if t.text.startswith("! ")), len(texts_of))
+        return [t.text for t in texts_of[:end] if t.get("class") == "marked"]
+
+    measured = dataclasses.replace(straight, length=guessed(straight.length), weight=guessed(straight.weight))
+    assert marked_lines(measured) == ["length: 3000 mm, estimated, basis: drawn",
+                                      "weight: 20 kg, estimated, basis: drawn"]
+    for name in ("width", "height"):
+        wider = dataclasses.replace(series, **{name: guessed(getattr(series, name))})
+        assert marked_lines(dataclasses.replace(straight, series=wider)) == ["section: 300 x 300 mm (see the series)"]
+    block = dataclasses.replace(corner, size={**corner.size, "y": guessed(corner.size["y"])}, extent={})
+    assert marked_lines(block) == ["y: 310 mm, estimated, basis: drawn"]
+    assert marked_lines(straight) == []
 
 
 def test_a_cell_gives_ways_reason_discontinued_and_notes_where_there_are_any(fixture_catalog, tmp_path):
@@ -461,8 +494,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
-        "Product.part_numbers": "part numbers: TB-3000", "Product.length": "size: 3000 x",
-        "Product.size": "size: 320 x 310 x 300 mm", "Product.extent": "extent +x: 160 mm",
+        "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
+        "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
@@ -491,3 +524,46 @@ def test_the_header_gives_the_bracing_facts_in_order(fixture_catalog):
         "end_plate: 40 mm, estimated, basis: drawn",
         "diagonal_faces: all", "brace_verticals: yes"]
     assert not any("brace_verticals" in text for text in texts(render_contact_sheet(record, [], {}, {})))
+
+
+def cell_marks(series, record, generated):
+    """The marked line of one product's cell that begins with "!", unwrapped."""
+    lines = lines_of(cells(render_contact_sheet(series, [record], generated, {}))[record.id])
+    return " ".join(lines[next(i for i, line in enumerate(lines) if line.startswith("! ")):])
+
+
+def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    words = {
+        "brace_panels": "number of brace panels",
+        "brace_pitch": "brace panel spacing",
+        "brace_wall": "brace wall",
+        "brace_od": "brace diameter",
+        "chord_od": "chord diameter",
+        "chord_wall": "chord wall",
+        "diagonal_faces": "faces with diagonals",
+        "end_plate": "connection plate thickness",
+        "extent": "where the centre is",
+        "extent_default": "where the centre is (taken as the middle)",
+        "frame_layout": "layout of frame and bracing (simplified)",
+        "weight": "weight",
+    }
+    # Of no kind, so that every name applies; chord wall is estimated in the record.
+    record = dataclasses.replace(one(products, "test.box.3000"), kind="", not_published=tuple(words))
+    series = dataclasses.replace(series, not_published=())
+    record = dataclasses.replace(record, series=series)
+    assert cell_marks(series, record, {}) == (
+        f"! Not published: {', '.join(words.values())}; estimated: chord wall")
+    model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=tuple(words))
+    record = dataclasses.replace(record, not_published=())
+    assert cell_marks(series, record, {record.id: model}) == (
+        f"! estimated: {', '.join(words[name] for name in sorted(words))}")
+
+
+def test_a_name_that_cannot_apply_to_the_product_is_not_marked(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, chord_wall=None, not_published=("brace_panels", "chord_wall"))
+    corner, straight = (dataclasses.replace(one(products, ident), series=series, extent={})
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert cell_marks(series, corner, {}) == "! Not published: chord wall"
+    assert cell_marks(series, straight, {}) == "! Not published: number of brace panels, chord wall"

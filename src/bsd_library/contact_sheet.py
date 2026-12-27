@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import estimated_quantities
+from .props import estimated_quantities, not_published_names
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -21,6 +21,20 @@ _THUMB = 256
 _SYMBOL_WIDTH, _SYMBOL_HEIGHT = _CELL_WIDTH - 2 * _PADDING, 100
 _LINE = 16
 _MARKED = "#a04000"
+# The names of the marked line in plain words; a name without them is printed as it is.
+_WORDS = {
+    "brace_panels": "number of brace panels",
+    "brace_pitch": "brace panel spacing",
+    "brace_wall": "brace wall",
+    "brace_od": "brace diameter",
+    "chord_od": "chord diameter",
+    "chord_wall": "chord wall",
+    "diagonal_faces": "faces with diagonals",
+    "end_plate": "connection plate thickness",
+    "extent": "where the centre is",
+    "extent_default": "where the centre is (taken as the middle)",
+    "frame_layout": "layout of frame and bracing (simplified)",
+}
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -104,24 +118,15 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
 def _figure(quantity: Quantity) -> str:
     """One figure with its unit, how the maker prints it or why it is estimated, and where it is from."""
     text = f"{_number(quantity.value)} {quantity.unit}"
-    figures = _figures([quantity])
-    if figures:
-        text += f" ({figures})"
+    published = ", ".join(figure for figure in (quantity.published, quantity.published_alt) if figure)
+    if published:
+        text += f" ({published})"
     if quantity.estimated:
         text += f", estimated, basis: {quantity.basis}"
-    place = _places([quantity])
-    return f"{text} {place}" if place else text
-
-
-def _figures(quantities: list[Quantity]) -> str:
-    """The figures as their maker prints them."""
-    return ", ".join(text for q in quantities for text in (q.published, q.published_alt) if text)
-
-
-def _places(quantities: list[Quantity]) -> str:
-    """The source and page of each of the figures, once each and in square brackets, or ""."""
-    places = dict.fromkeys(f"{q.source} p. {q.page}" if q.page else q.source for q in quantities if q.source)
-    return f"[{'; '.join(places)}]" if places else ""
+    if quantity.source:
+        page = f" p. {quantity.page}" if quantity.page else ""
+        text += f" [{quantity.source}{page}]"
+    return text
 
 
 def _symbol_scale(models: list[Generated]) -> float:
@@ -187,32 +192,15 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.kind == "junction" and product.ways:
         lines.append(f"ways: {', '.join(product.ways)}")
 
-    series = product.series
-    if product.kind == "straight":
-        size = [product.length, series.width, series.height]
-    else:
-        size = [product.size.get(axis) for axis in "xyz"]
-    known = [quantity for quantity in size if quantity is not None]
-    if not known:
-        lines.append("size: not published")
-    else:
-        lines.append(f"size: {' x '.join('not published' if q is None else _number(q.value) for q in size)} mm")
-        lines += _origin(known)
-        if product.kind == "straight" and series.cross_section_reference == "centres":
-            lines.append("width and height are between chord centres")
-
     lines = [(line, False) for line in lines]
+    lines += _dimensions(product)
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
 
-    if product.weight is None:
-        lines.append(("weight: not published", False))
-    else:
-        lines.append((f"weight: {_number(product.weight.value)} kg", False))
-        lines += [(line, False) for line in _origin([product.weight])]
+    lines.append(_line("weight", product.weight))
     if product.power is not None:
-        lines.append((f"power: {_figure(product.power)}", product.power.estimated))
+        lines.append(_line("power", product.power))
 
     after = [f"status: {product.status}, rev {product.rev}"]
     if product.status_reason:
@@ -224,18 +212,34 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     return lines + [(line, False) for line in after]
 
 
-def _origin(quantities: list[Quantity]) -> list[str]:
-    """The lines of the figures as their maker prints them and of where they are from, if recorded."""
-    figures = _figures(quantities)
-    lines = [f"published: {figures}" if figures else "", _places(quantities)]
-    return [line for line in lines if line]
+def _dimensions(product: Product) -> list[tuple[str, bool]]:
+    """A line for each dimension of the product, and whether it is marked as an estimate."""
+    if product.kind != "straight":
+        if not product.size:
+            return [("size: not published", False)]
+        return [_line(axis, product.size.get(axis)) for axis in "xyz"]
+    series = product.series
+    section = (series.width, series.height)
+    width, height = ("not published" if q is None else _number(q.value) for q in section)
+    lines = [_line("length", product.length),
+             (f"section: {width} x {height} mm (see the series)", any(q and q.estimated for q in section))]
+    if series.cross_section_reference == "centres" and any(section):
+        lines.append(("width and height are between chord centres", False))
+    return lines
+
+
+def _line(name: str, quantity: Quantity | None) -> tuple[str, bool]:
+    """The line of one figure of a product, and whether it is marked as an estimate."""
+    if quantity is None:
+        return f"{name}: not published", False
+    return f"{name}: {_figure(quantity)}", quantity.estimated
 
 
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
-    missing = list(dict.fromkeys(product.series.not_published + product.not_published))
-    notes = [f"{label}: {', '.join(names)}" for label, names in (("Not published", missing), ("estimated", estimated))
+    notes = [f"{label}: {', '.join(_WORDS.get(name, name) for name in names)}"
+             for label, names in (("Not published", not_published_names(product)), ("estimated", estimated))
              if names]
     return f"! {'; '.join(notes)}" if notes else ""
 
