@@ -1382,6 +1382,26 @@ def test_every_hole_lies_in_its_corner_part(mutate, tmp_path, changes, refused):
     assert _corner_said(mutate, tmp_path, **changes) == ([NOT_IN_PARTS] if refused else [])
 
 
+def test_the_hole_rule_uses_the_outside_width_and_height(mutate, tmp_path):
+    # An outer hole of 16 mm stands u in from the side and v in from the top or bottom. It clears the two short
+    # edges of its part above 25 + 8 = 33, and the cut and the long edge while u + v is between
+    # 60.36 + 25 + 8 * sqrt(2) = 96.67 and reach + 25 - 8 * sqrt(2).
+    def said(folder, section, reach, centres):
+        lines = _corner_lines(end_plate_bar=reach, bolt_centres=centres, bolt_centres_inner=None)
+        return _said(mutate(tmp_path / folder, *section, _added(*lines)))
+
+    refused = [("test.boxb", NOT_IN_PARTS)]
+    # 300 wide and 260 high, reach 120: u = 150 - centres / 2, v = 130 - centres / 2 and u + v at most 133.69.
+    # 156 gives u = 72, v = 52 and u + v = 124. 194 gives u = 53, v = 33 and u + v = 86, under the cut.
+    assert said("low-156", _section(height=260.0), 120.0, 156.0) == []
+    assert said("low-194", _section(height=260.0), 120.0, 194.0) == refused
+    # 250 by 250 between the centres of 50 mm chords is 300 by 300 outside. Reach 140: u = v = 150 - centres / 2
+    # and u + v at most 153.69. 180 gives u + v = 120. 140 gives u + v = 160, over the long edge.
+    between = [*_section(width=250.0, height=250.0), CENTRES]
+    assert said("centres-180", between, 140.0, 180.0) == []
+    assert said("centres-140", between, 140.0, 140.0) == refused
+
+
 @pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_centres_inner", "bolt_hole"])
 @pytest.mark.parametrize("value", [0.0, -5.0, "nan"])
 def test_the_rules_of_a_corner_part_say_nothing_of_a_value_that_is_no_size(mutate, tmp_path, name, value):

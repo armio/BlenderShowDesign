@@ -1040,6 +1040,15 @@ def test_the_plan_symbol_draws_two_marks_at_each_end(fixture_catalog):
         for y0, y1 in ((-0.125, -0.01), (0.01, 0.125)))
 
 
+def test_the_marks_of_corner_parts_follow_the_width_of_the_section(fixture_catalog):
+    product = _product(fixture_catalog)
+    # A mark runs from a chord's centre line, 25 mm in from the side, to the reach of 120 mm from that side.
+    for width, height, spans in ((300.0, 260.0, ((-0.125, -0.03), (0.03, 0.125))),
+                                 (260.0, 300.0, ((-0.105, -0.01), (0.01, 0.105)))):
+        g = generate_straight(_no_holes(_sized(product, width, height), reach=120.0))
+        assert _rounded(g.symbol[4:6]) == _rounded(rectangle(0.0, y0, 0.01, y1) for y0, y1 in spans)
+
+
 def test_corner_parts_join_at_four_turns_on_a_square_section(fixture_catalog):
     product = _product(fixture_catalog)
     for width, height, turns in ((300.0, 300.0, 4), (300.0, 260.0, 2)):
