@@ -30,10 +30,10 @@ _WORDS = {
     "chord_od": "chord diameter",
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
-    "end_plate": "connection plate thickness",
+    "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
-    "frame_layout": "layout of frame and bracing (simplified)",
+    "frame_layout": "layout and member sizes of frame and bracing (simplified)",
 }
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")

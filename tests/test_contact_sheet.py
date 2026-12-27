@@ -137,7 +137,7 @@ def test_sizes_and_the_marked_line(fixture_catalog, tmp_path):
     marked = [t.text for t in ET.fromstring(svg).iter(f"{SVG}text") if t.get("class") == "marked"]
     joined = " ".join(marked)
     # From the record, from the generator and from not_published.
-    for text in ("chord wall", "centre taken as the middle where no extent is given", "layout of frame and bracing (simplified)",
+    for text in ("chord wall", "centre taken as the middle where no extent is given", "layout and member sizes of frame and bracing (simplified)",
                  "number of brace panels", "Not published:"):
         assert text in joined
     assert "rev 2" in svg and "checked" in svg and "status: draft" in svg
@@ -147,7 +147,7 @@ def test_estimates_of_the_record_are_listed_without_a_model(fixture_catalog, tmp
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     svg = render_contact_sheet(series, [one(products, "test.box.c3")], {}, {})
     assert "estimated: chord wall, extent (see its lines)" in " ".join(texts(svg)) and "frame_layout" not in svg
-    assert "layout of frame" not in svg
+    assert "layout and member sizes" not in svg
     assert "<polyline" not in svg and "<image" not in svg and "no model" in svg
 
 
@@ -542,10 +542,10 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_od": "chord diameter",
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
-        "end_plate": "connection plate thickness",
+        "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",
-        "frame_layout": "layout of frame and bracing (simplified)",
+        "frame_layout": "layout and member sizes of frame and bracing (simplified)",
         "weight": "weight",
     }
     # Of no kind, so that every name applies; chord wall is estimated in the record.

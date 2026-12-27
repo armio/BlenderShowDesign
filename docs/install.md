@@ -49,10 +49,12 @@ arrives with Pack:
   the selected pieces that are offered in it. The finish is recorded on the
   piece; it does not change how the piece looks.
 
-  Every model is simplified. The layout of frame and bracing is listed as
-  estimated on every piece. Connection plates are drawn where the record gives a
-  plate thickness, as a plain ring. The numbers of the record, not the look of
-  the model, are what the maker published.
+  Every model is simplified. The layout and the member sizes of frame and
+  bracing are listed as estimated on every piece: every brace, upright and cross
+  member is drawn at the brace diameter of the record, whatever the maker draws.
+  Connection plates are drawn where the record gives a plate thickness, as a
+  plain ring, whatever shape the maker's plate has. The numbers of the record,
+  not the look of the model, are what the maker published.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
@@ -65,7 +67,10 @@ arrives with Pack:
   stands within 20° of the vertical, where no side is up, it takes the one
   that turns the piece least. It does not know which positions the maker
   allows.
-- **Standard** and **Simple** switch between the full and the simple model.
+- **Standard** and **Simple** switch between the full and the simple model. In
+  Simple a straight is its chords alone and a corner block is a plain box, so
+  corner blocks with different connections look alike. The inspector's
+  **Connections** row tells them apart.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
 
