@@ -1393,6 +1393,12 @@ def test_the_rules_of_a_corner_part_say_nothing_without_the_chord(mutate, tmp_pa
     assert [message for _, message in _said(catalog)] == ["chord_od is missing"]
 
 
+def test_an_absurd_section_gets_messages_and_no_traceback(mutate, tmp_path):
+    # So wide that the corners of a part round to one point.
+    said = _said(mutate(tmp_path, *_section(width=1e20), _added(*_corner_lines())))
+    assert ("test.boxb", NOT_IN_PARTS) in said
+
+
 NAME_3M = 'name = "3 m straight"'
 
 

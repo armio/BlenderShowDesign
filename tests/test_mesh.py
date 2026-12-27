@@ -189,6 +189,12 @@ def test_a_hole_lies_inside_an_outline_only_clear_of_every_edge():
     assert hole_inside((0.02, 0.02), 0.0399, square) and not hole_inside((0.02, 0.02), 0.04, square)
 
 
+def test_a_hole_is_not_inside_an_outline_with_an_edge_of_no_length():
+    square = ((0.0, 0.0), (0.04, 0.0), (0.04, 0.04), (0.0, 0.04))
+    assert hole_inside((0.02, 0.02), 0.016, square)
+    assert not hole_inside((0.02, 0.02), 0.016, square[:2] + square[1:])
+
+
 def test_an_outline_is_cut_off_at_a_box():
     part = _part()
     for side in (1.0, 0.15):

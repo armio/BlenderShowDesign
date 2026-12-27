@@ -215,11 +215,15 @@ def corner_holes(up: int, centres: float, inner: float | None = None) -> tuple[t
 
 
 def hole_inside(place: Point, diameter: float, outline: Outline) -> bool:
-    """Whether the whole circle of a hole at `place` lies inside `outline` and touches no edge of it."""
-    # More than the noise of the arithmetic, so that a hole that touches does not count.
+    """Whether the whole circle of a hole at `place` lies inside `outline` and touches no edge of it.
+
+    An outline with an edge of no length, two equal points next to each other, holds no hole.
+    """
+    # More than the noise of the arithmetic, so that a hole that touches does not count. The distance to an edge
+    # is compared times its length, so that nothing is divided by the length of an edge that has none.
     return bool(outline) and all(
-        ((x1 - x0) * (place[1] - y0) - (y1 - y0) * (place[0] - x0)) / math.hypot(x1 - x0, y1 - y0)
-        > diameter / 2 + 1e-9
+        (x1 - x0) * (place[1] - y0) - (y1 - y0) * (place[0] - x0)
+        > (diameter / 2 + 1e-9) * math.hypot(x1 - x0, y1 - y0)
         for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]))
 
 
