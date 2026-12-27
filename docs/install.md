@@ -91,19 +91,24 @@ arrives with Pack:
   not show that. The chords of a straight run on to its end between the four
   corner parts, as closed round tubes. In a corner block the tubes stop behind
   such a plate as behind any other, unless the record says along which direction
-  the tubes of the block run through: those are drawn on to the face between the
-  parts, as closed round tubes. In a corner block every tube of the model runs
-  to a face of the block or stops behind a plate, so tube ends show on the sides
-  without a plate. Which tubes of a maker's block run through, and which stop
-  between them, is drawn only at a plate of four corner parts, and only where
-  the record says it. Where plates are drawn and a block is larger on a side
-  without a connection than the section of the truss that joins it, the tubes
-  across on that side stand in line with the chords of that truss, and the tubes
-  along that direction run on to the face. What a piece lists as estimated is
-  not the maker's figure, and its record says what the figure rests on. Every
-  other size and weight of the record is one the maker printed. A number of
-  brace panels may have been counted on the maker's drawing or picture; the
-  notes of the piece then say so.
+  the tubes of the block run through. Then those are drawn on to the face at
+  both ends, between the parts where there is a plate, as closed round tubes
+  whose ends show, and the others end inside them. In a corner block whose
+  record does not say it, every tube runs to a face of the block or stops behind
+  a plate, so tube ends show on the sides without a plate. Where the record says
+  it, every other tube ends inside the through tubes it meets, as a maker welds
+  it to their sides, and no end of it shows; only on a side without a connection
+  where the block is larger than the section of the truss that joins it do the
+  tubes along that direction still run on to the face. Which tubes of a maker's
+  block run through, and which stop between them, is drawn only at a plate of
+  four corner parts, and only where the record says it. Where plates are drawn
+  and a block is larger on a side without a connection than the section of the
+  truss that joins it, the tubes across on that side stand in line with the
+  chords of that truss, and the tubes along that direction run on to the face.
+  What a piece lists as estimated is not the maker's figure, and its record says
+  what the figure rests on. Every other size and weight of the record is one the
+  maker printed. A number of brace panels may have been counted on the maker's
+  drawing or picture; the notes of the piece then say so.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

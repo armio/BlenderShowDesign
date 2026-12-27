@@ -40,8 +40,10 @@ def generate_junction(product: Product) -> Generated:
     width, height = section_outside(product.series)
     plates, plate_lines = [], []
     # The frame: a tube runs along its axis from one side of the run box to the other, and its centre line stands half
-    # a chord inside the stand box on the other two axes.
+    # a chord inside the stand box on the other two axes. Across the tubes that run through, a tube ends on their
+    # centre line instead, where the two boxes meet.
     run_lo, run_hi = stand_lo, stand_hi = lo, hi
+    through = None
     if product.series.end_plate is not None:
         thickness = product.series.end_plate.value / 1000
         back_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
@@ -82,7 +84,7 @@ def generate_junction(product: Product) -> Generated:
         if r > 0:
             centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
     return Generated(
-        standard=merge([*_edge_chords((run_lo, run_hi), (stand_lo, stand_hi), chord_od), *plates]),
+        standard=merge([*_edge_chords((run_lo, run_hi), (stand_lo, stand_hi), chord_od, through), *plates]),
         simple=box(lo, hi),
         symbol=(outline, *centre_lines, *plate_lines),
         connections=tuple(connections),
@@ -143,17 +145,31 @@ def _stand_box(
     return tuple(lo), tuple(hi)
 
 
-def _edge_chords(run: tuple[Vec3, Vec3], stand: tuple[Vec3, Vec3], od: float) -> Iterator[MeshData]:
-    """A tube along each of the twelve edges of a frame.
+def _edge_chords(
+    run: tuple[Vec3, Vec3], stand: tuple[Vec3, Vec3], od: float, through: str | None = None
+) -> Iterator[MeshData]:
+    """A tube along each of the twelve edges of a frame, its centre line half its diameter inside the `stand` box.
 
-    Each runs the length of the `run` box, its centre line half its diameter inside the `stand` box.
+    Each runs the length of the `run` box. With `through`, the axis along which the tubes run through, only the
+    tubes along that axis do so for certain: an end of any other tube is on the centre line of the through tubes it
+    meets where the `run` box and the `stand` box stand at the same place on that side, and at the `run` box where
+    they do not. A tube across whose ends would then be no further apart than noise, or would have passed each
+    other, is left out.
     """
     inner = [(low + od / 2, high - od / 2) for low, high in zip(*stand)]
     for axis in range(3):
         first, second = (k for k in range(3) if k != axis)
+        ends = [run[0][axis], run[1][axis]]
+        if through is not None and "xyz"[axis] != through:
+            for side in (0, 1):
+                # More than the noise of the arithmetic.
+                if abs(run[side][axis] - stand[side][axis]) <= 1e-9:
+                    ends[side] = inner[axis][side]
+            if ends[1] - ends[0] <= 1e-9:
+                continue
         for a, b in itertools.product(inner[first], inner[second]):
             start = [0.0, 0.0, 0.0]
             start[first], start[second] = a, b
             end = list(start)
-            start[axis], end[axis] = run[0][axis], run[1][axis]
+            start[axis], end[axis] = ends
             yield tube(tuple(start), tuple(end), od, CHORD_SIDES)

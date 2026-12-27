@@ -743,10 +743,10 @@ def test_the_tubes_of_a_block_stop_behind_corner_parts_as_behind_any_plate(
 
 
 @pytest.mark.parametrize(("block", "axis", "runs"), [
-    (_corner, "x", ((-0.16, 0.16), (-0.15, 0.15), (-0.15, 0.15))),
-    (_corner, "y", ((-0.15, 0.15), (-0.15, 0.16), (-0.15, 0.15))),
-    (_long, "x", ((-0.16, 0.16), (-0.15, 0.15), (-0.15, 0.15))),
-    (_long, "y", ((-0.16, 0.15), (-0.16, 0.15), (-0.15, 0.15))),
+    (_corner, "x", ((-0.16, 0.16), (-0.125, 0.125), (-0.125, 0.125))),
+    (_corner, "y", ((-0.125, 0.125), (-0.15, 0.16), (-0.125, 0.125))),
+    (_long, "x", ((-0.16, 0.16), (-0.125, 0.125), (-0.125, 0.125))),
+    (_long, "y", ((-0.16, 0.125), (-0.16, 0.15), (-0.125, 0.125))),
 ])
 def test_the_tubes_along_the_through_axis_run_to_the_face_between_corner_parts(
         assert_closed_and_outwards, fixture_catalog, block, axis, runs):
@@ -762,21 +762,29 @@ def test_the_tubes_along_the_through_axis_run_to_the_face_between_corner_parts(
             assert _part_boxes(g.standard) == _part_boxes(plain.standard)
 
 
-@pytest.mark.parametrize("block", [_corner, _long])
-def test_a_through_axis_without_a_way_changes_nothing(fixture_catalog, block):
+@pytest.mark.parametrize(("block", "runs"), [
+    (_corner, ((-0.125, 0.125), (-0.125, 0.125), (-0.15, 0.15))),
+    (_long, ((-0.16, 0.125), (-0.125, 0.125), (-0.15, 0.15))),
+])
+def test_a_through_axis_without_a_way_still_ends_the_other_tubes(fixture_catalog, block, runs):
     record = _cornered(block(fixture_catalog))
-    assert generate_junction(_through(record, "z")) == generate_junction(record)
+    plain, g = generate_junction(record), generate_junction(_through(record, "z"))
+    assert _tube_lines(g.standard)[0] == _frame(*runs)
+    assert dataclasses.replace(g, standard=plain.standard) == plain
 
 
-@pytest.mark.parametrize(("axis", "runs"), [("x", (-0.19, 0.21)), ("y", (-0.17, 0.18)), ("z", (-0.14, 0.16))])
+@pytest.mark.parametrize(("axis", "runs"), [
+    ("x", [(-0.19, 0.21), (-0.17, 0.145), (-0.115, 0.125)]),
+    ("y", [(-0.155, 0.21), (-0.17, 0.18), (-0.115, 0.125)]),
+    ("z", [(-0.155, 0.21), (-0.17, 0.145), (-0.14, 0.16)]),
+])
 def test_the_through_axis_of_a_way_on_one_side_reaches_that_side(fixture_catalog, axis, runs):
     product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=("-x", "+y", "+z"))
     plain = _tube_lines(generate_junction(_cornered(product)).standard)[0]
     lines = _tube_lines(generate_junction(_through(_cornered(product), axis)).standard)[0]
     without = [(-0.18, 0.21), (-0.17, 0.17), (-0.14, 0.15)]
     assert [_runs(plain, k) for k in range(3)] == [[ends] for ends in without]
-    without["xyz".index(axis)] = runs
-    assert [_runs(lines, k) for k in range(3)] == [[ends] for ends in without]
+    assert [_runs(lines, k) for k in range(3)] == [[ends] for ends in runs]
     for along in range(3):
         for on in (k for k in range(3) if k != along):
             assert _places(lines, along, on) == _places(plain, along, on)
@@ -910,16 +918,17 @@ def test_a_block_smaller_than_the_section_cuts_its_corner_parts(assert_closed_an
             assert len(_holes_on_x(g.standard, y, z)) == 16
     assert len(_shells(g.standard)) == 12 + 8
     lines = _tube_lines(g.standard)[0]
-    along_x = [line for line in lines if line[0][0] != line[1][0]]
-    along_z = [line for line in lines if line[0][2] != line[1][2]]
     assert _runs(lines, 0) == [(-0.19, 0.2)] and _runs(lines, 2) == [(-0.14, 0.15)]
+    assert _runs(lines, 1) == [(-0.255, 0.095)]
     assert _places(lines, 0, 1) == _places(lines, 2, 1) == [-0.125, 0.07]
 
     through = generate_junction(_small(fixture_catalog, 95.0, 255.0, "x"))
     longer = _tube_lines(through.standard)[0]
     assert _runs(longer, 0) == [(-0.19, 0.21)] and _places(longer, 0, 1) == [-0.125, 0.07]
-    assert [line for line in longer if line[0][2] != line[1][2]] == along_z
-    assert len(along_x) == 4
+    assert _runs(longer, 2) == [(-0.115, 0.125)] and _runs(longer, 1) == [(-0.255, 0.07)]
+    assert _places(longer, 1, 0) == _places(longer, 2, 0) == [-0.125, 0.175]
+    assert _places(longer, 2, 1) == [-0.125, 0.07]
+    assert _places(longer, 0, 2) == _places(longer, 1, 2) == [-0.115, 0.125]
     assert through.symbol == g.symbol and len(_shells(through.standard)) == 12 + 8
     for model in (g, through):
         assert size_errors(model) == []
@@ -983,3 +992,68 @@ def test_a_block_has_one_solid_for_each_bar_and_corner_part(
     assert [[c for point in line for c in point] for line in g.symbol] == [
         pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
 
+
+
+# The tubes across the through tubes end inside them.
+
+def _six(catalog):
+    return dataclasses.replace(_with_extents(_corner(catalog), **SIX), ways=("-x", "+y", "+z"))
+
+
+def test_the_tubes_still_run_on_to_a_face_that_is_larger_than_the_section_without_a_way(fixture_catalog):
+    record = _cornered(_long(fixture_catalog))
+    plain = _tube_lines(generate_junction(record).standard)[0]
+    lines = _tube_lines(generate_junction(_through(record, "y")).standard)[0]
+    assert _runs(plain, 0) == [(-0.16, 0.15)] and _runs(lines, 0) == [(-0.16, 0.125)]
+
+
+# The sides on which the block is larger than the section of the truss that joins it, and has no way.
+@pytest.mark.parametrize("axis", [0, 1, 2], ids=["x", "y", "z"])
+@pytest.mark.parametrize(("block", "larger"), [(_corner, ()), (_long, ("-x",)), (_six, ("+x", "-y"))],
+                         ids=["corner", "long", "six-reaches"])
+def test_no_end_of_a_tube_across_lies_outside_the_through_tubes(fixture_catalog, block, larger, axis):
+    g = generate_junction(_through(_cornered(block(fixture_catalog)), "xyz"[axis]))
+    lines = _tube_lines(g.standard)[0]
+    assert size_errors(g) == []
+    for along in (k for k in range(3) if k != axis):
+        places = _places(lines, axis, along)
+        for number, (sign, face) in enumerate((("-", g.expected_lo), ("+", g.expected_hi))):
+            expected = face[along] if sign + "xyz"[along] in larger else places[number]
+            assert [run[number] for run in _runs(lines, along)] == pytest.approx([expected], abs=1e-6)
+
+
+def test_a_side_that_no_truss_measures_counts_as_the_same_place(fixture_catalog):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=())
+    lines = _tube_lines(generate_junction(_through(_cornered(product), "x")).standard)[0]
+    assert [_runs(lines, k) for k in range(3)] == [[(-0.19, 0.21)], [(-0.145, 0.155)], [(-0.115, 0.135)]]
+
+
+def _narrow(catalog, across):
+    """A block that reaches `across` millimetres each way along y, with a way on each side along x."""
+    product = _with_extents(_corner(catalog), **{**SIX, "py": across, "my": across})
+    return _cornered(dataclasses.replace(product, ways=("+x", "-x")))
+
+
+def test_a_tube_with_no_length_is_left_out(assert_closed_and_outwards, fixture_catalog):
+    record = _narrow(fixture_catalog, 25.0)
+    g = generate_junction(_through(record, "x"))
+    lines = _tube_lines(g.standard)[0]
+    assert len(lines) == 8
+    expected = [((-0.19, 0.0, z), (0.21, 0.0, z)) for z in (-0.115, 0.125)]
+    expected += [((x, 0.0, -0.115), (x, 0.0, 0.16)) for x in (-0.155, 0.175)]
+    # So narrow that they stand in pairs, two tubes in one place.
+    assert lines == sorted(expected * 2)
+    # With the tubes, the four cut-off parts of each of the two plates; none has the vertices of a hole.
+    parts = [faces for faces in _shells(g.standard) if not any(len(face) == 12 for face in faces)]
+    assert (len(_shells(g.standard)), len(parts)) == (16, 8)
+    assert all(len({i for face in faces for i in face}) < 16 for faces in parts)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert len(_tube_lines(generate_junction(record).standard)[0]) == 12
+
+
+def test_a_tube_whose_ends_would_pass_each_other_is_left_out(fixture_catalog):
+    record = _narrow(fixture_catalog, 10.0)
+    lines = _tube_lines(generate_junction(_through(record, "x")).standard)[0]
+    assert len(lines) == 8 and all(start[1] == end[1] for start, end in lines)
+    assert len(_tube_lines(generate_junction(record).standard)[0]) == 12

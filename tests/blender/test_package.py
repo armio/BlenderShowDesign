@@ -290,6 +290,10 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
                   "Every tube of a model is solid and has flat closed ends. A wall thickness in the record is not "
                   "drawn, and a tube end that shows open on the maker's part shows closed on the model.",
                   "so tube ends show on the sides without a plate",
+                  "Where the record says it, every other tube ends inside the through tubes it meets, as a maker welds "
+                  "it to their sides, and no end of it shows; only on a side without a connection where the block is "
+                  "larger than the section of the truss that joins it do the tubes along that direction still run on "
+                  "to the face.",
                   "The panels of a straight are spaced evenly between its end frames",
                   "as twelve round tubes of the chord diameter",
                   "Where plates are drawn and a block is larger on a side without a connection than the section of "
@@ -320,8 +324,9 @@ def test_the_guide_says_what_a_plate_of_corner_parts_draws():
                   "a row along y on +z and -z, whichever way the maker turns them.",
                   "The chords of a straight run on to its end between the four corner parts, as closed round tubes.",
                   "In a corner block the tubes stop behind such a plate as behind any other, unless the record says "
-                  "along which direction the tubes of the block run through: those are drawn on to the face between "
-                  "the parts, as closed round tubes.",
+                  "along which direction the tubes of the block run through.",
+                  "Then those are drawn on to the face at both ends, between the parts where there is a plate, as "
+                  "closed round tubes whose ends show, and the others end inside them.",
                   "Which tubes of a maker's block run through, and which stop between them, is drawn only at a plate "
                   "of four corner parts, and only where the record says it."):
         assert words in guide
