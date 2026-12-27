@@ -33,6 +33,9 @@ Not published by the maker:
 - `tomcat.ld12-plated.1212-072b`: brace_panels
 - `tomcat.ld12-plated.1212-096b`: brace_panels
 - `tomcat.ld12-plated.1212-144b`: weight, brace_panels
+
+Published by the maker but not recorded:
+
 - `tomcat.ld12-plated.1212-c5b`: size
 - `tomcat.ld12-plated.1212-c6b`: size
 
