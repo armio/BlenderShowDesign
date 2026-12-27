@@ -661,6 +661,17 @@ def test_the_section_across_a_way_is_laid_out_as_its_plate_is(fixture_catalog):
     assert _places(lines, 0, 1) == _places(lines, 2, 1) == [-0.105, 0.105]
 
 
+def test_the_frame_of_a_block_uses_the_outside_section_of_a_series_recorded_between_centres(fixture_catalog):
+    product = _long(fixture_catalog)
+    width = dataclasses.replace(product.series.width, value=250.0)
+    height = dataclasses.replace(product.series.height, value=250.0)
+    lines, _ = _tube_lines(generate_junction(
+        _plated(product, cross_section_reference="centres", width=width, height=height)).standard)
+    s = (-0.125, 0.125)
+    assert lines == sorted(_lines_along(0, -0.16, 0.15, s, s) + _lines_along(1, -0.15, 0.15, s, s)
+                           + _lines_along(2, -0.15, 0.15, s, s))
+
+
 def test_every_way_side_still_holds_the_frame_back_by_the_plate(fixture_catalog):
     lines, vertices = _tube_lines(generate_junction(_plated(_long(fixture_catalog))).standard)
     assert [end for _, end in _runs(lines, 0)] == [0.15]
