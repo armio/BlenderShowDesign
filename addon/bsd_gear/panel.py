@@ -94,10 +94,14 @@ def _draw_refresh(layout, context) -> None:
 def draw_summary(layout, context) -> None:
     summary = summarise(context.selected_objects)
     layout.label(text=f"Gear: {summary.count}")
-    layout.label(text=f"Weight: {format_weight(summary.weight_kg)}")
+    # A total of no weights is not a weight of nothing.
+    none_recorded = summary.count and summary.without_weight == summary.count
+    layout.label(text=f"Weight: {'none recorded' if none_recorded else format_weight(summary.weight_kg)}")
     layout.label(text=f"Power: {format_power(summary.power_w)}")
     if summary.without_weight:
-        layout.label(text=f"{summary.without_weight} without weight")
+        line = layout.row()
+        line.alert = True
+        line.label(text=f"{summary.without_weight} without weight")
     if summary.other:
         layout.label(text=f"{summary.other} other objects not counted")
     if summary.uncounted:

@@ -5,6 +5,7 @@ A property may have been edited by hand or damaged, so each is checked as it is 
 
 from dataclasses import dataclass
 
+from .compat import read_connections
 from .index import differs
 from .props import read_json, read_str
 from .summary import format_number, format_power, format_weight, read_positive
@@ -37,6 +38,7 @@ def inspector_rows(obj, entry: dict | None, editable: bool) -> list[Row]:
         *_quantity(obj, "Power", "bsd_power_w", format_power),
         *_finish(obj),
         *_connection(obj),
+        *_connections(obj),
         *_text(obj, "Joint hardware", "bsd_joint_hardware"),
         *_list(obj, "Estimated", "bsd_estimated"),
         *_list(obj, "Not published", "bsd_not_published"),
@@ -127,6 +129,18 @@ def _connection(obj) -> list[Row]:
     if not all(_present(obj, key) for key in keys):
         return []
     return [Row("Connection", " / ".join(read_str(obj, key) for key in keys))]
+
+
+def _connections(obj) -> list[Row]:
+    if not _present(obj, "bsd_connections"):
+        return []
+    points = read_connections(obj)
+    if points is not None:
+        return [Row("Connections", ", ".join(point["name"] for point in points))]
+    default = []
+    # An empty list is read all right: there is just no point to name.
+    held = read_json(obj, "bsd_connections", default)
+    return [] if held is not default and not held else _unreadable("Connections")
 
 
 def _sources(obj) -> list[Row]:

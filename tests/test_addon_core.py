@@ -111,6 +111,27 @@ def test_bpy_is_imported_only_inside_register():
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
 
 
+@pytest.mark.parametrize("value, decimals, text", [
+    (314.45, 1, "314.5"), (8.165, 2, "8.17"), (2.5, 0, "3"), (3.5, 0, "4"), (0.125, 2, "0.13"),
+    (314.449, 1, "314.4"), (100.0, 0, "100"), (20, 2, "20"), (0.0, 0, "0"),
+])
+def test_halves_are_rounded_up(value, decimals, text):
+    assert format_number(value, decimals) == text
+
+
+def test_halves_are_rounded_up_in_every_quantity():
+    assert format_weight(8.165) == "8.17 kg (18.0 lb)" and format_power(2.25) == "2.3 W"
+    # 0.25 lb, as near as a float comes to it from above.
+    assert format_weight(0.11339809256635167) == "0.11 kg (0.3 lb)"
+    rows = inspector_rows({"bsd_length_mm": 314.45, "bsd_width_mm": 2.25, "bsd_height_mm": 1.05}, None, True)
+    assert rows[0] == Row("Size", "314.5 × 2.3 × 1.1 mm")
+
+
+@pytest.mark.parametrize("value", [1e300, 1.7976931348623157e308, float("inf"), 5e-324])
+def test_a_number_of_any_size_can_be_written(value):               # Review Focus 4: edited by hand
+    assert format_weight(value).endswith(" lb)") and format_number(value, 1)
+
+
 def test_number_formats():
     assert format_number(20.0, 2) == "20" and format_number(20.50, 2) == "20.5" and format_number(1.234, 2) == "1.23"
     assert format_number(100.0, 1) == "100" and format_number(0.0, 1) == "0" and format_number(2.25001, 1) == "2.3"
@@ -170,6 +191,40 @@ def test_inspector_rows_of_a_complete_object():
         Row("Source", "Sheet C, 2026-03"),
         Row("Load document", "Loads, 2, page 4", url="https://example.invalid/l.pdf"),
     ]
+
+
+# Half of a surrogate pair, as a name of a connection point.
+CUT_NAME = "\ud800"
+
+
+def _points(*names):
+    point = {"pos": [0, 0, 0], "dir": [1, 0, 0], "up": [0, 0, 1], "turns": 4}
+    return json.dumps([{**point, "name": name} for name in names])
+
+
+@pytest.mark.parametrize("names", [("+x", "-y"), ("end_a", "end_b")])
+def test_the_inspector_lists_the_connection_points(names):
+    rows = inspector_rows(FULL | {"bsd_connections": _points(*names)}, {"rev": 1}, True)
+    after = rows.index(Row("Connection", "test / test-plate-300")) + 1
+    assert rows[after] == Row("Connections", ", ".join(names))
+    assert rows[after + 1].label == "Joint hardware"
+
+
+def test_connection_points_are_listed_without_a_maker_or_a_system():
+    assert Row("Connections", "+x") in inspector_rows({"bsd_connections": _points("+x")}, None, True)
+
+
+@pytest.mark.parametrize("value", [None, "", "[]"])
+def test_no_connection_points_give_no_row(value):
+    assert not any(row.label == "Connections" for row in inspector_rows({"bsd_connections": value}, None, True))
+
+
+@pytest.mark.parametrize("value", [
+    "[{broken", "{}", "5", "[1]", '[{"name": "end_a"}]', json.dumps([{"name": CUT_NAME}]), 5, ["end_a"],
+])
+def test_connection_points_that_cannot_be_read(value):
+    rows = inspector_rows({"bsd_connections": value}, None, True)
+    assert [r for r in rows if r.label == "Connections"] == [Row("Connections", "unreadable", True)]
 
 
 def test_load_document_without_a_page_or_a_web_address():
@@ -245,7 +300,7 @@ def test_every_property_of_the_wrong_type_at_once(value):
     numbers_fit = value == 5 and value is not True
     unreadable = {r.label for r in rows if r.value == "unreadable" and r.alert}
     expected = {"Name", "Brand", "Series", "ID", "Record status", "Part numbers", "Finish", "Connection",
-                "Joint hardware", "Estimated", "Not published", "Source", "Load document"}
+                "Connections", "Joint hardware", "Estimated", "Not published", "Source", "Load document"}
     if not numbers_fit:
         expected |= {"Revision", "Size", "Weight", "Power"}
     assert unreadable == expected

@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from helpers import NAME, place, place_linked, register_library, select_only
+from helpers import NAME, NAME_BLOCK, place, place_linked, register_library, select_only
 
 from bsd_gear import library
 from bsd_gear.core.index import load_index
@@ -419,3 +419,34 @@ def test_a_library_that_is_switched_off_is_not_used(bpy, addon, registered_libra
     assert ("label", "Notice: Not found in an installed library", True) in draw(draw_inspector, bpy).log
     registered.enabled = True
     assert entry_for(obj) is not None
+
+
+@pytest.mark.parametrize("weight", [None, "heavy", 0.0])
+def test_summary_panel_says_that_no_weight_is_recorded(bpy, addon, blend, weight):
+    pieces = [place(blend, NAME), place(blend, NAME)]
+    for obj in pieces:
+        if weight is None:
+            del obj["bsd_weight_kg"]
+        else:
+            obj["bsd_weight_kg"] = weight
+    select_only(*pieces)
+    log = draw(draw_summary, bpy).log
+    assert ("label", "Weight: none recorded", False) in log
+    assert ("label", "2 without weight", True) in log
+    assert not any("kg" in entry[1] for entry in log)
+
+
+def test_summary_panel_totals_what_has_a_weight_and_alerts_for_the_rest(bpy, addon, blend):
+    weighed, unweighed = place(blend, NAME), place(blend, NAME)
+    del unweighed["bsd_weight_kg"]
+    select_only(weighed, unweighed)
+    log = draw(draw_summary, bpy).log
+    assert ("label", "Weight: 20 kg (44.1 lb)", False) in log
+    assert ("label", "1 without weight", True) in log
+    # The lines after it are not drawn as alerts.
+    assert ("label", "Gear: 2", False) in log and ("label", "Power: 0 W", False) in log
+
+
+def test_inspector_lists_the_ways_of_a_placed_block(bpy, addon, blend):
+    select_only(place(blend, NAME_BLOCK))
+    assert "Connections: +x, -x, +y" in draw(draw_inspector, bpy).labels()

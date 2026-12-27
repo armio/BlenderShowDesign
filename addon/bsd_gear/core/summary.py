@@ -3,6 +3,7 @@
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from .props import is_gear, read_float
 
@@ -14,6 +15,8 @@ _REPEATING_MODIFIERS = {"ARRAY", "MIRROR", "NODES"}
 _REPEATING_INSTANCES = {"VERTS", "FACES"}
 # A scale this close to 1 is float noise.
 _SCALE_NOISE = 0.0001
+# Digits enough to round the largest float that there is to a few decimals.
+_DIGITS = 400
 
 
 @dataclass(frozen=True)
@@ -120,11 +123,22 @@ def read_positive(obj, key: str) -> float | None:
 
 def format_number(value: float, decimals: int) -> str:
     """`value` with up to `decimals` decimals, at least one, and no trailing zeros."""
-    return f"{value:.{decimals}f}".rstrip("0").rstrip(".")
+    text = _rounded(value, decimals)
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def _rounded(value: float, decimals: int) -> str:
+    """`value` with `decimals` decimals, halves going up as they do in the shortest text of the number."""
+    # A total of very large weights is infinite, and has no digits to round.
+    if not math.isfinite(value):
+        return str(value)
+    with localcontext() as context:
+        context.prec = _DIGITS
+        return f"{Decimal(repr(value)).quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP):f}"
 
 
 def format_weight(kg: float) -> str:
-    return f"{format_number(kg, 2)} kg ({kg * POUNDS_PER_KG:.1f} lb)"
+    return f"{format_number(kg, 2)} kg ({_rounded(kg * POUNDS_PER_KG, 1)} lb)"
 
 
 def format_power(watts: float) -> str:
