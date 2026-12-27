@@ -2,6 +2,7 @@
 
 import base64
 import dataclasses
+import re
 import struct
 import xml.etree.ElementTree as ET
 import zlib
@@ -327,9 +328,10 @@ def test_the_header_gives_every_recorded_series_fact(fixture_catalog, tmp_path):
         "finishes: natural aluminium, black",
         "load tables: Test Box 300 data sheet, 2026-01, page 2",
     ]
-    # After the lines there were already, in this order.
-    assert shown[-len(expected):] == expected
-    assert shown[-len(expected) - 1].startswith("[ds] Test Box 300 data sheet")
+    # After the lines there were already, in this order; the key to the symbols comes last of all.
+    end = next(i for i, line in enumerate(shown) if line.startswith("Key: "))
+    assert shown[end - len(expected):end] == expected
+    assert shown[end - len(expected) - 1].startswith("[ds] Test Box 300 data sheet")
     estimated = [t.text for t in ET.fromstring(svg).findall(f"{SVG}text") if t.get("class") == "marked"]
     assert estimated == ["chord_wall: 3 mm, estimated, basis: scaled from the end view, ds p1"]
 
@@ -588,3 +590,69 @@ def test_a_not_published_brace_pitch_marks_a_straight_and_no_junction(fixture_ca
                         for ident in ("test.box.c3", "test.box.3000"))
     assert "brace panel spacing" in cell_marks(series, straight, {})
     assert "brace panel spacing" not in cell_marks(series, corner, {})
+
+
+def key(svg):
+    """The key to the symbols, unwrapped, or "" if the header has none; it is the last of the header."""
+    lines = header(svg)
+    start = next((i for i, line in enumerate(lines) if line.startswith("Key: ")), None)
+    return "" if start is None else " ".join(lines[start:])
+
+
+def block_sheet(catalog, folder, ways, end_plate=False):
+    """The sheet of one invented block with these ways, and the block's ID."""
+    series, products, _, _ = sheet_inputs(catalog, folder)
+    if end_plate:
+        series = dataclasses.replace(series, end_plate=dataclasses.replace(series.chord_wall, value=12.0))
+    block = dataclasses.replace(one(products, "test.box.c3"), series=series, ways=ways, extent={})
+    return render_contact_sheet(series, [block], {block.id: generate(block)}, {}), block.id
+
+
+@pytest.mark.parametrize("way", ["+x", "+y"])
+def test_a_way_is_drawn_to_the_side_the_key_names_for_it(fixture_catalog, tmp_path, way):
+    svg, ident = block_sheet(fixture_catalog, tmp_path, (way,))
+    side = re.search(rf"{re.escape(way)} (?:points )?(right|left|up|down)\b", key(svg)).group(1)
+    outline, centre_line = symbol(svg, ident)
+    (x0, y0), (x1, y1) = centre_line
+    # y grows down the page.
+    moves = {"right": (x1 - x0, 0), "left": (x0 - x1, 0), "up": (0, y0 - y1), "down": (0, y1 - y0)}
+    along, _ = sorted(moves[side], reverse=True)
+    assert along > 0 and (y1 == y0 if side in ("right", "left") else x1 == x0)
+    # From the middle of the block to the edge on that side.
+    xs, ys = [x for x, _ in outline], [y for _, y in outline]
+    assert (x0, y0) == pytest.approx(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), abs=0.01)
+    edge = {"right": (max(xs), y0), "left": (min(xs), y0), "up": (x0, min(ys)), "down": (x0, max(ys))}
+    assert (x1, y1) == pytest.approx(edge[side], abs=0.01)
+
+
+def test_the_key_explains_the_symbol_of_a_block(fixture_catalog, tmp_path):
+    svg, _ = block_sheet(fixture_catalog, tmp_path, ("+x", "+z"), end_plate=True)
+    assert key(svg) == (
+        "Key: a block's ways are named on the block's own axes. In its plan symbol, seen from above, +x points "
+        "right and +y up the page, and +z points out of the page, towards you. A line from the centre to an edge "
+        "marks a connection on that side. A diamond at the centre marks a connection on +z or -z. A heavier or "
+        "double outline at an edge marks a connection plate on that side. A plate on +z or -z is drawn as the outline "
+        "of the section around the centre, which can fall on edges of the block and make them heavier too."
+    )
+    lines = header(svg)
+    start = next(i for i, line in enumerate(lines) if line.startswith("Key: "))
+    assert len(lines) - start > 1 and all(len(line) <= 135 for line in lines[start:])
+    assert "Key: " not in marked(svg)
+
+
+def test_the_key_says_nothing_of_plates_where_none_is_drawn(fixture_catalog, tmp_path):
+    shown = key(block_sheet(fixture_catalog, tmp_path, ("+x",))[0])
+    assert shown.endswith("A diamond at the centre marks a connection on +z or -z.")
+    assert "plate" not in shown and "heavier" not in shown
+
+
+def test_a_sheet_of_straights_alone_has_no_key(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    straights = [p for p in products if p.kind == "straight"]
+    assert straights and key(render_contact_sheet(series, straights, generated, thumbs)) == ""
+    assert key(render_contact_sheet(series, products, generated, thumbs)).startswith("Key: ")
+
+
+def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    assert key(render_contact_sheet(series, [one(products, "test.box.c3")], {}, {}))
