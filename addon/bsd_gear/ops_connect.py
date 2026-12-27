@@ -245,6 +245,13 @@ def _move(obj, movement: Matrix) -> bool:
     return possible
 
 
+def finish(operator: bpy.types.Operator, reports: list[tuple[str, str]], changed: int) -> set[str]:
+    """Report each result and return what an operator that changed `changed` pieces returns."""
+    for level, message in reports:
+        operator.report({level}, message)
+    return {"FINISHED"} if changed else {"CANCELLED"}
+
+
 class BSD_OT_connect(bpy.types.Operator):
     bl_idname = "bsd.connect"
     bl_label = "Connect"
@@ -259,10 +266,7 @@ class BSD_OT_connect(bpy.types.Operator):
 
     def execute(self, context):
         others = [obj for obj in context.visible_objects if not obj.select_get()]
-        reports, moved = _connect(context.selected_objects, others, self.allow_mismatch)
-        for level, message in reports:
-            self.report({level}, message)
-        return {"FINISHED"} if moved else {"CANCELLED"}
+        return finish(self, *_connect(context.selected_objects, others, self.allow_mismatch))
 
 
 def register() -> None:

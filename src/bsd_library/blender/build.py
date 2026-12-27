@@ -236,6 +236,8 @@ def _add_asset(product: Product, gen: Generated, path: str, library_version: str
     props = build_props(product, gen, library_version)
     for key, value in props.items():
         obj[key] = value
+    # So that a material chosen for a placed piece is that piece's, and stays when its mesh is exchanged.
+    obj.material_slots[0].link = "OBJECT"
 
     obj.asset_mark()
     asset = obj.asset_data
@@ -267,6 +269,8 @@ def _new_mesh(name: str, data: MeshData) -> bpy.types.Mesh:
     _check_name(mesh, name)
     mesh.from_pydata(data.vertices, [], data.faces)
     mesh.update()
+    # One empty slot, for the material a user gives a placed piece.
+    mesh.materials.append(None)
     return mesh
 
 

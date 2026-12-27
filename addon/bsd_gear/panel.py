@@ -47,7 +47,7 @@ def draw_inspector(layout, context) -> None:
     _draw_active(layout, context)
     _draw_connect(layout, context)
     _draw_detail(layout)
-    _draw_refresh(layout)
+    _draw_refresh(layout, context)
 
 
 def _draw_active(layout, context) -> None:
@@ -82,10 +82,13 @@ def _draw_detail(layout) -> None:
         line.operator(BSD_OT_detail_set.bl_idname, text=text).level = level
 
 
-def _draw_refresh(layout) -> None:
+def _draw_refresh(layout, context) -> None:
     line = layout.row(align=True)
-    for scope, text in (("SELECTED", "Refresh Selected"), ("ALL", "Refresh All")):
-        line.operator(BSD_OT_refresh.bl_idname, text=text).scope = scope
+    # The operator has no poll, which could not tell the two buttons apart.
+    selected = line.row(align=True)
+    selected.enabled = any(is_gear(obj) for obj in context.selected_objects)
+    selected.operator(BSD_OT_refresh.bl_idname, text="Refresh Selected").scope = "SELECTED"
+    line.operator(BSD_OT_refresh.bl_idname, text="Refresh All").scope = "ALL"
 
 
 def draw_summary(layout, context) -> None:

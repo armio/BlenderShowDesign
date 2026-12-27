@@ -30,14 +30,19 @@ def load_index(path: Path) -> dict | None:
 def best_entry(indexes: list[tuple[Path, dict]], product_id: str) -> tuple[Path, dict] | None:
     """The library folder and entry with the highest revision of the product; the first wins a tie.
 
-    An entry that is not well formed is passed over.
+    An entry that is not well formed, or whose properties disagree with it, is passed over.
     """
     found = [(folder, index["products"].get(product_id)) for folder, index in indexes]
-    return max((pair for pair in found if _is_entry(pair[1])), key=lambda pair: pair[1]["rev"], default=None)
+    entries = (pair for pair in found if _is_entry(pair[1], product_id))
+    return max(entries, key=lambda pair: pair[1]["rev"], default=None)
 
 
-def _is_entry(entry) -> bool:
+def _is_entry(entry, product_id: str) -> bool:
     return (isinstance(entry, dict)
             and type(entry.get("rev")) is int
             and all(is_text(entry.get(name)) for name in _TEXT_FIELDS)
-            and isinstance(entry.get("props"), dict))
+            and isinstance(entry.get("props"), dict)
+            # Refresh copies these onto a piece, which must stay this product, at this revision.
+            and entry["props"].get("bsd_id") == product_id
+            and type(entry["props"].get("bsd_rev")) is int
+            and entry["props"]["bsd_rev"] == entry["rev"])

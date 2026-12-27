@@ -11,7 +11,7 @@ from bsd_gear.ops_refresh import refresh_objects
 
 LINKED = ("WARNING", "Skipped 1: linked, cannot be changed.")
 UNKNOWN = ("WARNING", "Skipped 1: not found in an installed library.")
-MISSING = ("WARNING", "Skipped 1: library file missing.")
+KEPT = ("WARNING", "Skipped 1: its material cannot be kept.")
 
 
 @pytest.fixture
@@ -124,7 +124,9 @@ def test_appended_copies_count_as_up_to_date(bpy, addon, registered_library, ble
 
 def test_detail_refuses_out_of_date(bpy, addon, registered_library, library_rev2, blend):
     obj = place(blend, NAME); register_library(library_rev2, "BSD Test 2")
+    mesh = obj.data
     assert set_detail([obj], "simple") == [("INFO", "Set 0 to simple."), ("WARNING", "Skipped 1: out of date, run Refresh first.")]
+    assert obj.data == mesh and obj["bsd_detail"] == "standard"
 
 
 def test_an_older_library_never_lowers_a_revision(bpy, addon, registered_library, library_rev2):   # Review Focus 3
@@ -250,3 +252,124 @@ def test_placements_after_a_library_update_never_reuse_the_old_mesh(bpy, addon, 
     new = place(lib / "truss/test.blend", NAME); bpy.context.view_layer.update()
     assert old.data.name != new.data.name and new["bsd_rev"] == 2
     assert tuple(new.dimensions)[0] == pytest.approx(3.1, abs=0.001) and tuple(old.dimensions)[0] == pytest.approx(3.0, abs=0.001)
+
+
+@pytest.mark.parametrize("props", [
+    lambda props: props | {"bsd_rev": 1},
+    lambda props: {},
+    lambda props: props | {"bsd_rev": 3, "bsd_id": "test.boxb.2000"},
+], ids=["lower-revision", "no-properties", "another-product"])
+def test_refresh_takes_no_entry_whose_properties_disagree_with_it(bpy, addon, library_rev2, rev2_blend, tmp_path, props):
+    obj = place(rev2_blend, NAME); mesh, before = obj.data, properties(obj)
+
+    def edit(entry):
+        entry["rev"] = 3
+        entry["props"] = props(entry["props"])
+
+    edited_library(library_rev2, tmp_path / "lib", edit)
+    assert refresh_objects([obj]) == [refreshed(0, 0), UNKNOWN]
+    assert obj.data == mesh and properties(obj) == before
+
+
+def test_refresh_never_removes_the_users_choices(bpy, addon, registered_library, library_rev2, blend, tmp_path):
+    obj = place(blend, NAME); obj["bsd_finish"] = "black"; set_detail([obj], "simple")
+
+    def edit(entry):
+        del entry["props"]["bsd_finish"], entry["props"]["bsd_detail"]
+
+    edited_library(library_rev2, tmp_path / "lib", edit)
+    assert refresh_objects([obj]) == [refreshed(1, 0)]
+    assert (obj["bsd_finish"], obj["bsd_detail"]) == ("black", "simple")
+    assert obj.data.name.endswith(".simple")
+
+
+def test_refresh_gives_a_choice_the_piece_has_none_of(bpy, addon, registered_library, library_rev2, blend):
+    obj = place(blend, NAME); del obj["bsd_finish"], obj["bsd_detail"]
+    register_library(library_rev2, "BSD Test 2")
+    assert refresh_objects([obj]) == [refreshed(1, 0)]
+    assert (obj["bsd_finish"], obj["bsd_detail"]) == ("natural aluminium", "standard")
+
+
+def shown(obj):
+    return [slot.material for slot in obj.material_slots]
+
+
+def on_the_object(obj, material):
+    obj.material_slots[0].link = "OBJECT"
+    obj.material_slots[0].material = material
+
+
+def on_the_mesh(obj, material):
+    obj.material_slots[0].link = "DATA"
+    obj.data.materials[0] = material
+
+
+def as_active(obj, material):
+    obj.active_material = material
+
+
+@pytest.mark.parametrize("give", [on_the_object, on_the_mesh, as_active])
+@pytest.mark.parametrize("helper", [place, place_appended])
+def test_a_material_stays_on_the_piece(bpy, addon, registered_library, library_rev2, blend, helper, give):
+    obj, plain = helper(blend, NAME), helper(blend, NAME)
+    red = bpy.data.materials.new("Red")
+    give(obj, red)
+    # On a packed piece a material on the mesh is on every piece that shares it.
+    plain_before = shown(plain)
+    assert shown(obj) == [red] and (plain_before == [None] or (give is on_the_mesh and helper is place))
+    set_detail([obj, plain], "simple")
+    assert shown(obj) == [red] and shown(plain) == plain_before
+    set_detail([obj, plain], "standard")
+    assert shown(obj) == [red] and shown(plain) == plain_before
+    register_library(library_rev2, "BSD Test 2")
+    assert refresh_objects([obj, plain]) == [refreshed(2, 0)]
+    assert shown(obj) == [red] and shown(plain) == plain_before
+    assert obj.material_slots[0].link == "OBJECT"
+
+
+def test_a_piece_without_a_material_gains_none_from_a_shared_mesh(bpy, addon, registered_library, blend):
+    painted, plain = place_appended(blend, NAME), place(blend, NAME)
+    on_the_mesh(painted, bpy.data.materials.new("Red"))
+    plain.material_slots[0].link = "DATA"
+    set_detail([plain], "simple"); set_detail([plain], "standard")
+    assert plain.data == painted.data and shown(plain) == [None]
+
+
+def two_materials(bpy, obj):
+    """Give `obj`, which has a local mesh, two slots with a material each: on the object, and on the mesh."""
+    red, blue = bpy.data.materials.new("Red"), bpy.data.materials.new("Blue")
+    obj.data.materials.append(None)
+    on_the_object(obj, red)
+    obj.data.materials[1] = blue
+    assert shown(obj) == [red, blue]
+    return [red, blue]
+
+
+def test_two_materials_are_both_kept(bpy, addon, registered_library, library_rev2, blend):
+    obj, other = place_appended(blend, NAME), place(blend, NAME)
+    materials = two_materials(bpy, obj)
+    # So that the simple mesh the first piece gets is one that another piece uses.
+    set_detail([other], "simple")
+    green = bpy.data.materials.new("Green")
+    on_the_object(other, green)
+    set_detail([obj], "simple")
+    assert shown(obj) == materials and obj.data == other.data and shown(other) == [green, None]
+    set_detail([obj], "standard")
+    assert shown(obj) == materials
+    register_library(library_rev2, "BSD Test 2")
+    assert refresh_objects([obj]) == [refreshed(1, 0)]
+    assert shown(obj) == materials and [slot.link for slot in obj.material_slots] == ["OBJECT", "OBJECT"]
+
+
+def test_refresh_skips_a_piece_whose_material_cannot_be_kept(bpy, addon, registered_library, library_rev2, rev2_blend,
+                                                             blend):
+    obj = place_appended(blend, NAME)
+    materials = two_materials(bpy, obj)
+    # The mesh of revision 2 that is in the file is now a packed one, with one slot.
+    packed = place(rev2_blend, NAME).data
+    register_library(library_rev2, "BSD Test 2")
+    mesh, before = obj.data, properties(obj)
+    linked = place_linked(blend, NAME)
+    assert refresh_objects([obj, linked]) == [refreshed(0, 0), LINKED, KEPT]
+    assert obj.data == mesh and properties(obj) == before and shown(obj) == materials
+    assert list(packed.materials) == [None]

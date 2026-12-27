@@ -8,7 +8,9 @@ import bpy
 from .core.props import KEYS, USER_KEYS, is_gear, read_str
 from .core.text import is_text
 from .library import fetch_mesh, uses_mesh
-from .ops_detail import NO_FILE, finish, installed_entry, mesh_is_fixed, revision, skip_reports
+from .ops_connect import finish
+from .ops_detail import (MATERIAL_LOST, NO_FILE, can_keep_materials, exchange_mesh, installed_entry, mesh_is_fixed,
+                         revision, skip_reports)
 
 # Blender refuses a longer property name, in bytes, and a whole number outside 32 bits.
 _NAME_LIMIT = 63
@@ -37,25 +39,30 @@ def _refresh(objs) -> tuple[list[tuple[str, str]], int]:
         elif reason := mesh_is_fixed(obj):
             skipped[reason] += 1
         else:
-            # The mesh is fetched before anything is written, so that a piece is refreshed whole or not at all.
+            # What can fail is found out before anything is written, so that a piece is refreshed whole or not at all.
             name = entry["mesh_simple" if read_str(obj, "bsd_detail") == "simple" else "mesh"]
             mesh = fetch_mesh(root, entry, name)
             if mesh is None:
                 skipped[NO_FILE] += 1
-                continue
-            _copy_properties(obj, entry["props"])
-            obj.data = mesh
-            refreshed += 1
+            elif not can_keep_materials(obj, mesh):
+                skipped[MATERIAL_LOST] += 1
+            else:
+                _copy_properties(obj, entry["props"])
+                exchange_mesh(obj, mesh)
+                refreshed += 1
     return [("INFO", f"Refreshed {refreshed}, {up_to_date} already up to date."), *skip_reports(skipped)], refreshed
 
 
 def _copy_properties(obj, props: dict) -> None:
-    """Make the properties of `obj` those of `props`, except the user's choices. `props` is not changed."""
+    """Make the properties of `obj` those of `props`. `props` is not changed.
+
+    A choice of the user is never removed or replaced: it is only given to a piece that has none.
+    """
     for key in KEYS:
-        if key not in props and key in obj:
+        if key not in USER_KEYS and key not in props and key in obj:
             del obj[key]
     for key, value in props.items():
-        if key not in USER_KEYS and _is_property(key, value):
+        if _is_property(key, value) and not (key in USER_KEYS and key in obj):
             obj[key] = value
 
 

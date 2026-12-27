@@ -76,3 +76,15 @@ def test_select_only(bpy, blend):
 def test_registered_library(bpy, registered_library):
     (library,) = bpy.context.preferences.filepaths.asset_libraries
     assert library.name == "BSD Test" and library.path == str(registered_library)
+
+
+def test_each_mesh_has_one_empty_slot_that_the_object_links(bpy, blend):
+    bpy.ops.wm.open_mainfile(filepath=str(blend))
+    assert len(bpy.data.meshes) == 8 and all(list(m.materials) == [None] for m in bpy.data.meshes)
+    assert all([slot.link for slot in o.material_slots] == ["OBJECT"] for o in bpy.data.objects)
+
+
+@pytest.mark.parametrize("helper", [place, place_appended])
+def test_a_placed_piece_has_its_slot_linked_to_the_object(bpy, blend, helper):
+    obj = helper(blend, NAME)
+    assert [(slot.link, slot.material) for slot in obj.material_slots] == [("OBJECT", None)]

@@ -239,6 +239,7 @@ class Layout:
     def __init__(self, log=None):
         self.log = [] if log is None else log
         self.alert = False
+        self.enabled = True
 
     def label(self, text="", **_):
         text.encode()
@@ -246,7 +247,7 @@ class Layout:
 
     def operator(self, idname, **options):
         options.get("text", "").encode()
-        button = SimpleNamespace()
+        button = SimpleNamespace(enabled=self.enabled)
         self.log.append(("operator", idname, options.get("text"), button))
         return button
 
@@ -258,6 +259,7 @@ class Layout:
     def row(self, **_):
         child = Layout(self.log)
         child.alert = self.alert
+        child.enabled = self.enabled
         return child
 
     column = box = row
@@ -360,6 +362,15 @@ def test_panel_has_the_detail_and_refresh_buttons(bpy, addon, blend, selected):
     inspector = draw(draw_inspector, bpy)
     assert [b.level for b in inspector.buttons("bsd.detail_set")] == ["STANDARD", "SIMPLE"]
     assert [b.scope for b in inspector.buttons("bsd.refresh")] == ["SELECTED", "ALL"]
+
+
+@pytest.mark.parametrize("selected, live", [("nothing", False), ("other", False), ("gear", True)])
+def test_refresh_selected_is_live_only_with_gear_selected(bpy, addon, blend, selected, live):
+    gear = place(blend, NAME)
+    empty = bpy.data.objects.new("Empty", None); bpy.context.scene.collection.objects.link(empty)
+    select_only(*{"nothing": (), "other": (empty,), "gear": (empty, gear)}[selected])
+    buttons = draw(draw_inspector, bpy).buttons("bsd.refresh")
+    assert [(b.scope, b.enabled) for b in buttons] == [("SELECTED", live), ("ALL", True)]
 
 
 def test_the_toggle_is_not_on_the_scene(bpy, addon):

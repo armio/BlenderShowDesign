@@ -326,7 +326,8 @@ def test_rigging_note():
 
 
 def _entry(**changes):
-    entry = {"rev": 1, "file": "truss/test.blend", "object": "o", "mesh": "m", "mesh_simple": "s", "props": {}}
+    entry = {"rev": 1, "file": "truss/test.blend", "object": "o", "mesh": "m", "mesh_simple": "s"}
+    entry["props"] = {"bsd_id": "a.b.c", "bsd_rev": changes.get("rev", 1)}
     return {**entry, **changes}
 
 
@@ -372,3 +373,19 @@ def test_best_entry_passes_over_a_broken_entry(broken):
     good = (Path("good"), _index(_entry()))
     assert best_entry([(Path("bad"), _index(broken)), good], "a.b.c") == (Path("good"), _entry())
     assert best_entry([(Path("bad"), _index(broken))], "a.b.c") is None
+
+
+@pytest.mark.parametrize("entry", [
+    _entry(rev=3, props={"bsd_id": "a.b.c", "bsd_rev": 1}),
+    _entry(rev=3, props={}),
+    _entry(rev=3, props={"bsd_id": "a.b.d", "bsd_rev": 3}),
+    _entry(rev=3, props={"bsd_id": "a.b.c"}),
+    _entry(rev=3, props={"bsd_rev": 3}),
+    _entry(rev=3, props={"bsd_id": "a.b.c", "bsd_rev": 3.0}),
+    _entry(rev=1, props={"bsd_id": "a.b.c", "bsd_rev": True}),
+    _entry(rev=2.0, props={"bsd_id": "a.b.c", "bsd_rev": 2}),
+])
+def test_best_entry_passes_over_an_entry_whose_properties_disagree_with_it(entry):
+    good = (Path("good"), _index(_entry()))
+    assert best_entry([(Path("bad"), _index(entry)), good], "a.b.c") == (Path("good"), _entry())
+    assert best_entry([(Path("bad"), _index(entry))], "a.b.c") is None

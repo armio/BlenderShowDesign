@@ -12,7 +12,7 @@ from bsd_gear.ops_detail import BSD_OT_detail_set, set_detail
 from bsd_gear.ops_refresh import BSD_OT_refresh
 
 LINKED = ("WARNING", "Skipped 1: linked, cannot be changed.")
-UNKNOWN = ("WARNING", "Skipped 1: not found in an installed library.")
+KEPT = ("WARNING", "Skipped 1: its material cannot be kept.")
 
 
 def test_switch_to_simple_and_back(bpy, addon, registered_library, blend):
@@ -22,6 +22,7 @@ def test_switch_to_simple_and_back(bpy, addon, registered_library, blend):
     bpy.ops.outliner.orphans_purge(do_recursive=True)       # the unused standard mesh goes
     set_detail([obj], "standard"); bpy.context.view_layer.update()
     assert obj.data.name == standard and tuple(obj.dimensions) == pytest.approx((3.0, 0.3, 0.3), abs=0.001)
+    assert obj["bsd_detail"] == "standard"
 
 
 def test_operator_runs(bpy, addon, registered_library, blend):
@@ -190,3 +191,36 @@ def test_operator_options_and_levels(bpy, addon):
     assert [item.identifier for item in level.enum_items] == ["STANDARD", "SIMPLE"]
     scope = bpy.ops.bsd.refresh.get_rna_type().properties["scope"]
     assert [item.identifier for item in scope.enum_items] == ["SELECTED", "ALL"] and scope.default == "SELECTED"
+
+
+def test_switch_skips_a_piece_whose_material_cannot_be_kept(bpy, addon, registered_library, blend):
+    obj = place_appended(blend, NAME); set_detail([obj], "simple")
+    materials = [bpy.data.materials.new("Red"), bpy.data.materials.new("Blue")]
+    obj.data.materials.append(None)
+    for slot, material in zip(obj.material_slots, materials):
+        slot.link = "OBJECT"
+        slot.material = material
+    # The standard mesh left in the file is now a packed one, with one slot.
+    packed = place(blend, NAME)
+    bpy.ops.outliner.orphans_purge(do_recursive=True)
+    mesh = obj.data
+    assert set_detail([obj, packed], "standard") == [("INFO", "Set 1 to standard."), KEPT]
+    assert obj.data == mesh and obj["bsd_detail"] == "simple"
+    assert [slot.material for slot in obj.material_slots] == materials
+    assert list(packed.data.materials) == [None]
+
+
+def test_a_packed_mesh_takes_a_piece_with_one_material(bpy, addon, registered_library, blend):
+    obj = place_appended(blend, NAME); set_detail([obj], "simple")
+    red = bpy.data.materials.new("Red"); obj.active_material = red
+    packed = place(blend, NAME)
+    bpy.ops.outliner.orphans_purge(do_recursive=True)
+    assert set_detail([obj], "standard") == [("INFO", "Set 1 to standard.")]
+    assert obj.data == packed.data and obj.active_material == red and packed.active_material is None
+
+
+def test_a_piece_whose_mesh_stays_keeps_its_materials_where_they_are(bpy, addon, registered_library, blend):
+    obj = place_appended(blend, NAME); red = bpy.data.materials.new("Red")
+    obj.material_slots[0].link = "DATA"; obj.data.materials[0] = red
+    set_detail([obj], "standard")
+    assert obj.material_slots[0].link == "DATA" and obj.active_material == red
