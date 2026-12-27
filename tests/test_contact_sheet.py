@@ -11,6 +11,7 @@ import pytest
 from bsd_library.cli import main
 from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.geometry import generate
+from bsd_library.model import Product, Series
 
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -147,16 +148,22 @@ def test_estimates_of_the_record_are_listed_without_a_model(fixture_catalog, tmp
     assert "<polyline" not in svg and "<image" not in svg and "no model" in svg
 
 
-def test_a_missing_axis_counts_as_no_size(fixture_catalog, tmp_path):
+def test_a_missing_axis_leaves_the_others(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     corner, straight = one(products, "test.box.c3"), one(products, "test.box.3000")
     two_axes = dataclasses.replace(corner, size={a: corner.size[a] for a in "xy"})
     no_height = dataclasses.replace(straight, series=dataclasses.replace(series, height=None))
     no_length = dataclasses.replace(straight, length=None)
-    for record in (two_axes, no_height, no_length):
-        shown = texts(render_contact_sheet(series, [record], generated, thumbs))
-        assert shown.count("size: not published") == 1
-        assert not any(line.startswith("size: 3") for line in shown)
+    for record, size, published in (
+        (two_axes, "size: 320 x 310 x not published mm", "published: 320 mm, 310 mm"),
+        (no_height, "size: 3000 x 300 x not published mm", "published: 3 m, 300 mm"),
+        (no_length, "size: not published x 300 x 300 mm", "published: 300 mm, 300 mm"),
+    ):
+        lines = lines_of(cells(render_contact_sheet(series, [record], generated, thumbs))[record.id])
+        assert lines[lines.index(size) + 1:][:2] == [published, "[ds p. 1]"]
+        assert "size: not published" not in lines
+    none = dataclasses.replace(corner, size={})
+    assert "size: not published" in texts(render_contact_sheet(series, [none], generated, thumbs))
 
 
 def test_figures_with_many_decimals_are_shown_as_recorded(fixture_catalog, tmp_path):
@@ -387,3 +394,79 @@ def test_a_long_note_wraps_and_the_cell_grows(fixture_catalog, tmp_path):
     assert " ".join(wrapped) == f"notes: {note}"
     assert height(long) >= height(without) + 16 * (len(wrapped) - 1)
     assert all(float(t.get("y")) < height(long) for t in long.findall(f"{SVG}text"))
+
+
+def test_extent_power_and_brace_panels_are_shown(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    corner, straight = one(products, "test.box.c3"), one(products, "test.box.3000")
+    power = dataclasses.replace(straight.weight, value=150.0, unit="W", published="150 W", published_alt=None)
+    measured = dataclasses.replace(power, value=170.0, unit="mm", published="170 mm", page="3")
+    corner = dataclasses.replace(corner, extent={**corner.extent, "+x": measured})
+    straight = dataclasses.replace(straight, power=power, brace_panels=7)
+    svg = render_contact_sheet(series, [straight, corner], generated, thumbs)
+    shown = cells(svg)
+    lines = lines_of(shown[straight.id])
+    assert "power: 150 W (150 W) [ds p. 1]" in lines and "brace_panels: 7" in lines
+    assert "kind: straight" in lines and not any(line.startswith("extent") for line in lines)
+    lines = " ".join(lines_of(shown[corner.id]))
+    for text in ("extent +x: 170 mm (170 mm) [ds p. 3]", "extent -x: 160 mm, estimated, basis: same",
+                 "extent +y: 160 mm, estimated, basis: plate on +y only",
+                 "extent -y: 150 mm, estimated, basis: no plate", "kind: junction"):
+        assert text in lines
+    assert "power:" not in lines and "brace_panels: " not in lines
+    # An estimate is marked, a published figure is not.
+    assert "extent -x" in marked(svg) and "extent +x" not in marked(svg)
+
+
+# Fields that no line of the sheet is for, and why.
+NOT_SHOWN = {
+    "Series.id": "every product ID on the sheet begins with it",
+    "Series.file": "where the record was read from; the sheet's own name is made of it",
+    "Product.series": "the header shows it, and its fields are walked on their own",
+}
+
+
+def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
+    """A field added to Series or Product later fails here until it is shown or named above."""
+    box = "truss/test/box.toml"
+    power = 'power = { w = 150.0, published = "150 W", source = "ds", page = "6" }'
+    catalog = mutate(
+        tmp_path / "cat",
+        (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
+        (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
+         + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
+         + '\nnotes = "walk note"'),
+    )
+    series = next(s for s in catalog.series if s.id == "test.box")
+    products = [p for p in catalog.products if p.series.id == "test.box"]
+    expected = {
+        "Series.brand": "Walk Brand", "Series.brand_id": "brand_id: test", "Series.name": "Test Box 300",
+        "Series.category": "category: truss", "Series.profile": "profile: box",
+        "Series.connection_system": "connection system: test-plate-300",
+        "Series.connection_system_published": "(maker's name: Plated)",
+        "Series.joint_hardware": "joint_hardware: 4 bolt sets per joint",
+        "Series.finishes": "finishes: natural aluminium, black",
+        "Series.cross_section_reference": "cross_section_reference: outside",
+        "Series.width": "width: 300 mm", "Series.height": "height: 300 mm", "Series.chord_od": "chord_od: 50 mm",
+        "Series.chord_wall": "chord_wall: 3 mm", "Series.brace_od": "brace_od: 25 mm",
+        "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
+        "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
+        "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
+        "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
+        "Product.part_numbers": "part numbers: TB-3000", "Product.length": "size: 3000 x",
+        "Product.size": "size: 320 x 310 x 300 mm", "Product.extent": "extent +x: 160 mm",
+        "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
+        "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
+        "Product.discontinued": "discontinued", "Product.not_published": "walk_product_fact",
+        "Product.notes": "notes: walk note",
+    }
+    names = {f"{record.__name__}.{field.name}" for record in (Series, Product) for field in dataclasses.fields(record)}
+    assert set(expected) | set(NOT_SHOWN) == names and not set(expected) & set(NOT_SHOWN)
+    for name in expected:
+        kind, field = name.split(".")
+        records = [series] if kind == "Series" else products
+        assert any(getattr(record, field) not in (None, "", (), {}, False) for record in records), f"{name} is empty"
+    shown = " ".join(texts(render_contact_sheet(series, products, {}, {})))
+    assert [name for name, text in expected.items() if text not in shown] == []

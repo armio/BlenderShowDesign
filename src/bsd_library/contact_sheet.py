@@ -67,8 +67,9 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     system = series.connection_system or "none"
     if series.connection_system_published:
         system += f" (maker's name: {series.connection_system_published})"
-    lines = [(f"{series.brand} {series.name}", 20, False), (f"connection system: {system}", 13, False),
-             ("sources:", 13, False)]
+    identity = f"brand_id: {series.brand_id}, category: {series.category}, profile: {series.profile}"
+    lines = [(f"{series.brand} {series.name}", 20, False), (identity, 13, False),
+             (f"connection system: {system}", 13, False), ("sources:", 13, False)]
     lines += [
         (f"[{s.key}] {s.title}, edition {s.edition}, {s.url} ({s.access}, retrieved {s.retrieved})", 12, False)
         for s in series.sources.values()
@@ -147,7 +148,7 @@ def _cell(product: Product, gen: Generated | None, thumb: Path | None, scale: fl
     y += _SYMBOL_HEIGHT + _PADDING
 
     wrap = (_CELL_WIDTH - 2 * _PADDING) // 7
-    lines = [(line, False) for line in _facts(product)]
+    lines = _facts(product)
     marked = _marked(product, gen)
     if marked:
         lines.append((marked, True))
@@ -175,9 +176,12 @@ def _symbol(ident: str, gen: Generated, top: int, scale: float) -> list[str]:
     return [f'<g class="symbol" data-id={_attribute(ident)}>', *lines, "</g>"]
 
 
-def _facts(product: Product) -> list[str]:
-    """What the record says of the product, a line each."""
-    lines = [product.name, product.id, f"part numbers: {', '.join(product.part_numbers) or 'none'}"]
+def _facts(product: Product) -> list[tuple[str, bool]]:
+    """What the record says of the product, a line each, and whether the line is marked as an estimate."""
+    lines = [product.name, product.id]
+    if product.kind:
+        lines.append(f"kind: {product.kind}")
+    lines.append(f"part numbers: {', '.join(product.part_numbers) or 'none'}")
     if product.kind == "junction" and product.ways:
         lines.append(f"ways: {', '.join(product.ways)}")
 
@@ -186,28 +190,36 @@ def _facts(product: Product) -> list[str]:
         size = [product.length, series.width, series.height]
     else:
         size = [product.size.get(axis) for axis in "xyz"]
-    if any(quantity is None for quantity in size):
+    known = [quantity for quantity in size if quantity is not None]
+    if not known:
         lines.append("size: not published")
     else:
-        lines.append(f"size: {' x '.join(_number(q.value) for q in size)} mm")
-        lines += _origin(size)
+        lines.append(f"size: {' x '.join('not published' if q is None else _number(q.value) for q in size)} mm")
+        lines += _origin(known)
         if product.kind == "straight" and series.cross_section_reference == "centres":
             lines.append("width and height are between chord centres")
 
-    if product.weight is None:
-        lines.append("weight: not published")
-    else:
-        lines.append(f"weight: {_number(product.weight.value)} kg")
-        lines += _origin([product.weight])
+    lines = [(line, False) for line in lines]
+    lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
+    if product.brace_panels is not None:
+        lines.append((f"brace_panels: {product.brace_panels}", False))
 
-    lines.append(f"status: {product.status}, rev {product.rev}")
+    if product.weight is None:
+        lines.append(("weight: not published", False))
+    else:
+        lines.append((f"weight: {_number(product.weight.value)} kg", False))
+        lines += [(line, False) for line in _origin([product.weight])]
+    if product.power is not None:
+        lines.append((f"power: {_figure(product.power)}", product.power.estimated))
+
+    after = [f"status: {product.status}, rev {product.rev}"]
     if product.status_reason:
-        lines.append(f"reason: {product.status_reason}")
+        after.append(f"reason: {product.status_reason}")
     if product.discontinued:
-        lines.append("discontinued")
+        after.append("discontinued")
     if product.notes:
-        lines.append(f"notes: {product.notes}")
-    return lines
+        after.append(f"notes: {product.notes}")
+    return lines + [(line, False) for line in after]
 
 
 def _origin(quantities: list[Quantity]) -> list[str]:
