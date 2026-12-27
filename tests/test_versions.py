@@ -11,5 +11,4 @@ def _toml(name):
 
 
 def test_versions_agree():
-    assert _toml("pyproject.toml")["project"]["version"] == "0.1.0"
-    assert _toml("addon/bsd_gear/blender_manifest.toml")["version"] == "0.1.0"
+    assert _toml("pyproject.toml")["project"]["version"] == _toml("addon/bsd_gear/blender_manifest.toml")["version"]

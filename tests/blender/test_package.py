@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -16,6 +17,8 @@ from bsd_library.blender.package import PackageError, build_extension, build_lib
 from bsd_library.cli import main
 
 ROOT = Path(__file__).parents[2]
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+ADDON_ZIP, LIBRARY_ZIP = f"bsd_gear-{VERSION}.zip", f"bsd-library-{VERSION}.zip"
 # What the packaging takes from the repository.
 INPUTS = ("addon/bsd_gear", "LICENSE", "NOTICE.md", "LICENSES/CC0-1.0.txt", "docs/install.md")
 
@@ -30,6 +33,7 @@ def repository(tmp_path, monkeypatch):
             shutil.copytree(ROOT / name, root / name)
         else:
             shutil.copy(ROOT / name, root / name)
+    shutil.copy(ROOT / "pyproject.toml", root / "pyproject.toml")  # which the command reads the version from
     monkeypatch.setattr(package, "ROOT", root)
     return root
 
@@ -37,7 +41,7 @@ def repository(tmp_path, monkeypatch):
 def test_extension_builds_and_validates(bpy, tmp_path):
     z = build_extension(tmp_path / "dist")            # a folder that does not exist yet
     names = zipfile.ZipFile(z).namelist()
-    assert z.name == "bsd_gear-0.1.0.zip" and "blender_manifest.toml" in names and "core/props.py" in names
+    assert z.name == ADDON_ZIP and "blender_manifest.toml" in names and "core/props.py" in names
     assert not any("__pycache__" in n for n in names)
 
 
@@ -119,7 +123,7 @@ def test_a_missing_manifest_is_named(bpy, tmp_path, repository):
 
 
 def test_a_failed_library_zip_leaves_the_earlier_one(bpy, tmp_path, fixture_catalog, monkeypatch):
-    earlier = tmp_path / "dist" / "bsd-library-0.1.0.zip"
+    earlier = tmp_path / "dist" / LIBRARY_ZIP
     earlier.parent.mkdir()
     earlier.write_bytes(b"the earlier zip")
     write = zipfile.ZipFile.write
@@ -131,7 +135,7 @@ def test_a_failed_library_zip_leaves_the_earlier_one(bpy, tmp_path, fixture_cata
 
     monkeypatch.setattr(zipfile.ZipFile, "write", fail_partway)
     with pytest.raises(OSError, match="the document cannot be read"):
-        build_library_zip(fixture_catalog, earlier.parent, "0.1.0")
+        build_library_zip(fixture_catalog, earlier.parent, VERSION)
     assert earlier.read_bytes() == b"the earlier zip"
     assert list(earlier.parent.iterdir()) == [earlier]
 
@@ -177,7 +181,7 @@ def test_a_missing_input_is_named(bpy, tmp_path, repository, fixture_catalog, na
 def test_package_command_builds_both(bpy, tmp_path, fixtures_dir, capfd):
     out = tmp_path / "dist"
     assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 0
-    zips = [out / "bsd_gear-0.1.0.zip", out / "bsd-library-0.1.0.zip"]
+    zips = [out / ADDON_ZIP, out / LIBRARY_ZIP]
     assert capfd.readouterr().out.splitlines() == [
         f"wrote {zips[0]}",
         "skipped test.box.1000: checked",
@@ -194,10 +198,10 @@ def test_package_command_refuses_a_release_without_products(bpy, tmp_path, mutat
     out = tmp_path / "dist"
     assert main(["package", "--out", str(out), "--catalog", str(catalog)]) == 1
     assert capsys.readouterr().out.splitlines() == [
-        f"wrote {out / 'bsd_gear-0.1.0.zip'}",
+        f"wrote {out / ADDON_ZIP}",
         f"{catalog}: -: error: nothing to release: no product of the catalog is approved and can be built",
     ]
-    assert list(out.iterdir()) == [out / "bsd_gear-0.1.0.zip"]
+    assert list(out.iterdir()) == [out / ADDON_ZIP]
 
 
 def test_package_command_with_nothing_to_build_still_writes_the_addon(bpy, tmp_path, capsys):
@@ -205,9 +209,46 @@ def test_package_command_with_nothing_to_build_still_writes_the_addon(bpy, tmp_p
     out = tmp_path / "dist"
     assert main(["package", "--out", str(out), "--catalog", str(tmp_path / "catalog")]) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert f"wrote {out / 'bsd_gear-0.1.0.zip'}" in lines
+    assert f"wrote {out / ADDON_ZIP}" in lines
     assert lines[-1] == "catalog: -: error: nothing to build: the catalog has no products"
-    assert list(out.iterdir()) == [out / "bsd_gear-0.1.0.zip"]
+    assert list(out.iterdir()) == [out / ADDON_ZIP]
+
+
+def set_version(path, version):
+    text = path.read_text(encoding="utf-8")
+    assert text.count(f'\nversion = "{VERSION}"\n') == 1
+    path.write_text(text.replace(f'\nversion = "{VERSION}"\n', f'\nversion = "{version}"\n'), encoding="utf-8")
+
+
+def test_package_command_takes_the_version_from_the_repository(bpy, tmp_path, fixtures_dir, repository):
+    # Not the version of the installed package, which is out of date until it is installed again.
+    for name in ("pyproject.toml", "addon/bsd_gear/blender_manifest.toml"):
+        set_version(repository / name, "7.8.9")
+    out = tmp_path / "dist"
+    assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 0
+    assert sorted(path.name for path in out.iterdir()) == ["bsd-library-7.8.9.zip", "bsd_gear-7.8.9.zip"]
+    with zipfile.ZipFile(out / "bsd-library-7.8.9.zip") as z:
+        assert json.loads(z.read("bsd_index.json"))["library_version"] == "7.8.9"
+
+
+@pytest.mark.parametrize("name", ["pyproject.toml", "addon/bsd_gear/blender_manifest.toml"])
+def test_package_command_refuses_two_versions(bpy, tmp_path, fixtures_dir, repository, capsys, name):
+    set_version(repository / name, "7.8.9")
+    addon, library = ("7.8.9", VERSION) if name.startswith("addon") else (VERSION, "7.8.9")
+    out = tmp_path / "dist"
+    assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        f"{repository / 'addon/bsd_gear/blender_manifest.toml'}: -: error: "
+        f"the add-on is version {addon} and the library version {library}: make them agree"
+    ]
+    assert not out.exists()
+
+
+def test_package_command_names_a_missing_project_file(bpy, tmp_path, fixtures_dir, repository, capsys):
+    (repository / "pyproject.toml").unlink()
+    assert main(["package", "--out", str(tmp_path / "dist"), "--catalog", str(fixtures_dir)]) == 1
+    assert capsys.readouterr().out.splitlines() == [f"{repository / 'pyproject.toml'}: -: error: not found"]
+    assert not (tmp_path / "dist").exists()
 
 
 def test_package_command_prints_a_package_error_line_by_line(bpy, tmp_path, fixtures_dir, repository, capsys):

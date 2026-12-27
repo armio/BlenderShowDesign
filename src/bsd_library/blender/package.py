@@ -39,8 +39,17 @@ def extension_tool() -> Path:
     return _found(Path(bpy.utils.resource_path("LOCAL")) / "scripts/addons_core/bl_pkg/cli/blender_ext.py")
 
 
-def build_extension(out_dir: Path) -> Path:
-    """Validate the add-on and write its extension zip to `out_dir`; return the path of the zip."""
+def project_version() -> str:
+    """The version of the library, as the repository gives it now."""
+    project = _found(ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    return tomllib.loads(project)["project"]["version"]
+
+
+def build_extension(out_dir: Path, library_version: str | None = None) -> Path:
+    """Validate the add-on and write its extension zip to `out_dir`; return the path of the zip.
+
+    With `library_version`, an add-on of another version raises PackageError and nothing is written.
+    """
     tool = extension_tool()
     source = _found(ROOT / _ADDON)
     with tempfile.TemporaryDirectory(prefix="bsd-extension-") as scratch:
@@ -49,6 +58,10 @@ def build_extension(out_dir: Path) -> Path:
         _copy_addon(source, clean)
         _run_tool(tool, source, "validate", str(clean))
         manifest = tomllib.loads((clean / "blender_manifest.toml").read_text(encoding="utf-8"))
+        if library_version is not None and manifest["version"] != library_version:
+            raise PackageError(source / "blender_manifest.toml",
+                               f"the add-on is version {manifest['version']} and the library version "
+                               f"{library_version}: make them agree")
         # The tool does not create the folder.
         out_dir.mkdir(parents=True, exist_ok=True)
         _run_tool(tool, source, "build", "--source-dir", str(clean), "--output-dir", str(out_dir.absolute()))
