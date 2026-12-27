@@ -281,3 +281,13 @@ def test_package_command_refuses_bad_folders_before_any_work(tmp_path, capsys, o
 
 def test_install_guide_carries_the_rigging_note_word_for_word():
     assert RIGGING_NOTE in (ROOT / "docs/install.md").read_text(encoding="utf-8")
+
+
+def test_the_guide_says_what_the_model_does_with_tube_ends():
+    guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
+    for words in ("A maker's chords may run on to the end of the truss beside the bars and show there as open tube "
+                  "ends; the model does not show that.",
+                  "so tube ends show on the sides without a plate",
+                  "The panels of a straight are spaced evenly between its end frames",
+                  "as twelve round tubes of the chord diameter"):
+        assert words in guide

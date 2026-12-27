@@ -25,11 +25,12 @@ _MARKED = "#a04000"
 _SIMPLIFIED = ('Every model is simplified. The guide (docs/install.md, "Every model is simplified") says what is never '
                "drawn, whatever the maker's part looks like.")
 # How to read a plan symbol, as `_symbol` and the two generators draw it.
-_KEY = ("Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
-        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are named "
-        "on the block's own axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z "
-        "points out of the page, towards you. A line from the centre to an edge marks a connection on that side. A "
-        "diamond at the centre marks a connection on +z or -z.")
+_KEY = ("Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the members "
+        "of its top face between its end frames and, where one is drawn, the connection plate at each end. The end "
+        "frames and the braces inside the truss are not in the symbol. A block's ways are named on the block's own "
+        "axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z points out of the page, "
+        "towards you. A line from the centre to an edge marks a connection on that side. A diamond at the centre marks "
+        "a connection on +z or -z.")
 # Added for a series that records a plate thickness: without one no plate is drawn.
 _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate on that side. A plate on +z or -z "
                "is drawn as the outline of the section around the centre, which can fall on edges of the block and "

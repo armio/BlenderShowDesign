@@ -708,7 +708,9 @@ def test_the_key_explains_the_symbol_of_a_block(fixture_catalog, tmp_path):
     svg, _ = block_sheet(fixture_catalog, tmp_path, ("+x", "+z"), end_plate=True)
     assert key(svg) == (
         "Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
-        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are named on the block's own axes. In its plan symbol, seen from above, +x points "
+        "members of its top face between its end frames and, where one is drawn, the connection plate at each end. "
+        "The end frames and the braces inside the truss are not in the symbol. A block's ways are named on the "
+        "block's own axes. In its plan symbol, seen from above, +x points "
         "right and +y up the page, and +z points out of the page, towards you. A line from the centre to an edge "
         "marks a connection on that side. A diamond at the centre marks a connection on +z or -z. A heavier or "
         "double outline at an edge marks a connection plate on that side. A plate on +z or -z is drawn as the outline "
@@ -733,6 +735,20 @@ def test_a_sheet_of_straights_alone_has_the_key(fixture_catalog, tmp_path):
     assert straights and key(render_contact_sheet(series, straights, generated, thumbs)).startswith(
         "Key: a straight's plan symbol")
     assert key(render_contact_sheet(series, products, generated, thumbs)).startswith("Key: ")
+
+
+@pytest.mark.parametrize("kinds", [{"straight"}, {"straight", "junction"}], ids=str)
+def test_the_key_begins_with_what_a_straights_symbol_shows(fixture_catalog, tmp_path, kinds):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    shown = [p for p in products if p.kind in kinds]
+    assert {p.kind for p in shown} == kinds
+    assert key(render_contact_sheet(series, shown, generated, thumbs)).startswith(
+        "Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the members "
+        "of its top face between its end frames and, where one is drawn, the connection plate at each end. The end "
+        "frames and the braces inside the truss are not in the symbol. A block's ways are named on the block's own "
+        "axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z points out of the page, "
+        "towards you. A line from the centre to an edge marks a connection on that side. A diamond at the centre marks "
+        "a connection on +z or -z.")
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
@@ -814,6 +830,8 @@ def test_the_braces_inside_the_truss_have_their_line_and_their_words(fixture_cat
     assert "places of the braces inside the truss" in cell_marks(series, record, {record.id: generate(record)})
     without = dataclasses.replace(record, section_braces=())
     shown = " ".join(texts(render_contact_sheet(series, [without], {without.id: generate(without)}, {})))
+    # The key says of every series that such braces are not in a symbol.
+    shown = shown.replace("The end frames and the braces inside the truss are not in the symbol.", "")
     assert "section_braces" not in shown and "braces inside" not in shown
 
 
@@ -830,7 +848,8 @@ def test_every_sheet_says_that_models_are_simplified_straight_before_the_key(fix
     assert " ".join(lines[:start]).endswith(f" {SIMPLIFIED}")
     assert key(svg).startswith(
         "Key: a straight's plan symbol, seen from above, shows its outline, the inner edges of its chords, the "
-        "members of its top face and, where one is drawn, the connection plate at each end. A block's ways are ")
+        "members of its top face between its end frames and, where one is drawn, the connection plate at each end. "
+        "The end frames and the braces inside the truss are not in the symbol. A block's ways are ")
     sizes = {t.get("font-size") for t in ET.fromstring(svg).findall(f"{SVG}text")
              if t.text.startswith(("Every model", "Key: "))}
     assert sizes == {"12"} and "Every model" not in marked(svg)
