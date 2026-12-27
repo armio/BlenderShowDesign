@@ -21,6 +21,39 @@ def test_to_si_rejects(text):
         to_si(text)
 
 
+@pytest.mark.parametrize("text,value,unit", [
+    ("10'", 3048.0, "mm"), ("10\u2032", 3048.0, "mm"), ('12"', 304.8, "mm"), ("12\u2033", 304.8, "mm"),
+    ('5\' 6"', 1676.4, "mm"), ("5\u2032 6\u2033", 1676.4, "mm"), ('5\'6"', 1676.4, "mm"),
+    ('5\' 6 1/2"', 1689.1, "mm"),
+    ("62 lb.", 28.12272694, "kg"), ("62 lbs.", 28.12272694, "kg"), ("62 LBS", 28.12272694, "kg"),
+    ("62 Lb", 28.12272694, "kg"), ("62 LB.", 28.12272694, "kg"),
+    ("10 feet", 3048.0, "mm"), ("1 foot", 304.8, "mm"), ("12 inches", 304.8, "mm"), ("1 inch", 25.4, "mm"),
+    ("30.5 cm", 305.0, "mm"),
+    ("1,219 mm", 1219.0, "mm"), ("1,219.5 mm", 1219.5, "mm"), ("1,000,000 W", 1000000.0, "W"),
+    ("1,000 lbs", 453.59237, "kg"), ("1,000'-0\"", 304800.0, "mm"),
+])
+def test_common_printed_forms(text, value, unit):
+    v, u = to_si(text)
+    assert u == unit and v == pytest.approx(value, abs=1e-6)
+
+
+@pytest.mark.parametrize("text", [
+    "1,5 kg", "1,50 kg", "1,2190 mm", "1234,567 mm", "0,500 kg", ",500 kg", "1,219, mm", "1.219,5 mm",
+    "5' 6", "5 6\"", "'", '"', "10 ft.", "62 kg.", "",
+])
+def test_what_is_still_refused(text):
+    with pytest.raises(UnitError):
+        to_si(text)
+
+
+def test_resolution_of_the_printed_forms():
+    assert resolution("10'") == pytest.approx(304.8)
+    assert resolution('5\' 6"') == pytest.approx(25.4)
+    assert resolution("30.5 cm") == pytest.approx(1.0)
+    assert resolution("1,219 mm") == 1.0
+    assert resolution("62 lb.") == pytest.approx(0.45359237)
+
+
 def test_resolution():
     assert resolution("28 kgs") == 1.0
     assert resolution("27.7 kgs") == pytest.approx(0.1)

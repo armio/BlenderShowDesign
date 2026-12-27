@@ -8,21 +8,32 @@ KG_PER_LB = 0.45359237
 
 _UNITS = {
     "ft": (MM_PER_FT, "mm"),
+    "foot": (MM_PER_FT, "mm"),
+    "feet": (MM_PER_FT, "mm"),
+    "'": (MM_PER_FT, "mm"),
+    "\u2032": (MM_PER_FT, "mm"),
     "in": (MM_PER_IN, "mm"),
+    "inch": (MM_PER_IN, "mm"),
+    "inches": (MM_PER_IN, "mm"),
     '"': (MM_PER_IN, "mm"),
+    "\u2033": (MM_PER_IN, "mm"),
     "m": (1000.0, "mm"),
+    "cm": (10.0, "mm"),
     "mm": (1.0, "mm"),
     "lb": (KG_PER_LB, "kg"),
-    "lbs": (KG_PER_LB, "kg"),
     "kg": (1.0, "kg"),
     "kgs": (1.0, "kg"),
     "W": (1.0, "W"),
 }
 
+# Digits, or digits in threes with a comma before each three ("1,219").
+_WHOLE = r"(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)"
 # A decimal ("20.5"), a fraction ("1/8") or a mixed number ("20 1/2").
-_NUMBER = r"(?:(?:\d+ +)?\d+/\d+|\d+(?:\.\d+)?)"
-_SIMPLE = re.compile(rf"({_NUMBER}) *({'|'.join(map(re.escape, _UNITS))})", re.ASCII)
-_FEET_INCHES = re.compile(rf"""(\d+) *' *- *({_NUMBER}) *\"""", re.ASCII)
+_NUMBER = rf"(?:(?:{_WHOLE} +)?\d+/\d+|{_WHOLE}(?:\.\d+)?)"
+# Pounds are printed in any letter case, with or without a full stop.
+_UNIT = "|".join([r"(?i:lbs?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
+_SIMPLE = re.compile(rf"({_NUMBER}) *({_UNIT})", re.ASCII)
+_FEET_INCHES = re.compile(rf"""({_WHOLE}) *['\u2032] *(?:- *)?({_NUMBER}) *["\u2033]""", re.ASCII)
 
 
 class UnitError(ValueError):
@@ -46,10 +57,12 @@ def _parse(published: str) -> tuple[float, float, str]:
     if match := _FEET_INCHES.fullmatch(published):
         feet, inches = match.groups()
         value, step = _number(inches, published)
-        return int(feet) * MM_PER_FT + value * MM_PER_IN, step * MM_PER_IN, "mm"
+        return int(feet.replace(",", "")) * MM_PER_FT + value * MM_PER_IN, step * MM_PER_IN, "mm"
     if match := _SIMPLE.fullmatch(published):
         number, name = match.groups()
         value, step = _number(number, published)
+        if name[0] in "lL":
+            name = "lb"
         factor, unit = _UNITS[name]
         return value * factor, step * factor, unit
     raise UnitError(f"cannot read figure: {published!r}")
@@ -57,6 +70,7 @@ def _parse(published: str) -> tuple[float, float, str]:
 
 def _number(text: str, published: str) -> tuple[float, float]:
     """Return the value of a matched number and the step it is printed to."""
+    text = text.replace(",", "")
     if "/" in text:
         *whole, fraction = text.split()
         numerator, denominator = map(int, fraction.split("/"))
