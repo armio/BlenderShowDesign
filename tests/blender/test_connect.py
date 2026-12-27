@@ -686,9 +686,38 @@ def test_the_positions_of_a_joint_are_those_both_points_share(bpy, addon, blend,
     assert abs(rolled_end(bpy, blend, roll, moving, target)) == pytest.approx(ends, abs=0.01)
 
 
-def test_an_end_that_has_to_turn_round_takes_the_up_of_the_target(bpy, addon, blend):
-    # Every position is then half a turn away, so the first is taken.
+def test_an_end_that_has_to_turn_round_is_turned_about_the_vertical(bpy, addon, blend):
+    # Every position is then half a turn away: the one that keeps the vertical is taken, not the target's up.
     a = place(blend, NAME); a.rotation_euler = (radians(90), 0, 0)
     b = place(blend, NAME); b.location = (0.2, 0.1, 0)          # its ends lie the same way round as those of a
     assert connect_objects([b], [a], False) == [connected(b, a)]
-    assert joined(a, "end_a", b, "end_a") or joined(a, "end_b", b, "end_b")
+    (at, out, _), (pos, direction, up) = world_conn(a, "end_a"), world_conn(b, "end_a")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert up == pytest.approx(UP_Z, abs=1e-5)
+
+
+def test_a_beam_that_turns_end_for_end_on_a_standing_block_stays_level(bpy, addon, blend):
+    block = standing_block(blend); block.location = (2.6, 0.2, 0.1)
+    beam = place(blend, NAME)                       # its far end is the nearest, and lies the way of the +x way
+    assert connect_objects([beam], [block], False) == [connected(beam, block)]
+    (at, out, _), (pos, direction, up) = world_conn(block, "+x"), world_conn(beam, "end_b")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert up == pytest.approx(UP_Z, abs=1e-5)
+
+
+def test_a_standing_block_that_turns_end_for_end_keeps_its_way_down(bpy, addon, blend):
+    beam = place(blend, NAME)
+    block = standing_block(blend); block.location = (0.3, 0.2, 0.1)     # its -x way lies the way of the beam's end_a
+    assert connect_objects([block], [beam], False) == [connected(block, beam)]
+    (at, out, _), (pos, direction, _) = world_conn(beam, "end_a"), world_conn(block, "-x")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert world_conn(block, "+y")[1] == pytest.approx(DOWN, abs=1e-5)
+
+
+def test_an_upright_piece_that_turns_end_for_end_takes_the_first_position(bpy, addon, blend):
+    # No position keeps the vertical better than another, so the up of the target is taken.
+    a = place(blend, NAME); a.rotation_euler = (0, radians(-90), 0)
+    b = place(blend, NAME); b.rotation_euler = (0, radians(-90), radians(90)); b.location = (0.2, 0.1, 0)
+    assert world_conn(b, "end_a")[1] == pytest.approx(DOWN, abs=1e-6)
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert joined(a, "end_a", b, "end_a")

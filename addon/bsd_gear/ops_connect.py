@@ -22,6 +22,7 @@ _NO_AXIS = 1e-6
 _LANDED_M = 0.001
 _LANDED_RAD = math.radians(0.5)
 # Positions of a joint whose turning matrices have traces this close turn a piece equally far: float noise.
+# It is also how close two of them keep the world's vertical to be equal in that.
 _TIE = 1e-5
 
 
@@ -126,17 +127,21 @@ def _least_turn(start: Matrix, goal: Matrix, positions: int) -> tuple[Matrix, Ma
     """The position of the joint that turns the piece least from how it is, as (goal frame, movement).
 
     `goal` is turned about its direction to each of the `positions`; in the first the two ups are the same.
+    Of those that turn it equally little, the one that keeps the world's vertical best is taken, then
+    the first.
     """
-    best, most = None, -math.inf
+    found = []
     for step in range(positions):
         turned = goal @ Matrix.Rotation(step * math.tau / positions, 4, "X")
         # The opposite direction: half a turn about up.
         movement = turned @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()
         # The smaller the angle a rotation turns through, the larger its trace.
-        trace = sum(movement[axis][axis] for axis in range(3))
-        if trace > most + _TIE:
-            best, most = (turned, movement), trace
-    return best
+        found.append((sum(movement[axis][axis] for axis in range(3)), turned, movement))
+    most = max(trace for trace, _, _ in found)
+    least = [(turned, movement) for trace, turned, movement in found if trace >= most - _TIE]
+    # How far the world's up still points up after the movement.
+    upright = max(movement[2][2] for _, movement in least)
+    return next((turned, movement) for turned, movement in least if movement[2][2] >= upright - _TIE)
 
 
 def _own_transform(obj) -> list[tuple[str, tuple]]:
