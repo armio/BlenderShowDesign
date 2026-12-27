@@ -50,6 +50,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
+                 "cross_od",
                  "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
@@ -218,8 +219,10 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
+    _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_section(subject, series)
     _check_plate(subject, series)
+    _check_cross(subject, series)
 
     for source in series.sources.values():
         label = f"source {source.key!r}"
@@ -263,6 +266,13 @@ def _check_chords_fit(subject: _Subject, field: str, mm: float, chord_mm: float)
 
 def _usable(quantity: Quantity | None) -> bool:
     return quantity is not None and _is_size(quantity.value)
+
+
+def _check_cross(subject: _Subject, series: Series) -> None:
+    """A cross tube is joined to the chords, so it is no thicker than they are."""
+    cross, chord = series.cross_od, series.chord_od
+    if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
+        subject.error("cross_od is larger than chord_od")
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:

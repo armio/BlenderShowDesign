@@ -19,7 +19,7 @@ INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels")}
 # The series quantities that only one kind of product uses, and that kind.
-ONE_KIND_QUANTITIES = {"brace_pitch": "straight"}
+ONE_KIND_QUANTITIES = {"brace_pitch": "straight", "cross_od": "straight"}
 # The properties a user may change on a placed object.
 USER_KEYS = ("bsd_finish", "bsd_detail")
 KEYS = (
@@ -129,7 +129,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "bolt_centres", "bolt_hole")
+             "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od")
     quantities = [(name, getattr(series, name)) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]

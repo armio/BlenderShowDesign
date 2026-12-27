@@ -7,7 +7,7 @@ import pytest
 
 from bsd_library.geometry import generate, has_generator, rectangle, size_errors
 from bsd_library.geometry.junction import generate_junction
-from bsd_library.geometry.mesh import bounds, box, digest
+from bsd_library.geometry.mesh import MeshData, bounds, box, digest
 from bsd_library.geometry.truss_box import generate_straight
 
 FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
@@ -452,7 +452,7 @@ def test_bars_and_holes_of_a_block_stay_closed_and_inside_its_box(
 
 
 @pytest.mark.parametrize("way", FACES)
-def test_each_way_of_a_block_has_its_four_holes(fixture_catalog, way):
+def test_each_way_of_a_block_has_its_four_holes(assert_closed_and_outwards, fixture_catalog, way):
     product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=(way,))
     g = generate_junction(_sized_plate(product, "sides", bar=80.0, centres=180.0, hole=16.0))
     axis = "xyz".index(way[1])
@@ -460,6 +460,9 @@ def test_each_way_of_a_block_has_its_four_holes(fixture_catalog, way):
     for a, b in itertools.product((-0.09, 0.09), repeat=2):
         hole = [v for v in g.standard.vertices if abs(math.hypot(v[first] - a, v[second] - b) - 0.008) < 1e-9]
         assert len(hole) == 16
+    # Each part on its own: one that is inside out would hide in the volume of the whole.
+    for faces in _shells(g.standard):
+        assert_closed_and_outwards(MeshData(g.standard.vertices, tuple(faces)))
 
 
 def test_a_hole_cut_by_the_block_is_left_out(assert_closed_and_outwards, fixture_catalog):
@@ -514,3 +517,10 @@ def test_bars_on_two_sides_give_two_positions_to_a_section_that_is_not_square(fi
     height = dataclasses.replace(corner.series.height, value=260.0)
     series = dataclasses.replace(corner.series, height=height, end_plate_bars=bars)
     assert [c.turns for c in generate_junction(dataclasses.replace(corner, series=series)).connections] == [2, 2, 2]
+
+
+def test_a_block_does_not_use_cross_od(fixture_catalog):
+    corner = _corner(fixture_catalog)
+    cross = dataclasses.replace(corner.series.brace_od, value=40.0)
+    changed = dataclasses.replace(corner, series=dataclasses.replace(corner.series, cross_od=cross))
+    assert generate_junction(changed) == generate_junction(corner)

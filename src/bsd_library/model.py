@@ -62,6 +62,7 @@ class Series:
     end_plate_bar: Quantity | None = None
     bolt_centres: Quantity | None = None
     bolt_hole: Quantity | None = None
+    cross_od: Quantity | None = None
 
 
 @dataclass(frozen=True)

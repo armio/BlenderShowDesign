@@ -52,10 +52,16 @@ arrives with Pack:
   Every model is simplified. The layout and the member sizes of frame and
   bracing are listed as estimated on every piece: every brace, upright and cross
   member of a straight is drawn at the brace diameter of the record, and the
-  frame of a corner block at the chord diameter, whatever the maker draws.
-  Connection plates are drawn where the record gives a plate thickness, as a
-  plain ring, whatever shape the maker's plate has. The numbers of the record,
-  not the look of the model, are what the maker published.
+  frame of a corner block at the chord diameter, whatever the maker draws. Where
+  the record gives a diameter for the cross tubes, the cross tubes of the faces
+  without diagonals and the end frames of a straight are drawn at it instead.
+  Connection plates are drawn where the record gives a plate thickness. Where
+  the record also says on which two sides the bars of the plate are, the plate
+  is drawn as those two bars, plain and flat, reaching to the edges of the
+  section, with the bolt holes where the record gives their centres and size.
+  Otherwise it is a plain ring, whatever shape the maker's plate has. Cut
+  corners, welds and bolts are never drawn. The numbers of the record, not the
+  look of the model, are what the maker published.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends

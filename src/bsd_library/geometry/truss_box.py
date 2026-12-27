@@ -36,9 +36,14 @@ def generate_straight(product: Product) -> Generated:
     # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
     estimated.append("frame_layout")
 
-    # Chord centre lines sit at +-y and +-z; the brace nodes start half a brace in from each end.
+    # The diagonals and uprights, and the members straight across: the cross tubes and end frames.
+    brace = (brace_od, BRACE_SIDES)
+    cross = brace if series.cross_od is None else (series.cross_od.value / 1000, CHORD_SIDES)
+
+    # Chord centre lines sit at +-y and +-z; the brace nodes start half a cross tube in from each end.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
-    nodes = [brace_od / 2 + i * (length - brace_od) / panels for i in range(panels + 1)]
+    inset = cross[0] / 2
+    nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
 
     def chords(sides):
         return [
@@ -47,7 +52,7 @@ def generate_straight(product: Product) -> Generated:
         ]
 
     end_frames = []
-    for x in (brace_od / 2, length - brace_od / 2):
+    for x in (inset, length - inset):
         corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
         end_frames += zip(corners, corners[1:] + corners[:1])
 
@@ -67,8 +72,12 @@ def generate_straight(product: Product) -> Generated:
         if sides_have_diagonals:
             uprights += _uprights(nodes, (-y, -z), (-y, z)) + _uprights(nodes, (y, -z), (y, z))
 
-    members = end_frames + top + bottom + left + right + uprights
-    braces = [tube(p0, p1, brace_od, BRACE_SIDES) for p0, p1 in members]
+    # A face without diagonals is made of cross tubes.
+    top_size = brace if top_has_diagonals else cross
+    side_size = brace if sides_have_diagonals else cross
+    groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size),
+              (uprights, brace))
+    braces = [tube(p0, p1, *size) for members, size in groups for p0, p1 in members]
 
     half_width, half_height = width / 2, height / 2
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)

@@ -290,6 +290,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         end_plate_bar=table.quantity("end_plate_bar", "mm"),
         bolt_centres=table.quantity("bolt_centres", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
+        cross_od=table.quantity("cross_od", "mm"),
     )
     table.close()
     return one_series

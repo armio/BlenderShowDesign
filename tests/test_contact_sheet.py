@@ -475,7 +475,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_bars = "sides"\n'
          'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
-         'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }'),
+         'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
+         'cross_od = { mm = 41.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
@@ -497,7 +498,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.brace_verticals": "brace_verticals: yes",
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
-        "Series.bolt_hole": "bolt_hole: 17 mm",
+        "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -526,13 +527,14 @@ def test_the_header_gives_the_bracing_facts_in_order(fixture_catalog):
     guess = dataclasses.replace(record.chord_wall, value=40.0, basis="drawn")
     series = dataclasses.replace(record, brace_wall=guess, brace_pitch=guess, end_plate=guess,
                                  end_plate_bar=guess, bolt_centres=guess, bolt_hole=guess,
-                                 brace_verticals=True, end_plate_bars="sides")
+                                 cross_od=guess, brace_verticals=True, end_plate_bars="sides")
     shown = texts(render_contact_sheet(series, [], {}, {}))
     first = shown.index("brace_od: 25 mm (25 mm) [ds p. 1]")
-    assert shown[first + 1:first + 10] == [
+    assert shown[first + 1:first + 11] == [
         "brace_wall: 40 mm, estimated, basis: drawn", "brace_pitch: 40 mm, estimated, basis: drawn",
         "end_plate: 40 mm, estimated, basis: drawn", "end_plate_bar: 40 mm, estimated, basis: drawn",
         "bolt_centres: 40 mm, estimated, basis: drawn", "bolt_hole: 40 mm, estimated, basis: drawn",
+        "cross_od: 40 mm, estimated, basis: drawn",
         "diagonal_faces: all", "brace_verticals: yes", "end_plate_bars: sides"]
     assert not any("brace_verticals" in text for text in texts(render_contact_sheet(record, [], {}, {})))
 
@@ -557,6 +559,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_bar": "width of the connection plate's bars",
         "bolt_centres": "distance between bolt hole centres",
         "bolt_hole": "bolt hole diameter",
+        "cross_od": "diameter of cross tubes and end frames",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",
         "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -765,3 +768,12 @@ def test_the_key_tells_of_two_bars_where_the_plate_is_two_bars(fixture_catalog, 
     assert (ring in shown) is (bars in ("all", None))
     series = dataclasses.replace(series, end_plate=None)
     assert "plate" not in key(render_contact_sheet(series, products, {}, {}))
+
+
+def test_an_estimated_cross_od_marks_a_straight_and_no_junction(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, cross_od=dataclasses.replace(series.chord_wall, value=40.0))
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert "diameter of cross tubes and end frames" in cell_marks(series, straight, {})
+    assert "cross tubes" not in cell_marks(series, corner, {})

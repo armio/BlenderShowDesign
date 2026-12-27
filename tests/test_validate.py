@@ -648,7 +648,7 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 # The optional facts of the bracing and the connection plates.
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
-NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole"]
+NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od"]
 # What a series must record beside a fact, so that the fact alone is not refused.
 PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
 COMPANIONS = {
@@ -911,7 +911,7 @@ def test_the_bolt_holes_lie_in_the_bars(mutate, tmp_path, bars, sizes, refused):
     assert said == ([("test.boxb", MISS)] if refused else [])
 
 
-@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole"])
+@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole", "cross_od"])
 def test_a_figure_of_a_plate_estimated_without_a_basis(mutate, tmp_path, name):
     lines = [PLATE, *(_figures(bolt_centres=250.0) if name == "bolt_hole" else []), f"{name} = {{ mm = 40.0, estimated = true }}"]
     assert _plate_said(mutate, tmp_path, *lines) == [("test.boxb", f"{name} is estimated and lacks basis")]
@@ -942,3 +942,33 @@ def test_a_rule_of_the_size_of_a_plate_says_nothing_of_bars_it_does_not_know(mut
     said = _plate_said(mutate, tmp_path, PLATE, *_bars("both"),
                        *_figures(end_plate_bar=200.0, bolt_centres=999.0, bolt_hole=16.0))
     assert [message.split()[0] for _, message in said] == ["end_plate_bars"]
+
+
+THICK_CROSS = "cross_od is larger than chord_od"
+
+
+def test_a_cross_tube_is_no_thicker_than_a_chord(mutate, tmp_path):
+    assert _plate_said(mutate, tmp_path / "most", *_figures(cross_od=50.0)) == []
+    assert _plate_said(mutate, tmp_path / "over", *_figures(cross_od=51.0)) == [("test.boxb", THICK_CROSS)]
+
+
+@pytest.mark.parametrize("edit", [(BOXB, "chord_od   =", "#chord_od ="), (BOXB, "mm = 50.0, published", "mm = 0.0, published")])
+def test_the_cross_tube_rule_says_nothing_without_a_chord_size(mutate, tmp_path, edit):
+    catalog = mutate(tmp_path, edit, _added(*_figures(cross_od=51.0)))
+    assert THICK_CROSS not in [message for _, message in _said(catalog)]
+
+
+@pytest.mark.parametrize("value", [0.0, "inf"])
+def test_the_cross_tube_rule_says_nothing_of_a_value_that_is_no_size(mutate, tmp_path, value):
+    assert _plate_said(mutate, tmp_path, *_figures(cross_od=value)) == [
+        ("test.boxb", "cross_od must be a finite number above zero")]
+
+
+def test_the_holes_are_held_to_the_bars_the_plate_has_and_not_to_a_ring(mutate, tmp_path):
+    # 300 x 200 mm: a hole 70 mm from the centre lies across the seam of a ring of 80 mm bars, but inside one
+    # bar that runs the whole width.
+    height = (BOXB, 'height = { mm = 300.0, published = "300 mm"', 'height = { mm = 200.0, published = "200 mm"')
+    sizes = _figures(end_plate_bar=80.0, bolt_centres=140.0, bolt_hole=16.0)
+    for bars, refused in (("top-bottom", []), ("all", [("test.boxb", MISS)])):
+        catalog = mutate(tmp_path / bars, height, _added(PLATE, *_bars(bars), *sizes))
+        assert _said(catalog) == refused

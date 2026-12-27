@@ -6,7 +6,7 @@ import pytest
 
 from bsd_library.geometry import generate, joint_turns, rectangle, size_errors
 from bsd_library.geometry.mesh import MeshData, bounds, digest
-from bsd_library.geometry.truss_box import generate_straight
+from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, generate_straight
 
 
 def _product(catalog):
@@ -476,3 +476,77 @@ def test_joint_turns_is_two_for_bars_on_two_sides(fixture_catalog):
         record = _series(product, end_plate_bars=bars)
         assert joint_turns(record.series) == turns
         assert [c.turns for c in generate_straight(record).connections] == [turns, turns]
+
+
+# Cross tubes of their own size.
+
+def _tubes(mesh):
+    """Each tube of 8 or 12 sides as (centre line, sides, diameter in metres)."""
+    part = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while part[i] != i:
+            i = part[i]
+        return i
+
+    for face in mesh.faces:
+        for i in face[1:]:
+            part[root(i)] = root(face[0])
+    caps = collections.defaultdict(list)
+    for face in mesh.faces:
+        if len(face) in (8, 12):
+            points = [mesh.vertices[i] for i in face]
+            centre = tuple(sum(axis) / len(face) for axis in zip(*points))
+            caps[root(face[0])].append((centre, len(face), round(2 * math.dist(points[0], centre), 6)))
+    return collections.Counter((_segment(a[0], b[0]), a[1], a[2]) for a, b in caps.values())
+
+
+def test_cross_od_sizes_the_cross_tubes_and_the_end_frames(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    record = _series(product, diagonal_faces="sides", cross_od=_quantity(product, 50.0))
+    g = generate_straight(record)
+    s, nodes = CHORD_YZ, [0.025 + i * (2.975 - 0.025) / 10 for i in range(11)]
+    faces = {"top": ((-s, s), (s, s)), "bottom": ((-s, -s), (s, -s)),
+             "left": ((-s, -s), (-s, s)), "right": ((s, -s), (s, s))}
+    across = lambda x, name: _segment((x, *faces[name][0]), (x, *faces[name][1]))
+    cross = [across(x, name) for x in (0.025, 2.975) for name in faces]
+    cross += [across(x, name) for x in nodes[1:-1] for name in ("top", "bottom")]
+    diagonals = [_segment((nodes[i], *faces[name][i % 2]), (nodes[i + 1], *faces[name][1 - i % 2]))
+                 for name in ("left", "right") for i in range(10)]
+    chords = [_segment((0.0, y, z), (3.0, y, z)) for y in (-s, s) for z in (-s, s)]
+    expected = collections.Counter(
+        [(line, CHORD_SIDES, 0.05) for line in cross + chords] + [(line, BRACE_SIDES, 0.025) for line in diagonals])
+    assert _tubes(g.standard) == expected
+    assert [x for x, _ in g.symbol[3]] == pytest.approx([nodes[1], nodes[1]], abs=1e-9)
+    assert size_errors(g) == [] and "frame_layout" in g.estimated
+    assert_closed_and_outwards(g.standard)
+
+    upright = generate_straight(_series(record, brace_verticals=True))
+    added = _tubes(upright.standard) - expected
+    assert added == collections.Counter(
+        (across(x, name), BRACE_SIDES, 0.025) for x in nodes[1:-1] for name in ("left", "right"))
+
+
+def test_diagonals_start_and_end_at_the_nodes_of_the_cross_tubes(fixture_catalog):
+    product = _product(fixture_catalog)
+    g = generate_straight(_series(product, cross_od=_quantity(product, 40.0), brace_pitch=_quantity(product, 1000.0)))
+    assert [x for x, _ in g.symbol[3]] == pytest.approx([0.02, 0.02 + 2.96 / 3, 0.02 + 2 * 2.96 / 3, 2.98], abs=1e-9)
+
+
+def test_cross_od_leaves_the_rest_of_a_straight(fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(_series(product, cross_od=_quantity(product, 50.0)))
+    assert (g.simple, g.estimated, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.estimated, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert g.standard != plain.standard
+
+
+def test_cross_od_sizes_the_cross_tubes_of_the_side_faces_without_diagonals(fixture_catalog):
+    product = _product(fixture_catalog)
+    g = generate_straight(_series(product, diagonal_faces="top-bottom", cross_od=_quantity(product, 40.0)))
+    nodes = [0.02 + i * 2.96 / 10 for i in range(11)]
+    tubes = _tubes(g.standard)
+    for x in nodes[1:-1]:
+        for y in (-CHORD_YZ, CHORD_YZ):
+            assert tubes[(_segment((x, y, -CHORD_YZ), (x, y, CHORD_YZ)), CHORD_SIDES, 0.04)] == 1
