@@ -218,7 +218,7 @@ status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
 not_recorded = ["size"]
-notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows one upright face without a plate and, on one plated upright face, the two holes of a part one above the other."
+notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows one upright face without a plate and, on two opposite plated upright faces, the two holes of a part one above the other."
 
 [[product]]
 id = "tomcat.md20-plated.2020-c6b"
