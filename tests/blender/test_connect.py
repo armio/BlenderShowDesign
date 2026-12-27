@@ -1,12 +1,13 @@
 """Connect: the pieces it moves, where it puts them and what it says."""
 
-from math import radians
+import json
+from math import atan2, degrees, radians
 from pathlib import Path
 from time import perf_counter
 
 import pytest
-from helpers import NAME, NAME_B, NAME_OTHER, place, place_linked, select_only, world_conn
-from mathutils import Matrix
+from helpers import NAME, NAME_B, NAME_BLOCK, NAME_OTHER, place, place_linked, select_only, world_conn
+from mathutils import Matrix, Vector
 
 from bsd_gear.ops_connect import BSD_OT_connect, connect_objects
 
@@ -302,11 +303,14 @@ def test_long_and_leaning_axes_are_used_as_directions(bpy, addon, blend):
     assert tuple(b.rotation_euler) == pytest.approx((0, 0, 0), abs=1e-5)
 
 
-def test_up_is_matched(bpy, addon, blend):
+def test_up_is_matched_at_the_nearest_quarter_turn(bpy, addon, blend):
     a = place(blend, NAME)
     b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.rotation_euler = (radians(70), radians(10), radians(-40))
     assert connect_objects([b], [a], False) == [connected(b, a)]
-    assert joined(a, "end_b", b, "end_a")
+    (at, out, _), (pos, direction, up) = world_conn(a, "end_b"), world_conn(b, "end_a")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    # A quarter turn about the joint from a's up (0, 0, 1): 44 degrees from how b lay, against 83 for a's up.
+    assert up == pytest.approx((0, -1, 0), abs=1e-5)
 
 
 def test_only_gear_is_a_target(bpy, addon, blend):
@@ -611,3 +615,80 @@ def test_the_scenes_gear_takes_ends_in_a_call_from_a_script(bpy, addon, blend):
     c = place(blend, NAME); c.location = (3.1, 0.2, 0)
     assert connect_objects([c], [a], False) == [("INFO", f"Connected {c.name} to {a.name}.")]
     assert joined(a, "end_a", c, "end_a")
+
+
+DOWN, UP_Z = (0, 0, -1), (0, 0, 1)
+
+
+def standing_block(blend):
+    """The 3 way block on a leg: its +y way points down, its -x and +x ways stay level, its up lies sideways."""
+    block = place(blend, NAME_BLOCK)
+    block.rotation_euler = (radians(-90), 0, 0)
+    assert world_conn(block, "+y")[1] == pytest.approx(DOWN, abs=1e-6)
+    return block
+
+
+def test_a_beam_keeps_its_up_beside_a_standing_block(bpy, addon, blend):
+    block = standing_block(blend)
+    beam = place(blend, NAME); beam.location = (0.5, 0.2, 0.1)
+    assert connect_objects([beam], [block], False) == [connected(beam, block)]
+    (at, out, _), (pos, direction, up) = world_conn(block, "+x"), world_conn(beam, "end_a")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert up == pytest.approx(UP_Z, abs=1e-5)
+
+
+def test_a_standing_block_keeps_its_way_down_on_a_beam(bpy, addon, blend):
+    beam = place(blend, NAME)
+    block = standing_block(blend); block.location = (3.5, 0.2, 0.1)
+    assert connect_objects([block], [beam], False) == [connected(block, beam)]
+    (at, out, _), (pos, direction, _) = world_conn(beam, "end_b"), world_conn(block, "-x")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert world_conn(block, "+y")[1] == pytest.approx(DOWN, abs=1e-5)
+
+
+def with_turns(obj, turns):
+    """Give every point of `obj` `turns`, or take the key away for None."""
+    points = json.loads(obj["bsd_connections"])
+    for point in points:
+        del point["turns"]
+        if turns is not None:
+            point["turns"] = turns
+    obj["bsd_connections"] = json.dumps(points)
+
+
+def rolled_end(bpy, blend, roll, moving=4, target=4):
+    """The roll, in degrees, that a beam rolled by `roll` has once it is connected to a level one."""
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.rotation_euler = (radians(roll), 0, 0)
+    with_turns(a, target); with_turns(b, moving)
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    (at, out, up), (pos, direction, own_up) = world_conn(a, "end_b"), world_conn(b, "end_a")
+    assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    return degrees(atan2(Vector(up).cross(Vector(own_up)).dot(Vector(out)), Vector(up).dot(Vector(own_up))))
+
+
+@pytest.mark.parametrize("roll, ends", [(80, 90), (30, 0), (-80, -90), (100, 90), (170, 180)])
+def test_a_rolled_beam_takes_the_nearest_quarter_turn(bpy, addon, blend, roll, ends):
+    # The difference, taken the short way round: half a turn may read as 180 or -180.
+    assert (rolled_end(bpy, blend, roll) - ends + 180) % 360 - 180 == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize("roll, ends", [(45, 0), (-45, 0), (135, 90), (-135, -180)])
+def test_of_two_positions_as_near_the_first_is_taken(bpy, addon, blend, roll, ends):
+    # Counted from the matching up: 0, 90, 180 and 270 degrees, so -135 is between 180 and 270.
+    assert abs(rolled_end(bpy, blend, roll)) == pytest.approx(abs(ends), abs=0.01)
+
+
+@pytest.mark.parametrize("moving, target, roll, ends", [
+    (4, 2, 80, 0), (2, 4, 100, 180), (2, 2, 100, 180),          # half turns
+    (4, 3, 100, 0), (None, 4, 80, 0), (4, None, 80, 0), (None, None, 170, 0), (0, 4, 80, 0),     # one way only
+])
+def test_the_positions_of_a_joint_are_those_both_points_share(bpy, addon, blend, moving, target, roll, ends):
+    assert abs(rolled_end(bpy, blend, roll, moving, target)) == pytest.approx(ends, abs=0.01)
+
+
+def test_an_end_that_has_to_turn_round_takes_the_up_of_the_target(bpy, addon, blend):
+    # Every position is then half a turn away, so the first is taken.
+    a = place(blend, NAME); a.rotation_euler = (radians(90), 0, 0)
+    b = place(blend, NAME); b.location = (0.2, 0.1, 0)          # its ends lie the same way round as those of a
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert joined(a, "end_a", b, "end_a") or joined(a, "end_b", b, "end_b")

@@ -9,7 +9,7 @@ from collections.abc import Iterable
 import bpy
 from mathutils import Matrix, Vector
 
-from .core.compat import describe, matches, read_connections, unit
+from .core.compat import describe, matches, read_connections, shared_turns, unit
 from .core.props import is_gear
 from .core.summary import is_scaled
 from .library import changeable
@@ -21,6 +21,8 @@ _NO_AXIS = 1e-6
 # A point that ends up this close to its goal, in metres and in each axis's angle, has landed.
 _LANDED_M = 0.001
 _LANDED_RAD = math.radians(0.5)
+# Positions of a joint whose turning matrices have traces this close turn a piece equally far: float noise.
+_TIE = 1e-5
 
 
 def connect_objects(
@@ -92,7 +94,7 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
         return ("WARNING", f"Could not connect {obj.name}: its scale leaves its connection points no direction."), False
     open_points = where.open_targets(obj)
 
-    candidates = [(target, frame) for target, frame in open_points if allow_mismatch or matches(obj, target)]
+    candidates = [each for each in open_points if allow_mismatch or matches(obj, each[0])]
     nearest = _nearest(own, candidates)
     if nearest is None:
         refused = _nearest(own, open_points)
@@ -101,10 +103,10 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
         return ("WARNING", f"No matching open end. The nearest open end is {describe(refused[1])}. "
                            "Turn on Allow mismatch to snap to it anyway."), False
 
-    (start, point), target, goal = nearest
+    (start, point), target, goal, target_point = nearest
+    goal, movement = _least_turn(start, goal, shared_turns(point, target_point))
     was = _own_transform(obj)
-    # The same up, and the opposite direction: half a turn about up.
-    if _move(obj, goal @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()):
+    if _move(obj, movement):
         # Under an unevenly scaled parent, turning with the scale kept can carry the point off: bring it back.
         _move(obj, Matrix.Translation(goal.translation - obj.matrix_world @ Vector(point["pos"])))
     # A constraint or a parent's scale can keep the piece from going where it was put.
@@ -120,6 +122,23 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
                        "These do not match and are not shown as compatible."), True
 
 
+def _least_turn(start: Matrix, goal: Matrix, positions: int) -> tuple[Matrix, Matrix]:
+    """The position of the joint that turns the piece least from how it is, as (goal frame, movement).
+
+    `goal` is turned about its direction to each of the `positions`; in the first the two ups are the same.
+    """
+    best, most = None, -math.inf
+    for step in range(positions):
+        turned = goal @ Matrix.Rotation(step * math.tau / positions, 4, "X")
+        # The opposite direction: half a turn about up.
+        movement = turned @ Matrix.Rotation(math.pi, 4, "Z") @ start.inverted()
+        # The smaller the angle a rotation turns through, the larger its trace.
+        trace = sum(movement[axis][axis] for axis in range(3))
+        if trace > most + _TIE:
+            best, most = (turned, movement), trace
+    return best
+
+
 def _own_transform(obj) -> list[tuple[str, tuple]]:
     """The location, rotation and scale of `obj` itself, the rotation in the mode it uses."""
     rotation = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle"}.get(
@@ -128,7 +147,7 @@ def _own_transform(obj) -> list[tuple[str, tuple]]:
 
 
 def _landed(obj, point: dict, goal: Matrix) -> bool:
-    """Whether `point` of `obj` is on the point framed by `goal`, facing it, with the same up."""
+    """Whether `point` of `obj` is on the point framed by `goal`, facing it, with the up of `goal`."""
     frame = _frame(obj.matrix_world, point)
     if frame is None or math.dist(frame.translation, goal.translation) > _LANDED_M:
         return False
@@ -163,11 +182,11 @@ class _Points:
             self._place(each)
 
     def open_targets(self, moving) -> list[tuple]:
-        """The open points `moving` could go to, as (target, frame), in the order of the targets."""
+        """The open points `moving` could go to, as (target, frame, point), in the order of the targets."""
         return [
-            (target, frame)
+            (target, frame, point)
             for target, frames in self._frames.items()
-            for frame in frames
+            for frame, point in frames
             if self._is_open(frame.translation, (moving, target))
         ]
 
@@ -185,7 +204,7 @@ class _Points:
                 self._cells.setdefault(cell, []).append((obj, position))
                 held.append(cell)
         if obj in self._frames:
-            self._frames[obj] = [frame for point in self._points[obj] if (frame := _frame(matrix, point))]
+            self._frames[obj] = [(frame, point) for point in self._points[obj] if (frame := _frame(matrix, point))]
 
     def _is_open(self, position: Vector, own: tuple) -> bool:
         """Whether no piece but the two of `own` has a point at `position`."""
@@ -235,14 +254,14 @@ def _frame(matrix: Matrix, point: dict) -> Matrix | None:
 
 
 def _nearest(own: list[tuple], targets: list) -> tuple | None:
-    """The nearest pair, as ((own frame, its point), target, its frame); of equally near pairs, the first."""
+    """The nearest pair, as ((own frame, its point), target, its frame, its point); of equal pairs, the first."""
     best, distance = None, math.inf
     for start, point in own:
-        for target, goal in targets:
+        for target, goal, target_point in targets:
             apart = math.dist(start.translation, goal.translation)
             # Never true of a distance that is infinite or not a number.
             if apart < distance:
-                best, distance = ((start, point), target, goal), apart
+                best, distance = ((start, point), target, goal, target_point), apart
     return best
 
 

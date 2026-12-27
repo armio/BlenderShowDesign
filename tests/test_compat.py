@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from bsd_gear.core.compat import describe, matches, read_connections
+from bsd_gear.core.compat import describe, matches, read_connections, shared_turns
 
 
 def test_matches_needs_maker_and_system():
@@ -60,3 +60,27 @@ def test_read_connections_refuses_one_bad_value(change):
 @pytest.mark.parametrize("value", [None, 5, "[1]", "[null]", '{"name": "end_a"}', "[" * 100_000])
 def test_read_connections_refuses_what_is_not_a_list_of_points(value):
     assert read_connections({"bsd_connections": value}) is None
+
+
+@pytest.mark.parametrize("moving, target, positions", [
+    (4, 4, 4), (2, 2, 2), (4, 2, 2), (2, 4, 2), (4, 3, 1), (3, 4, 1), (6, 3, 3), (1, 4, 1), (360, 360, 360),
+])
+def test_the_positions_two_points_share(moving, target, positions):
+    assert shared_turns({**POINT, "turns": moving}, {**POINT, "turns": target}) == positions
+
+
+@pytest.mark.parametrize("value", [None, True, False, 0, -4, 4.0, 2.5, "4", [4]])
+def test_turns_that_are_no_whole_number_above_zero_count_as_one(value):
+    assert shared_turns({**POINT, "turns": value}, {**POINT, "turns": 4}) == 1
+    assert shared_turns({**POINT, "turns": 4}, {**POINT, "turns": value}) == 1
+    # The point itself is still one that can be used.
+    assert read({**POINT, "turns": value})
+
+
+def test_a_point_without_turns_fits_one_way():
+    assert shared_turns(POINT, {**POINT, "turns": 4}) == shared_turns({**POINT, "turns": 4}, POINT) == 1
+
+
+def test_more_positions_than_could_be_tried_count_as_one():       # Review Focus 4: edited by hand
+    many = {**POINT, "turns": 10**12}
+    assert shared_turns(many, many) == 1 and shared_turns(many, {**POINT, "turns": 4}) == 1

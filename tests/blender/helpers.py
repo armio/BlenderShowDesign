@@ -8,6 +8,7 @@ import bpy
 from mathutils import Vector
 
 NAME = "Test Brand Test Box 300 3 m straight"
+NAME_BLOCK = "Test Brand Test Box 300 3 way corner"
 NAME_B = "Test Brand Test Box B 2 m straight"
 NAME_OTHER = "Other Brand Other Box 2 m straight"
 

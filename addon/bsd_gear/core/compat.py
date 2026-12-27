@@ -1,4 +1,4 @@
-"""Whether two ends match, and where the connection points of a piece are."""
+"""Whether two ends match, where the connection points of a piece are, and how many ways round a joint fits."""
 
 import math
 
@@ -7,6 +7,8 @@ from .text import is_text
 
 # Unit vectors whose cross product is shorter than this are parallel.
 _PARALLEL = 1e-6
+# No joint has more positions than this; a point that says so was edited, and they are not all tried.
+_MOST_TURNS = 360
 
 
 def matches(a, b) -> bool:
@@ -31,6 +33,19 @@ def read_connections(obj) -> list[dict] | None:
     """The connection points of `obj`, or None unless every one of them can be used."""
     points = read_json(obj, "bsd_connections", [])
     return points if points and all(_is_point(point) for point in points) else None
+
+
+def shared_turns(moving: dict, target: dict) -> int:
+    """How many equally spaced positions about its direction the joint of two connection points has."""
+    fewer, more = sorted((_turns(moving), _turns(target)))
+    return fewer if more % fewer == 0 else 1
+
+
+def _turns(point: dict) -> int:
+    """The `turns` of `point`, or 1 unless it is a usable whole number."""
+    turns = point.get("turns")
+    # A boolean is an int to Python, but not a number of positions.
+    return turns if type(turns) is int and 1 <= turns <= _MOST_TURNS else 1
 
 
 def _is_point(point) -> bool:
