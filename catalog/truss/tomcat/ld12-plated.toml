@@ -9,7 +9,7 @@ category = "truss"
 profile = "box"
 connection_system = "plated-12"
 connection_system_published = "Plated"
-joint_hardware = "4 connection sets included; connector 5/8-11 x 2"
+joint_hardware = "connector 5/8-11 x 2; 4 connection sets included with each standard length"
 finishes = ["brushed natural aluminium", "powder coat on request"]
 cross_section_reference = "outside"
 width = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
@@ -148,7 +148,7 @@ extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of 
 weight = { kg = 8.165, published = "18 lbs", published_alt = "8 kg", source = "ds", page = "1" }
 status = "draft"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the height the data sheet prints as 12.38 in."
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c3b"
@@ -161,7 +161,7 @@ extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of 
 weight = { kg = 9.979, published = "22 lbs", published_alt = "10 kg", source = "ds", page = "1" }
 status = "draft"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the height the data sheet prints as 12.38 in."
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c4b"
@@ -180,12 +180,13 @@ id = "tomcat.ld12-plated.1212-c5b"
 kind = "junction"
 name = "5 way corner"
 part_numbers = ["TC 1212-C5B"]
+ways = ["+x", "-x", "+y", "-y", "-z"]
 weight = { kg = 13.154, published = "29 lbs", published_alt = "13 kg", source = "ds", page = "1" }
 status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
-not_published = ["size", "ways"]
-notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. No source read says which face has no connection."
+not_published = ["size"]
+notes = "Product page size is 12.75 x 12 x 12 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows the top face without a plate."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c6b"
