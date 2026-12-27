@@ -555,12 +555,39 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     record = dataclasses.replace(one(products, "test.box.3000"), kind="", not_published=tuple(words))
     series = dataclasses.replace(series, not_published=())
     record = dataclasses.replace(record, series=series)
+    left_out = words | {"end_plate": "connection plate thickness (no plate is drawn)"}
     assert cell_marks(series, record, {}) == (
-        f"! Not published: {', '.join(words.values())}; estimated: chord wall")
+        f"! Not published: {', '.join(left_out.values())}; estimated: chord wall")
     model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=tuple(words))
     record = dataclasses.replace(record, not_published=())
     assert cell_marks(series, record, {record.id: model}) == (
         f"! estimated: {', '.join(words[name] for name in sorted(words))}")
+
+
+def test_a_plate_that_is_not_published_is_not_called_drawn(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, end_plate=None, not_published=("end_plate",))
+    products = [dataclasses.replace(p, series=series) for p in products]
+    svg = render_contact_sheet(series, products, generated, thumbs)
+    for record in products:
+        line = cell_marks(series, record, generated)
+        assert line.startswith("! Not published: connection plate thickness (no plate is drawn)")
+    assert "plain ring" not in svg
+
+
+def test_a_plate_that_is_printed_but_not_recorded_is_not_called_drawn(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    record = dataclasses.replace(one(products, "test.box.3000"), not_recorded=("end_plate",))
+    assert "published but not recorded: connection plate thickness (no plate is drawn)" in (
+        cell_marks(series, record, {}))
+
+
+def test_an_estimated_plate_is_said_to_be_drawn_as_a_ring(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, end_plate=dataclasses.replace(series.chord_wall, value=12.0))
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    assert cell_marks(series, record, {}).endswith(
+        "estimated: chord wall, connection plate thickness and shape (drawn as a plain ring)")
 
 
 def test_a_figure_that_is_printed_but_not_recorded_says_so(fixture_catalog, tmp_path):

@@ -43,6 +43,8 @@ _WORDS = {
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
 }
+# The words of the parts that name what is left out, where they differ: nothing of it is drawn.
+_WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -254,10 +256,10 @@ def _line(name: str, quantity: Quantity | None, missing: str) -> tuple[str, bool
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
-    notes = [f"{label}: {', '.join(_WORDS.get(name, name) for name in names)}"
-             for label, names in (("Not published", not_published_names(product)),
-                                  ("published but not recorded", not_recorded_names(product)),
-                                  ("estimated", estimated))
+    notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
+             for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
+                                         ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),
+                                         ("estimated", estimated, _WORDS))
              if names]
     return f"! {'; '.join(notes)}" if notes else ""
 
