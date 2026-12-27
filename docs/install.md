@@ -48,11 +48,20 @@ arrives with Pack:
   button for each finish that piece is offered in. A button sets that finish on
   the selected pieces that are offered in it. The finish is recorded on the
   piece; it does not change how the piece looks.
+
+  Every model is simplified. The layout of frame and bracing is listed as
+  estimated on every piece. Connection plates are drawn where the record gives a
+  plate thickness, as a plain ring. The numbers of the record, not the look of
+  the model, are what the maker published.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
+
+  Turn a piece roughly the way it should sit before you connect it. Connect then
+  keeps the nearest quarter turn for square truss and the nearest half turn for
+  other sections. It does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
