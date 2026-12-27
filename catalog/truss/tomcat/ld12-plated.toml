@@ -19,12 +19,13 @@ chord_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
 brace_od = { mm = 25.4, published = '1"', source = "ds", page = "1" }
 brace_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
 brace_verticals = true
-end_plate = { mm = 9.525, estimated = true, basis = "ds page 1 prints no plate thickness: half of what the 4 way corner's 12.75 in adds to the 12 in section. The plan view of the 120 in section measures about 0.34 to 0.38 in. An older edition of the maker's data sheet for this truss (2013) printed 3/8 in gusset plates" }
+end_plate = { mm = 9.525, estimated = true, basis = "ds page 1 prints no plate thickness: half of what the 4 way corner's 12.75 in adds to the 12 in section. The plan view of the 120 in section measures about 0.34 to 0.38 in. An older data sheet of the maker's for this truss, in a copy dated 2013, printed 3/8 in gusset plates" }
 end_plate_bars = "sides"
-end_plate_bar = { mm = 104.0, estimated = true, basis = "ds page 1 end view: the opening between the two bars of the plate measures about 3.8 in, which puts the inner edge of each bar about 4.1 in from the side of the section. The maker's bar is about 3.35 in wide and stops about 0.8 in short of the side; the model draws it out to the side" }
+end_plate_bar = { mm = 104.0, estimated = true, basis = "ds page 1 end view: the opening between the two bars of the plate measures about 3.8 in, which puts the inner edge of each bar about 4.1 in from the side of the section. The maker's bar is about 3.35 in wide, stops about 0.8 in short of the side and about 0.5 in short of the top and bottom, and has cut outer corners; on the product pictures it has a leg turned back into the truss. The model draws a plain flat bar out to the side and over the whole height" }
 bolt_centres = { mm = 171.98, published = "171.98 mm", published_alt = '6.77"', source = "ds", page = "1" }
 bolt_hole = { mm = 16.0, estimated = true, basis = "ds page 1 end view: the holes measure about 0.63 in across. No hole size is printed; the product pages print a 5/8 in connector" }
-cross_od = { mm = 50.8, estimated = true, basis = "ds page 1 plan view draws the cross tubes and the end frames about 2.0 in thick, like the chords, and prints no size for them" }
+cross_od = { mm = 50.8, estimated = true, basis = "ds page 1 plan view draws the cross tubes and the end frames about 2.0 in thick, like the chords, and prints no size for them. On the product pictures the end frame members are flat-faced; the model draws them as round tubes of this size" }
+diagonal_run = { mm = 254.0, estimated = true, basis = "ds page 1 elevation view of the 120 in section: each diagonal stands in the middle of its panel, clear of the uprights, and runs about 10 in along the truss between the centre lines of the chords, which is about 45 degrees. No size is printed" }
 diagonal_faces = "sides"
 load_document = { source = "ds", page = "2" }
 
@@ -88,9 +89,10 @@ part_numbers = ["TC 1212-048B"]
 length = { mm = 1219.2, published = "4 ft", source = "ds", page = "1" }
 weight = { kg = 14.969, published = "33 lbs", published_alt = "15 kg", source = "ds", page = "1" }
 brace_panels = 3
+section_braces = [609.6]
 status = "checked"
 rev = 1
-notes = "Product page weight per foot: 8.07 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
+notes = "Product page weight per foot: 8.07 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows one brace inside the truss, at about the middle of the length."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-060b"
@@ -100,9 +102,10 @@ part_numbers = ["TC 1212-060B"]
 length = { mm = 1524.0, published = "5 ft", source = "ds", page = "1" }
 weight = { kg = 16.329, published = "36 lbs", published_alt = "16 kg", source = "ds", page = "1" }
 brace_panels = 3
+section_braces = [762.0]
 status = "checked"
 rev = 1
-notes = "Product page weight per foot: 7.148 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
+notes = "Product page weight per foot: 7.148 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows one brace inside the truss, at about the middle of the length."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-072b"
@@ -112,9 +115,10 @@ part_numbers = ["TC 1212-072B"]
 length = { mm = 1828.8, published = "6 ft", source = "ds", page = "1" }
 weight = { kg = 19.051, published = "42 lbs", published_alt = "19 kg", source = "ds", page = "1" }
 brace_panels = 4
+section_braces = [554.0, 1274.8]
 status = "checked"
 rev = 1
-notes = "Product page weight per foot: 7.03 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
+notes = "Product page weight per foot: 7.03 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows two braces inside the truss; their places are read from it."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-096b"
@@ -124,9 +128,10 @@ part_numbers = ["TC 1212-096B"]
 length = { mm = 2438.4, published = "8 ft", source = "ds", page = "1" }
 weight = { kg = 23.587, published = "52 lbs", published_alt = "24 kg", source = "ds", page = "1" }
 brace_panels = 5
+section_braces = [750.0, 1688.4]
 status = "checked"
 rev = 1
-notes = "Product page weight per foot: 6.973 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
+notes = "Product page weight per foot: 6.973 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows two braces inside the truss; their places are read from it."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-120b"
@@ -136,9 +141,10 @@ part_numbers = ["TC 1212-120B"]
 length = { mm = 3048.0, published = "10 ft", source = "ds", page = "1" }
 weight = { kg = 28.123, published = "62 lbs", published_alt = "28 kg", source = "ds", page = "1" }
 brace_panels = 6
+section_braces = [957.0, 2091.0]
 status = "checked"
 rev = 1
-notes = "Product page weight per foot: 6.223 lbs/ft; not used to work out a total. Brace panels counted on the data sheet's drawing of this length (page 1); the picture on its product page shows the same."
+notes = "Product page weight per foot: 6.223 lbs/ft; not used to work out a total. Brace panels counted on the data sheet's drawing of this length (page 1); the picture on its product page shows the same. The drawing also shows two braces inside the truss; their places are measured on it."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-144b"
@@ -147,11 +153,12 @@ name = "12 ft straight"
 part_numbers = ["TC 1212-144B"]
 length = { mm = 3657.6, published = "12 ft", published_alt = "3657.6 mm", source = "web", page = "TC 1212-144B" }
 brace_panels = 8
+section_braces = [855.0, 2802.6]
 status = "draft"
 status_reason = "The data sheet prints no total weight for this length."
 rev = 1
 not_published = ["weight"]
-notes = "The data sheet does not list this length; it is on the series page and its own product page. Product page weight per foot: 6.211 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
+notes = "The data sheet does not list this length; it is on the series page and its own product page. Product page weight per foot: 6.211 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows two braces inside the truss; their places are read from it."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c2b"
@@ -164,7 +171,7 @@ extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of 
 weight = { kg = 8.165, published = "18 lbs", published_alt = "8 kg", source = "ds", page = "1" }
 status = "checked"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in. The picture on its product page shows one diagonal brace, in a side without a plate; the model draws none."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c3b"
@@ -177,7 +184,7 @@ extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of 
 weight = { kg = 9.979, published = "22 lbs", published_alt = "10 kg", source = "ds", page = "1" }
 status = "checked"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in."
+notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in. The picture on its product page shows one diagonal brace, in a side without a plate; the model draws none."
 
 [[product]]
 id = "tomcat.ld12-plated.1212-c4b"
