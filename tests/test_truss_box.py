@@ -978,8 +978,7 @@ def test_other_plates_build_what_they_built_before(fixture_catalog, ident, bars,
 
 def _cornered(product, reach=140.0, centres=180.0, inner=140.0, hole=16.0, **changes):
     """`product` with a 10 mm plate of four corner parts and these sizes in millimetres; None leaves one out."""
-    sizes = {name: _quantity(product, value) for name, value in
-             (("bolt_centres_inner", inner),) if value is not None}
+    sizes = {} if inner is None else {"bolt_centres_inner": _quantity(product, inner)}
     return _plated(product, bar=reach, centres=centres, hole=hole, end_plate_bars="corners", **sizes, **changes)
 
 

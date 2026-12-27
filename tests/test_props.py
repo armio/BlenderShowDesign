@@ -360,7 +360,8 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through"), "junction": ("length", "brace_panels", "section_braces")}
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through"),
+                                 "junction": ("length", "brace_panels", "section_braces")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])

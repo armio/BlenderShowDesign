@@ -17,7 +17,8 @@ if TYPE_CHECKING:
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
-OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through"), "junction": ("length", "brace_panels", "section_braces")}
+OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through"),
+                     "junction": ("length", "brace_panels", "section_braces")}
 # The series quantities that only one kind of product uses, and that kind.
 ONE_KIND_QUANTITIES = {"brace_pitch": "straight", "cross_od": "straight", "diagonal_run": "straight",
                        "bay_top_od": "straight", "bay_bottom_od": "straight", "diagonal_foot": "straight"}

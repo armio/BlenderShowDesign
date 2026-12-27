@@ -127,9 +127,12 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
         for s in series.sources.values()
     ]
     lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
-    plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
     if series.end_plate_bars == CORNERS:
         plates = _KEY_PLATE_CORNERS
+    elif series.end_plate_bars in TWO_BARS:
+        plates = _KEY_PLATE_BARS
+    else:
+        plates = _KEY_PLATES
     if series.end_plate is None:
         plates = ""
     return lines + [(_SIMPLIFIED, 12, False), (_KEY + plates, 12, False)]
@@ -295,9 +298,12 @@ def _line(name: str, quantity: Quantity | None, missing: str) -> tuple[str, bool
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
-    estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
     if product.series.end_plate_bars == CORNERS:
         estimated_words = _WORDS_CORNERS
+    elif product.series.end_plate_bars in TWO_BARS:
+        estimated_words = _WORDS_TWO_BARS
+    else:
+        estimated_words = _WORDS
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

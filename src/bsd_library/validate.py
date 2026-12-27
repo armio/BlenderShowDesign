@@ -53,8 +53,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_centres_inner",
-                 "bolt_hole",
-                 "cross_od", "diagonal_run", "bay_top_od", "bay_bottom_od", "diagonal_foot",
+                 "bolt_hole", "cross_od", "diagonal_run", "bay_top_od", "bay_bottom_od", "diagonal_foot",
                  "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "section_braces",
                   "weight", "power")
