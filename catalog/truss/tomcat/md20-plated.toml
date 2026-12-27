@@ -21,7 +21,7 @@ brace_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
 frame_every = 2
 end_plate = { mm = 9.525, estimated = true, basis = "ds page 1 prints no plate thickness: half of what the 4 way corner's 21.25 in adds to the 20.5 in section, 0.375 in. The edge of the plate on the plan and elevation views of the 120 in section measures about 0.36 to 0.39 in" }
 end_plate_bars = "corners"
-end_plate_bar = { mm = 244.0, estimated = true, basis = "ds page 1 end view: the long edge of each corner part ends about 9.6 in from the section's outer corner along each side, within about 0.1 in. The maker's part starts about 1.0 in in from the outer faces and its corner is cut off clear of the chord. A strip stands into the truss along its long edge, which the model does not draw" }
+end_plate_bar = { mm = 244.0, estimated = true, basis = "ds page 1 end view: the long edge of each corner part ends about 9.6 to 9.8 in from the section's outer corner along each side. The maker's part starts about 1.0 in in from the outer faces and its corner is cut off clear of the chord. A strip stands into the truss along its long edge, which the model does not draw" }
 bolt_centres = { mm = 349.91, published = "349.91 mm", published_alt = '13.78"', source = "ds", page = "1" }
 bolt_centres_inner = { mm = 240.0, estimated = true, basis = "ds page 1 end view: the two inner holes of a row are about 9.45 in apart; each corner part has two holes side by side in a level row, about 2.17 in apart. No size is printed for this" }
 bolt_hole = { mm = 16.8, estimated = true, basis = "ds page 1 end view: the holes measure about 0.66 in across. No hole size is printed; the product pages print a 5/8 in connector" }
@@ -213,12 +213,13 @@ kind = "junction"
 name = "5 way corner"
 part_numbers = ["TC 2020-C5B"]
 ways = ["+x", "-x", "-y", "+z", "-z"]
+through = "z"
 weight = { kg = 26.762, published = "59 lbs", published_alt = "27 kg", source = "ds", page = "1" }
 status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
 not_recorded = ["size"]
-notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows one upright face without a plate and, on two opposite plated upright faces, the two holes of a part one above the other."
+notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; ways follow the picture on its product page, which shows one upright face without a plate and, on two opposite plated upright faces, the two holes of a part one above the other. The picture shows the upright tubes running through from top to bottom, with their open ends between the plate parts on top, and the level tubes stopping against them."
 
 [[product]]
 id = "tomcat.md20-plated.2020-c6b"
@@ -226,9 +227,10 @@ kind = "junction"
 name = "6 way corner"
 part_numbers = ["TC 2020-C6B"]
 ways = ["+x", "-x", "+y", "-y", "+z", "-z"]
+through = "z"
 weight = { kg = 29.484, published = "65 lbs", published_alt = "30 kg", source = "ds", page = "1" }
 status = "draft"
 status_reason = "The data sheet gives no drawing or dimensions for this block."
 rev = 1
 not_recorded = ["size"]
-notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; the picture on its product page shows plates on all faces, with the two holes of a part one above the other on one upright face and level on another."
+notes = "Product page size is 21.25 x 20.5 x 20.5 in, the same for every block of the series, so it is not recorded as this block's size. The data sheet does not draw this block; the picture on its product page shows plates on all faces, with the two holes of a part one above the other on one upright face and level on another. The picture shows the upright tubes running through from top to bottom, with their open ends between the plate parts on top, and the level tubes stopping against them."
