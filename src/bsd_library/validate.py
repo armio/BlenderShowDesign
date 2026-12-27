@@ -436,7 +436,8 @@ def _check_section_braces(subject: _Subject, product: Product) -> None:
 
 
 def _check_panels(subject: _Subject, product: Product) -> None:
-    """The panels of a straight fill whole bays, and a diagonal's foot leaves a diagonal in each."""
+    """The panels of a straight fill whole bays, each longer than a cross tube is thick, and a diagonal's foot
+    leaves a diagonal in each."""
     series = product.series
     every, panels = series.frame_every, product.brace_panels
     # Each of these is reported as such.
@@ -447,7 +448,7 @@ def _check_panels(subject: _Subject, product: Product) -> None:
 
     length, foot, plate = product.length, series.diagonal_foot, series.end_plate
     cross = series.brace_od if series.cross_od is None else series.cross_od
-    if not all(map(_usable, (length, foot, cross))) or not (plate is None or _usable(plate)):
+    if not all(map(_usable, (length, cross))) or not (plate is None or _usable(plate)):
         return
     if panels is None:
         # The sizes that the estimate reads.
@@ -460,7 +461,10 @@ def _check_panels(subject: _Subject, product: Product) -> None:
         if not all(map(_usable, read)):
             return
         panels = panel_count(product)
-    if foot.value >= (length.value - 2 * frame_inset(series) * 1000) / panels - _SLACK:
+    panel = (length.value - 2 * frame_inset(series) * 1000) / panels
+    if panel <= cross.value + _SLACK:
+        subject.error("a panel is no longer than a cross tube is thick")
+    if _usable(foot) and foot.value >= panel - _SLACK:
         subject.error("diagonal_foot leaves no diagonal in a panel")
 
 

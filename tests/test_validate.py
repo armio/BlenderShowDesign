@@ -1165,6 +1165,29 @@ def test_a_foot_leaves_a_diagonal_in_its_panel(mutate, tmp_path):
     assert _foot_said(mutate, tmp_path / "plated", 485.0, *plated, panels=4) == [FEW_STRUTS]
 
 
+THIN_PANEL = "a panel is no longer than a cross tube is thick"
+
+
+def test_a_panel_is_longer_than_a_cross_tube_is_thick(mutate, tmp_path):
+    def said(folder, *lines, **options):
+        return _bays_said(mutate, tmp_path / folder, *lines, **options)
+
+    # (2000 - 2 * 12.5) / 78 = 25.32 mm, / 80 = 24.69 mm, and / 79 is the 25 mm of the brace itself.
+    assert said("78", panels=78) == []
+    assert said("80", panels=80) == [THIN_PANEL]
+    assert said("79", every=79, panels=79) == [THIN_PANEL]
+    # Without brace_panels, 1000 panels of 1.975 mm and 8 of 246.875 mm.
+    assert said("spacing", every=1000) == [THIN_PANEL]
+    assert said("estimate") == []
+    assert said("foot", *_figures(diagonal_foot=60.0), panels=80) == [THIN_PANEL, FEW_STRUTS]
+    # (2000 - 2 * 20) / 48 = 40.83 mm, / 50 = 39.2 mm.
+    cross = _figures(cross_od=40.0)
+    assert said("cross-48", *cross, panels=48) == []
+    assert said("cross-50", *cross, panels=50) == [THIN_PANEL]
+    assert said("no-length", edits=(NO_LENGTH,), panels=80) == ["length is missing"]
+    assert said("no-brace", edits=(NO_BRACE,), panels=80) == ["brace_od is missing"]
+
+
 def test_a_foot_leaves_a_diagonal_in_an_estimated_panel(mutate, tmp_path):
     def check(folder, fits, refused, *lines, **options):
         assert _foot_said(mutate, tmp_path / folder, fits, *lines, **options) == []
