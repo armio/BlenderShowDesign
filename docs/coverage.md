@@ -25,14 +25,7 @@ Draft products:
 
 Not published by the maker:
 
-- `tomcat.ld12-plated.1212-024b`: brace_panels
-- `tomcat.ld12-plated.1212-030b`: brace_panels
-- `tomcat.ld12-plated.1212-036b`: brace_panels
-- `tomcat.ld12-plated.1212-048b`: brace_panels
-- `tomcat.ld12-plated.1212-060b`: brace_panels
-- `tomcat.ld12-plated.1212-072b`: brace_panels
-- `tomcat.ld12-plated.1212-096b`: brace_panels
-- `tomcat.ld12-plated.1212-144b`: weight, brace_panels
+- `tomcat.ld12-plated.1212-144b`: weight
 
 Published by the maker but not recorded:
 
