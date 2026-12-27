@@ -286,6 +286,10 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         brace_pitch=table.quantity("brace_pitch", "mm"),
         brace_verticals=table.take("brace_verticals", _flag, False),
         end_plate=table.quantity("end_plate", "mm"),
+        end_plate_bars=table.take("end_plate_bars", _text),
+        end_plate_bar=table.quantity("end_plate_bar", "mm"),
+        bolt_centres=table.quantity("bolt_centres", "mm"),
+        bolt_hole=table.quantity("bolt_hole", "mm"),
     )
     table.close()
     return one_series

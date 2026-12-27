@@ -1,10 +1,14 @@
 """Mesh generators in plain Python. All lengths are in metres."""
 
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from ..model import Product, Series
-from .mesh import MeshData, Vec3, bounds
+from .mesh import MeshData, Vec3, bounds, ring
+
+# The kinds of `end_plate_bars` that make a plate two bars; else it is a ring.
+TWO_BARS = ("sides", "top-bottom")
 
 SIZE_TOLERANCE_M = 0.001
 # One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
@@ -66,6 +70,27 @@ def joint_turns(series: Series) -> int:
     """How many ways round a truss of this section joins another: four if it is square, else two."""
     width, height = section_outside(series)
     return 4 if abs(width - height) < _SQUARE_M else 2
+
+
+def bars_along(end_plate_bars: str | None, up: int) -> int | None:
+    """Which of a plate's two directions its bars run in, or None for a ring; up lies in the direction `up`."""
+    if end_plate_bars == "sides":
+        return up
+    return 1 - up if end_plate_bars == "top-bottom" else None
+
+
+def plate_bar(series: Series) -> float:
+    """The width of one bar of the connection plate, in metres."""
+    bar = series.chord_od if series.end_plate_bar is None else series.end_plate_bar
+    return bar.value / 1000
+
+
+def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo: Vec3, hi: Vec3) -> Iterator[MeshData]:
+    """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`."""
+    centres, hole = series.bolt_centres, series.bolt_hole
+    bolts = None if centres is None or hole is None else (centres.value / 1000, hole.value / 1000)
+    return ring(axis, span, *section_outside(series), plate_bar(series), lo, hi,
+                bars_along(series.end_plate_bars, up), bolts)
 
 
 def rectangle(x0: float, y0: float, x1: float, y1: float) -> tuple[tuple[float, float], ...]:

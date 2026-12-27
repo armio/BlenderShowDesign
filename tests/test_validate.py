@@ -648,7 +648,14 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 # The optional facts of the bracing and the connection plates.
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
-NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate"]
+NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole"]
+# What a series must record beside a fact, so that the fact alone is not refused.
+PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
+COMPANIONS = {
+    "end_plate_bar": [PLATE], "bolt_centres": [PLATE],
+    # 40 mm holes 250 mm apart lie in the 50 mm bars of a 300 mm plate.
+    "bolt_hole": [PLATE, 'bolt_centres = { mm = 250.0, estimated = true, basis = "scaled" }'],
+}
 
 
 def _added(*lines):
@@ -664,7 +671,7 @@ def _series_b(catalog):
 @pytest.mark.parametrize("figure", ['mm = 40.0, published = "40 mm", source = "ds", page = "1"',
                                     'mm = 40.0, estimated = true, basis = "scaled"'], ids=["cited", "estimated"])
 def test_a_new_size_is_loaded_and_valid_cited_or_estimated(mutate, tmp_path, name, figure):
-    catalog = mutate(tmp_path, _added(f"{name} = {{ {figure} }}"))
+    catalog = mutate(tmp_path, _added(*COMPANIONS.get(name, []), f"{name} = {{ {figure} }}"))
     assert getattr(_series_b(catalog), name).value == 40.0 and _said(catalog) == []
 
 
@@ -683,7 +690,8 @@ def test_a_new_size_is_held_to_the_rules_for_a_figure(mutate, tmp_path, name, fi
 def test_a_new_size_may_be_listed_as_not_published_unless_it_is_recorded(mutate, tmp_path, name):
     listed = (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]')
     assert _said(mutate(tmp_path / "listed", listed)) == []
-    both = mutate(tmp_path / "both", listed, _added(f'{name} = {{ mm = 40.0, estimated = true, basis = "scaled" }}'))
+    line = f'{name} = {{ mm = 40.0, estimated = true, basis = "scaled" }}'
+    both = mutate(tmp_path / "both", listed, _added(*COMPANIONS.get(name, []), line))
     assert _said(both) == [("test.boxb", f"{name} is recorded and also listed in not_published")]
 
 
@@ -816,3 +824,121 @@ def test_not_recorded_needs_notes(mutate, tmp_path, notes):
 
 def test_an_empty_not_recorded_needs_no_notes(mutate, tmp_path):
     assert _said(mutate(tmp_path, _unused("[]", notes=False))) == []
+
+
+# The bars of a connection plate and its bolt holes. boxb is 300 mm square with 50 mm chords.
+
+def _figures(**mm):
+    """An estimated line for each name, of so many millimetres."""
+    return [f'{name} = {{ mm = {value}, estimated = true, basis = "scaled" }}' for name, value in mm.items()]
+
+
+def _bars(value):
+    return [] if value is None else [f'end_plate_bars = "{value}"']
+
+
+def _plate_said(mutate, folder, *lines):
+    return _said(mutate(folder, _added(*lines)))
+
+
+def test_the_bars_of_a_plate_are_one_of_three(mutate, tmp_path):
+    for value in ("all", "sides", "top-bottom"):
+        assert _plate_said(mutate, tmp_path / value, PLATE, *_bars(value)) == []
+    assert _plate_said(mutate, tmp_path / "both", PLATE, *_bars("both")) == [
+        ("test.boxb", "end_plate_bars 'both' is not one of: all, sides, top-bottom")]
+
+
+@pytest.mark.parametrize(("name", "lines"), [
+    ("end_plate_bars", _bars("sides")),
+    ("end_plate_bar", _figures(end_plate_bar=80.0)),
+    ("bolt_centres", _figures(bolt_centres=180.0)),
+    ("bolt_hole", _figures(bolt_hole=16.0)),
+])
+def test_a_fact_of_a_plate_needs_the_plate(mutate, tmp_path, name, lines):
+    said = _plate_said(mutate, tmp_path / "without", *lines)
+    assert [message for _, message in said if message.endswith("needs end_plate")] == [f"{name} needs end_plate"]
+    assert not any("end_plate" in m and m.endswith("needs end_plate") for _, m in
+                   _plate_said(mutate, tmp_path / "with", PLATE, *lines))
+
+
+def test_a_bolt_hole_needs_its_centres(mutate, tmp_path):
+    assert _plate_said(mutate, tmp_path / "hole", PLATE, *_figures(bolt_hole=16.0)) == [
+        ("test.boxb", "bolt_hole needs bolt_centres")]
+    assert _plate_said(mutate, tmp_path / "centres", PLATE, *_figures(bolt_centres=180.0)) == []
+
+
+WIDE = "end_plate_bar is wider than half the section"
+
+
+@pytest.mark.parametrize("bars", ["sides", "top-bottom", "all", None])
+def test_a_bar_is_no_wider_than_half_the_section(mutate, tmp_path, bars):
+    assert _plate_said(mutate, tmp_path / "most", PLATE, *_bars(bars), *_figures(end_plate_bar=150.0)) == []
+    assert _plate_said(mutate, tmp_path / "over", PLATE, *_bars(bars), *_figures(end_plate_bar=151.0)) == [
+        ("test.boxb", WIDE)]
+
+
+@pytest.mark.parametrize(("bars", "refused"), [("sides", False), ("top-bottom", True), ("all", True), (None, True)])
+def test_the_side_of_the_section_across_the_bars_counts(mutate, tmp_path, bars, refused):
+    # 300 mm wide and 200 mm high: a bar of 101 mm is too wide only across the height.
+    height = (BOXB, 'height = { mm = 300.0, published = "300 mm"', 'height = { mm = 200.0, published = "200 mm"')
+    catalog = mutate(tmp_path, height, _added(PLATE, *_bars(bars), *_figures(end_plate_bar=101.0)))
+    assert _said(catalog) == ([("test.boxb", WIDE)] if refused else [])
+
+
+def test_the_section_of_chord_centres_is_grown_before_a_bar_is_held_to_it(mutate, tmp_path):
+    centres = (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"')
+    for mm, refused in ((175.0, []), (176.0, [("test.boxb", WIDE)])):
+        catalog = mutate(tmp_path / str(mm), centres, _added(PLATE, *_figures(end_plate_bar=mm)))
+        assert _said(catalog) == refused
+
+
+MISS = "the bolt holes do not lie in the bars of the plate"
+
+
+@pytest.mark.parametrize(("bars", "sizes", "refused"), [
+    ("sides", {"bolt_centres": 180.0}, True),                             # bars 50 mm, as the chords
+    ("sides", {"bolt_centres": 180.0, "end_plate_bar": 80.0}, False),
+    ("all", {"bolt_centres": 180.0, "end_plate_bar": 80.0}, False),
+    ("sides", {"bolt_centres": 290.0, "end_plate_bar": 80.0}, True),
+    ("top-bottom", {"bolt_centres": 180.0, "end_plate_bar": 80.0}, False),
+    ("top-bottom", {"bolt_centres": 180.0}, True),
+    (None, {"bolt_centres": 250.0}, False),
+    (None, {"bolt_centres": 180.0}, True),
+    ("sides", {"bolt_centres": 156.0, "end_plate_bar": 80.0}, True),      # touches the inner edge
+])
+def test_the_bolt_holes_lie_in_the_bars(mutate, tmp_path, bars, sizes, refused):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars(bars), *_figures(**sizes, bolt_hole=16.0))
+    assert said == ([("test.boxb", MISS)] if refused else [])
+
+
+@pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole"])
+def test_a_figure_of_a_plate_estimated_without_a_basis(mutate, tmp_path, name):
+    lines = [PLATE, *(_figures(bolt_centres=250.0) if name == "bolt_hole" else []), f"{name} = {{ mm = 40.0, estimated = true }}"]
+    assert _plate_said(mutate, tmp_path, *lines) == [("test.boxb", f"{name} is estimated and lacks basis")]
+
+
+@pytest.mark.parametrize("sizes", [
+    {"end_plate_bar": 0.0}, {"end_plate_bar": -200.0}, {"bolt_centres": 0.0}, {"bolt_hole": -16.0},
+    {"end_plate_bar": "nan"},
+])
+def test_a_rule_of_a_plate_says_nothing_of_a_value_that_is_no_size(mutate, tmp_path, sizes):
+    figures = {"end_plate_bar": 80.0, "bolt_centres": 180.0, "bolt_hole": 16.0} | sizes
+    (name,) = sizes
+    assert _plate_said(mutate, tmp_path, PLATE, *_figures(**figures)) == [
+        ("test.boxb", f"{name} must be a finite number above zero")]
+
+
+@pytest.mark.parametrize("edit", [
+    (BOXB, 'width  = {', '#width = {'),
+    (BOXB, 'height = {', '#height = {'),
+    (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "inside"'),
+])
+def test_a_rule_of_a_plate_says_nothing_without_the_section(mutate, tmp_path, edit):
+    catalog = mutate(tmp_path, edit, _added(PLATE, *_figures(end_plate_bar=200.0, bolt_centres=999.0, bolt_hole=16.0)))
+    assert not {WIDE, MISS} & {message for _, message in _said(catalog)}
+
+
+def test_a_rule_of_the_size_of_a_plate_says_nothing_of_bars_it_does_not_know(mutate, tmp_path):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("both"),
+                       *_figures(end_plate_bar=200.0, bolt_centres=999.0, bolt_hole=16.0))
+    assert [message.split()[0] for _, message in said] == ["end_plate_bars"]

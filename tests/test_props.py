@@ -311,7 +311,7 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
         assert points and all(list(point) == ["name", "pos", "dir", "up", "turns"] for point in points)
 
 
-@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate"])
+@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole"])
 def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
     product = _product(fixture_catalog)
     quantity = dataclasses.replace(product.series.brace_od, value=40.0)
@@ -370,3 +370,18 @@ def test_a_not_published_brace_pitch_of_the_series_is_named_on_a_straight_only(f
     assert ("brace_pitch" in not_published_names(product)) is named
     written = json.loads(build_props(product, generate(product), "0.1.0")["bsd_not_published"])
     assert ("brace_pitch" in written) is named
+
+
+def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
+    product = _product(fixture_catalog)
+    guess = dataclasses.replace(product.series.chord_wall, value=16.0)
+    other = dataclasses.replace(next(iter(product.series.sources.values())), key="holes", title="Hole sheet")
+    cited = dataclasses.replace(product.series.brace_od, value=180.0, source="holes")
+    for ident in ("test.box.3000", "test.box.c3"):
+        record = _product(fixture_catalog, ident)
+        series = dataclasses.replace(record.series, end_plate_bar=guess, bolt_hole=guess, bolt_centres=cited,
+                                     sources={**record.series.sources, "holes": other})
+        record = dataclasses.replace(record, series=series)
+        props = build_props(record, generate(record), "0.1.0")
+        assert {"end_plate_bar", "bolt_hole"} <= set(json.loads(props["bsd_estimated"]))
+        assert "Hole sheet" in [source["title"] for source in json.loads(props["bsd_sources"])]

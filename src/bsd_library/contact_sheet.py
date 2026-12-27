@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
-from .geometry import Generated
+from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import estimated_quantities, not_published_names, not_recorded_names
@@ -29,6 +29,10 @@ _KEY = ("Key: a block's ways are named on the block's own axes. In its plan symb
 _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate on that side. A plate on +z or -z "
                "is drawn as the outline of the section around the centre, which can fall on edges of the block and "
                "make them heavier too.")
+# In its place for a series whose plate is two bars.
+_KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they are drawn at that edge as seen from "
+                   "above: a short mark at each end of the edge where the bars stand upright, one long mark where they "
+                   "lie across. A plate on +z or -z is drawn as its two bars, seen face on.")
 # The names of the marked line in plain words; a name without them is printed as it is.
 _WORDS = {
     "brace_panels": "number of brace panels",
@@ -39,12 +43,17 @@ _WORDS = {
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
     "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
+    "end_plate_bar": "width of the connection plate's bars",
+    "bolt_centres": "distance between bolt hole centres",
+    "bolt_hole": "bolt hole diameter",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
 }
 # The words of the parts that name what is left out, where they differ: nothing of it is drawn.
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
+# The words for a plate that is two bars, whose shape is not simplified to a ring.
+_WORDS_TWO_BARS = _WORDS | {"end_plate": "connection plate thickness"}
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -100,7 +109,9 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     ]
     lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
     if any(p.kind == "junction" for p in products):
-        plates = _KEY_PLATES if series.end_plate is not None else ""
+        plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
+        if series.end_plate is None:
+            plates = ""
         lines.append((_KEY + plates, 12, False))
     return lines
 
@@ -110,12 +121,14 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     facts = []
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
-    for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate"):
+    for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
+                 "end_plate_bar", "bolt_centres", "bolt_hole"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
     for name, value in (("diagonal_faces", series.diagonal_faces),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
+                        ("end_plate_bars", series.end_plate_bars),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
         if value:
@@ -256,10 +269,11 @@ def _line(name: str, quantity: Quantity | None, missing: str) -> tuple[str, bool
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
+    estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),
-                                         ("estimated", estimated, _WORDS))
+                                         ("estimated", estimated, estimated_words))
              if names]
     return f"! {'; '.join(notes)}" if notes else ""
 

@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from bsd_library.geometry import generate, size_errors
+from bsd_library.geometry import generate, rectangle, size_errors
 from bsd_library.geometry.mesh import MeshData, bounds, digest
 from bsd_library.geometry.truss_box import generate_straight
 
@@ -334,3 +334,137 @@ def test_a_plate_on_a_section_of_two_chords_has_no_empty_crossbar(assert_closed_
     g = generate_straight(_series(product, end_plate=_quantity(product, 10.0)))
     assert len(_box_shells(g.standard)) == 2 * 2
     assert_closed_and_outwards(g.standard)
+
+
+# Plates with bars on two sides, and their bolt holes.
+
+def _plated(product, bar=None, centres=None, hole=None, **changes):
+    """`product` with a 10 mm plate, and the bar width, bolt centres and hole given in millimetres."""
+    sizes = {name: _quantity(product, value) for name, value in
+             (("end_plate_bar", bar), ("bolt_centres", centres), ("bolt_hole", hole)) if value is not None}
+    return _series(product, end_plate=_quantity(product, 10.0), **sizes, **changes)
+
+
+# The two faces of the plate at each end, in metres.
+PLATE_ENDS = ((0.0, 0.01), (2.99, 3.0))
+
+
+def _rounded(lines):
+    return [tuple(tuple(round(c, 6) for c in point) for point in line) for line in lines]
+
+
+def test_side_bars_are_two_bars_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
+    g = generate_straight(_plated(_product(fixture_catalog), bar=80.0, end_plate_bars="sides"))
+    bars = [((-0.15, -0.15), (-0.07, 0.15)), ((0.07, -0.15), (0.15, 0.15))]
+    assert _box_shells(g.standard) == sorted(((x0, *lo), (x1, *hi)) for x0, x1 in PLATE_ENDS for lo, hi in bars)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+
+def test_top_and_bottom_bars_are_two_bars_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
+    g = generate_straight(_plated(_product(fixture_catalog), bar=80.0, end_plate_bars="top-bottom"))
+    bars = [((-0.15, -0.15), (0.15, -0.07)), ((-0.15, 0.07), (0.15, 0.15))]
+    assert _box_shells(g.standard) == sorted(((x0, *lo), (x1, *hi)) for x0, x1 in PLATE_ENDS for lo, hi in bars)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+
+def test_plate_bars_default_to_the_ring_and_to_the_chord_diameter(fixture_catalog):
+    product = _product(fixture_catalog)
+    absent = generate_straight(_plated(product))
+    every = generate_straight(_plated(product, end_plate_bars="all"))
+    assert (every.standard, every.symbol, every.connections) == (absent.standard, absent.symbol, absent.connections)
+    sides = generate_straight(_plated(product, end_plate_bars="sides"))
+    assert [(lo[1], hi[1]) for lo, hi in _box_shells(sides.standard)] == [(-0.15, -0.1), (0.1, 0.15)] * 2
+    wide = generate_straight(_plated(product, bar=80.0, end_plate_bars="all"))
+    ring = [((-0.15, -0.15), (-0.07, 0.15)), ((0.07, -0.15), (0.15, 0.15)),
+            ((-0.07, -0.15), (0.07, -0.07)), ((-0.07, 0.07), (0.07, 0.15))]
+    assert _box_shells(wide.standard) == sorted(((x0, *lo), (x1, *hi)) for x0, x1 in PLATE_ENDS for lo, hi in ring)
+
+
+def _volume(mesh):
+    volume = 0.0
+    for face in mesh.faces:
+        p0 = mesh.vertices[face[0]]
+        for i, j in zip(face[1:], face[2:]):
+            p1, p2 = mesh.vertices[i], mesh.vertices[j]
+            cross = (p1[1] * p2[2] - p1[2] * p2[1], p1[2] * p2[0] - p1[0] * p2[2], p1[0] * p2[1] - p1[1] * p2[0])
+            volume += math.sumprod(p0, cross) / 6
+    return volume
+
+
+def _hole_vertices(mesh, x0, x1, y, z, radius=0.008):
+    """The vertices between `x0` and `x1` that are `radius` from the axis along x through (y, z)."""
+    return [v for v in mesh.vertices
+            if x0 - 1e-9 <= v[0] <= x1 + 1e-9 and abs(math.hypot(v[1] - y, v[2] - z) - radius) < 1e-9]
+
+
+def test_bolt_holes_go_through_the_bars(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_plated(product, bar=80.0, end_plate_bars="sides"))
+    g = generate_straight(_plated(product, bar=80.0, centres=180.0, hole=16.0, end_plate_bars="sides"))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == [] and bounds(g.standard) == bounds(plain.standard)
+    for x0, x1 in PLATE_ENDS:
+        for y, z in ((-0.09, -0.09), (-0.09, 0.09), (0.09, -0.09), (0.09, 0.09)):
+            hole = _hole_vertices(g.standard, x0, x1, y, z)
+            assert len(hole) == 16
+            assert [sum(v[0] == pytest.approx(x, abs=1e-9) for v in hole) for x in (x0, x1)] == [8, 8]
+            for axis in (1, 2):
+                assert max(v[axis] for v in hole) - min(v[axis] for v in hole) == pytest.approx(0.016, abs=1e-12)
+    removed = 8 * 2 * math.sqrt(2) * 0.008 ** 2 * 0.010
+    assert _volume(plain.standard) - _volume(g.standard) == pytest.approx(removed, rel=0, abs=1e-12)
+    assert (g.symbol, g.simple, g.estimated) == (plain.symbol, plain.simple, plain.estimated)
+
+
+@pytest.mark.parametrize("bars", ["all", "top-bottom"])
+def test_bolt_holes_lie_in_one_bar_of_a_ring_and_of_top_and_bottom_bars(
+        assert_closed_and_outwards, fixture_catalog, bars):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_plated(product, bar=80.0, end_plate_bars=bars))
+    g = generate_straight(_plated(product, bar=80.0, centres=180.0, hole=16.0, end_plate_bars=bars))
+    assert_closed_and_outwards(g.standard)
+    assert bounds(g.standard) == bounds(plain.standard)
+    removed = 8 * 2 * math.sqrt(2) * 0.008 ** 2 * 0.010
+    assert _volume(plain.standard) - _volume(g.standard) == pytest.approx(removed, rel=0, abs=1e-12)
+
+
+def test_a_bolt_hole_outside_the_bars_is_left_out(fixture_catalog):
+    product = _product(fixture_catalog)
+    holed = generate_straight(_plated(product, centres=180.0, hole=16.0, end_plate_bars="sides"))
+    assert holed.standard == generate_straight(_plated(product, end_plate_bars="sides")).standard
+
+
+# Bars 80 wide from y = 70 mm: holes of 16 mm at y = 78 mm and at 142 mm touch an edge.
+@pytest.mark.parametrize(("centres", "drawn"), [(156.0, False), (156.1, True), (284.0, False), (283.9, True)])
+def test_a_bolt_hole_that_touches_an_edge_of_its_bar_is_left_out(fixture_catalog, centres, drawn):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_plated(product, bar=80.0, end_plate_bars="sides"))
+    g = generate_straight(_plated(product, bar=80.0, centres=centres, hole=16.0, end_plate_bars="sides"))
+    assert (g.standard != plain.standard) is drawn
+
+
+@pytest.mark.parametrize("sizes", [{"centres": 180.0}, {"hole": 16.0}])
+def test_holes_need_both_their_centres_and_their_size(fixture_catalog, sizes):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_plated(product, bar=80.0))
+    assert generate_straight(_plated(product, bar=80.0, **sizes)).standard == plain.standard
+
+
+def test_no_plate_is_drawn_without_its_thickness(fixture_catalog):
+    product = _product(fixture_catalog)
+    listed = _series(product, end_plate_bars="sides", end_plate_bar=_quantity(product, 80.0),
+                     bolt_centres=_quantity(product, 180.0), bolt_hole=_quantity(product, 16.0))
+    g, plain = generate_straight(listed), generate_straight(product)
+    assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
+
+
+def test_the_plan_symbol_draws_each_side_bar(fixture_catalog):
+    product = _product(fixture_catalog)
+    sides = _rounded(generate_straight(_plated(product, bar=80.0, end_plate_bars="sides")).symbol)
+    across = _rounded([rectangle(0.0, -0.150, 0.010, 0.150)])[0]
+    for x0, x1 in PLATE_ENDS:
+        for bar in _rounded([rectangle(x0, -0.150, x1, -0.070), rectangle(x0, 0.070, x1, 0.150)]):
+            assert bar in sides
+    assert across not in sides
+    assert across in _rounded(generate_straight(_plated(product, bar=80.0, end_plate_bars="top-bottom")).symbol)

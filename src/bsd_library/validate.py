@@ -11,7 +11,8 @@ from collections.abc import Callable
 from datetime import date
 
 from bsd_library.approval import changed_message, fingerprint
-from bsd_library.geometry import section_outside
+from bsd_library.geometry import TWO_BARS, bars_along, section_outside
+from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
 from bsd_library.props import OTHER_KIND_FIELDS, not_published_names
@@ -35,6 +36,9 @@ _MAX_REV = 2**31 - 1
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
 _REFERENCES = ("outside", "centres")
 _DIAGONAL_FACES = ("all", "sides", "top-bottom")
+_PLATE_BARS = ("all", *TWO_BARS)
+# What a series may only record of a plate that it records.
+_OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "bolt_centres", "bolt_hole")
 _KINDS = ("straight", "junction")
 _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
@@ -45,7 +49,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 # and a product in not_recorded.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
-                 "brace_wall", "brace_pitch", "end_plate",
+                 "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
                  "diagonal_faces", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
@@ -211,7 +215,11 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "brace_wall", series.brace_wall)
     _check_quantity(subject, series, "brace_pitch", series.brace_pitch)
     _check_quantity(subject, series, "end_plate", series.end_plate)
+    _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
+    _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
+    _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_section(subject, series)
+    _check_plate(subject, series)
 
     for source in series.sources.values():
         label = f"source {source.key!r}"
@@ -251,6 +259,50 @@ def _check_section(subject: _Subject, series: Series) -> None:
 def _check_chords_fit(subject: _Subject, field: str, mm: float, chord_mm: float) -> None:
     if mm < 2 * chord_mm - _SLACK:
         subject.error(f"{field} {mm:g} mm is less than twice chord_od {chord_mm:g} mm: the chords would overlap")
+
+
+def _usable(quantity: Quantity | None) -> bool:
+    return quantity is not None and _is_size(quantity.value)
+
+
+def _check_plate(subject: _Subject, series: Series) -> None:
+    """The bars of a connection plate and its bolt holes."""
+    _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
+    if series.end_plate is None:
+        for name in _OF_A_PLATE:
+            if getattr(series, name) is not None:
+                subject.error(f"{name} needs end_plate")
+    if series.bolt_hole is not None and series.bolt_centres is None:
+        subject.error("bolt_hole needs bolt_centres")
+    _check_plate_sizes(subject, series)
+
+
+def _check_plate_sizes(subject: _Subject, series: Series) -> None:
+    """Bars no wider than half the section, and holes inside them."""
+    bars = series.end_plate_bars
+    sides = (series.width, series.height)
+    if series.cross_section_reference == "centres":
+        sides += (series.chord_od,)
+    if bars not in (None, *_PLATE_BARS) or series.cross_section_reference not in _REFERENCES:
+        return
+    if not all(map(_usable, sides)):
+        return
+    width, height = (outside * 1000 for outside in section_outside(series))
+
+    if _usable(series.end_plate_bar):
+        # The side of the section across the bars.
+        across = {"sides": width, "top-bottom": height}.get(bars, min(width, height))
+        if 2 * series.end_plate_bar.value > across + _SLACK:
+            subject.error("end_plate_bar is wider than half the section")
+
+    bar = series.chord_od if series.end_plate_bar is None else series.end_plate_bar
+    centres, hole = series.bolt_centres, series.bolt_hole
+    if series.end_plate is None or not all(map(_usable, (bar, centres, hole))):
+        return
+    # A whole plate as on a straight, where up is the second direction across.
+    rects = plate_bars(width, height, bar.value, bars_along(bars, 1))
+    if not all(any(hole_fits(place, hole.value, rect) for rect in rects) for place in bolt_places(centres.value)):
+        subject.error("the bolt holes do not lie in the bars of the plate")
 
 
 def _is_date(text: str) -> bool:

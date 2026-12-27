@@ -55,28 +55,117 @@ def box(lo: Vec3, hi: Vec3) -> MeshData:
     return MeshData(vertices, faces)
 
 
+Span = tuple[float, float]
+# A rectangle across a plate: where it lies on the first axis, and on the second.
+Rect = tuple[Span, Span]
+
+HOLE_SIDES = 8
+
+
+def plate_bars(width: float, height: float, bar: float, along: int | None = None) -> tuple[Rect, ...]:
+    """The bars of a flat plate of outline `width` by `height`, centred, each bar `bar` wide.
+
+    With `along` None they are a ring: two uprights and two crossbars between them.
+    Else there are two, at opposite edges, each running the whole outline along the
+    first direction (0, the width) or the second (1, the height).
+    """
+    w, h = width / 2, height / 2
+    if along == 0:
+        return (((-w, w), (-h, bar - h)), ((-w, w), (h - bar, h)))
+    uprights = (((-w, bar - w), (-h, h)), ((w - bar, w), (-h, h)))
+    if along == 1:
+        return uprights
+    return (*uprights, ((bar - w, w - bar), (-h, bar - h)), ((bar - w, w - bar), (h - bar, h)))
+
+
+def bolt_places(centres: float) -> tuple[tuple[float, float], ...]:
+    """Where the four bolt holes of a plate are, from the centre of the section."""
+    half = centres / 2
+    return ((-half, -half), (half, -half), (half, half), (-half, half))
+
+
+def hole_fits(place: tuple[float, float], diameter: float, rect: Rect) -> bool:
+    """Whether the whole circle of a hole at `place` lies inside `rect` and touches no edge of it."""
+    radius = diameter / 2
+    # More than the noise of the arithmetic, so that a hole that touches does not count.
+    return all(low + 1e-9 < c - radius and c + radius < high - 1e-9 for c, (low, high) in zip(place, rect))
+
+
 def ring(
-    axis: int, span: tuple[float, float], width: float, height: float, bar: float, lo: Vec3, hi: Vec3
+    axis: int, span: Span, width: float, height: float, bar: float, lo: Vec3, hi: Vec3,
+    along: int | None = None, bolts: tuple[float, float] | None = None,
 ) -> Iterator[MeshData]:
-    """A flat rectangular ring across the main axis `axis`, between the two places `span` on it.
+    """The bars of a flat plate across the main axis `axis`, between the two places `span` on it.
 
     Its outline is `width` by `height`, in the order of the other two axes, and centred
-    on the axis; its bars are `bar` wide. It is built as two uprights and two crossbars
-    between them, each cut off at the box from `lo` to `hi`; one left empty is left out.
+    on the axis; its bars are those of `plate_bars`. Each is cut off at the box from
+    `lo` to `hi`; one left empty is left out. `bolts` is the distance between the
+    centres of the holes and their diameter; a hole that does not fit a bar as cut off
+    is left out.
     """
     first, second = (k for k in range(3) if k != axis)
-    w, h = width / 2, height / 2
-    bars = (
-        ((-w, bar - w), (-h, h)), ((w - bar, w), (-h, h)),
-        ((bar - w, w - bar), (-h, bar - h)), ((bar - w, w - bar), (h - bar, h)),
-    )
-    for across, up in bars:
+    for across, up in plate_bars(width, height, bar, along):
         ends = {axis: span, first: across, second: up}
         low = tuple(max(ends[k][0], lo[k]) for k in range(3))
         high = tuple(min(ends[k][1], hi[k]) for k in range(3))
         # More than the noise of the arithmetic above, so that no sliver is made.
-        if all(b - a > 1e-9 for a, b in zip(low, high)):
+        if not all(b - a > 1e-9 for a, b in zip(low, high)):
+            continue
+        rect = ((low[first], high[first]), (low[second], high[second]))
+        holes = [] if bolts is None else [p for p in bolt_places(bolts[0]) if hole_fits(p, bolts[1], rect)]
+        if holes:
+            yield from _holed_bar(axis, (low[axis], high[axis]), rect, holes, bolts[1])
+        else:
             yield box(low, high)
+
+
+def _holed_bar(
+    axis: int, span: Span, rect: Rect, holes: list[tuple[float, float]], diameter: float
+) -> Iterator[MeshData]:
+    """A bar cut across into one cell for each hole, half way between neighbouring holes.
+
+    The holes of a bar are every pairing of their places on the two axes, so the cells fill it.
+    """
+    places, cuts = [], []
+    for k, (low, high) in enumerate(rect):
+        places.append(sorted({hole[k] for hole in holes}))
+        cuts.append([low, *((a + b) / 2 for a, b in zip(places[k], places[k][1:])), high])
+    for u, u_span in zip(places[0], zip(cuts[0], cuts[0][1:])):
+        for v, v_span in zip(places[1], zip(cuts[1], cuts[1][1:])):
+            yield _cell(axis, span, (u_span, v_span), (u, v), diameter)
+
+
+def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float) -> MeshData:
+    """A closed part filling `rect` between the places `span` on `axis`, with a round hole through it."""
+    (u0, u1), (v0, v1) = rect
+    cu, cv = centre
+    # Eight points round the rectangle, and eight round the hole, both from the first axis towards the second.
+    outer = ((u1, cv), (u1, v1), (cu, v1), (u0, v1), (u0, cv), (u0, v0), (cu, v0), (u1, v0))
+    radius = diameter / 2
+    angles = [2 * math.pi * i / HOLE_SIDES for i in range(HOLE_SIDES)]
+    inner = [(cu + radius * math.cos(a), cv + radius * math.sin(a)) for a in angles]
+    first, second = (k for k in range(3) if k != axis)
+    vertices = []
+    for place in span:
+        for u, v in (*outer, *inner):
+            vertex = [0.0, 0.0, 0.0]
+            vertex[axis], vertex[first], vertex[second] = place, u, v
+            vertices.append(tuple(vertex))
+    n = HOLE_SIDES
+    top = 2 * n
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces += (
+            (top + i, top + j, top + n + j, top + n + i),  # the face at the end of the span
+            (i, n + i, n + j, j),  # the face at its start
+            (i, j, top + j, top + i),  # the outer wall
+            (n + j, n + i, top + n + i, top + n + j),  # the wall of the hole
+        )
+    # The winding above is outwards where (first, second, axis) is right-handed: not across y.
+    if axis == 1:
+        faces = [face[::-1] for face in faces]
+    return MeshData(tuple(vertices), tuple(faces))
 
 
 def merge(parts: Iterable[MeshData]) -> MeshData:

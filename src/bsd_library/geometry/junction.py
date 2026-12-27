@@ -4,8 +4,9 @@ import itertools
 from collections.abc import Iterator
 
 from ..model import Product
-from . import Connection, Generated, joint_turns, rectangle, section_outside
-from .mesh import MeshData, Vec3, box, merge, ring, tube
+from . import (TWO_BARS, Connection, Generated, bars_along, joint_turns, plate_bar, plate_mesh, rectangle,
+               section_outside)
+from .mesh import MeshData, Vec3, box, merge, plate_bars, tube
 
 CHORD_SIDES = 12
 
@@ -44,14 +45,20 @@ def generate_junction(product: Product) -> Generated:
         for way in (face for face in _FACES if face in product.ways):
             axis = "xyz".index(way[1])
             span = (reach[way] - thickness, reach[way]) if way[0] == "+" else (-reach[way], thickness - reach[way])
-            plates += ring(axis, span, width, height, chord_od, lo, hi)
-            if way[1] == "x":
-                plan = (span[0], -width / 2, span[1], width / 2)
-            elif way[1] == "y":
-                plan = (-width / 2, span[0], width / 2, span[1])
-            else:
-                plan = (-width / 2, -height / 2, width / 2, height / 2)
-            plate_lines += _clipped(plan, lo, hi)
+            # A way's up is x on z and z else: the first or the second of the two directions across.
+            up = 0 if way[1] == "z" else 1
+            plates += plate_mesh(product.series, axis, span, up, lo, hi)
+            first, second = (k for k in range(3) if k != axis)
+            along = bars_along(product.series.end_plate_bars, up)
+            # A ring is drawn as its whole outline; two bars each as their own.
+            outlines = (((-width / 2, width / 2), (-height / 2, height / 2)),) if along is None else plate_bars(
+                width, height, plate_bar(product.series), along)
+            for across, upwards in outlines:
+                ends = {axis: span, first: across, second: upwards}
+                plate_lines += _clipped((ends[0][0], ends[1][0], ends[0][1], ends[1][1]), lo, hi)
+        if product.series.end_plate_bars in TWO_BARS:
+            # Two bars that fall on each other in plan are drawn once.
+            plate_lines = list(dict.fromkeys(plate_lines))
 
     outline = rectangle(lo[0], lo[1], hi[0], hi[1])
     # The centre lines of the ways: they show in plan which sides connect.

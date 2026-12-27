@@ -3,8 +3,8 @@
 import math
 
 from ..model import Product
-from . import Connection, Generated, joint_turns, rectangle, section_outside
-from .mesh import Vec3, merge, ring, tube
+from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
+from .mesh import Vec3, merge, tube
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -84,8 +84,14 @@ def generate_straight(product: Product) -> Generated:
     if series.end_plate is not None:
         thickness = series.end_plate.value / 1000
         for x0, x1 in ((0.0, thickness), (length - thickness, length)):
-            plates += ring(0, (x0, x1), width, height, chord_od, lo, hi)
-            plate_lines.append(rectangle(x0, -half_width, x1, half_width))
+            # Up is z, the second of the two directions across.
+            plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi)
+            if series.end_plate_bars == "sides":
+                bar = plate_bar(series)
+                plate_lines += [rectangle(x0, -half_width, x1, bar - half_width),
+                                rectangle(x0, half_width - bar, x1, half_width)]
+            else:
+                plate_lines.append(rectangle(x0, -half_width, x1, half_width))
 
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)

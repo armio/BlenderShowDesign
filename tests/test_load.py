@@ -1,4 +1,5 @@
 from bsd_library.load import load_catalog
+from bsd_library.validate import validate
 
 BOX = "truss/test/box.toml"
 
@@ -58,3 +59,24 @@ def test_a_catalog_file_in_the_wrong_place_is_an_error_naming_it(mutate, tmp_pat
     assert [(p.level, p.file, p.id, p.message) for p in cat.problems] == [
         ("error", name, None, message) for name in sorted(wrong)]
     assert len(cat.products) == 5
+
+
+def test_the_facts_of_a_plate_are_read(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    cat = mutate(tmp_path, (BOX, line, line + """
+end_plate = { mm = 10.0, published = "10 mm", source = "ds", page = "1" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 80.0, published = "80 mm", source = "ds", page = "1" }
+bolt_centres = { mm = 180.0, published = "180 mm", source = "ds", page = "1" }
+bolt_hole = { mm = 16.0, estimated = true, basis = "drawn" }"""))
+    series = next(s for s in cat.series if s.id == "test.box")
+    assert series.end_plate_bars == "sides"
+    assert (series.end_plate_bar.value, series.bolt_centres.value, series.bolt_hole.value) == (80.0, 180.0, 16.0)
+    assert series.bolt_hole.estimated and series.bolt_hole.basis == "drawn"
+    assert [p for p in validate(cat, require_record=False) if p.level == "error"
+            and not p.message.startswith("changed since")] == [] and cat.raw_keys == {}
+
+
+def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog):
+    for series in fixture_catalog.series:
+        assert (series.end_plate_bars, series.end_plate_bar, series.bolt_centres, series.bolt_hole) == (None,) * 4

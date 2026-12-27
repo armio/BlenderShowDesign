@@ -471,7 +471,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         (box, 'diagonal_faces = "all"', 'diagonal_faces = "all"\nbrace_verticals = true\n'
          'brace_wall = { mm = 2.0, estimated = true, basis = "walk" }\n'
          'brace_pitch = { mm = 500.0, estimated = true, basis = "walk" }\n'
-         'end_plate = { mm = 12.0, estimated = true, basis = "walk" }'),
+         'end_plate = { mm = 12.0, estimated = true, basis = "walk" }\n'
+         'end_plate_bars = "sides"\n'
+         'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
+         'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
@@ -491,7 +495,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.chord_wall": "chord_wall: 3 mm", "Series.brace_od": "brace_od: 25 mm",
         "Series.brace_wall": "brace_wall: 2 mm", "Series.brace_pitch": "brace_pitch: 500 mm",
         "Series.brace_verticals": "brace_verticals: yes",
-        "Series.end_plate": "end_plate: 12 mm",
+        "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
+        "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
+        "Series.bolt_hole": "bolt_hole: 17 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -519,13 +525,15 @@ def test_the_header_gives_the_bracing_facts_in_order(fixture_catalog):
     record = next(s for s in fixture_catalog.series if s.id == "test.box")
     guess = dataclasses.replace(record.chord_wall, value=40.0, basis="drawn")
     series = dataclasses.replace(record, brace_wall=guess, brace_pitch=guess, end_plate=guess,
-                                 brace_verticals=True)
+                                 end_plate_bar=guess, bolt_centres=guess, bolt_hole=guess,
+                                 brace_verticals=True, end_plate_bars="sides")
     shown = texts(render_contact_sheet(series, [], {}, {}))
     first = shown.index("brace_od: 25 mm (25 mm) [ds p. 1]")
-    assert shown[first + 1:first + 6] == [
+    assert shown[first + 1:first + 10] == [
         "brace_wall: 40 mm, estimated, basis: drawn", "brace_pitch: 40 mm, estimated, basis: drawn",
-        "end_plate: 40 mm, estimated, basis: drawn",
-        "diagonal_faces: all", "brace_verticals: yes"]
+        "end_plate: 40 mm, estimated, basis: drawn", "end_plate_bar: 40 mm, estimated, basis: drawn",
+        "bolt_centres: 40 mm, estimated, basis: drawn", "bolt_hole: 40 mm, estimated, basis: drawn",
+        "diagonal_faces: all", "brace_verticals: yes", "end_plate_bars: sides"]
     assert not any("brace_verticals" in text for text in texts(render_contact_sheet(record, [], {}, {})))
 
 
@@ -546,6 +554,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
         "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
+        "end_plate_bar": "width of the connection plate's bars",
+        "bolt_centres": "distance between bolt hole centres",
+        "bolt_hole": "bolt hole diameter",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",
         "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -715,3 +726,42 @@ def test_a_sheet_of_straights_alone_has_no_key(fixture_catalog, tmp_path):
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     assert key(render_contact_sheet(series, [one(products, "test.box.c3")], {}, {}))
+
+
+@pytest.mark.parametrize(("bars", "words"), [
+    ("sides", "connection plate thickness"),
+    ("top-bottom", "connection plate thickness"),
+    ("all", "connection plate thickness and shape (drawn as a plain ring)"),
+    (None, "connection plate thickness and shape (drawn as a plain ring)"),
+])
+def test_the_lines_and_words_of_a_plate_follow_its_bars(fixture_catalog, tmp_path, bars, words):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, value=12.0, basis="drawn")
+    series = dataclasses.replace(series, end_plate=guess, end_plate_bars=bars, end_plate_bar=guess,
+                                 bolt_centres=guess, bolt_hole=guess)
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    shown = texts(render_contact_sheet(series, [record], {}, {}))
+    assert ("end_plate_bars: " + str(bars) in shown) is (bars is not None)
+    assert cell_marks(series, record, {}).endswith(
+        f"estimated: distance between bolt hole centres, bolt hole diameter, chord wall, {words}, "
+        "width of the connection plate's bars")
+    gone = dataclasses.replace(series, end_plate=None, not_published=("end_plate", "bolt_hole"))
+    record = dataclasses.replace(record, series=gone)
+    assert cell_marks(gone, record, {}).startswith(
+        "! Not published: connection plate thickness (no plate is drawn), bolt hole diameter;")
+
+
+@pytest.mark.parametrize("bars", ["sides", "top-bottom", "all", None])
+def test_the_key_tells_of_two_bars_where_the_plate_is_two_bars(fixture_catalog, tmp_path, bars):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, end_plate=series.chord_wall, end_plate_bars=bars)
+    shown = key(render_contact_sheet(series, products, {}, {}))
+    two = ("A diamond at the centre marks a connection on +z or -z. A connection plate is two bars. On a side of the "
+           "block they are drawn at that edge as seen from above: a short mark at each end of the edge where the bars "
+           "stand upright, one long mark where they lie across. A plate on +z or -z is drawn as its two bars, seen "
+           "face on.")
+    ring = "A heavier or double outline at an edge marks a connection plate on that side."
+    assert shown.endswith(two) is (bars in ("sides", "top-bottom"))
+    assert (ring in shown) is (bars in ("all", None))
+    series = dataclasses.replace(series, end_plate=None)
+    assert "plate" not in key(render_contact_sheet(series, products, {}, {}))

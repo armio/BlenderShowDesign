@@ -128,7 +128,8 @@ def not_recorded_names(product: "Product") -> list[str]:
 def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
-    names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate")
+    names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
+             "end_plate_bar", "bolt_centres", "bolt_hole")
     quantities = [(name, getattr(series, name)) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]

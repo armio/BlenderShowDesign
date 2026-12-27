@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from bsd_library.geometry import generate, has_generator, size_errors
+from bsd_library.geometry import generate, has_generator, rectangle, size_errors
 from bsd_library.geometry.junction import generate_junction
 from bsd_library.geometry.mesh import bounds, box, digest
 from bsd_library.geometry.truss_box import generate_straight
@@ -390,3 +390,114 @@ def test_a_block_that_does_not_reach_past_its_origin_has_no_diamond(fixture_cata
     product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **{**SIX, "mx": reach}), ways=("+x", "+z"))
     g = generate_junction(product)
     assert len(g.symbol) == 2
+
+
+# Plates with bars on two sides, and their bolt holes, on a block.
+
+def _sized_plate(product, bars, bar=None, centres=None, hole=None, mm=10.0):
+    """`product` with a plate of these bars, and the sizes given in millimetres."""
+    sizes = {name: dataclasses.replace(product.series.brace_od, value=value) for name, value in
+             (("end_plate_bar", bar), ("bolt_centres", centres), ("bolt_hole", hole)) if value is not None}
+    return _plated(product, mm=mm, end_plate_bars=bars, **sizes)
+
+
+def _plate_of(catalog, way, bars, **sizes):
+    """The model of a block with only this way, on a 300 x 260 mm section."""
+    product = _with_extents(_corner(catalog), **SIX)
+    height = dataclasses.replace(product.series.height, value=260.0)
+    product = dataclasses.replace(product, series=dataclasses.replace(product.series, height=height), ways=(way,))
+    return generate_junction(_sized_plate(product, bars, **sizes))
+
+
+# The block spans x -0.19..0.21, y -0.17..0.18, z -0.14..0.16; the section is 300 x 260 mm, bars 80 mm.
+@pytest.mark.parametrize(("way", "boxes"), [
+    # On x, up is z: the bars run along z and stand at -y and +y.
+    ("+x", [((0.2, -0.15, -0.13), (0.21, -0.07, 0.13)), ((0.2, 0.07, -0.13), (0.21, 0.15, 0.13))]),
+    # On y, up is z: they run along z and stand at -x and +x.
+    ("-y", [((-0.15, -0.17, -0.13), (-0.07, -0.16, 0.13)), ((0.07, -0.17, -0.13), (0.15, -0.16, 0.13))]),
+    # On z, up is x: they run along x and stand at -y and +y.
+    ("+z", [((-0.15, -0.13, 0.15), (0.15, -0.05, 0.16)), ((-0.15, 0.05, 0.15), (0.15, 0.13, 0.16))]),
+])
+def test_side_bars_of_a_block_run_along_up(fixture_catalog, way, boxes):
+    g = _plate_of(fixture_catalog, way, "sides", bar=80.0)
+    assert _part_boxes(g.standard) == sorted(boxes)
+
+
+@pytest.mark.parametrize(("way", "boxes"), [
+    # On x the bars run along y and stand at -z and +z.
+    ("+x", [((0.2, -0.15, -0.13), (0.21, 0.15, -0.05)), ((0.2, -0.15, 0.05), (0.21, 0.15, 0.13))]),
+    # On y they run along x and stand at -z and +z.
+    ("-y", [((-0.15, -0.17, -0.13), (0.15, -0.16, -0.05)), ((-0.15, -0.17, 0.05), (0.15, -0.16, 0.13))]),
+    # On z they run along y and stand at -x and +x.
+    ("+z", [((-0.15, -0.13, 0.15), (-0.07, 0.13, 0.16)), ((0.07, -0.13, 0.15), (0.15, 0.13, 0.16))]),
+])
+def test_top_and_bottom_bars_of_a_block_run_across_up(fixture_catalog, way, boxes):
+    g = _plate_of(fixture_catalog, way, "top-bottom", bar=80.0)
+    assert _part_boxes(g.standard) == sorted(boxes)
+
+
+@pytest.mark.parametrize("ways", [ways for count in (2, 6) for ways in itertools.combinations(FACES, count)],
+                         ids=",".join)
+@pytest.mark.parametrize("bars", ["all", "sides", "top-bottom"])
+def test_bars_and_holes_of_a_block_stay_closed_and_inside_its_box(
+        assert_closed_and_outwards, fixture_catalog, bars, ways):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=ways)
+    plain = generate_junction(product)
+    solid = generate_junction(_sized_plate(product, bars, bar=80.0))
+    g = generate_junction(_sized_plate(product, bars, bar=80.0, centres=180.0, hole=16.0))
+    assert size_errors(g) == [] and bounds(g.standard) == bounds(plain.standard)
+    # The bars have holes: more vertices than without them.
+    assert len(g.standard.vertices) > len(solid.standard.vertices)
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize("way", FACES)
+def test_each_way_of_a_block_has_its_four_holes(fixture_catalog, way):
+    product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **SIX), ways=(way,))
+    g = generate_junction(_sized_plate(product, "sides", bar=80.0, centres=180.0, hole=16.0))
+    axis = "xyz".index(way[1])
+    first, second = (k for k in range(3) if k != axis)
+    for a, b in itertools.product((-0.09, 0.09), repeat=2):
+        hole = [v for v in g.standard.vertices if abs(math.hypot(v[first] - a, v[second] - b) - 0.008) < 1e-9]
+        assert len(hole) == 16
+
+
+def test_a_hole_cut_by_the_block_is_left_out(assert_closed_and_outwards, fixture_catalog):
+    # The block ends at y = 0.095, inside the hole of 16 mm at y = 0.09.
+    product = _with_extents(_corner(fixture_catalog), **{**SIX, "py": 95.0, "my": 255.0})
+    product = dataclasses.replace(product, ways=("+x",))
+    solid = generate_junction(_sized_plate(product, "sides", bar=80.0))
+    g = generate_junction(_sized_plate(product, "sides", bar=80.0, centres=180.0, hole=16.0))
+    for z in (-0.09, 0.09):
+        near, far = ([v for v in g.standard.vertices if abs(math.hypot(v[1] - y, v[2] - z) - 0.008) < 1e-9]
+                     for y in (-0.09, 0.09))
+        assert (len(near), len(far)) == (16, 0)
+    assert _part_boxes(g.standard) == [box for box in _part_boxes(solid.standard) if box[0][1] > 0]
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize(("way", "bars", "outlines"), [
+    ("+x", "top-bottom", [(0.2, -0.15, 0.21, 0.15)]),
+    ("+x", "sides", [(0.2, -0.15, 0.21, -0.07), (0.2, 0.07, 0.21, 0.15)]),
+    ("+z", "sides", [(-0.15, -0.13, 0.15, -0.05), (-0.15, 0.05, 0.15, 0.13)]),
+    ("+z", "top-bottom", [(-0.15, -0.13, -0.07, 0.13), (0.07, -0.13, 0.15, 0.13)]),
+])
+def test_the_plan_symbol_of_a_block_draws_each_bar_once(fixture_catalog, way, bars, outlines):
+    g = _plate_of(fixture_catalog, way, bars, bar=80.0)
+    # The outline of the block, then the one line that the way has.
+    added = g.symbol[2:]
+    assert _numbers(added) == [pytest.approx(line, abs=1e-9) for line in _numbers(rectangle(*o) for o in outlines)]
+
+
+def test_bars_on_opposite_faces_that_fall_on_each_other_in_plan_are_drawn_once(fixture_catalog):
+    product = _with_extents(_corner(fixture_catalog), **SIX)
+    one, both = (generate_junction(_sized_plate(dataclasses.replace(product, ways=ways), "sides", bar=80.0))
+                 for ways in (("+z",), ("+z", "-z")))
+    assert both.symbol == one.symbol
+
+
+def test_the_plate_of_a_block_without_bars_named_is_the_ring(fixture_catalog):
+    corner = _corner(fixture_catalog)
+    absent, every = generate_junction(_plated(corner)), generate_junction(_sized_plate(corner, "all"))
+    assert (every.standard, every.symbol) == (absent.standard, absent.symbol)
