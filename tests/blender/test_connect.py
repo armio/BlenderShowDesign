@@ -1,0 +1,361 @@
+"""Connect: the pieces it moves, where it puts them and what it says."""
+
+from math import radians
+from pathlib import Path
+
+import pytest
+from helpers import NAME, NAME_B, NAME_OTHER, place, place_linked, select_only, world_conn
+
+from bsd_gear.ops_connect import BSD_OT_connect, connect_objects
+
+
+def joined(a, a_end, b, b_end):
+    (pa, da, ua), (pb, db, ub) = world_conn(a, a_end), world_conn(b, b_end)
+    return pb == pytest.approx(pa, abs=1e-5) and db == pytest.approx(tuple(-x for x in da), abs=1e-5) and ub == pytest.approx(ua, abs=1e-5)
+
+
+def test_snaps_to_nearest_open_end(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects([b], [a], False) == [("INFO", f"Connected {b.name} to {a.name}.")]
+    assert joined(a, "end_b", b, "end_a") and tuple(b.location) == pytest.approx((3, 0, 0), abs=1e-5)
+
+
+def test_operator_moves_the_selection(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); select_only(b)
+    assert bpy.ops.bsd.connect() == {"FINISHED"} and joined(a, "end_b", b, "end_a")
+    assert "UNDO" in BSD_OT_connect.bl_options
+    assert BSD_OT_connect.bl_options == {"REGISTER", "UNDO"}
+
+
+def test_target_may_be_rotated_and_parented(bpy, addon, blend):        # Review Focus 1
+    rig = bpy.data.objects.new("Rig", None); bpy.context.scene.collection.objects.link(rig)
+    rig.location = (5, 2, 1); rig.rotation_euler = (0, radians(20), radians(30))          # XYZ order
+    a = place(blend, NAME); a.parent = rig
+    b = place(blend, NAME); b.location = (7.8, 3.6, 0.1)
+    for _ in range(2):                                                  # the move leaves float noise in the scale: no warning for it
+        assert connect_objects([b], [a], False) == [("INFO", f"Connected {b.name} to {a.name}.")]
+    assert joined(a, "end_b", b, "end_a") and world_conn(a, "end_b")[0] == pytest.approx((7.441, 3.410, -0.026), abs=0.001)
+
+
+def test_moving_object_may_be_parented(bpy, addon, blend):             # Review Focus 1
+    rig = bpy.data.objects.new("Rig", None); bpy.context.scene.collection.objects.link(rig)
+    rig.location = (3, 1, 0); rig.rotation_euler = (0, 0, radians(45))
+    a = place(blend, NAME); b = place(blend, NAME); b.parent = rig; b.location = (0.5, 0, 0)
+    for _ in range(2):
+        assert connect_objects([b], [a], False) == [("INFO", f"Connected {b.name} to {a.name}.")]
+    assert joined(a, "end_b", b, "end_a") and world_conn(b, "end_b")[0] == pytest.approx((6, 0, 0), abs=1e-5)
+
+
+def test_taken_end_is_not_open(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3, 0, 0)       # b.end_a already sits on a.end_b
+    c = place(blend, NAME); c.location = (3.1, 0.2, 0)                           # nearest to that taken joint
+    assert connect_objects([c], [a, b], False) == [("INFO", f"Connected {c.name} to {b.name}.")]
+    assert joined(b, "end_b", c, "end_b") and world_conn(c, "end_a")[0] == pytest.approx((9, 0, 0), abs=1e-5)
+
+
+def test_end_taken_earlier_in_the_same_call_is_not_open(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.2, 0.1, 0)
+    c = place(blend, NAME); c.location = (3.3, -0.2, 0)
+    assert connect_objects([b, c], [a], False) == [("INFO", f"Connected {b.name} to {a.name}."), ("INFO", f"Connected {c.name} to {a.name}.")]
+    assert joined(a, "end_b", b, "end_a") and joined(a, "end_a", c, "end_a")
+
+
+REFUSED = "No matching open end. The nearest open end is test / test-plate-300. Turn on Allow mismatch to snap to it anyway."
+
+
+def test_other_system_is_refused_by_default(bpy, addon, blend):
+    a = place(blend, NAME); p = place(blend, NAME_B); p.location = (3.2, 0, 0)
+    bpy.context.view_layer.update(); before = p.matrix_world.copy()
+    assert connect_objects([p], [a], False) == [("WARNING", REFUSED)] and p.matrix_world == before
+
+
+def test_other_brand_same_system_is_refused_by_default(bpy, addon, blend, built_library):
+    a = place(blend, NAME); o = place(built_library / "truss/other.blend", NAME_OTHER); o.location = (3.2, 0, 0)
+    bpy.context.view_layer.update(); before = o.matrix_world.copy()
+    assert connect_objects([o], [a], False) == [("WARNING", REFUSED)] and o.matrix_world == before
+
+
+def test_allow_mismatch_snaps_and_warns(bpy, addon, blend):
+    a = place(blend, NAME); p = place(blend, NAME_B); p.location = (3.2, 0, 0)
+    assert connect_objects([p], [a], True) == [("WARNING", "Snapped test / test-pin-300 to test / test-plate-300. These do not match and are not shown as compatible.")]
+    assert joined(a, "end_b", p, "end_a")
+
+
+def test_skips_linked_but_moves_the_rest(bpy, addon, blend):           # Review Focus 4
+    linked = place_linked(blend, NAME)                                  # stays at the origin
+    a = place(blend, NAME); a.location = (0, 5, 0); b = place(blend, NAME); b.location = (3.4, 5.5, 0.2)
+    assert connect_objects([linked, b], [a], False) == [("INFO", f"Connected {b.name} to {a.name}."), ("WARNING", "Skipped 1: linked, cannot be changed.")]
+
+
+@pytest.mark.parametrize("damage", ["[{broken", '[{"name": "end_a"}]'])
+def test_skips_damaged_connection_data(bpy, addon, blend, damage):     # Review Focus 4
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b["bsd_connections"] = damage
+    assert connect_objects([b], [a], False) == [("WARNING", "Skipped 1: connection data unreadable.")]
+    b2 = place(blend, NAME); b2.location = (3.4, 0.5, 0.2); a["bsd_connections"] = damage      # a damaged target is no target
+    assert connect_objects([b2], [a], False) == [("WARNING", "No open end found.")]
+
+
+def linked_to_scene(bpy, name, data=None):
+    obj = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def test_ignores_other_objects_and_warns_on_scale(bpy, addon, blend):  # Review Focus 1
+    camera = linked_to_scene(bpy, "Camera", bpy.data.cameras.new("Camera"))
+    light = linked_to_scene(bpy, "Light", bpy.data.lights.new("Light", "POINT"))
+    empty = linked_to_scene(bpy, "Empty")
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (2, 2, 2)
+    reports = connect_objects([camera, empty, b], [a, light], False)
+    assert reports == [("INFO", f"Connected {b.name} to {a.name}."), ("WARNING", f"{b.name} is scaled, so its size no longer matches its record.")]
+    assert tuple(b.scale) == pytest.approx((2, 2, 2)) and joined(a, "end_b", b, "end_a")
+
+
+def test_no_open_end(bpy, addon, blend):
+    assert connect_objects([place(blend, NAME)], [], False) == [("WARNING", "No open end found.")]
+
+
+def test_no_report_claims_safety():
+    src = Path("addon/bsd_gear/ops_connect.py").read_text().lower()
+    assert not any(word in src for word in ("safe", "approved", "certified"))
+
+
+def connected(obj, target):
+    return ("INFO", f"Connected {obj.name} to {target.name}.")
+
+
+def scaled(obj):
+    return ("WARNING", f"{obj.name} is scaled, so its size no longer matches its record.")
+
+
+def pose(bpy, obj):
+    bpy.context.view_layer.update()
+    return obj.matrix_world.copy()
+
+
+def test_nothing_to_do(bpy, addon, blend):
+    assert connect_objects([], [], False) == []
+    assert connect_objects([], [place(blend, NAME)], True) == []
+    assert connect_objects([linked_to_scene(bpy, "Empty")], [], False) == []
+
+
+def test_takes_any_iterable(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects(iter([b]), iter([a]), False) == [connected(b, a)]
+
+
+def test_an_object_in_both_is_moving_only(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects([b, b], [b, a, a], False) == [connected(b, a)]
+    assert connect_objects([b], [b], False) == [("WARNING", "No open end found.")]
+
+
+def test_an_end_within_a_millimetre_is_taken(bpy, addon, blend):
+    a = place(blend, NAME)
+    beside = place(blend, NAME); beside.location = (3, 0.0009, 0)
+    c = place(blend, NAME); c.location = (3.1, -0.2, 0)                 # nearer to a's end than to the one beside it
+    assert connect_objects([c], [a, beside], False) == [connected(c, beside)]
+    assert joined(beside, "end_b", c, "end_b")
+    beside.location = (3, 0.002, 0); c.location = (3.1, -0.2, 0); c.rotation_euler = (0, 0, 0)
+    assert connect_objects([c], [a, beside], False) == [connected(c, a)]
+    assert joined(a, "end_b", c, "end_a")
+
+
+def test_an_object_still_to_be_moved_closes_an_end(bpy, addon, blend):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (3.2, 0.5, 0)
+    on_a = place(blend, NAME); on_a.location = (3, 0, 0)               # moved after b
+    reports = connect_objects([b, on_a], [a], False)
+    assert reports[0] == connected(b, a)
+    assert world_conn(b, "end_a")[0] == pytest.approx((0, 0, 0), abs=1e-5)
+
+
+def test_a_matching_end_wins_over_a_nearer_one_that_does_not_match(bpy, addon, blend):
+    pin = place(blend, NAME_B); pin.location = (10, 0, 0)
+    plate = place(blend, NAME); plate.location = (0, 8, 0)
+    b = place(blend, NAME); b.location = (12.1, 0, 0)
+    assert connect_objects([b], [pin, plate], False) == [connected(b, plate)]
+    b.location = (12.1, 0, 0); b.rotation_euler = (0, 0, 0)
+    assert connect_objects([b], [plate, pin], True)[0][1].startswith("Snapped test / test-plate-300 to test / test-pin-300.")
+    assert world_conn(b, "end_a")[0] == pytest.approx((12, 0, 0), abs=1e-5)
+
+
+def test_allow_mismatch_says_nothing_of_it_when_the_ends_match(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects([b], [a], True) == [connected(b, a)]
+
+
+def test_the_refusal_names_the_nearest_open_end(bpy, addon, blend):
+    far = place(blend, NAME); far.location = (0, 50, 0)
+    near = place(blend, NAME_B)
+    other = place(blend, NAME); other.location = (2.1, 0, 0)
+    other["bsd_connection_system"] = "test-none"
+    near["bsd_connection_system"] = "test-near"
+    far["bsd_connection_system"] = "test-far"
+    assert connect_objects([other], [far, near], False) == [
+        ("WARNING", "No matching open end. The nearest open end is test / test-near. Turn on Allow mismatch to snap to it anyway.")
+    ]
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_of_equally_near_ends_the_first_wins(bpy, addon, blend, order):
+    targets = [place(blend, NAME), place(blend, NAME)]
+    targets[0].location = (0, 1, 0); targets[1].location = (0, -1, 0)
+    b = place(blend, NAME)
+    ordered = targets[::order]
+    assert connect_objects([b], ordered, False) == [connected(b, ordered[0])]
+    # The first stored point of the moving object is the one that moves.
+    assert joined(ordered[0], "end_a", b, "end_a")
+
+
+@pytest.mark.parametrize("which", ["moving", "target"])
+def test_a_zero_scale_on_one_side_axis(bpy, addon, blend, which):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    (b if which == "moving" else a).scale = (1, 0, 1)
+    expected = [connected(b, a)] + ([scaled(b)] if which == "moving" else [])
+    assert connect_objects([b], [a], False) == expected
+    assert joined(a, "end_b", b, "end_a")
+    assert tuple((b if which == "moving" else a).scale) == (1, 0, 1)
+
+
+def test_a_zero_scale_keeps_the_rotation_that_the_move_needs(bpy, addon, blend):
+    a = place(blend, NAME); a.rotation_euler = (0, 0, radians(90))
+    b = place(blend, NAME); b.location = (0.4, 3.5, 0.2); b.scale = (1, 0, 1)
+    assert connect_objects([b], [a], False) == [connected(b, a), scaled(b)]
+    assert joined(a, "end_b", b, "end_a") and tuple(b.scale) == (1, 0, 1)
+
+
+def test_a_zero_scale_along_the_ends_leaves_the_object(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (0, 1, 1)
+    before = pose(bpy, b)
+    assert connect_objects([b], [a], False) == [scaled(b)]
+    assert pose(bpy, b) == before
+
+
+def test_a_target_without_a_direction_is_no_target(bpy, addon, blend):
+    a = place(blend, NAME); a.scale = (0, 0, 0)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects([b], [a], False) == [("WARNING", "No open end found.")]
+
+
+@pytest.mark.parametrize("scale", [(0, 1, 1), (1, 0, 1), (1, 1, 0), (0, 0, 0)])
+def test_a_parent_with_a_zero_scale_leaves_the_object(bpy, addon, blend, scale):
+    rig = linked_to_scene(bpy, "Rig"); rig.scale = scale; rig.rotation_euler = (0, 0, radians(30))
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.parent = rig; b.location = (3.4, 0.5, 0.2); b.rotation_euler = (0.3, 0.2, 0.1)
+    before = pose(bpy, b)
+    assert connect_objects([b], [a], False) == [scaled(b)]
+    assert pose(bpy, b) == before and tuple(b.scale) == (1, 1, 1)
+
+
+def test_the_scale_of_a_parent_counts_and_is_followed(bpy, addon, blend):
+    rig = linked_to_scene(bpy, "Rig"); rig.scale = (2, 2, 2); rig.rotation_euler = (0, 0, radians(30))
+    a = place(blend, NAME); b = place(blend, NAME); b.parent = rig; b.location = (2, 0.5, 0.2)
+    assert connect_objects([b], [a], False) == [connected(b, a), scaled(b)]
+    assert joined(a, "end_b", b, "end_a") and tuple(b.scale) == (1, 1, 1)
+
+
+def test_the_point_lands_under_an_unevenly_scaled_parent(bpy, addon, blend):
+    rig = linked_to_scene(bpy, "Rig"); rig.scale = (1, 2, 1)
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.parent = rig; b.location = (-0.2, -2.95, 0); b.rotation_euler = (0, 0, radians(90))
+    assert connect_objects([b], [a], False) == [connected(b, a), scaled(b)]
+    assert world_conn(b, "end_b")[0] == pytest.approx((0, 0, 0), abs=1e-5) and tuple(b.scale) == (1, 1, 1)
+
+
+def test_a_mirrored_object_keeps_its_scale(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (6.4, 0.5, 0.2); b.scale = (-1, 1, 1)
+    assert connect_objects([b], [a], False) == [connected(b, a), scaled(b)]
+    # Mirrored, its end_b is the one towards the target.
+    assert tuple(b.scale) == (-1, 1, 1) and joined(a, "end_b", b, "end_b")
+
+
+@pytest.mark.parametrize("factor, warned", [(1.00005, False), (1.001, True), (0.999, True)])
+def test_the_scale_tolerance(bpy, addon, blend, factor, warned):
+    b = place(blend, NAME); b.scale = (1, factor, 1)
+    assert connect_objects([b], [], False) == [("WARNING", "No open end found.")] + [scaled(b)] * warned
+
+
+def test_numbers_too_large_for_a_matrix_are_no_target(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    a["bsd_connections"] = '[{"name": "end_b", "pos": [1e300, 0, 0], "dir": [1, 0, 0], "up": [0, 0, 1]}]'
+    assert connect_objects([b], [a], False) == [("WARNING", "No open end found.")]
+
+
+def test_long_and_leaning_axes_are_used_as_directions(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    b["bsd_connections"] = '[{"name": "end_a", "pos": [0, 0, 0], "dir": [-1e300, 0, 0], "up": [-1, 0, 1]}]'
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert tuple(b.location) == pytest.approx((3, 0, 0), abs=1e-5)
+    assert tuple(b.rotation_euler) == pytest.approx((0, 0, 0), abs=1e-5)
+
+
+def test_up_is_matched(bpy, addon, blend):
+    a = place(blend, NAME)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.rotation_euler = (radians(70), radians(10), radians(-40))
+    assert connect_objects([b], [a], False) == [connected(b, a)]
+    assert joined(a, "end_b", b, "end_a")
+
+
+def test_only_gear_is_a_target(bpy, addon, blend):
+    a = place(blend, NAME); del a["bsd_id"]
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    assert connect_objects([b], [a], False) == [("WARNING", "No open end found.")]
+
+
+def test_reports_are_in_order(bpy, addon, blend):
+    a = place(blend, NAME)
+    linked = place_linked(blend, NAME); linked.location = (0, 20, 0)
+    damaged = place(blend, NAME); damaged["bsd_connections"] = "[]"; damaged.scale = (2, 2, 2)
+    b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (2, 2, 2)
+    c = place(blend, NAME); c.location = (-3.4, 0.5, 0.2)
+    assert connect_objects([damaged, linked, b, c], [a], False) == [
+        connected(b, a), scaled(b), connected(c, a),
+        ("WARNING", "Skipped 1: linked, cannot be changed."),
+        ("WARNING", "Skipped 1: connection data unreadable."),
+    ]
+
+
+def test_a_library_override_is_skipped(bpy, addon, blend):
+    select_only(place_linked(blend, NAME))
+    assert bpy.ops.object.make_override_library() == {"FINISHED"}
+    (override,) = [o for o in bpy.context.scene.objects if o.override_library]
+    a = place(blend, NAME); a.location = (0, 5, 0)
+    assert connect_objects([override], [a], False) == [("WARNING", "Skipped 1: linked, cannot be changed.")]
+    assert tuple(override.location) == (0, 0, 0)
+
+
+def test_operator_cancels_when_nothing_moved(bpy, addon, blend):
+    a = place(blend, NAME); select_only(a)
+    assert bpy.ops.bsd.connect() == {"CANCELLED"}
+
+
+def test_operator_takes_allow_mismatch(bpy, addon, blend):
+    a = place(blend, NAME); p = place(blend, NAME_B); p.location = (3.2, 0, 0); select_only(p)
+    bpy.context.window_manager.bsd_allow_mismatch = True                # the toggle is the panel's alone
+    assert bpy.ops.bsd.connect() == {"CANCELLED"}
+    assert bpy.ops.bsd.connect(allow_mismatch=True) == {"FINISHED"} and joined(a, "end_b", p, "end_a")
+
+
+def test_operator_does_not_snap_to_what_is_hidden(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); select_only(b)
+    a.hide_set(True)
+    assert bpy.ops.bsd.connect() == {"CANCELLED"} and tuple(b.location) == pytest.approx((3.4, 0.5, 0.2))
+
+
+def test_operator_needs_gear_in_the_selection(bpy, addon, blend):
+    assert not bpy.ops.bsd.connect.poll()
+    a = place(blend, NAME)
+    empty = linked_to_scene(bpy, "Empty")
+    select_only(empty)
+    assert not bpy.ops.bsd.connect.poll()
+    select_only(empty, a)
+    assert bpy.ops.bsd.connect.poll()
+
+
+def test_operator_reports_each_result(bpy, addon, blend, capfd):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2); b.scale = (2, 2, 2); select_only(b)
+    assert bpy.ops.bsd.connect() == {"FINISHED"}
+    out = capfd.readouterr().out
+    assert f"Info: Connected {b.name} to {a.name}." in out
+    assert f"Warning: {b.name} is scaled, so its size no longer matches its record." in out

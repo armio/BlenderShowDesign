@@ -196,10 +196,13 @@ def test_register_again_after_unregister(bpy, addon):
     addon.unregister()
     try:
         assert not hasattr(bpy.types, "BSD_PT_inspector") and not hasattr(bpy.types, "BSD_PT_summary")
-        assert not hasattr(bpy.types, "BSD_OT_finish_set")
+        assert not hasattr(bpy.types, "BSD_OT_finish_set") and not hasattr(bpy.types, "BSD_OT_connect")
+        assert "bsd_allow_mismatch" not in bpy.types.WindowManager.bl_rna.properties
     finally:
         addon.register()
     assert hasattr(bpy.types, "BSD_PT_inspector") and hasattr(bpy.types, "BSD_OT_finish_set")
+    assert hasattr(bpy.types, "BSD_OT_connect")
+    assert "bsd_allow_mismatch" in bpy.types.WindowManager.bl_rna.properties
 
 
 def test_panels_are_in_the_sidebar(bpy, addon):
@@ -244,6 +247,11 @@ class Layout:
         button = SimpleNamespace()
         self.log.append(("operator", idname, options.get("text"), button))
         return button
+
+    def prop(self, data, name, **options):
+        # Blender draws nothing, and says so only on the console, for a property that is not there.
+        assert name in data.bl_rna.properties
+        self.log.append(("prop", name, getattr(data, name)))
 
     def row(self, **_):
         child = Layout(self.log)
@@ -328,3 +336,22 @@ def test_panel_draw_methods_use_the_draw_functions(bpy, addon):
         layout = Layout()
         panel.draw(SimpleNamespace(layout=layout), bpy.context)
         assert layout.log == draw(function, bpy).log
+
+
+@pytest.mark.parametrize("selected", [False, True])
+def test_panel_has_connect_and_its_toggle(bpy, addon, blend, selected):
+    if selected:
+        select_only(place(blend, NAME))
+    assert bpy.context.window_manager.bsd_allow_mismatch is False
+    for allow in (False, True):
+        bpy.context.window_manager.bsd_allow_mismatch = allow
+        inspector = draw(draw_inspector, bpy)
+        assert ("prop", "bsd_allow_mismatch", allow) in inspector.log
+        assert [b.allow_mismatch for b in inspector.buttons("bsd.connect")] == [allow]
+    bpy.context.window_manager.bsd_allow_mismatch = False
+
+
+def test_the_toggle_is_not_on_the_scene(bpy, addon):
+    assert "bsd_allow_mismatch" not in bpy.types.Scene.bl_rna.properties
+    toggle = bpy.types.WindowManager.bl_rna.properties["bsd_allow_mismatch"]
+    assert toggle.name == "Allow mismatch" and toggle.default is False

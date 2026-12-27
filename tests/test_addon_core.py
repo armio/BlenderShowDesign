@@ -91,7 +91,7 @@ def test_manifest():
 
 
 def test_imports_inside_the_addon_are_relative():
-    outside = set(sys.stdlib_module_names) | {"bpy"}
+    outside = set(sys.stdlib_module_names) | {"bpy", "mathutils"}
     for path in ADDON.rglob("*.py"):
         # The exact copy names the build side's types for a type checker only.
         if path.name == "props.py":

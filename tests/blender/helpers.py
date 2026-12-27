@@ -1,8 +1,10 @@
 """Shared helpers for the Blender tests: the fixture objects and the ways to place them."""
 
+import json
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 NAME = "Test Brand Test Box 300 3 m straight"
 NAME_B = "Test Brand Test Box B 2 m straight"
@@ -48,6 +50,15 @@ def select_only(*objs: bpy.types.Object) -> None:
     for obj in objs:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = objs[0] if objs else None
+
+
+def world_conn(obj: bpy.types.Object, name: str) -> tuple[tuple, tuple, tuple]:
+    """The position, direction and up of the connection point `name` of `obj`, in world space."""
+    bpy.context.view_layer.update()
+    (point,) = [p for p in json.loads(obj["bsd_connections"]) if p["name"] == name]
+    matrix = obj.matrix_world
+    direction, up = ((matrix.to_3x3() @ Vector(point[key])).normalized() for key in ("dir", "up"))
+    return tuple(matrix @ Vector(point["pos"])), tuple(direction), tuple(up)
 
 
 def register_library(path: Path, name: str = "BSD Test") -> bpy.types.UserAssetLibrary:

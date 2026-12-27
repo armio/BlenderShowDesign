@@ -1,4 +1,4 @@
-"""The sidebar tab: the inspector, the selection summary and the finish buttons.
+"""The sidebar tab: the inspector, the selection summary, the finish buttons and Connect.
 
 Each panel only lays out what `core` returns. The drawing is in a function of
 its own, so that the tests can call it without a screen.
@@ -11,6 +11,7 @@ from .core.props import is_gear, read_json
 from .core.summary import RIGGING_NOTE, format_power, format_weight, summarise
 from .core.text import is_text
 from .library import changeable, entry_for
+from .ops_connect import BSD_OT_connect
 
 
 class BSD_OT_finish_set(bpy.types.Operator):
@@ -41,6 +42,11 @@ class BSD_OT_finish_set(bpy.types.Operator):
 
 
 def draw_inspector(layout, context) -> None:
+    _draw_active(layout, context)
+    _draw_connect(layout, context)
+
+
+def _draw_active(layout, context) -> None:
     obj = context.active_object
     if obj is None or not is_gear(obj):
         layout.label(text="No gear selected")
@@ -57,6 +63,13 @@ def draw_inspector(layout, context) -> None:
     for finish in read_json(obj, "bsd_finishes", []):
         if is_text(finish):
             layout.operator(BSD_OT_finish_set.bl_idname, text=finish).finish = finish
+
+
+def _draw_connect(layout, context) -> None:
+    # Whatever the active object is: Connect works on the selection.
+    manager = context.window_manager
+    layout.operator(BSD_OT_connect.bl_idname).allow_mismatch = manager.bsd_allow_mismatch
+    layout.prop(manager, "bsd_allow_mismatch")
 
 
 def draw_summary(layout, context) -> None:
