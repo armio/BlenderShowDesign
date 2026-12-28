@@ -48,6 +48,7 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
     # In the end view (u, v) points along the brace and (v, -u) across it.
     u, v = dy / span, dz / span
     slope, scale = dx / span, math.dist(p0, p1) / span
+    frame_cut = False
     vertices = []
     for (x, y, z), sign, cross_radius in ((p0, 1, cross_radii[0]), (p1, -1, cross_radii[1])):
         for i in range(sides):
@@ -64,6 +65,7 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 limit = (gap + sign * (frame - x + scale * offset)) / slope
                 along = sign * max(sign * along, limit)
             if cross_radius:
+                original = along
                 # Either end of a section diagonal may meet a cross tube.
                 # Follow the brace until it clears both the chord and the
                 # tube running along Y. Here dx = 0 and v is negative.
@@ -77,6 +79,8 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                     rim = math.sqrt(frame_radius**2 - offset**2)
                     limit = (rim - sign * across * v * math.copysign(1, u)) / abs(u)
                     along = sign * max(sign * along, limit)
+                if frame_radius and along != original:
+                    frame_cut = True
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 
@@ -84,9 +88,9 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
     for i in range(sides):
         j = (i + 1) % sides
         faces.append((i, j, j + sides, i + sides))
-    if cross_radii[0] != cross_radii[1] or (frame_radius and any(cross_radii) and abs(dy) != abs(dz)):
-        # With unequal slopes or different supports, a strip spanning the
-        # cut can pass back through a frame tube. Close each rim towards a
+    if cross_radii[0] != cross_radii[1] or frame_cut:
+        # A strip spanning a cut across multiple cylinders can pass
+        # back through a frame tube. Close each rim towards a
         # point inside the brace, leaving the outside cylinder unchanged.
         inset = min(radius + diameter / 2, span / 3)
         for (x, y, z), sign, start in ((p0, 1, 0), (p1, -1, sides)):
