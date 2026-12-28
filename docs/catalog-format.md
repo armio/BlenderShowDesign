@@ -151,15 +151,20 @@ round both.
 | `brace_od` | diameter of a brace | yes, for a box | quantity in `mm` |
 | `brace_wall` | wall of a brace | no | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
-| `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
+| `brace_verticals` | straight members across the faces that have diagonals | no; not with `frame_every` | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
-| `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
+| `diagonal_run` | how far a diagonal runs along the truss | no; not with `frame_every` | quantity in `mm` |
+| `frame_every` | number of brace panels from one full frame to the next, where full frames divide a straight into bays | no | whole number, 2 or more; `brace_panels` is a multiple of it |
+| `bay_top_od` | diameter of the members across the top inside a bay | no; needs `frame_every` and `diagonal_faces = "sides"` | quantity in `mm`, not above `chord_od` |
+| `bay_bottom_od` | the same across the bottom | no; needs `frame_every` and `diagonal_faces = "sides"` | quantity in `mm`, not above `chord_od` |
+| `diagonal_foot` | distance along the truss from a frame to the foot of a diagonal, centre line to centre line | no; needs `frame_every` | quantity in `mm`, shorter than a panel |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
-| `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
-| `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
-| `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
-| `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
+| `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring; `corners` is a plate of four separate parts, one in each corner | no; needs `end_plate` | `all`, `sides`, `top-bottom` or `corners` |
+| `end_plate_bar` | width of one bar; for `corners`, how far a part reaches along the sides of the section from its corner | with `corners`; needs `end_plate` | quantity in `mm`, not above half the section |
+| `bolt_centres` | distance between bolt hole centres; where a corner part has two holes, between the outer ones | no; needs `end_plate` | quantity in `mm` |
+| `bolt_centres_inner` | distance between the centres of the two inner holes of a row, where each corner part has two holes | no; needs `end_plate_bars = "corners"` and `bolt_centres` | quantity in `mm`, smaller than `bolt_centres` |
+| `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars or corner parts |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
 
@@ -190,6 +195,7 @@ All of these are needed.
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
+| `through` | the axis along which the tubes of a block run through from face to face | no, junction only; needs `end_plate_bars = "corners"` | `x`, `y` or `z` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
 | `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
@@ -200,8 +206,8 @@ All of these are needed.
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
 | `notes` | what a reader should know, in your own words | with `not_recorded`; also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
-A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels` or `section_braces`.
+A straight may not have `ways`, `size`, `extent` or `through`. A junction may not
+have `length`, `brace_panels` or `section_braces`.
 
 **The axes of a corner block.** Look at the block from above as the maker draws
 it: `+x` is right, `+y` is up the page, `+z` is towards you. Say in `notes`
@@ -226,8 +232,9 @@ A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
 `joint_hardware`, `finishes`, `cross_section_reference`, `width`, `height`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
-`end_plate_bar`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
-`diagonal_faces` and `load_document`.
+`end_plate_bar`, `bolt_centres`, `bolt_centres_inner`, `bolt_hole`, `cross_od`,
+`diagonal_run`, `bay_top_od`, `bay_bottom_od`, `diagonal_foot`, `diagonal_faces`
+and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and
