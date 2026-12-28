@@ -141,6 +141,29 @@ def test_the_asset_and_the_fingerprint_move_with_the_same_sources(fixture_catalo
         assert props != before[0] and mark != before[1], product.id
 
 
+def test_only_an_explicit_end_bend_changes_the_old_fingerprint(product, fixture_catalog):
+    old = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(dataclasses.replace(product, end_bend=False)) == old
+    assert fingerprint(dataclasses.replace(product, end_bend=True)) != old
+
+
+def test_end_fitting_figures_profiles_and_their_sources_affect_only_this_product(product):
+    source = Source("fit", "https://example.invalid/fitting", "Fitting", "1", "2026-12-26", "open")
+    series = dataclasses.replace(product.series, sources={**product.series.sources, "fit": source})
+    plain = dataclasses.replace(product, series=series)
+    assert fingerprint(plain) == fingerprint(product)
+    fitting = {"pin_hole": dataclasses.replace(series.chord_wall, source="fit"),
+               "receiver_inner_profile": ((0, 17), (95, 13))}
+    fitted = dataclasses.replace(plain, end_fitting=fitting)
+    newer = dataclasses.replace(series, sources={**series.sources, "fit": dataclasses.replace(source, edition="2")})
+    assert fingerprint(fitted) != fingerprint(plain)
+    assert fingerprint(fitted) != fingerprint(dataclasses.replace(fitted, series=newer))
+    assert fingerprint(plain) == fingerprint(dataclasses.replace(plain, series=newer))
+    for change in ({"receiver_inner_profile": ((0, 17), (96, 13))},
+                   {"pin_hole": dataclasses.replace(fitting["pin_hole"], value=6)}):
+        assert fingerprint(fitted) != fingerprint(dataclasses.replace(fitted, end_fitting=fitting | change))
+
+
 def test_the_order_of_size_tables_does_not_count(product):
     a, b = product.weight, product.length
     one = dataclasses.replace(product, size={"x": a, "y": b})

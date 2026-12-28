@@ -1,0 +1,95 @@
+schema = 1
+
+[series]
+id = "global-truss.f24"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F24 Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f24"
+connection_system_published = "F24"
+joint_hardware = "Conical connectors, pins and clips (system sheet and report drawings, pp. 22–27)"
+cross_section_reference = "outside"
+width = { mm = 220, published = "220 mm", source = "web", page = "External dimension" }
+height = { mm = 220, published = "220 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 35, published = "35 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 1.6, estimated = true, source = "cad50", basis = "The US table lists 2 mm for all lengths. Eight item drawings measure 35 mm outside and 31.8 mm inside. The system sheet also gives 1.6 mm. The other three drawings have 2 mm walls and their own end fittings." }
+brace_od = { mm = 8, published = "8 mm", source = "web", page = "Braces" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 50, estimated = true, source = "cad50", basis = "Measured from the face to the axis of each transverse rod. The report drawings show 46 mm to the near edge of the 8 mm rod." }
+receiver_rings = 0
+receiver_length = { mm = 31.8, estimated = true, source = "cad50", basis = "The smooth socket has a 30 mm land and a bevel running to the chord joint at 31.8 mm." }
+receiver_od = { mm = 35, estimated = true, source = "cad50", basis = "Measured 17.5 mm radius over the land behind a 0.5 mm bevel." }
+receiver_bore = { mm = 31, estimated = true, source = "cad50", basis = "A 15.5 mm mouth radius tapers to 12.5 mm, including a rounded transition to the throat." }
+pin_offset = { mm = 17.35, estimated = true, source = "cad50", basis = "Measured from the end face to the pin axis. The larger opening faces out along the section diagonal." }
+pin_hole = { mm = 6.87556, estimated = true, source = "cad50", basis = "Measured the pin cone at the outside surface. The radial half angle is 0.7 degrees." }
+pin_exit = { mm = 6.02031, estimated = true, source = "cad50", basis = "Measured the small opening at the opposite side of the 35 mm socket." }
+# Axial distances and radii in mm from sections through the individual DWGs.
+# Omit clearance behind the shoulder and the bevel on the buried shank.
+receiver_outer_profile = [[0, 17], [0.5, 17.5], [30, 17.5], [31.8, 15.75]]
+receiver_inner_profile = [
+    [0, 15.5], [0.48876, 14.89458], [11.27825, 12.56744],
+    [11.59272, 12.51691], [11.91076, 12.5], [55, 12.5],
+]
+not_published = ["finishes", "brace_wall", "section_braces", "first_section_brace", "load_document"]
+
+# All four faces have a single bent 8 mm rod. The US item drawings determine
+# the shape. Use the European F24 references to cross-check only. A load
+# table for the European system cannot be assumed to cover the US lengths.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/f24-square-truss/straight-segments-2"
+title = "F24 Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f19174d2378d4330b48fc3423f9a957b"
+title = "F24 System data sheet, European range"
+edition = "December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f9ceec789f8d4a06bcd00ab1f6838575"
+title = "F24 Abstract of the Structural Report, system drawings on PDF pp. 22–27"
+edition = "24 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-50"
+url = "https://www.globaltruss.com/sq-f24-50"
+title = "SQ-F24-50, SKU F240014"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad50"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10889/SQ-F24050.dwg"
+title = "SQ-F24-50, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f24.sq-f24-50"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["SQ-F24-50", "F240014"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web", page = "SQ-F24-50" }
+weight = { kg = 2.72, published = "2.72 kg", published_alt = "6 lbs", source = "web", page = "SQ-F24-50" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [77.562, 250.0, 422.438]
+bend_radius = { mm = 10, estimated = true, source = "cad50", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad50. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The item page gives 1.65 ft. The series table gives 1.64 ft, matching the 500 mm solid. The drawing has a thinner chord wall than the US table."

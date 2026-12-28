@@ -335,13 +335,14 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
                        "section_directions", "receiver_outer_profile", "receiver_inner_profile",
+                       "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
     listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions", "section_directions",
-              "receiver_outer_profile", "receiver_inner_profile",
+              "receiver_outer_profile", "receiver_inner_profile", "end_fitting", "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
@@ -367,7 +368,8 @@ def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "diagonal_spans",
                                               "cross_positions", "first_diagonal", "section_braces",
-                                              "first_section_brace", "section_directions")}
+                                              "first_section_brace", "section_directions", "end_fitting",
+                                              "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -436,6 +438,27 @@ def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named,
     assert (name in written) is named
     listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=(name,)))
     assert (name in not_published_names(listed)) is named
+
+
+def test_bend_radius_estimate_is_named_only_on_its_product(fixture_catalog):
+    product = _product(fixture_catalog)
+    radius = dataclasses.replace(product.series.chord_wall, value=19.4)
+    changed = dataclasses.replace(product, bend_radius=radius)
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {"bend_radius"}
+
+
+def test_end_fitting_uses_the_product_estimates_and_cites_its_drawing(fixture_catalog):
+    product = _product(fixture_catalog)
+    drawing = dataclasses.replace(product.series.sources["ds"], key="fit", title="Short fitting")
+    series = dataclasses.replace(product.series, sources={**product.series.sources, "fit": drawing})
+    sizes = {"frame_inset", "receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}
+    fitting = dict.fromkeys(sizes, dataclasses.replace(series.chord_wall, source="fit"))
+    fitting["chord_wall"] = dataclasses.replace(series.chord_wall, published="3 mm", estimated=False, source="ds")
+    record = dataclasses.replace(product, series=series, end_fitting=fitting)
+    values = build_props(record, generate(product), "0.1.0")
+    estimates = set(json.loads(values["bsd_estimated"]))
+    assert sizes <= estimates and "chord_wall" not in estimates
+    assert "Short fitting" in [s["title"] for s in json.loads(values["bsd_sources"])]
 
 
 def test_panel_nodes_are_named_as_estimated_only_when_given(fixture_catalog):

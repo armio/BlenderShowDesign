@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
+from bsd_library.props import END_FITTING_SIZES, RECEIVER_PROFILES
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -339,6 +340,17 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
     return one_series
 
 
+def _read_end_fitting(table: _Table) -> dict | None:
+    data = table.take("end_fitting", _table)
+    if data is None:
+        return None
+    fitting = table.child("end_fitting", data)
+    sizes = {name: fitting.quantity(name, "mm") for name in END_FITTING_SIZES}
+    profiles = {name: fitting.take(name, _spans) for name in RECEIVER_PROFILES}
+    fitting.close()
+    return {name: value for name, value in (sizes | profiles).items() if value is not None}
+
+
 def _read_product(file: _File, data, number: int, series: Series) -> Product | None:
     if not isinstance(data, dict):
         file.error(None, f"product {number} is not a table")
@@ -366,6 +378,9 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         brace_panels=table.take("brace_panels", _whole),
         panel_nodes=table.take("panel_nodes", _numbers) or (),
         panel_run=table.take("panel_run", _number),
+        bend_radius=table.quantity("bend_radius", "mm"),
+        end_bend=table.take("end_bend", _flag, False),
+        end_fitting=_read_end_fitting(table),
         diagonal_spans=table.take("diagonal_spans", _spans) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),
         first_diagonal=table.take("first_diagonal", _text),

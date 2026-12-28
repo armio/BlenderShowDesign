@@ -67,17 +67,24 @@ arrives with Pack:
   or smaller where space is limited.
 
   The standard mesh of a straight with welded receivers also has open
-  chords. Each receiver has a tapered bore, one or two recessed bands and
+  chords. Each receiver has a tapered bore, up to two recessed bands and
   a pin hole running diagonally inwards. Where available, measured axial
   distances and radii guide the shape of the bore, bands and shoulder.
   These profiles are estimates. The model omits welds, hidden clearance
   between insert and chord, loose connectors, pins and clips. A recorded
   frame inset locates the end frames even without section braces.
+  A length with its own measured end fitting uses that wall thickness,
+  frame position and receiver shape in place of the series dimensions.
   The plan shows the top tube of each end frame. Snapping uses the nominal
   length and places the end faces together. It omits any assembly gap.
 
   All other tubes are solid with closed ends. The simple mesh always uses
   solid chords.
+
+  A measured bend radius gives one continuous rod on each face. The rod
+  curves around the recorded bend centres, touching the inner sides of
+  the chords. A final half bend can end parallel to the last chord.
+  The plan follows the centreline of the upper rod.
 
   Panels normally divide the distance between frame centres evenly.
   The panel boundaries can start further in than the end frames when the

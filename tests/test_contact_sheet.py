@@ -519,6 +519,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
          'cross_positions = [313, 2050.5]\n'
+         'end_fitting.pin_offset = { mm = 39, estimated = true, basis = "detail", source = "ds" }\n'
+         'bend_radius = { mm = 19.4, estimated = true, basis = "detail" }\n'
+         'end_bend = true\n'
+         'end_fitting.receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]\n'
+         'end_fitting.receiver_outer_profile = [[0, 24], [62, 24], [72, 21]]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -578,6 +583,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
+        "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
+        "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
+        "Product.end_bend": "end_bend: yes",
         "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
@@ -597,6 +605,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     shown = " ".join(texts(svg))
     for name in ("Series.receiver_outer_profile", "Series.receiver_inner_profile"):
         assert f"{expected[name]} (distance from the end, radius) in mm, estimated" in marked(svg)
+    assert expected["Product.end_fitting"] in marked(svg)
+    assert expected["Product.bend_radius"] in marked(svg)
+    assert shown.count("end_bend:") == 1
+    assert "end_fitting.receiver_inner_profile: (0, 17.5), (14, 13), (92, 13)" in marked(svg)
+    assert "end_fitting.receiver_outer_profile: (0, 24), (62, 24), (72, 21)" in marked(svg)
     assert [name for name, text in expected.items() if text not in shown] == []
 
 
@@ -658,6 +671,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_insert_profile": "shape of the chord insert and its bevels",
         "receiver_rings": "number of identification rings on the receiver",
         "receiver_profile": "shape of the receiver and its identification rings",
+        "end_fitting": "receiver and end frame dimensions",
+        "bend_radius": "bend radius of the diagonal braces",
         "receiver_outer_profile": "outer profile of the receiver",
         "receiver_inner_profile": "inner profile of the receiver",
         "receiver_length": "length of the receiver",
@@ -854,13 +869,19 @@ def test_the_key_begins_with_what_a_straights_symbol_shows(fixture_catalog, tmp_
         "a connection on +z or -z.")
 
 
-def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path):
+@pytest.mark.parametrize("rings", [0, 1])
+def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path, rings):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
-    series = dataclasses.replace(series, receiver_rings=1)
+    series = dataclasses.replace(series, receiver_rings=rings)
     record = dataclasses.replace(one(products, "test.box.3000"), series=series)
-    shown = key(render_contact_sheet(series, [record], {}, {}))
+    svg = render_contact_sheet(series, [record], {}, {})
+    assert f"receiver_rings: {rings}" in texts(svg)
+    shown = key(svg)
     assert "top tubes of the end frames" in shown
     assert "receiver details" in shown
+    if rings == 0:
+        model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=("receiver_profile",))
+        assert "identification rings" not in cell_marks(series, record, {record.id: model})
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
