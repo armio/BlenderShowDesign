@@ -188,6 +188,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44200p"
+url = "https://globaltruss.de/detail/c7435abca4b040a882a7a844f923d1a2/datasheet"
+title = "F44200P · F44 P 200cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44200p-b"
+url = "https://globaltruss.de/detail/60335315b1c341fe88718528a94f4f4f/datasheet"
+title = "F44200P-B · F44 P 200cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -277,3 +293,18 @@ status = "draft"
 status_reason = "Verify the pin location and welded receiver profile on a physical F44P. Verify both finish weights."
 rev = 1
 notes = "Counted 3 diagonals per face on report p. 27, F44150P, edition 1. Measured chord-axis intersections in Global Truss F44P-150-B Straight__DWG.dwg after a -90 degree roll about X. Recorded F44150P separately. Its hardware table gives 12,40 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44200p"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F44200P", "F44200P-B"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f44200p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 15.8, published = "15,80 kg", source = "f44200p", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [80, 377.49128, 792.4971, 1207.50292, 1622.50874, 1920]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 5 diagonals per face on report p. 28, F44200P, edition 2. Measured chord-axis intersections in Global Truss F44P-200 Straight.dwg after a -90 degree roll about X. The older drawing shows 51.4 degrees at the end. Followed the current DWG at 49.636 degrees. F44200P-B has the same model geometry and hardware weight."
