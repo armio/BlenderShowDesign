@@ -41,7 +41,7 @@ receiver_inner_profile = [
     [0, 18.5], [0.924735, 17.3], [11.196303, 15.210226],
     [11.493843, 15.165094], [11.794407, 15.15], [80, 15.15],
 ]
-load_document = { source = "loads", page = "1, S1.0" }
+load_document = { source = "loads", page = "1, S1.0, family joint only. No spacer-specific rating." }
 not_published = ["finishes"]
 
 [[source]]

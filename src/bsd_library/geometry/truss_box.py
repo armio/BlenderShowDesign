@@ -106,6 +106,11 @@ def generate_straight(product: Product) -> Generated:
     # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
     estimated.append("frame_layout")
 
+    if receivers and panels == 0 and product.section_braces:
+        # Resolve the double saddle where the diagonal meets both
+        # tubes at the corner of a spacer frame.
+        cross = (cross[0], 96)
+
     if panels == 0:
         # Section braces can still cross the end frames of a short spacer.
         nodes = []
