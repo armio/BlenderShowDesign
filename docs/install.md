@@ -139,13 +139,13 @@ arrives with Pack:
   takes the position that turns the piece least. A piece with four positions
   copied from the other slope of a roof leans the wrong way for the new slope:
   turn it to the new slope before you connect it, or it can end a quarter turn
-  out. Connect does not know which positions the maker allows. - **Standard**
-  and **Simple** switch between the full and the simple model. In Simple a
-  straight is its chords alone, drawn as square bars set on edge. Seen from its
-  end, a bar is as thick from corner to corner as the round tube of the full
-  model and stands nowhere outside it, so a chord can look thinner. A corner
-  block is a plain box, so corner blocks with different connections look alike.
-  The inspector's **Connections** row tells them apart.
+  out. Connect does not know which positions the maker allows.
+- **Standard** and **Simple** switch between the full and the simple model. In
+  Simple a straight is its chords alone, drawn as square bars set on edge. Seen
+  from its end, a bar is as thick from corner to corner as the round tube of the
+  full model and stands nowhere outside it, so a chord can look thinner. A
+  corner block is a plain box, so corner blocks with different connections look
+  alike. The inspector's **Connections** row tells them apart.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
 
