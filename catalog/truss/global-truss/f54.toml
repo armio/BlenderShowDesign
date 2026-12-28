@@ -157,6 +157,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54350"
+url = "https://globaltruss.de/detail/fe29f584b10a48b2aa62c21276be6985/datasheet"
+title = "F54350 · F54 350cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -260,3 +268,20 @@ status = "draft"
 status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
 rev = 1
 notes = "Counted 6 diagonals per face and one 45 degree brace in each end frame on report p. 30. Measured all four webs and both frames in Global Truss F54-300 Straight__DWG.dwg. The archived side view starts down. The DWG starts down on the sides and up on the top and bottom. The entire web grid in the file is displaced by +0.251645 mm in Y and +0.401468 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 45.5 degrees. The DWG measures 45.556 degrees. The DWG Weight field gives 45.99 kg. Weight_Metric and Hardware agree on 46.00 kg."
+
+[[product]]
+id = "global-truss.f54.f54350"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F54350"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f54350", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 53.8, published = "53,80 kg", source = "f54350", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "down"
+panel_nodes = [122.5, 587.5, 1052.5, 1517.5, 1982.5, 2447.5, 2912.5, 3377.5]
+section_braces = [95, 3405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 7 diagonals per face and one 45 degree brace in each end frame on report p. 31. Measured all four webs and both frames in Global Truss F54-350 Straight__DWG.dwg. The report marks 45 degrees. The DWG measures 45.306 degrees."
