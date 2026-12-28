@@ -78,6 +78,7 @@ _WORDS = {
     "end_insert_clearance": "radial gap between the insert and the chord",
     "end_insert_profile": "shape of the chord insert and its bevels",
     "receiver_rings": "number of identification rings on the receiver",
+    "pin_layout": "orientation of the receiver pin holes",
     "receiver_profile": "shape of the receiver and its identification rings",
     "receiver_outer_profile": "outer profile of the receiver",
     "receiver_inner_profile": "inner profile of the receiver",
@@ -190,6 +191,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                         ("end_plate_bars", series.end_plate_bars),
                         ("end_frame_alignment", series.end_frame_alignment),
                         ("receiver_rings", series.receiver_rings),
+                        ("pin_layout", series.pin_layout),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
         if value not in (None, ""):

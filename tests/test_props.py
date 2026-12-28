@@ -335,14 +335,14 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
                        "opposed_panel_offset", "section_directions", "receiver_outer_profile", "receiver_inner_profile",
-                       "end_fitting", "bend_radius", "end_bend",
+                       "pin_layout", "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
     listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions", "section_directions",
-              "opposed_panel_offset", "receiver_outer_profile", "receiver_inner_profile", "end_fitting",
+              "opposed_panel_offset", "receiver_outer_profile", "receiver_inner_profile", "pin_layout", "end_fitting",
               "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)

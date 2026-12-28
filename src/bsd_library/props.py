@@ -32,7 +32,8 @@ END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
                                      *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
-                          "receiver_rings": "straight", **dict.fromkeys(RECEIVER_PROFILES, "straight")}
+                          "receiver_rings": "straight", "pin_layout": "straight",
+                          **dict.fromkeys(RECEIVER_PROFILES, "straight")}
 # The properties a user may change on a placed object.
 USER_KEYS = ("bsd_finish", "bsd_detail")
 KEYS = (

@@ -1470,6 +1470,50 @@ def test_receiver_bore_and_pin_holes_fit(mutate, tmp_path, changes, field):
     assert any(ident == "test.boxb" and message.startswith(field) for ident, message in _said(catalog))
 
 
+PIN_LAYOUT = 'pin_layout = "top-vertical"'
+
+
+def test_pin_layout_needs_receivers_including_those_with_no_rings(mutate, tmp_path):
+    assert validate(mutate(tmp_path / "smooth", MEASURED, _added(PIN_LAYOUT))) == []
+    assert _said(mutate(tmp_path / "bare", _added(PIN_LAYOUT))) == [("test.boxb", "pin_layout needs receivers")]
+    for index, value in enumerate(('"other"', '""', "true")):
+        cat = mutate(tmp_path / str(index), FRAMES, _added(*_receivers(), f"pin_layout = {value}"))
+        assert any(message.startswith("pin_layout ") for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("axis", ["width", "height"])
+def test_a_wider_receiver_must_fit_both_chord_centre_spans(mutate, tmp_path, axis):
+    ends = _added(*_receivers(receiver_od=62))
+    assert validate(mutate(tmp_path / "touch", CENTRES, FRAMES, ends, *_section(**{axis: 62}))) == []
+    overlap = mutate(tmp_path / "overlap", CENTRES, FRAMES, ends, *_section(**{axis: 61.9}))
+    assert _said(overlap) == [("test.boxb", f"receiver_od exceeds the {axis} between chord centres")]
+
+
+def test_wide_mouth_needs_a_measured_collar_and_a_narrower_throat(mutate, tmp_path):
+    sizes = _receivers(receiver_od=64, receiver_bore=49)
+    outer = "receiver_outer_profile = [[0, 32], [62, 32], [74, 23.5], [80, 21]]"
+    inner = "receiver_inner_profile = [[0, 24.5], [17, 16], [108, 16]]"
+    assert validate(mutate(tmp_path / "clear", CENTRES, FRAMES, _added(*sizes, outer, inner))) == []
+    for name, lines in (("plain", sizes), ("narrow", [*_receivers(receiver_od=50, receiver_bore=49),
+                                                       outer.replace("32", "25"), inner])):
+        cat = mutate(tmp_path / name, CENTRES, FRAMES, _added(*lines))
+        assert ("test.boxb", "receiver_bore exceeds the inside diameter of the chord") in _said(cat)
+
+    # At 77 mm the linearly tapered outside has radius 22.25 mm. Check both paths' corners.
+    touch = inner.replace("[108, 16]", "[65, 16], [77, 22.25], [80, 16], [108, 16]")
+    for name, outside, inside in (("inner", outer, touch), ("outer", outer.replace("23.5", "16"), inner)):
+        cat = mutate(tmp_path / name, CENTRES, FRAMES, _added(*sizes, outside, inside))
+        assert any(message.startswith("receiver_outer_profile") for _, message in _said(cat))
+
+
+def test_a_wide_mouth_cannot_reopen_through_the_chord_behind_the_collar(mutate, tmp_path):
+    sizes = _receivers(receiver_od=64, receiver_bore=54)
+    outer = "receiver_outer_profile = [[0, 32], [62, 32], [80, 21]]"
+    inner = "receiver_inner_profile = [[0, 27], [17, 16], [80, 16], [94, 25], [108, 16]]"
+    cat = mutate(tmp_path, CENTRES, FRAMES, _added(*sizes, outer, inner))
+    assert any(message.startswith("receiver_inner_profile") for _, message in _said(cat))
+
+
 def test_receiver_ends_need_hollow_chords_wide_enough_for_the_braces(mutate, tmp_path):
     wall = (BOXB, CHORD_WALL, CHORD_WALL.replace("3.0", "25.0"))
     brace = (BOXB, BRACE_LINE, BRACE_LINE.replace("25", "51"))
@@ -1501,10 +1545,10 @@ def test_receiver_frames_are_ordered_and_clear_the_ends(mutate, tmp_path, places
 
 
 def test_receiver_facts_may_be_listed_unless_recorded(mutate, tmp_path):
-    names = ["receiver_rings", *RECEIVER]
+    names = ["receiver_rings", *RECEIVER, "pin_layout"]
     listed = (BOXB, PANELS, "not_published = " + json.dumps(["brace_panels", *names]))
     assert validate(mutate(tmp_path / "listed", listed)) == []
-    assert _said(mutate(tmp_path / "both", listed, FRAMES, _added(*_receivers()))) == [
+    assert _said(mutate(tmp_path / "both", listed, FRAMES, _added(*_receivers(), PIN_LAYOUT))) == [
         ("test.boxb", f"{name} is recorded and also listed in not_published") for name in names]
 
 

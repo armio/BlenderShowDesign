@@ -1229,6 +1229,45 @@ def test_section_diagonals_fit_both_frame_members_and_chord(fixture_catalog, ass
         assert contacts == ({0} if plane == 1500 else {0, 1, 2})
 
 
+def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, cross_section_reference="centres", width=_mm(p, 250), height=_mm(p, 250),
+                receiver_rings=1, receiver_length=_mm(p, 74), receiver_od=_mm(p, 62),
+                receiver_bore=_mm(p, 46), pin_hole=_mm(p, 16), pin_exit=_mm(p, 12), pin_offset=_mm(p, 32),
+                pin_layout="top-vertical", receiver_outer_profile=((0, 31), (69, 31), (74, 22)),
+                receiver_inner_profile=((0, 23), (18, 17), (116, 17)))
+    g = generate_straight(dataclasses.replace(p, section_braces=(100, 2900)))
+    assert size_errors(g) == []
+    assert g.expected_hi == pytest.approx((3, .156, .156))
+    assert g.expected_lo == pytest.approx((0, -.156, -.156))
+    assert all(c.turns == 1 for c in g.connections)
+    for mesh in (g.standard, g.simple):
+        assert_closed_and_outwards(mesh)
+        chords = [part for part in _parts(mesh) if any(x == 0 for x, _, _ in part)]
+        assert len(chords) == 4
+        for chord in chords:
+            cy, cz = (math.copysign(CHORD_YZ, a) for a in chord[0][1:])
+            for end in (0, 3):
+                mouth = max(math.hypot(y - cy, z - cz) for x, y, z in chord if x == end)
+                assert mouth == pytest.approx(.031)
+                if mesh is g.simple:
+                    continue
+                rim = [(y - cy, z - cz) for x, y, z in chord if abs(abs(x - end) - .032) < 1e-9]
+                if cz > 0:
+                    rim = [(dz, dy) for dy, dz in rim]
+                elif cy < 0:
+                    rim = [(-dy, dz) for dy, dz in rim]
+                # The pin tapers from radius 8 to 6 mm across the 62 mm
+                # collar. Both inner and outer rims must follow that cone.
+                for sign in (-1, 1):
+                    gaps = [abs(v) - (.007 + u * .001 / .031) for u, v in rim if sign * u > 1e-9]
+                    assert min(gaps) == pytest.approx(0, abs=1e-9)
+    assert max(abs(y) for line in g.symbol for _, y in line) == pytest.approx(.156)
+    for sign in (-1, 1):
+        assert any(len(line) == 2 and line[0] == pytest.approx((.074, sign * .15))
+                   and line[1] == pytest.approx((2.926, sign * .15)) for line in g.symbol)
+
+
 def test_measured_receivers_and_independent_frame_insets(fixture_catalog, assert_closed_and_outwards):
     p = _product(fixture_catalog)
     outer = ((0, 22), (2, 24), (6, 23), (11, 24), (15, 22.5), (19, 24), (56, 24), (61, 21))

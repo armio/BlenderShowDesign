@@ -58,7 +58,7 @@ def size_errors(gen: Generated) -> list[str]:
 
 
 def section_outside(series: Series) -> tuple[float, float]:
-    """The outside width and height of a truss section."""
+    """Outside width and height across the chords, excluding enlarged end fittings."""
     width, height = series.width.value / 1000, series.height.value / 1000
     if series.cross_section_reference == "centres":
         chord_od = series.chord_od.value / 1000
@@ -71,6 +71,9 @@ def joint_turns(series: Series) -> int:
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     """
+    if series.pin_layout == "top-vertical":
+        # Top and bottom receivers take their pins along different axes.
+        return 1
     if series.end_plate_bars in TWO_BARS:
         return 2
     width, height = section_outside(series)

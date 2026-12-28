@@ -146,7 +146,7 @@ def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutat
     line = 'diagonal_faces = "all"'
     sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
     lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
-    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines,
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", 'pin_layout = "top-vertical"', *lines,
               "receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]",
               "receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]"]
     cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
@@ -154,6 +154,7 @@ def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutat
     for record in cat.series:
         if record.id == "test.box":
             assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            assert record.pin_layout == "top-vertical"
             assert record.receiver_outer_profile == ((0.0, 23.0), (68.0, 23.0), (80.0, 21.5))
             assert record.receiver_inner_profile == ((0.0, 18.0), (20.0, 14.0), (106.0, 14.0))
             for name, mm in sizes.items():
@@ -161,6 +162,7 @@ def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutat
                 assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
         else:
             assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+            assert record.pin_layout is None
             assert record.receiver_outer_profile == record.receiver_inner_profile == ()
 
 

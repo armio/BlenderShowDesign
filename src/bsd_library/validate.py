@@ -7,6 +7,7 @@ so, so every rule here allows for None.
 import math
 import re
 import unicodedata
+from bisect import bisect_left
 from collections.abc import Callable
 from datetime import date
 from itertools import pairwise
@@ -54,7 +55,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
+                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
@@ -235,6 +236,9 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "frame_inset", series.frame_inset)
     if series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
+    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical",))
+    if series.pin_layout is not None and series.receiver_rings is None:
+        subject.error("pin_layout needs receivers")
     if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
         subject.error("receiver_outer_profile and receiver_inner_profile must be given together")
     elif series.receiver_outer_profile and series.receiver_rings is None:
@@ -311,7 +315,7 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
     """A receiver fits the chord and leaves room for a pin between the rings and the rear bevel."""
     if series.end_plate is not None:
         subject.error("receivers cannot be used with end_plate")
-    measured = series.receiver_outer_profile and series.receiver_inner_profile
+    measured = bool(series.receiver_outer_profile and series.receiver_inner_profile)
     counts = (0, 1, 2) if measured else (1, 2)
     if series.receiver_rings is not None and series.receiver_rings not in counts:
         subject.error("receiver_rings must be 0, 1 or 2" if measured else "receiver_rings must be 1 or 2")
@@ -324,12 +328,20 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
 
     chord, wall = series.chord_od.value, series.chord_wall.value
     bore, outer = series.receiver_bore.value, series.receiver_od.value
+    collar = outer > chord + _SLACK and series.cross_section_reference == "centres"
     if 2 * wall >= chord:
         subject.error("chord_wall must be less than half of chord_od")
-    elif bore > chord - 2 * wall + _SLACK:
+    elif bore > chord - 2 * wall + _SLACK and not (measured and collar):
         subject.error("receiver_bore exceeds the inside diameter of the chord")
-    if outer <= bore or outer > chord + _SLACK:
-        subject.error("receiver_od must exceed receiver_bore and be no larger than chord_od")
+    if outer <= bore:
+        subject.error("receiver_od must exceed receiver_bore")
+    if collar:
+        for name in ("width", "height"):
+            span = getattr(series, name)
+            if _usable(span) and outer > span.value + _SLACK:
+                subject.error(f"receiver_od exceeds the {name} between chord centres")
+    elif outer > chord + _SLACK:
+        subject.error('receiver_od above chord_od needs cross_section_reference = "centres"')
     if series.brace_od.value > chord + _SLACK:
         subject.error("brace_od is larger than chord_od")
 
@@ -339,27 +351,32 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
     if series.pin_exit.value > hole + _SLACK:
         subject.error("pin_exit exceeds pin_hole")
     if measured:
-        _check_receiver_profiles(subject, series)
+        _check_receiver_profiles(subject, series, collar)
     elif offset - hole / 2 <= 0.35 * length + _SLACK or offset + hole / 2 >= 0.9 * length - _SLACK:
         subject.error("pin_offset must keep the entire pin hole between 35% and 90% of receiver_length")
 
 
-def _check_receiver_profiles(subject: _Subject, series: Series) -> None:
+def _check_receiver_profiles(subject: _Subject, series: Series, collar: bool) -> None:
     """The two paths start at the joint face and have flat bands around both pin openings."""
     length, offset, hole = series.receiver_length.value, series.pin_offset.value, series.pin_hole.value
     chord, outer, bore = series.chord_od.value / 2, series.receiver_od.value / 2, series.receiver_bore.value / 2
     clearance = hole / 2 + 0.01 * length
+    ordered = True
     for name in RECEIVER_PROFILES:
         profile = getattr(series, name)
         if len(profile) < 2 or profile[0][0] != 0 or not all(
                 a < b and math.isfinite(b) for (a, _), (b, _) in pairwise(profile)):
             subject.error(f"{name} needs at least two strictly increasing finite distances starting at zero")
+            ordered = False
             continue
         end, radius = profile[-1]
         if name == "receiver_outer_profile":
             if end != length or radius >= chord:
                 subject.error("receiver_outer_profile must end at receiver_length below the chord radius")
-            if not all(bore < r <= outer for _, r in profile):
+            if collar:
+                if not all(0 < r <= outer and (x > offset or r > bore) for x, r in profile):
+                    subject.error("receiver_outer_profile must fit within receiver_od and clear the mouth up to the pin")
+            elif not all(bore < r <= outer for _, r in profile):
                 subject.error("receiver_outer_profile radii must exceed half receiver_bore and fit within receiver_od")
             band = outer
         else:
@@ -367,10 +384,29 @@ def _check_receiver_profiles(subject: _Subject, series: Series) -> None:
                 subject.error("receiver_inner_profile must extend into the hollow chord and leave a shoulder")
             if profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in profile):
                 subject.error("receiver_inner_profile radii must start at half receiver_bore and clear the pin")
+            if collar and any(x > length and r >= chord for x, r in profile):
+                subject.error("receiver_inner_profile must stay inside the chord behind the collar")
             band = radius
         if not any(a <= offset - clearance + _SLACK and b >= offset + clearance - _SLACK and r == s == band
                    for (a, r), (b, s) in pairwise(profile)):
             subject.error(f"{name} needs a flat band covering the pin hole and 1% of receiver_length on each side")
+
+    if collar and ordered:
+        # The wall is linear between consecutive samples of either profile.
+        # Check every corner, including those on only one of the two paths.
+        outside, inside = series.receiver_outer_profile, series.receiver_inner_profile
+        end = min(outside[-1][0], inside[-1][0])
+        if any(_radius_at(outside, x) <= _radius_at(inside, x) + _SLACK
+               for x, _ in (*outside, *inside) if x <= end):
+            subject.error("receiver_outer_profile must stay outside receiver_inner_profile")
+
+
+def _radius_at(profile: tuple[tuple[float, float], ...], x: float) -> float:
+    """Radius at a distance within a measured profile, interpolated between its samples."""
+    i = bisect_left(profile, x, lo=1, key=lambda point: point[0])
+    a, r = profile[i - 1]
+    b, s = profile[i]
+    return r + (s - r) * ((x - a) / (b - a))
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:

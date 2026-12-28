@@ -1,0 +1,108 @@
+schema = 1
+
+[series]
+id = "prolyte.s36v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S36V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-s36v"
+connection_system_published = "CCS7"
+joint_hardware = "Conical connectors, pins and R-clips (sheet p. 1, manual p. 7 figure 1)"
+cross_section_reference = "centres"
+width = { mm = 299, published = "299 mm", source = "sheet", page = "1, end view" }
+height = { mm = 299, published = "299 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 50, published = "50 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 25, published = "25 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "all"
+pin_layout = "top-vertical"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "symbols", basis = "Measured the collar to the start of the chord. Its outside shoulder starts 66.3 mm from the joint face." }
+receiver_od = { mm = 60, estimated = true, source = "sheet", basis = "359 mm overall minus 299 mm centres in the end view gives 60 mm. The older symbols measure 58.8 mm. Keep the published overall size." }
+receiver_bore = { mm = 45, estimated = true, source = "sheet", basis = "The end view shows an opening about 5.95 points across a 7.82 point collar. The product photo on web gives about three quarters of the diameter. The symbols omit the bore." }
+pin_offset = { mm = 29.3, estimated = true, source = "symbols", basis = "Measured on both ends of all four chords. With the sheet end view upright the upper pin axes are vertical and the lower ones horizontal." }
+pin_hole = { mm = 17, estimated = true, source = "sheet", basis = "The larger opening in the side drawing scales to about 17 mm from 1.51 points over a 26.69 point chord pitch of 299 mm. The symbols simplify the pin to a straight 10 mm hole." }
+pin_exit = { mm = 14, estimated = true, source = "sheet", basis = "The inner opening spans about 1.25 points on the same scale. The larger entry faces outward as in manual p. 17 figure 9." }
+# Axial distance and radius in mm. The sheet side view places one band
+# at about 4 to 14 mm. Estimate 0.5 mm relief and 0.1 mm edge breaks.
+# The older CAD shoulder drops to radius 24.403 before its bevel to 22.
+# Estimate the 36 mm throat from the 4.76 point circle in the end view.
+# The taper ends before the pin. The L100 shank reaches x = 135 mm.
+receiver_outer_profile = [[0, 30], [4, 30], [4.1, 29.5], [13.9, 29.5], [14, 30], [66.2, 30], [66.3, 24.403], [70, 22]]
+receiver_inner_profile = [[0, 22.5], [19, 18], [135, 18]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# The S36 manual lists 299 by 207 mm for both V and R in Table 1.
+# The S36V sheet and every item drawing agree on a square 299 mm grid.
+# Turn each symbol 90 degrees about +x to compare with the sheet.
+# Omit the buried shank clearance, small fasteners and loose connectors.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/s36v-square-truss-length"
+title = "S36V Square Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/2e463295-c4bb-4ded-9f62-86c5784d611a/Product-Data-Sheet-S36V_1.pdf.aspx"
+title = "S36V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, STEP files by item number"
+edition = "September 2015 to December 2016 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(1).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "s36"
+url = "https://www.prolyte.com/getmedia/b2cd7de0-8a85-4457-931d-5360a80412f7/7Prolyte_Trusses_S36_User_manual_Part_2_issue-1_July-2023_1.pdf.aspx"
+title = "S36 truss user manual, Part 2, Table 1"
+edition = "DN00170 Issue 1, July 2023"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.s36v.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["S36V-L050", "111110057"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "S36V-L050, item 111110057" }
+weight = { kg = 9.100, published = "9,10 kg", published_alt = "20.06 lbs", source = "web", page = "S36V-L050, item 111110057" }
+brace_panels = 2
+panel_nodes = [114.256, 250.0, 385.744]
+panel_run = 108.827
+first_diagonal = "down"
+section_braces = [92.5, 407.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size."
+rev = 1
+notes = "Counted all faces and measured brace runs and centres in symbols 111110057.stp (2015-10-21) and drawings S36V-L050.dwg. The end frames are 92.5 mm in. The sheet and CAD agree on 299 mm in both directions. Table 1 in the S36 manual gives 207 mm on one axis."

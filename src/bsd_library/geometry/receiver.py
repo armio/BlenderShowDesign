@@ -25,8 +25,24 @@ def _pin_radius(radius, angle, outer, large, small, outside):
     return (mid + (delta if outside else -delta)) / a
 
 
+def simple_receiver_chord(series: Series, length: float, y: float, z: float) -> MeshData:
+    """Solid four-sided chord with both full-size collars and no internal caps."""
+    depth = series.receiver_length.value / 1000
+    outer, radius = series.receiver_od.value / 2000, series.chord_od.value / 2000
+    profile = ((0, outer), (depth, outer), (depth, radius), (length - depth, radius),
+               (length - depth, outer), (length, outer))
+    vertices = tuple((x, y + dy, z + dz) for x, r in profile for dy, dz in ((r, 0), (0, r), (-r, 0), (0, -r)))
+    faces = [(3, 2, 1, 0)]
+    for start in range(0, len(vertices) - 4, 4):
+        for i in range(4):
+            a, b = start + i, start + (i + 1) % 4
+            faces.append((a, b, b + 4, a + 4))
+    faces.append(tuple(range(len(vertices) - 4, len(vertices))))
+    return MeshData(vertices, tuple(faces))
+
+
 def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshData:
-    """One continuous wall. At each end the pin runs inwards along the section diagonal."""
+    """One continuous hollow wall with the larger pin opening facing outwards."""
     radius = series.chord_od.value / 2000
     inside = radius - series.chord_wall.value / 1000
     outer = series.receiver_od.value / 2000
@@ -36,7 +52,10 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
     large, small = series.pin_hole.value / 2000, series.pin_exit.value / 2000
     outside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_outer_profile]
     inside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_inner_profile]
-    phase = math.atan2(math.copysign(1, z), math.copysign(1, y))
+    if series.pin_layout == "top-vertical":
+        phase = math.pi / 2 if z > 0 else (0 if y > 0 else math.pi)
+    else:
+        phase = math.atan2(math.copysign(1, z), math.copysign(1, y))
     vertices, faces = [], []
 
     def bridge(first, second):

@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 3 | 0 | 0 | 32 |
+| 9 | Prolyte | 4 | 0 | 0 | 33 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -212,6 +212,7 @@ Draft products:
 - `prolyte.h40v.l250`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l300`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l400`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
+- `prolyte.s36v.l050`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
@@ -228,6 +229,7 @@ Not published by the maker:
 
 - `prolyte.h30v`: finishes
 - `prolyte.h40v`: finishes
+- `prolyte.s36v`: finishes
 - `prolyte.x30v`: finishes
 
 Published by the maker but not recorded:

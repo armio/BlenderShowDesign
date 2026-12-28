@@ -164,11 +164,12 @@ round both.
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
-| `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` |
-| `receiver_bore` | clear diameter at the mouth | with receivers | quantity in `mm`, below `receiver_od` and at most the chord bore |
+| `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
+| `receiver_bore` | clear diameter at the mouth | with receivers | quantity in `mm`, below `receiver_od` and at most the chord bore except for measured enlarged collars |
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
-| `pin_exit` | diameter of the opening facing the centre of the truss | with receivers | quantity in `mm`, up to `pin_hole` |
+| `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, or omit for holes along the section diagonals |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
@@ -199,11 +200,21 @@ The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
 
 **Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
-on a series of straights with open chords and radial pin holes at 45°.
+on a series of straights with open chords and pin holes.
 Give `chord_od`, `chord_wall` and `brace_od`. Leave out `end_plate`.
 List loose connectors, pins and clips in `joint_hardware`. With the
 default bore taper and bands, the pin opening must fit entirely between
 35% and 90% of the receiver length.
+
+By default the pin holes follow the section diagonals. With
+`pin_layout = "top-vertical"`, the two upper holes run parallel to z
+and the lower two parallel to y. The larger openings face outwards,
+upwards on the upper chords and towards the sides on the lower chords.
+
+For a collar wider than the chord, give `cross_section_reference = "centres"`.
+The receiver diameter must fit within both the width and the height between
+chord centres. The mouth of such a collar can exceed the chord bore only
+when both measured profiles below show how it narrows to fit.
 
 For measured profiles, give both lists of axial distances and radii.
 Set `receiver_rings = 0` only with both lists, for an ungrooved receiver.
@@ -211,9 +222,13 @@ Start each at the end face (`x = 0`) and give at least two samples in
 strictly increasing x order. Treat both profiles as estimates.
 
 - End the outer profile at `receiver_length`, below the chord radius.
-  Keep every radius above `receiver_bore / 2` and at most `receiver_od / 2`.
+  Keep every outer radius at most `receiver_od / 2` and strictly above
+  `receiver_bore / 2`. On an enlarged collar, the outer radius may drop
+  below the mouth radius after the pin band. The two profiles must stay
+  strictly apart, including along the lines between samples.
 - Start the inner profile at radius `receiver_bore / 2`. Keep every radius
-  at or below that value and above `pin_hole / sqrt(2)`. End beyond
+  at or below that value and above `pin_hole / sqrt(2)`. Behind an enlarged
+  collar the bore must also stay inside the chord. End beyond
   `receiver_length` but before half the shortest product length, at a
   radius smaller than the inside radius of the chord.
 - For these profiles a flat band replaces the 35% to 90% rule. On each
@@ -442,7 +457,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
-`pin_exit`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`
+`pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`
 and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
