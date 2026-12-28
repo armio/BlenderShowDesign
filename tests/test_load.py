@@ -24,6 +24,17 @@ def test_bad_file_is_a_problem_not_a_crash(mutate, tmp_path):
     assert [(pr.level, pr.file) for pr in cat.problems] == [("error", "truss/test/boxb.toml")]
     assert len(cat.products) == 4
 
+
+@pytest.mark.parametrize("line", ["", "schema = 99", "schema = true", "schema = 1.0", 'schema = "1"'])
+def test_only_schema_one_is_read(mutate, tmp_path, line):
+    cat = mutate(tmp_path, (BOX, "schema = 1", line))
+    problem, = validate(cat)
+    assert (problem.level, problem.file, problem.id) == ("error", BOX, None)
+    assert "schema" in problem.message and "1" in problem.message
+    assert {s.id for s in cat.series} == {"test.boxb", "other.box"}
+    assert {p.id for p in cat.products} == {"test.boxb.2000", "other.box.2000"}
+
+
 def test_unknown_keys_are_kept_for_the_validator(mutate, tmp_path):
     cat = mutate(tmp_path, (BOX, "[[source]]", "max_load = 500\n[[source]]"))
     assert cat.raw_keys[BOX] == (("test.box", "max_load"),)

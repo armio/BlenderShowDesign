@@ -69,6 +69,7 @@ def _loader_keys(monkeypatch) -> dict[str, set[str]]:
 
     monkeypatch.setattr(load._Table, "__init__", noting_start)
     probe = {
+        "schema": 1,
         "series": {"id": "test.probe", "width": {"mm": 1}, "load_document": {}},
         "source": [{}],
         "product": [{

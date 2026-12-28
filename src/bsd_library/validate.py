@@ -117,6 +117,9 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
         _warn_of_unrecorded_series_facts(subject, series, reported)
     held = {product.id for product in catalog.products}
     for ident in sorted(set(catalog.approved) - held):
+        # Until its file can be read, we cannot tell whether the product is still in it.
+        if ident.rpartition(".")[0] in catalog.unread_series:
+            continue
         _Subject(problems, APPROVED_FILENAME, ident).error(
             "recorded as approved but missing from the catalog: an approved ID is never renamed or removed; "
             "restore it and mark it discontinued")
