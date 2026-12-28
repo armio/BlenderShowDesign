@@ -103,6 +103,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4110-875-page"
+url = "https://www.globaltruss.com/sq-4110-875"
+title = "SQ-4110-875, SKU F340131"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4110-875"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10937/F34-SQ-4110-875.pdf"
+title = "F34 SQ-4110-875, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -136,3 +152,20 @@ status = "draft"
 status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
 rev = 1
 notes = "Counted the panels on SQ-4110-75 p. 1. Estimated the brace axes from the elevation using the 750 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows two panels per face where the DWG shows three."
+
+[[product]]
+id = "global-truss.f34.sq-4110-875"
+kind = "straight"
+name = "0.875 m straight"
+part_numbers = ["SQ-4110-875", "F340131"]
+length = { mm = 875, published = "875 mm", source = "sq-4110-875", page = "1, elevation" }
+weight = { kg = 7.72, published = "7.72 kg", published_alt = "17 lbs", source = "web", page = "SQ-4110-875" }
+brace_panels = 3
+first_diagonal = "down"
+diagonal_spans = [
+    [102.7, 355.8], [346.9, 527.7], [519.7, 772.8],
+]
+status = "draft"
+status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
+rev = 1
+notes = "Counted the panels on SQ-4110-875 p. 1. Estimated the brace axes from the elevation using the 875 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The middle diagonal spans about 181 mm along the truss, shorter than the 250 mm in the DWG."
