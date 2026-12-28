@@ -23,9 +23,11 @@ end_plate = { mm = 9.525, estimated = true, basis = "Half the difference between
 end_plate_bars = "sides"
 end_plate_bar = { mm = 118.5, estimated = true, basis = "In the end view on ds page 1 each bar covers about 54 of the 139 pixels across the 304.8 mm section." }
 end_plate_recess = { mm = 16.0, estimated = true, basis = "In the end view on ds page 1 the flat ledge next to the opening sits about 7 of 139 pixels below the top of the 304.8 mm section. The curved ends follow the chords. The p024 view shows the return along each side behind the plate." }
+end_plate_return = { mm = 20.0, estimated = true, basis = "Overlays of the model on the p024, p036, p048 and p060 views fit best with flat returns about 18 to 22 mm deep at the inner edges of the bars. The returns at the outer edges are deeper." }
 bolt_centres = { mm = 171.98, published = "171.98 mm", published_alt = '6.77"', source = "ds", page = "1" }
 bolt_hole = { mm = 16.0, estimated = true, basis = "On ds page 1 the holes measure about 7.3 pixels across in the end view, against 139 pixels for 304.8 mm. No diameter is printed." }
 cross_od = { mm = 50.8, estimated = true, basis = "The cross tubes in the plan view on ds page 1 measure about 23 pixels across on a 1370 pixel span of 120 in, about the diameter of a chord. The plan view shows a similar depth for the flat members behind the plates." }
+brace_inset = { mm = 46.0, estimated = true, basis = "The uprights in the elevation on ds page 1 are evenly spaced and the pattern starts about 47 mm from each end, on a 1370 pixel span of 120 in. Overlays of the model on the p036, p048 and p060 views give 45 to 46 mm." }
 diagonal_run = { mm = 254.0, estimated = true, basis = "The side diagonals in the elevation on ds page 1 run at about 45 degrees. The chord centres are 10 in apart on the 12 in section with 2 in chords." }
 diagonal_faces = "sides"
 load_document = { source = "ds", page = "2" }
