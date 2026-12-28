@@ -40,7 +40,8 @@ def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> 
 
 
 def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
-                cross_radius: float = 0.0, frames: Span | None = None, frame_radius: float = 0.0) -> MeshData:
+                cross_radii: tuple[float, float] = (0.0, 0.0),
+                frames: Span | None = None, frame_radius: float = 0.0) -> MeshData:
     """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
@@ -48,7 +49,7 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
     u, v = dy / span, dz / span
     slope, scale = dx / span, math.dist(p0, p1) / span
     vertices = []
-    for (x, y, z), sign in ((p0, 1), (p1, -1)):
+    for (x, y, z), sign, cross_radius in ((p0, 1, cross_radii[0]), (p1, -1, cross_radii[1])):
         for i in range(sides):
             angle = math.tau * i / sides
             across = diameter / 2 * math.cos(angle)
@@ -63,7 +64,7 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 limit = (gap + sign * (frame - x + scale * offset)) / slope
                 along = sign * max(sign * along, limit)
             if cross_radius:
-                # A section diagonal at a cross pair meets two cylinders.
+                # Either end of a section diagonal may meet a cross tube.
                 # Follow the brace until it clears both the chord and the
                 # tube running along Y. Here dx = 0 and v is negative.
                 offset = diameter / 2 * math.sin(angle)
@@ -83,9 +84,23 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
     for i in range(sides):
         j = (i + 1) % sides
         faces.append((i, j, j + sides, i + sides))
+    if cross_radii[0] != cross_radii[1] or (frame_radius and any(cross_radii) and abs(dy) != abs(dz)):
+        # With unequal slopes or different supports, a strip spanning the
+        # cut can pass back through a frame tube. Close each rim towards a
+        # point inside the brace, leaving the outside cylinder unchanged.
+        inset = min(radius + diameter / 2, span / 3)
+        for (x, y, z), sign, start in ((p0, 1, 0), (p1, -1, sides)):
+            centre = len(vertices)
+            vertices.append((x, y + sign * inset * u, z + sign * inset * v))
+            for i in range(sides):
+                a, b = start + i, start + (i + 1) % sides
+                faces.append((b, a, centre) if sign > 0 else (a, b, centre))
+        return MeshData(tuple(vertices), tuple(faces))
+
     # Close the saddle with strips parallel to the cylinder it rests on.
     # Opposite samples share the same transverse coordinate. When the
     # cross tube sets the centre of the saddle, turn the strips from X to Y.
+    cross_radius = cross_radii[0]
     rotate = sides // 4 if cross_radius >= radius * abs(v) and cross_radius else 0
     for i in range(sides // 2):
         indices = (i, i + 1, sides - i - 1, -i % sides)

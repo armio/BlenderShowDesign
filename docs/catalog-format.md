@@ -297,7 +297,7 @@ All of these are needed.
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
-| `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
+| `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `notes` and a recorded or explicitly unpublished panel count | at least two numbers in mm, one more than the panel count, strictly increasing and strictly inside the length |
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
@@ -413,6 +413,12 @@ end of the last, even where no upright stands. For example, on a 2 m
 straight, `brace_panels = 2` and `panel_nodes = [25, 760, 1974.5]` put the
 shared boundary 760 mm from the start end. Say in `notes` how you estimated
 the positions.
+
+If a drawing supports an estimated layout but the count for the exact product
+is unavailable, list `brace_panels` in that product's `not_published` and omit
+the count. With `panel_nodes` the model estimates one panel between each pair
+of consecutive boundaries. Give the drawing and the reason for the estimate
+in `notes`. Keep the product in draft until the layout can be verified.
 
 If the drawing gives separate brace axes, take their midpoints along x
 as the centres of the panels. Use `panel_nodes` for the boundaries and

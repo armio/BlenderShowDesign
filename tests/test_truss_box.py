@@ -251,6 +251,15 @@ def test_brace_pitch_counts_the_panels_of_the_length_with_halves_going_up(fixtur
     assert g.estimated == ("brace_panels", "frame_layout")
 
 
+def test_estimated_boundaries_override_pitch_and_keep_the_count_estimated(fixture_catalog):
+    p = _product(fixture_catalog)
+    p = _series(p, brace_pitch=_mm(p, 500))
+    p = dataclasses.replace(p, brace_panels=None, panel_nodes=(120, 1300, 2870), not_published=("brace_panels",))
+    g = generate_straight(p)
+    assert {"panel_nodes", "brace_panels"} <= set(g.estimated)
+    assert [x for x, _ in g.symbol[3]] == pytest.approx([.12, 1.3, 2.87])
+
+
 def test_recorded_brace_panels_win_over_the_pitch(fixture_catalog):
     product = _product(fixture_catalog)
     given = dataclasses.replace(_series(product, brace_pitch=_mm(product, 500.0)), brace_panels=4)
@@ -1227,6 +1236,54 @@ def test_section_diagonals_fit_both_frame_members_and_chord(fixture_catalog, ass
             assert min(gaps) == pytest.approx(0, abs=1e-9)
             contacts.add(gaps.index(min(gaps)))
         assert contacts == ({0} if plane == 1500 else {0, 1, 2})
+
+
+@pytest.mark.parametrize("cross", [25, 40])
+@pytest.mark.parametrize("first, supported", [("down", 1), ("up", -1)])
+def test_section_brace_fits_a_single_alternating_cross(fixture_catalog, assert_closed_and_outwards,
+                                                       cross, first, supported):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=1, receiver_length=_mm(p, 45), receiver_od=_mm(p, 50),
+                receiver_bore=_mm(p, 36), pin_hole=_mm(p, 12), pin_exit=_mm(p, 10),
+                pin_offset=_mm(p, 28), diagonal_faces="sides", cross_tubes="alternating",
+                cross_od=_mm(p, cross), brace_od=_mm(p, 25))
+    p = dataclasses.replace(p, brace_panels=4, first_diagonal=first, panel_nodes=(120, 810, 1500, 2190, 2880),
+                            section_braces=(100, 1500, 2900), section_directions=("up", "down", "up"))
+    mesh = generate_straight(p).standard
+    assert_closed_and_outwards(mesh)
+    diagonal, = [part for part in _parts(mesh) if all(abs(x - 1.5) < .013 for x, _, _ in part)
+                 and min(z for _, _, z in part) < 0 < max(z for _, _, z in part)]
+    touches = False
+    for x, y, z in diagonal[:-2]:
+        end = math.copysign(1, z)
+        chord_gap = math.hypot(y + end * CHORD_YZ, z - end * CHORD_YZ) - .025
+        if end == supported:
+            gap = math.hypot(x - 1.5, z - end * CHORD_YZ) - cross / 2000
+            assert min(chord_gap, gap) == pytest.approx(0, abs=1e-9)
+            touches |= chord_gap > 1e-6
+        else:
+            assert chord_gap == pytest.approx(0, abs=1e-9)
+    assert touches
+
+
+def test_rectangular_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, width=_mm(p, 260), height=_mm(p, 350), receiver_rings=1, receiver_length=_mm(p, 45),
+                receiver_od=_mm(p, 50), receiver_bore=_mm(p, 36), pin_hole=_mm(p, 12),
+                pin_exit=_mm(p, 10), pin_offset=_mm(p, 28), brace_od=_mm(p, 25))
+    mesh = generate_straight(dataclasses.replace(p, section_braces=(100, 2900))).standard
+    assert_closed_and_outwards(mesh)
+    for station in (.1, 2.9):
+        section, = [part for part in _parts(mesh) if all(abs(x - station) < .013 for x, _, _ in part)
+                    and all(min(axis) < 0 < max(axis) for axis in list(zip(*part))[1:])]
+        for rim in section[:-2]:
+            centre = section[-2] if rim[2] > 0 else section[-1]
+            for step in range(11):
+                x, y, z = (a + (b - a) * step / 10 for a, b in zip(rim, centre))
+                dy, dz = .105 - abs(y), .15 - abs(z)
+                assert math.hypot(dy, dz) >= .025 - 1e-9
+                assert math.hypot(x - station, dy) >= .0125 - 1e-9
+                assert math.hypot(x - station, dz) >= .0125 - 1e-9
 
 
 def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, assert_closed_and_outwards):

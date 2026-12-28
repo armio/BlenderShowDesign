@@ -614,7 +614,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
         if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all", "all-rotated"):
             subject.error('first_diagonal needs diagonal_faces = "sides", "all" or "all-rotated"')
-        if series.cross_tubes == "paired-every-third" and product.brace_panels and product.brace_panels % 2:
+        count = product.brace_panels
+        if count is None and product.panel_nodes:
+            count = len(product.panel_nodes) - 1
+        if series.cross_tubes == "paired-every-third" and count and count % 2:
             subject.error("paired-every-third needs an even brace_panels count")
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:
@@ -692,7 +695,10 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
     """Each pair of consecutive boundaries defines one panel of a straight."""
     nodes, length = product.panel_nodes, product.length
     if product.brace_panels is None:
-        subject.error("panel_nodes needs brace_panels")
+        if "brace_panels" not in (product.not_published or ()):
+            subject.error("panel_nodes needs brace_panels")
+        elif len(nodes) < 2:
+            subject.error("panel_nodes needs at least two places to estimate a count")
     elif len(nodes) != product.brace_panels + 1:
         subject.error("panel_nodes needs one more place than brace_panels")
     if _usable(length) and not all(0 < place < length.value for place in nodes):
