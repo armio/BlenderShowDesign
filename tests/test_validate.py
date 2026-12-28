@@ -66,8 +66,9 @@ def test_missing_fact_is_allowed_on_an_explained_draft(mutate, tmp_path):       
     cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"\nstatus_reason = "weight not printed"'))
     assert [p for p in validate(cat) if p.level == "error"] == []
 
-def test_missing_fact_without_a_reason_is_an_error(mutate, tmp_path):
-    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"'))
+@pytest.mark.parametrize("reason", ["", 'status_reason = ""', 'status_reason = "  \\t "'])
+def test_missing_fact_without_a_reason_is_an_error(mutate, tmp_path, reason):
+    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', f'status = "draft"\n{reason}'))
     assert any("weight" in p.message and p.id == "test.box.1000" for p in validate(cat) if p.level == "error")
 
 def test_check_sources(fixture_catalog):

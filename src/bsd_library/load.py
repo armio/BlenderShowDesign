@@ -320,6 +320,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
 
     table = _Table(data, file, ident)
     del table.rest["id"]
+    reason = table.take("status_reason", _text)
     product = Product(
         id=ident,
         series=series,
@@ -335,7 +336,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),
-        status_reason=table.take("status_reason", _text),
+        status_reason=reason if reason and reason.strip() else None,
         rev=table.take("rev", _whole, 0),
         discontinued=table.take("discontinued", _flag, False),
         not_published=table.take("not_published", _texts, ()),
