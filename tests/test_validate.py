@@ -1707,9 +1707,10 @@ OPPOSITE_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{OPPOSITE_NODES}\n{OPPOSITE}\n{
 
 
 @pytest.mark.parametrize("panels", [PANELS, "brace_panels = 3"])
-def test_opposite_spans_follow_each_panel_with_gaps_or_overlaps(mutate, tmp_path, panels):
+@pytest.mark.parametrize("edits", [(), (ROTATED,)])
+def test_opposite_spans_follow_each_panel_with_gaps_or_overlaps(mutate, tmp_path, panels, edits):
     line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace("brace_panels = 3", panels))
-    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+    assert validate(mutate(tmp_path, MEASURED, *edits, (BOXB, PANELS, ""), line)) == []
 
 
 @pytest.mark.parametrize("old,new,why", [
@@ -1725,7 +1726,7 @@ def test_opposite_spans_are_ordered_and_fit_between_the_frames(mutate, tmp_path,
 
 
 @pytest.mark.parametrize("edits,extra,why", [
-    ([], "", "frame_inset"), ([MEASURED, ROTATED], "", "diagonal_faces"),
+    ([], "", "frame_inset"), ([MEASURED, SIDES], "", "diagonal_faces"),
     ([MEASURED], "panel_run = 230", "panel_run"), ([MEASURED], BEND, "bend_radius"),
     ([MEASURED, _added(*_figures(diagonal_run=230))], "", "diagonal_run"),
     ([MEASURED, _added("brace_verticals = true")], "", "brace_verticals"),

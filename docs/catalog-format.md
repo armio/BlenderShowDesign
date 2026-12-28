@@ -336,7 +336,7 @@ All of these are needed.
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
-| `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with `diagonal_faces = "all"`, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
+| `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
@@ -407,6 +407,9 @@ Omit `panel_run`, `diagonal_run`, `brace_verticals` and `bend_radius`.
 **Rotated faces.** With `diagonal_faces = "all-rotated"`, the zigzag on
 the −y face repeats in quarter turns around x. The first diagonal rises
 as x increases unless you give `first_diagonal = "down"`.
+If the bottom and +y diagonals have different endpoints, give
+`opposite_spans` as above. Their directions still follow the quarter
+turns. Only the positions along x change.
 
 **Individual diagonals.** Use `diagonal_spans` on rotated faces or on
 side-braced straights with `cross_positions`. Measure where each diagonal

@@ -993,10 +993,11 @@ def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(f
 @pytest.mark.parametrize("nodes,cross_od", [((90, 350, 680, 980), None), ((90, 420, 700, 985, 1250), 30)])
 @pytest.mark.parametrize("shifted", [False, True])
 @pytest.mark.parametrize("first,start", [("down", .155), ("up", -.155)])
+@pytest.mark.parametrize("layout", ["all", "all-rotated"])
 def test_measured_diagonals_follow_all_four_faces_and_clear_both_frames(
-        fixture_catalog, assert_closed_and_outwards, nodes, cross_od, first, start, shifted):
+        fixture_catalog, assert_closed_and_outwards, nodes, cross_od, first, start, shifted, layout):
     p = _sized(_product(fixture_catalog), 360, 360)
-    p = _series(p, diagonal_faces="all", frame_inset=_mm(p, 90), receiver_rings=1,
+    p = _series(p, diagonal_faces=layout, frame_inset=_mm(p, 90), receiver_rings=1,
                 cross_od=_mm(p, cross_od) if cross_od else None,
                 receiver_length=_mm(p, 44), receiver_od=_mm(p, 48), receiver_bore=_mm(p, 34),
                 pin_hole=_mm(p, 12), pin_exit=_mm(p, 10), pin_offset=_mm(p, 27))
@@ -1025,16 +1026,18 @@ def test_measured_diagonals_follow_all_four_faces_and_clear_both_frames(
             brace, = [part for part in diagonals if all(abs(v[fixed] - centre) < .013 for v in part)]
             # Check the tube axis on every face, including the unequal opposite pair.
             x0, x1 = a, b
-            if shifted and ((fixed == 2 and centre < 0) or (fixed == 1 and centre > 0)):
+            opposite = (fixed == 2 and centre < 0) or (fixed == 1 and centre > 0)
+            face = [-end for end in ends] if opposite and layout == "all-rotated" else ends
+            if shifted and opposite:
                 x0, x1 = (x / 1000 for x in spans[i])
-            dx, dy = x1 - x0, ends[i + 1] - ends[i]
+            dx, dy = x1 - x0, face[i + 1] - face[i]
             for v in brace:
-                across_axis = ((v[0] - x0) * dy - (v[across] - ends[i]) * dx) / math.hypot(dx, dy)
+                across_axis = ((v[0] - x0) * dy - (v[across] - face[i]) * dx) / math.hypot(dx, dy)
                 assert math.hypot(across_axis, v[fixed] - centre) == pytest.approx(.0125)
             for j in (i, i + 1):
                 rim = [v for v in brace if abs(v[0] - xs[j]) < (b - a) / 2]
                 assert rim
-                chord = [math.hypot(v[across] - ends[j], v[fixed] - centre) for v in rim]
+                chord = [math.hypot(v[across] - face[j], v[fixed] - centre) for v in rim]
                 if j in (0, len(xs) - 1):
                     # The rim vertices touch both cylinders and stay out of their interiors.
                     frame = [math.hypot(v[0] - xs[j], v[fixed] - centre) for v in rim]
