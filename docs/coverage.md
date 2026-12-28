@@ -36,23 +36,23 @@ Published by the maker but not recorded:
 
 Draft products:
 
-- `tyler.standard12-bolt.820024p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820036p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820048p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820060p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820072p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820096p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard12-bolt.820120p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
-- `tyler.standard16-bolt.826060p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit.
-- `tyler.standard16-bolt.826096p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit.
-- `tyler.standard16-bolt.826120p`: The catalog lists 80 without a unit. The cut sheet gives 95 lb. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820024p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820036p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820048p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820060p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners.
+- `tyler.standard12-bolt.820072p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820096p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners. The internal braces differ by about 20 mm between drawings.
+- `tyler.standard12-bolt.820120p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners.
+- `tyler.standard16-bolt.826060p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The CAD side diagonals are offset by 2.7 mm in y. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826096p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826120p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb.
 
 Not published by the maker:
 
-- `tyler.standard12-bolt.820024p`: brace_panels, weight
-- `tyler.standard12-bolt.820036p`: brace_panels, weight
-- `tyler.standard12-bolt.820048p`: brace_panels, weight
-- `tyler.standard12-bolt.820072p`: brace_panels, weight
+- `tyler.standard12-bolt.820024p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 
 Published by the maker but not recorded:
 

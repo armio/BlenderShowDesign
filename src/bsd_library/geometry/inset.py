@@ -1,0 +1,119 @@
+"""Open chords, rectangular end frames and chamfered side plates for box truss."""
+
+import math
+from collections.abc import Iterator
+
+from ..model import Series
+from .mesh import MeshData, Span, Vec3, box, sleeve
+
+
+def open_chord(y: float, z: float, length: float, radius: float, wall: float) -> MeshData:
+    """The wall runs all the way through the chord, including the two exposed rims."""
+    def circle(r):
+        return [(y + r * math.cos(i * math.tau / 40), z + r * math.sin(i * math.tau / 40)) for i in range(40)]
+
+    return sleeve(0, (0.0, length), circle(radius), circle(radius - wall))
+
+
+def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) -> MeshData:
+    """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
+    dx, dy, dz = (b - a for a, b in zip(p0, p1))
+    span = math.hypot(dy, dz)
+    # In the end view (u, v) points along the brace and (v, -u) across it.
+    u, v = dy / span, dz / span
+    slope, scale = dx / span, math.dist(p0, p1) / span
+    vertices = []
+    for (x, y, z), sign in ((p0, 1), (p1, -1)):
+        for i in range(sides):
+            angle = math.tau * i / sides
+            across = diameter / 2 * math.cos(angle)
+            along = sign * math.sqrt(max(0.0, radius**2 - across**2))
+            vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
+                             y + along * u + across * v, z + along * v - across * u))
+
+    faces = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        faces.append((i, j, j + sides, i + sides))
+    # Opposite samples with the same 'across' lie on one line parallel to X.
+    # Close the saddle with strips along those lines, not a flat cap across the bore.
+    for i in range(sides // 2):
+        indices = (i, i + 1, sides - i - 1, -i % sides)
+        strip = tuple(dict.fromkeys(indices))
+        faces.extend((strip[::-1], tuple(k + sides for k in strip)))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
+              centre: float, radius: float, sy: int, sz: int) -> MeshData:
+    """One half of a vertical plate, from the midline to the chamfer, with one bolt hole."""
+    outline = ((inner, 0), (outer, 0), (outer, height - cut), (outer - cut, height), (inner, height))
+    # Join each corner to the bore along a radius. Split the intervening arcs so
+    # no edge of the hole spans more than 15 degrees, even on narrow plates.
+    edge, bore = [], []
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        start = math.atan2(a[1] - centre, a[0] - centre)
+        stop = math.atan2(b[1] - centre, b[0] - centre)
+        sweep = (stop - start) % math.tau
+        count = math.ceil(sweep / (math.tau / 24))
+        for i in range(count):
+            angle = start + sweep * i / count
+            du, dv = math.cos(angle), math.sin(angle)
+            # Intersection of the ray with this straight edge.
+            dy, dz = b[0] - a[0], b[1] - a[1]
+            scale = ((a[0] - centre) * dz - (a[1] - centre) * dy) / (du * dz - dv * dy)
+            edge.append((sy * (centre + scale * du), sz * (centre + scale * dv)))
+            bore.append((sy * (centre + radius * du), sz * (centre + radius * dv)))
+    if sy != sz:
+        edge.reverse()
+        bore.reverse()
+    return sleeve(0, span, edge, bore)
+
+
+def _member(span: Span, half: float, axis: float, radius: float, width: float,
+            outside: bool, side: int, vertical: bool) -> MeshData:
+    """A rectangular frame member across a pair of chords, trimmed around each chord."""
+    high = radius if outside else width / 2
+    profile = []
+    for i in range(9):
+        d = high - width * i / 8
+        along = half - math.sqrt(max(0.0, radius**2 - d**2))
+        profile.append((along, side * (axis + d)))
+    profile += [(-a, b) for a, b in reversed(profile)]
+    if vertical:
+        profile = [(b, a) for a, b in profile]
+    if (side > 0) != vertical:
+        profile.reverse()
+    vertices = tuple((x, y, z) for x in span for y, z in profile)
+    n = len(profile)
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, j + n, i + n))
+    return MeshData(vertices, tuple(faces))
+
+
+def inset_ends(series: Series, length: float, y: float, z: float) -> Iterator[MeshData]:
+    """Two inset bars, rear flanges and four frame members at each end of the straight."""
+    radius = series.chord_od.value / 2000
+    depth = series.end_frame_depth.value / 1000
+    width = series.end_frame_width.value / 1000
+    outside = series.end_frame_alignment == "outside"
+    thick = series.end_plate.value / 1000
+    outer = y + radius - series.end_plate_inset.value / 1000
+    inner = outer - series.end_plate_bar.value / 1000
+    height = series.end_plate_height.value / 2000
+    cut = series.end_plate_chamfer.value / 1000
+    reach = series.end_plate_return.value / 1000
+    rise = min(height, z + radius - width if outside else z - width / 2)
+    for start, end in ((0.0, thick), (length - thick, length)):
+        frame = (end, end + depth) if start == 0 else (start - depth, start)
+        x0, x1 = (end, end + reach) if start == 0 else (start - reach, start)
+        for side in (-1, 1):
+            yield _member(frame, y, z, radius, width, outside, side, False)
+            yield _member(frame, z, y, radius, width, outside, side, True)
+            lo, hi = sorted((side * inner, side * (inner + thick)))
+            yield box((x0, lo, -rise), (x1, hi, rise))
+            for sign in (-1, 1):
+                yield _bar_half((start, end), inner, outer, height, cut,
+                                series.bolt_centres.value / 2000, series.bolt_hole.value / 2000, side, sign)

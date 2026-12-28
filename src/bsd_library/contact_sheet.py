@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import estimated_quantities, not_published_names, not_recorded_names
+from .props import CHAMFERED_END_SIZES, estimated_quantities, not_published_names, not_recorded_names
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -48,12 +48,23 @@ _WORDS = {
     "chord_od": "chord diameter",
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
+    "first_diagonal": "direction of the first diagonal",
+    "cross_tubes": "arrangement of cross tubes",
     "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
     "end_plate_bar": "width of the connection plate's bars",
+    "end_plate_recess": "recess at the ends of the side bars",
+    "end_plate_inset": "inset of the side bars",
+    "end_plate_height": "height of the side bars",
+    "end_plate_chamfer": "cut at the outer corners of the side bars",
+    "end_plate_return": "depth of the returns on the side bars",
+    "end_frame_depth": "depth of the end frame",
+    "end_frame_width": "width of an end frame member",
+    "end_frame_alignment": "alignment of the end frame",
     "bolt_centres": "distance between bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
+    "brace_inset": "distance from each end to the brace panels",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -129,13 +140,16 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"):
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
+                 "cross_od", "diagonal_run", "brace_inset"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
     for name, value in (("diagonal_faces", series.diagonal_faces),
+                        ("cross_tubes", series.cross_tubes),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
                         ("end_plate_bars", series.end_plate_bars),
+                        ("end_frame_alignment", series.end_frame_alignment),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
         if value:
@@ -230,9 +244,13 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
+    if product.first_diagonal:
+        lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:
         places = ", ".join(f"{place:g} mm" for place in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", False))
+    if product.first_section_brace:
+        lines.append((f"first_section_brace: {product.first_section_brace}", False))
 
     lines.append(_line("weight", product.weight, _missing(product, "weight")))
     if product.power is not None:
