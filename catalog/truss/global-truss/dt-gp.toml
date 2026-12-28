@@ -149,6 +149,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp10"
+url = "https://www.globaltruss.com/dt-gp10"
+title = "DT-GP10, SKU GP0248 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad10"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12678/DT-GP10.dwg"
+title = "DT-GP10 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -268,3 +284,26 @@ status = "draft"
 status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
 rev = 1
 notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad8. Scaled axial positions to the nominal 8 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid measures 2440 mm. The two cross pairs are offset from the single section diagonal."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp10"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["DT-GP10", "GP0248"]
+length = { mm = 3048.0, published = "10 ft", source = "web", page = "DT-GP10" }
+weight = { kg = 26.79, published = "26.79 kg", published_alt = "59 lbs", source = "web", page = "DT-GP10" }
+brace_panels = 10
+first_diagonal = "up"
+diagonal_spans = [
+    [65.92, 358.68], [356.39, 649.14], [649.14, 941.9],
+    [939.61, 1232.37], [1232.37, 1525.12], [1522.83, 1815.59],
+    [1815.59, 2108.34], [2106.05, 2398.8], [2398.8, 2691.56],
+    [2689.27, 2982.03],
+]
+cross_positions = [649.16, 1523.96, 2398.76]
+section_braces = [1000.06, 2047.94]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the conflicting brace counts on the drawing and product image, and the end plate details."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad10. Scaled axial positions to the nominal 10 ft length and used the 12 in end drawing for the 305 mm section in the solid. The product illustration and solid show ten diagonals per side. The typical 10 ft elevation on S0.0 shows twelve with a different first diagonal. Model the item-specific layout."

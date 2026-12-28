@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 2 | 0 | 0 | 22 |
+| 3 | Global Truss | 2 | 0 | 0 | 23 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -62,6 +62,7 @@ Published by the maker but not recorded:
 
 Draft products:
 
+- `global-truss.dt-gp.dt-gp10`: Check the conflicting brace counts on the drawing and product image, and the end plate details.
 - `global-truss.dt-gp.dt-gp2`: Verify the illustrated brace positions and the conflicting weights and plate details.
 - `global-truss.dt-gp.dt-gp3`: Verify the illustrated brace positions and the conflicting weights and plate details.
 - `global-truss.dt-gp.dt-gp4`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
