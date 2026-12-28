@@ -95,6 +95,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-2919p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13030/SQ-2919P.dwg"
+title = "DT34P SQ-2919P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item19"
+url = "https://www.globaltruss.com/sq-2919p"
+title = "SQ-2919P, SKU F341470"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt34p-compact.sq-2917p"
 kind = "straight"
@@ -124,3 +140,18 @@ status = "draft"
 status_reason = "Check the single frame, diagonal diameter and chord wall against a current spacer."
 rev = 1
 notes = "SQ-2918P.dwg shows no diagonals along the length. One frame and one rising section diagonal lie halfway between the end faces. The drawing shows 50 mm frame tubes, a 20 mm diagonal and 2 mm chord walls. The item page gives 25 mm bracing and a 3 mm wall."
+
+[[product]]
+id = "global-truss.dt34p-compact.sq-2919p"
+kind = "straight"
+name = "190 mm spacer"
+part_numbers = ["SQ-2919P", "F341470"]
+length = { mm = 190, published = "190mm", published_alt = "0.62ft", source = "item19", page = "Overall Length" }
+weight = { kg = 4.79, published = "4.79kg", published_alt = "10.56lbs", source = "web", page = "SQ-2919P" }
+brace_panels = 0
+section_braces = [95]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the single frame, diagonal diameter and chord wall against a current spacer."
+rev = 1
+notes = "SQ-2919P.dwg shows no diagonals along the length. One frame and one rising section diagonal lie halfway between the end faces. The drawing shows 50 mm frame tubes, a 20 mm diagonal and 2 mm chord walls. The item page gives 25 mm bracing and a 3 mm wall."
