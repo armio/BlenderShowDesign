@@ -172,6 +172,14 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44150p"
+url = "https://globaltruss.de/detail/f61a3b220ec844d88e2cad296ba587f0/datasheet"
+title = "F44150P · F44 P 150cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -229,3 +237,19 @@ status = "draft"
 status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
 rev = 1
 notes = "Counted 2 diagonals per face on report p. 26, F44100P, edition 1. Measured chord-axis intersections in Global Truss F44P-100 Straight.dwg after a -90 degree roll about X. The title block gives 9.12 kg. Used the current product table. The parts list names DMS-01-4 pins. Other lengths use DMS-01-4B. F44100P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44150p"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F44150P"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f44150p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.4, published = "12,40 kg", source = "f44150p", page = "1, Hardware" }
+brace_panels = 3
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 542.4971, 957.50292, 1420]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P. Verify both finish weights."
+rev = 1
+notes = "Counted 3 diagonals per face on report p. 27, F44150P, edition 1. Measured chord-axis intersections in Global Truss F44P-150 Straight.dwg after a -90 degree roll about X. Recorded F44150P-B separately. Its hardware table gives 14,20 kg despite identical outer geometry."
