@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 4 | 0 | 0 | 38 |
+| 3 | Global Truss | 4 | 0 | 0 | 39 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -81,6 +81,7 @@ Draft products:
 - `global-truss.f24.sq-f24-200`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
 - `global-truss.f24.sq-f24-215`: Confirm this length uses the smaller receiver and verify the bend centres.
 - `global-truss.f24.sq-f24-250`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
+- `global-truss.f24.sq-f24-275`: Confirm this length uses the smaller receiver and verify the bend centres.
 - `global-truss.f24.sq-f24-50`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
 - `global-truss.f24.sq-f24-75`: Confirm this length uses the smaller receiver and verify the bend centres.
 - `global-truss.f24.sq-f24-875`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
