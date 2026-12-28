@@ -282,8 +282,8 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    _check_choice(subject, "cross_tubes", series.cross_tubes, ("alternating",))
-    if series.cross_tubes == "alternating":
+    _check_choice(subject, "cross_tubes", series.cross_tubes, ("alternating", "paired-every-second"))
+    if series.cross_tubes in ("alternating", "paired-every-second"):
         if series.diagonal_faces != "sides":
             subject.error('cross_tubes needs diagonal_faces = "sides"')
         if series.brace_verticals:

@@ -46,6 +46,14 @@ def test_what_is_still_refused(text):
         to_si(text)
 
 
+def test_right_quotation_marks_can_stand_for_feet_and_inches():
+    for printed, plain in [("7.5’", "7.5 ft"), ("1.25”", "1.25 in"), ("7’ 3”", "7' 3\"")]:
+        assert to_si(printed) == to_si(plain)
+        assert resolution(printed) == resolution(plain)
+    with pytest.raises(UnitError):
+        to_si("7” 3’")
+
+
 def test_resolution_of_the_printed_forms():
     assert resolution("10'") == pytest.approx(304.8)
     assert resolution('5\' 6"') == pytest.approx(25.4)
@@ -60,11 +68,3 @@ def test_resolution():
     assert resolution("62 lbs") == pytest.approx(0.45359237)
     assert resolution("1/8 in") == pytest.approx(3.175)
     assert resolution("10'-0\"") == pytest.approx(25.4)
-
-
-def test_right_quotation_marks_can_stand_for_feet_and_inches():
-    for printed, plain in [("7.5’", "7.5 ft"), ("1.25”", "1.25 in"), ("7’ 3”", "7' 3\"")]:
-        assert to_si(printed) == to_si(plain)
-        assert resolution(printed) == resolution(plain)
-    with pytest.raises(UnitError):
-        to_si("7” 3’")

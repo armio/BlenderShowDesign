@@ -8,7 +8,7 @@
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
-| 5 | XSF | not started |  |  |  |
+| 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 2 | 0 | 0 | 8 |
@@ -53,6 +53,42 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+
+Published by the maker but not recorded:
+
+- none
+
+### XSF
+
+Draft products:
+
+- `xsf.utility12-plated.x-12u-125bp-024`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-030`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-036`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-048`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-060`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-072`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-084`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-096`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility12-plated.x-12u-125bp-120`: Plate and frame sizes are estimated. No view confirms the bracing for this length.
+- `xsf.utility16-plated.x-16u-125bp-060`: Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing.
+- `xsf.utility16-plated.x-16u-125bp-096`: Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing.
+- `xsf.utility16-plated.x-16u-125bp-120`: Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing.
+
+Not published by the maker:
+
+- `xsf.utility12-plated.x-12u-125bp-024`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-030`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-036`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-048`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-060`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-072`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-084`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-096`: brace_panels, section_braces, first_section_brace
+- `xsf.utility12-plated.x-12u-125bp-120`: brace_panels, section_braces, first_section_brace
+- `xsf.utility16-plated.x-16u-125bp-060`: brace_panels
+- `xsf.utility16-plated.x-16u-125bp-096`: brace_panels
+- `xsf.utility16-plated.x-16u-125bp-120`: brace_panels
 
 Published by the maker but not recorded:
 

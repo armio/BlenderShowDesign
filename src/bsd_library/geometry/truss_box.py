@@ -14,28 +14,28 @@ BRACE_SIDES = 8
 Segment = tuple[Vec3, Vec3]
 
 
+def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: float, cross: float) -> int:
+    """Estimate complete pairs of panels between the two end nodes."""
+    pairs = math.floor(span / (2 * pitch) + 0.5)
+    if cross == chord and pairs > 1:
+        # Equal cylinders meet along x = ±y at the saddle. For a diagonal
+        # of slope rise/run the nearest point of this curve to its axis is
+        # one chord radius times sqrt(1 - rise/hypot(rise, run)) away.
+        # Solve for the least run that leaves a brace radius of clearance.
+        ratio = brace / chord
+        if ratio >= 1:
+            return 2  # No interior cross tube fits.
+        min_run = rise * ratio * math.sqrt(2 - ratio**2) / (1 - ratio**2)
+        pairs = min(pairs, math.floor(span / (2 * min_run)))
+    return 2 * max(1, pairs)
+
+
 def generate_straight(product: Product) -> Generated:
     series = product.series
     width, height = section_outside(series)
     length = product.length.value / 1000
     chord_od = series.chord_od.value / 1000
     brace_od = series.brace_od.value / 1000
-
-    estimated = []
-    panels = product.brace_panels
-    if panels is None:
-        if series.brace_pitch is None:
-            panels = max(1, round(length / height))
-        else:
-            # Halves go up, which round() would not do.
-            panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
-        estimated.append("brace_panels")
-    diagonals = series.diagonal_faces
-    if diagonals is None:
-        diagonals = "all"
-        estimated.append("diagonal_faces")
-    # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
-    estimated.append("frame_layout")
 
     # The diagonals and uprights, and the members straight across: the cross tubes and end frames.
     exposed = series.end_plate_inset is not None
@@ -51,10 +51,30 @@ def generate_straight(product: Product) -> Generated:
     frame_depth = series.end_frame_depth.value / 1000 if exposed else cross[0]
     frame_centre = thickness + frame_depth / 2
     inset = frame_centre if series.brace_inset is None else series.brace_inset.value / 1000
-    if product.brace_panels is None and series.brace_verticals and series.brace_pitch and series.diagonal_run:
-        # A short straight may fit fewer complete runs than the nominal pitch suggests.
-        available = length - 2 * inset
-        panels = min(panels, max(1, math.floor((available + 1e-9) / (series.diagonal_run.value / 1000))))
+
+    estimated = []
+    panels = product.brace_panels
+    if panels is None:
+        if series.cross_tubes == "paired-every-second":
+            pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
+            panels = _paired_panels(length - 2 * inset, pitch, 2 * z, chord_od, brace_od, cross[0])
+        elif series.brace_pitch is None:
+            panels = max(1, round(length / height))
+        else:
+            # Halves go up, which round() would not do.
+            panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
+            if series.brace_verticals and series.diagonal_run:
+                # A short straight may fit fewer complete runs than the nominal pitch suggests.
+                available = length - 2 * inset
+                panels = min(panels, max(1, math.floor((available + 1e-9) / (series.diagonal_run.value / 1000))))
+        estimated.append("brace_panels")
+    diagonals = series.diagonal_faces
+    if diagonals is None:
+        diagonals = "all"
+        estimated.append("diagonal_faces")
+    # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
+    estimated.append("frame_layout")
+
     if product.panel_nodes:
         nodes = [mm / 1000 for mm in product.panel_nodes]
         estimated.append("panel_nodes")
@@ -108,6 +128,9 @@ def generate_straight(product: Product) -> Generated:
         # Only the chord pair where the two side diagonals meet gets a cross tube.
         top = top[int(descending)::2]
         bottom = bottom[int(not descending)::2]
+    elif series.cross_tubes == "paired-every-second":
+        # The lists start at bend 1. Keep both tubes at bends 2, 4, ... only.
+        top, bottom = top[1::2], bottom[1::2]
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []
