@@ -78,6 +78,22 @@ edition = "2017-08-15 (ZIP member date)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "web407"
+url = "https://www.chauvetdj.com/products/straight-truss-0-75m/"
+title = "TRUSST CT290-407S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad407"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290-407S-DWG.dwg_.zip"
+title = "TRUSST CT290-407S, CT290-407S DWG.dwg"
+edition = "2016-03-07 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "trusst.ct290.ct290-402s"
 kind = "straight"
@@ -107,3 +123,32 @@ status = "draft"
 status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
 rev = 1
 notes = "Counted 1 diagonals per face in cad405. Estimated each span from the intersections of the brace and chord axes. The single run starts at 129.64 mm and ends at 368.64 mm. The product image appears to have two panels."
+
+[[product]]
+id = "trusst.ct290.ct290-407s"
+kind = "straight"
+name = "0.75 m straight"
+part_numbers = ["CT290-407S"]
+length = { mm = 750, published = "0.75 m", published_alt = "2.46 ft", source = "web407", page = "Length" }
+weight = { kg = 6.3, published = "6.3 kg", published_alt = "13.9 lb", source = "web407", page = "Weight" }
+brace_panels = 3
+first_diagonal = "up"
+diagonal_spans = [
+    [104.6264, 271.976],
+    [291.3208, 458.6704],
+    [478.0154, 645.365],
+]
+end_fitting.chord_wall = { mm = 2, published = "2 mm", source = "guide", page = "4, Rung" }
+end_fitting.frame_inset = { mm = 70, estimated = true, source = "cad407", basis = "Measured the centre of each perimeter tube from the end face." }
+end_fitting.receiver_length = { mm = 40, estimated = true, source = "cad407", basis = "Distance to the start of the 50 mm chord. Omit the hidden shank surface inside the chord." }
+end_fitting.receiver_od = { mm = 50, estimated = true, source = "cad407", basis = "Twice the radius at the through hole. The bevel at the mouth starts at 23 mm radius." }
+end_fitting.receiver_bore = { mm = 34.8, estimated = true, source = "cad407", basis = "Twice the measured lip radius. The bore tapers to 30.3 mm." }
+end_fitting.pin_offset = { mm = 22.6, estimated = true, source = "cad407", basis = "Axial distance from each end to the radial pin axis. The four pin axes point to the centre of the square." }
+end_fitting.pin_hole = { mm = 11.65, estimated = true, source = "cad407", basis = "Diameter of the cone at the outward end of the pin axis on the receiver surface." }
+end_fitting.pin_exit = { mm = 9.031408, estimated = true, source = "cad407", basis = "Diameter at the inward end of the same axis, measured from the taper." }
+end_fitting.receiver_outer_profile = [[0, 23], [2, 25], [36.36, 25], [40, 22.9]]
+end_fitting.receiver_inner_profile = [[0, 17.4], [11.059103, 15.15], [54.5, 15.15]]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 3 diagonals per face in cad407. Estimated each span from the intersections of the brace and chord axes. Measured a shorter receiver with the chord starting 40 mm from the face. The frames sit 70 mm in. The short runs leave gaps of about 19.345 mm."
