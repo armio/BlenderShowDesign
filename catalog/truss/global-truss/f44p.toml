@@ -260,6 +260,14 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44500p"
+url = "https://globaltruss.de/detail/b790944ecd244c16845cdbdfc0cf173b/datasheet"
+title = "F44500P · F44 P 500cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -450,3 +458,33 @@ status = "draft"
 status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
 rev = 1
 notes = "Counted 10 diagonals per face on report p. 33, F44450P, edition 1. Measured chord-axis intersections in Global Truss F44P-450 Straight.dwg after a -90 degree roll about X. The title block gives 33.37 kg. Used the current product table."
+
+[[product]]
+id = "global-truss.f44p.f44500p"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F44500P"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f44500p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 33.9, published = "33,90 kg", source = "f44500p", page = "1, Hardware" }
+brace_panels = 12
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 424.97089, 839.97671, 1254.98253, 1669.98835, 2084.99417, 2499.99999, 2915.00581, 3330.01163, 3745.01746, 4160.02328, 4575.0291, 4920]
+opposite_spans = [
+    [80.65101, 425.62190],
+    [424.18771, 839.19353],
+    [840.75989, 1255.76571],
+    [1254.19935, 1669.20517],
+    [1670.77153, 2085.77735],
+    [2084.21099, 2499.21681],
+    [2500.78317, 2915.78900],
+    [2914.22263, 3329.22845],
+    [3330.79482, 3745.80064],
+    [3744.23427, 4159.24010],
+    [4160.80646, 4575.81228],
+    [4574.37808, 4919.34898],
+]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 12 diagonals per face on report p. 34, F44500P, edition 2. Measured chord-axis intersections in Global Truss F44P-500 Straight.dwg after a +90 degree roll about X. The bottom and +Y spans shift up to 0.783 mm from the other faces. Kept each measured pair. The older drawing shows 46.8 degrees at the end. Followed the current DWG at 45.415 degrees. The title block gives 37.15 kg. Used the current product table."
