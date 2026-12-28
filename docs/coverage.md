@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 5 | 0 | 0 | 57 |
+| 9 | Prolyte | 6 | 0 | 0 | 58 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -237,6 +237,7 @@ Draft products:
 - `prolyte.s36v.l300`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l320`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l400`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
+- `prolyte.s52sv.l060`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
 - `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
@@ -256,6 +257,7 @@ Not published by the maker:
 - `prolyte.s36r`: finishes
 - `prolyte.s36r.l050`: brace_panels
 - `prolyte.s36v`: finishes
+- `prolyte.s52sv`: finishes
 - `prolyte.x30v`: finishes
 
 Published by the maker but not recorded:

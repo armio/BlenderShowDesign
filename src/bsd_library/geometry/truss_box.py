@@ -245,7 +245,11 @@ def generate_straight(product: Product) -> Generated:
             # A wide section brace follows both frame tubes over a longer
             # arc. Sample its saddle more closely at the two creases.
             sides = brace[1]
-            if 2 * brace_od >= chord_od:
+            if y == z and frame and brace_od >= chord_od * math.sin(math.pi / 8):
+                # At a 45 degree joint the two frame tubes start to cut
+                # the section saddle at the half-angle of 22.5 degrees.
+                sides = 96
+            elif 2 * brace_od >= chord_od:
                 sides = 128 if y != z else 64
             braces.append(fitted_tube(a, b, brace_od, sides, chord_od / 2, radii,
                                       frame_radius=cross_radius if frame else 0.0))

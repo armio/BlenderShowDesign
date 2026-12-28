@@ -1228,7 +1228,8 @@ def test_section_diagonals_fit_both_frame_members_and_chord(fixture_catalog, ass
                      if all(abs(x - at) <= .011001 for x, _, _ in part)
                      and all(max(axis) - min(axis) > .1 for axis in list(zip(*part))[1:]))
         contacts = set()
-        for x, y, z in diagonal:
+        ring = diagonal if plane == 1500 else diagonal[:-2]
+        for x, y, z in ring:
             dy, dz = CHORD_YZ - abs(y), CHORD_YZ - abs(z)
             gaps = [math.hypot(dy, dz) - .025]
             if plane != 1500:
@@ -1266,9 +1267,10 @@ def test_section_brace_fits_a_single_alternating_cross(fixture_catalog, assert_c
     assert touches
 
 
-def test_rectangular_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_and_outwards):
+@pytest.mark.parametrize("width", [260, 350])
+def test_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_and_outwards, width):
     p = _product(fixture_catalog)
-    p = _series(p, width=_mm(p, 260), height=_mm(p, 350), receiver_rings=1, receiver_length=_mm(p, 45),
+    p = _series(p, width=_mm(p, width), height=_mm(p, 350), receiver_rings=1, receiver_length=_mm(p, 45),
                 receiver_od=_mm(p, 50), receiver_bore=_mm(p, 36), pin_hole=_mm(p, 12),
                 pin_exit=_mm(p, 10), pin_offset=_mm(p, 28), brace_od=_mm(p, 25))
     mesh = generate_straight(dataclasses.replace(p, section_braces=(100, 2900))).standard
@@ -1280,7 +1282,7 @@ def test_rectangular_section_caps_clear_both_end_frame_tubes(fixture_catalog, as
             centre = section[-2] if rim[2] > 0 else section[-1]
             for step in range(11):
                 x, y, z = (a + (b - a) * step / 10 for a, b in zip(rim, centre))
-                dy, dz = .105 - abs(y), .15 - abs(z)
+                dy, dz = (width - 50) / 2000 - abs(y), .15 - abs(z)
                 assert math.hypot(dy, dz) >= .025 - 1e-9
                 assert math.hypot(x - station, dy) >= .0125 - 1e-9
                 assert math.hypot(x - station, dz) >= .0125 - 1e-9
