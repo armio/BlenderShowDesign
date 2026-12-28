@@ -44,6 +44,10 @@ def generate_straight(product: Product) -> Generated:
     receivers = series.receiver_rings is not None
     fitted = exposed or receivers
     brace = (brace_od, 16 if fitted else BRACE_SIDES)
+    # The wider diagonals wrap farther around the supporting tubes.
+    wide_brace = receivers and 2 * brace_od > chord_od
+    if wide_brace:
+        brace = (brace_od, 48)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
 
     # The panel grid usually starts at the middle of each frame, behind the end plate.
@@ -248,7 +252,7 @@ def generate_straight(product: Product) -> Generated:
             if y == z and frame and brace_od >= chord_od * math.sin(math.pi / 8):
                 # At a 45 degree joint the two frame tubes start to cut
                 # the section saddle at the half-angle of 22.5 degrees.
-                sides = 96
+                sides = 128 if wide_brace else 96
             elif 2 * brace_od >= chord_od:
                 sides = 128 if y != z else 64
             braces.append(fitted_tube(a, b, brace_od, sides, chord_od / 2, radii,
