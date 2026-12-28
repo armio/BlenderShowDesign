@@ -122,3 +122,21 @@ status = "draft"
 status_reason = "Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper."
 rev = 1
 notes = "Measured all faces and internal braces in symbols 111110100.stp (2015-04-20) and drawings S52SV-L060.dwg. End frame axes are 95 mm in. Section 6 of the manual confirms 470 mm centres despite the 170 mm width in Table 1. Rotated the drawing 180 degrees about Z after orienting the pins. Both end braces now descend. The single face diagonal is centred at 300 mm."
+
+[[product]]
+id = "prolyte.s52sv.l080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["S52SV-L080", "111110103"]
+length = { mm = 800, published = "0,80 m", published_alt = "2,62 ft", source = "web", page = "S52SV-L080, item 111110103" }
+weight = { kg = 13.900, published = "13,90 kg", published_alt = "30.64 lbs", source = "web", page = "S52SV-L080, item 111110103" }
+brace_panels = 2
+panel_nodes = [133.388, 400.0, 666.612]
+panel_run = 209.257
+first_diagonal = "down"
+section_braces = [95.0, 705.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper."
+rev = 1
+notes = "Measured all faces and internal braces in symbols 111110103.stp (2017-10-05) and drawings S52SV-L080.dwg. End frame axes are 95 mm in. Section 6 of the manual confirms 470 mm centres despite the 170 mm width in Table 1."
