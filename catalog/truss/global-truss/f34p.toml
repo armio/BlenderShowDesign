@@ -188,6 +188,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34250p"
+url = "https://globaltruss.de/detail/4c77c7cb8dda472c8df442c9b336f579/datasheet"
+title = "F34250P · F34 P 250cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250p-b"
+url = "https://globaltruss.de/detail/90317a8181b64d8d8930618fa69fdadc/datasheet"
+title = "F34250P-B · F34 P 250cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34p.f34050p"
 kind = "straight"
@@ -248,3 +264,18 @@ status = "draft"
 status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
 rev = 1
 notes = "Counted 7 panels per face on report p. 28, F34200P, edition 3. The chord cut is 1900 mm. Measured the same descending start on all four faces in Global Truss F34P-200 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34200P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34250p"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F34250P", "F34250P-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f34250p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 19, published = "19 kg", source = "f34250p", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 9 panels per face on report p. 29, F34250P, edition 2. The chord cut is 2400 mm. Measured the same descending start on all four faces in Global Truss F34P-250 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34250P-B shares the same CAD geometry and hardware mass."
