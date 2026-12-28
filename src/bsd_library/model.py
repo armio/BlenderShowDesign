@@ -133,3 +133,5 @@ class Catalog:
     approved: dict[str, dict] = field(default_factory=dict)
     # The folder it was loaded from, for messages about the catalog as a whole.
     folder: Path = field(default=Path("catalog"), compare=False)
+    # Series IDs inferred from the paths of files that could not be read.
+    unread_series: frozenset[str] = frozenset()

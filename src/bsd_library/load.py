@@ -55,7 +55,10 @@ def load_catalog(root: Path) -> Catalog:
     approved, problem = read_approved(root)
     if problem is not None:
         problems.append(Problem("error", APPROVED_FILENAME, None, problem))
-    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved, root)
+    # An unreadable file still occupies <category>/<brand_id>/<series>.toml.
+    loaded = {s.file for s in series}
+    unread = frozenset(f"{path.parent.name}.{path.stem}" for name, path in files.items() if name not in loaded)
+    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved, root, unread_series=unread)
 
 
 def read_approved(root: Path) -> tuple[dict[str, dict], str | None]:
@@ -213,7 +216,13 @@ def _array(value):
 def _read_file(file: _File, data: dict, series: list[Series], products: list[Product]) -> None:
     """Add one parsed file's series and products to the lists."""
     top = _Table(data, file)
-    top.rest.pop("schema", None)
+    schema = top.rest.pop("schema", None)
+    if schema is None:
+        file.error(None, "schema is missing: expected schema = 1")
+        return
+    if _whole(schema) != 1:
+        file.error(None, "unsupported schema: expected the integer 1")
+        return
     header = top.rest.pop("series", None)
     if not isinstance(header, dict):
         file.error(None, "no [series] table")

@@ -69,7 +69,7 @@ Fuller examples:
 
 | Key | What it is | Needed | Value |
 |-----|------------|--------|-------|
-| `schema` | the version of this format | write it | `1`; it is not checked |
+| `schema` | the version of this format | yes | the integer `1` |
 | `series` | the table `[series]`, facts shared by all pieces | yes | one table |
 | `source` | a `[[source]]` table for each document | yes, for any published figure | tables |
 | `product` | a `[[product]]` table for each piece | one for each piece | tables |
