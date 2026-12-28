@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | not started |  |  |  |
+| 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | not started |  |  |  |
@@ -31,6 +31,32 @@ Published by the maker but not recorded:
 
 - `tomcat.ld12-plated.1212-c5b`: size
 - `tomcat.ld12-plated.1212-c6b`: size
+
+### Tyler Truss
+
+Draft products:
+
+- `tyler.standard12-bolt.820024p`: Tyler lists the part but gives no total weight for this length.
+- `tyler.standard12-bolt.820036p`: Tyler lists the part but gives no total weight for this length.
+- `tyler.standard12-bolt.820048p`: Tyler lists the part but gives no total weight for this length.
+- `tyler.standard12-bolt.820060p`: Waiting for a second reader.
+- `tyler.standard12-bolt.820072p`: Tyler lists the part but gives no total weight for this length.
+- `tyler.standard12-bolt.820096p`: Waiting for a second reader.
+- `tyler.standard12-bolt.820120p`: Waiting for a second reader.
+- `tyler.standard16-bolt.826060p`: Waiting for a second reader.
+- `tyler.standard16-bolt.826096p`: Waiting for a second reader.
+- `tyler.standard16-bolt.826120p`: The 2008 cut sheet and the 2027 catalog disagree on weight.
+
+Not published by the maker:
+
+- `tyler.standard12-bolt.820024p`: brace_panels, weight
+- `tyler.standard12-bolt.820036p`: brace_panels, weight
+- `tyler.standard12-bolt.820048p`: brace_panels, weight
+- `tyler.standard12-bolt.820072p`: brace_panels, weight
+
+Published by the maker but not recorded:
+
+- none
 
 ## Hoists and rigging control
 

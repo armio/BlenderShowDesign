@@ -1,0 +1,111 @@
+schema = 1
+
+[series]
+id = "tyler.standard16-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 Standard Bolt"
+category = "truss"
+profile = "box"
+connection_system = "standard-bolt-16"
+connection_system_published = "Bolt"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut120", page = "1" }
+height = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut120", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+chord_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+brace_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_verticals = true
+diagonal_faces = "sides"
+diagonal_run = { mm = 302.5, estimated = true, basis = "In the side view on cut120 page 1 a diagonal runs about 0.85 in along the truss per inch of rise. The chord centres are 14 in apart." }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+end_plate = { mm = 9.525, published = '0.375"', source = "cut120", page = "1" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 103.8, estimated = true, basis = "The gap between the bars in cad60 measures about 7.83 in. Half the remaining width gives the model bar, which extends to the edge of the section. The drawn bars are about 3.38 in wide and leave the chord ends exposed." }
+bolt_centres = { mm = 273.05, estimated = true, basis = "The hole axes in cad60 are about 10.75 in apart in both directions. The end view on cut120 page 1 shows the same proportions without dimensions." }
+bolt_hole = { mm = 17.46, estimated = true, basis = "The bolt holes in cad60 measure about 0.6875 in across. The cut sheet gives no diameter." }
+load_document = { source = "cat", page = "12" }
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = 'Product Catalog 2027'
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/16x16/"
+title = '16×16'
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-120-Standard-Bolt-Truss-Cut-Sheet.pdf"
+title = '16" x 16" x 120" Bolting Truss'
+edition = "Revision A, 02/11/2008"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/16x16-60standard-bolt-cad/"
+title = '16x16 (60)(Standard Bolt) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/16x16-96standard-bolt-cad/"
+title = '16x16 (96)(Standard Bolt) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "tyler.standard16-bolt.826060p"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["826060P"]
+length = { mm = 1524.0, published = '60"', source = "cat", page = "26" }
+weight = { kg = 24.040, published = "53 lbs", source = "cat", page = "12" }
+brace_panels = 4
+section_braces = [904.0]
+status = "draft"
+status_reason = "Waiting for a second reader."
+rev = 1
+notes = "Side diagonals counted in cad60. The internal brace is about 35.6 in from the drawing origin. The 16x16 product page also lists 53 for this bolted length. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
+
+[[product]]
+id = "tyler.standard16-bolt.826096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["826096P"]
+length = { mm = 2438.4, published = '96"', source = "cat", page = "26" }
+weight = { kg = 33.112, published = "73 lbs", source = "cat", page = "12" }
+brace_panels = 6
+section_braces = [701.0, 1737.0]
+status = "draft"
+status_reason = "Waiting for a second reader."
+rev = 1
+notes = "Side diagonals counted in cad96. The internal braces are about 27.6 and 68.4 in from the drawing origin. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
+
+[[product]]
+id = "tyler.standard16-bolt.826120p"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["826120P"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1" }
+weight = { kg = 36.287, published = "80 lbs", source = "cat", page = "12" }
+brace_panels = 8
+section_braces = [1028.0, 2020.0]
+status = "draft"
+status_reason = "The 2008 cut sheet and the 2027 catalog disagree on weight."
+rev = 1
+notes = "Side diagonals counted in cut120 on page 1. The internal braces sit about 33.7 percent of the length in from each end in plan. The 2008 cut sheet gives 95 lbs. This draft uses 80 lbs from the newer 2027 catalog pending confirmation. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
