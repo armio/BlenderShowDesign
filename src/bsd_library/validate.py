@@ -14,6 +14,7 @@ from itertools import pairwise
 
 from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import TWO_BARS, bars_along, section_outside
+from bsd_library.geometry.truss_box import CROSS_STATION_TOLERANCE_MM
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
@@ -57,7 +58,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
-                 "diagonal_faces", "cross_tubes", "load_document")
+                 "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "opposed_panel_offset", "diagonal_spans", "cross_positions", "first_diagonal", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
@@ -234,6 +235,10 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
     _check_quantity(subject, series, "frame_inset", series.frame_inset)
+    _check_quantity(subject, series, "frame_post_inset", series.frame_post_inset)
+    _check_quantity(subject, series, "section_brace_span", series.section_brace_span)
+    if series.frame_post_inset is not None or series.section_brace_span is not None:
+        _check_frame_posts(subject, series)
     if series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
     _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical",))
@@ -309,6 +314,31 @@ def _check_cross(subject: _Subject, series: Series) -> None:
             subject.error("cross_tubes cannot be used with brace_verticals")
         if series.diagonal_run is not None and series.cross_tubes != "paired-every-third":
             subject.error("cross_tubes cannot be used with diagonal_run")
+
+
+def _check_frame_posts(subject: _Subject, series: Series) -> None:
+    """Check the independent frame posts and diagonals landing on horizontal cross tubes."""
+    post, span = series.frame_post_inset, series.section_brace_span
+    if post is None or span is None:
+        subject.error("frame_post_inset and section_brace_span must be given together")
+    if series.receiver_rings is None or series.frame_inset is not None:
+        subject.error("frame_post_inset needs receivers without frame_inset")
+    if series.cross_tubes != "alternating" or series.cross_od is None:
+        subject.error('section_brace_span needs cross_tubes = "alternating" and cross_od')
+    if not all(_usable(q) for q in (post, span, series.chord_od, series.brace_od, series.cross_od,
+                                     series.receiver_length, series.width, series.height)):
+        return
+    chord, brace, cross = series.chord_od.value, series.brace_od.value, series.cross_od.value
+    if cross <= brace:
+        subject.error("section_brace_span needs cross_od greater than brace_od")
+    if post.value < series.receiver_length.value + brace / 2 - _SLACK:
+        subject.error("frame_post_inset must clear the receiver by at least half the post diameter")
+    width, height = (distance * 1000 - chord for distance in section_outside(series))
+    if height <= cross:
+        subject.error("section_brace_span needs a gap between the cross tubes")
+    # At a cross tube the section brace must land inboard of the vertical posts.
+    if span.value + 2 * brace > width + _SLACK:
+        subject.error("section_brace_span must leave a brace diameter at each side of the chord grid")
 
 
 def _check_receivers(subject: _Subject, series: Series) -> None:
@@ -751,6 +781,18 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         field = "section_braces"
         start, end = places[0], places[-1]
     inset = min(start, product.length.value - end)
+    if _usable(series.frame_post_inset) and _usable(series.brace_od):
+        post = series.frame_post_inset.value
+        limit = (cross.value - series.brace_od.value) / 2
+        if any(not -_SLACK <= distance - post <= limit + _SLACK for distance in (start, product.length.value - end)):
+            subject.error("frame_post_inset must keep the posts within the depth of each end cross tube")
+        if not product.panel_nodes:
+            subject.error("frame_post_inset needs panel_nodes to locate the alternating cross tubes")
+        bends = [x for x in product.panel_nodes[1:-1]
+                 if all(abs(x - at) > CROSS_STATION_TOLERANCE_MM for at in places)]
+        stations = sorted([*bends, *places])
+        if any(b - a < cross.value - _SLACK for a, b in pairwise(stations)):
+            subject.error("section_braces and panel_nodes must leave room for each pair of cross tubes")
     if inset < series.receiver_length.value + cross.value / 2 - _SLACK:
         subject.error(f"{field} must leave room for the receivers and half the frame tube diameter")
     if end - start <= cross.value + _SLACK:

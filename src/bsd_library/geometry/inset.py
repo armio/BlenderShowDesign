@@ -42,7 +42,7 @@ def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> 
 def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 cross_radii: tuple[float, float] = (0.0, 0.0),
                 frames: Span | None = None, frame_radius: float = 0.0) -> MeshData:
-    """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
+    """Saddle a brace on chords, cross tubes or both. Use radius zero for cross tubes alone."""
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
     # In the end view (u, v) points along the brace and (v, -u) across it.
@@ -84,33 +84,64 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 
-    faces = []
-    for i in range(sides):
-        j = (i + 1) % sides
-        faces.append((i, j, j + sides, i + sides))
     if cross_radii[0] != cross_radii[1] or frame_cut:
         # A strip spanning a cut across multiple cylinders can pass
         # back through a frame tube. Close each rim towards a
         # point inside the brace, leaving the outside cylinder unchanged.
         inset = min(radius + diameter / 2, span / 3)
-        for (x, y, z), sign, start in ((p0, 1, 0), (p1, -1, sides)):
+        centres = ((p0[0], p0[1] + inset * u, p0[2] + inset * v),
+                   (p1[0], p1[1] - inset * u, p1[2] - inset * v))
+        return _close_brace(vertices, sides, centres=centres)
+
+    # When the cross tube sets the centre of the saddle, turn the strips from X to Y.
+    cross_radius = cross_radii[0]
+    rotate = sides // 4 if cross_radius >= radius * abs(v) and cross_radius else 0
+    return _close_brace(vertices, sides, rotate=rotate)
+
+
+def _close_brace(vertices: list[Vec3], sides: int, *, rotate: int = 0,
+                 centres: tuple[Vec3, Vec3] | None = None) -> MeshData:
+    """Join two saddle rims and cap the ends along their supports or towards inset points."""
+    faces = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        faces.append((i, j, j + sides, i + sides))
+    if centres is not None:
+        for point, start in zip(centres, (0, sides)):
             centre = len(vertices)
-            vertices.append((x, y + sign * inset * u, z + sign * inset * v))
+            vertices.append(point)
             for i in range(sides):
                 a, b = start + i, start + (i + 1) % sides
-                faces.append((b, a, centre) if sign > 0 else (a, b, centre))
+                faces.append((b, a, centre) if start == 0 else (a, b, centre))
         return MeshData(tuple(vertices), tuple(faces))
 
     # Close the saddle with strips parallel to the cylinder it rests on.
-    # Opposite samples share the same transverse coordinate. When the
-    # cross tube sets the centre of the saddle, turn the strips from X to Y.
-    cross_radius = cross_radii[0]
-    rotate = sides // 4 if cross_radius >= radius * abs(v) and cross_radius else 0
+    # Opposite samples share the same transverse coordinate.
     for i in range(sides // 2):
         indices = (i, i + 1, sides - i - 1, -i % sides)
         strip = tuple((k + rotate) % sides for k in dict.fromkeys(indices))
         faces.extend((strip[::-1], tuple(k + sides for k in strip)))
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def offset_post(x: float, y: float, z: float, radius: float, chord_radius: float,
+                cross_x: float, cross_radius: float) -> MeshData:
+    """A vertical end post set just outside the plane of the horizontal frame tubes."""
+    sides = 48
+    vertices = []
+    for sign in (-1, 1):
+        for i in range(sides):
+            angle = i * math.tau / sides
+            dx, dy = radius * math.cos(angle), radius * math.sin(angle)
+            cut = math.sqrt(max(0.0, chord_radius**2 - dy**2))
+            if y * dy < 0:
+                # Only the inner half of the post can meet a cross tube.
+                rim = math.sqrt(max(0.0, cross_radius**2 - (x + dx - cross_x)**2))
+                cut = max(cut, rim)
+            vertices.append((x + dx, y + dy, sign * (z - cut)))
+    # A straight strip across this asymmetric saddle would run inside the joint.
+    inset = min(chord_radius + radius, 2 * z / 3)
+    return _close_brace(vertices, sides, centres=((x, y, inset - z), (x, y, z - inset)))
 
 
 def fitted_upright(x: float, y: float, z: float, radius: float, tube_radius: float) -> MeshData:

@@ -1,0 +1,128 @@
+schema = 1
+
+[series]
+id = "prolyte.s52v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S52V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-s52v"
+connection_system_published = "CCS7"
+joint_hardware = "Conical connectors, pins and R-clips (sheet p. 1, manual p. 7 figure 1)"
+cross_section_reference = "centres"
+width = { mm = 470, published = "470 mm", source = "sheet", page = "1, end view" }
+height = { mm = 470, published = "470 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 50, published = "50 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 30, published = "30 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 48.3, estimated = true, source = "symbols", basis = "The horizontal tubes in the individual symbols have a radius of 24.15 mm. They alternate between the chord pairs with both present at section braces." }
+frame_post_inset = { mm = 95, estimated = true, source = "symbols", basis = "The vertical 30 mm members are centred at 95 mm from each end. The 48.3 mm horizontals are at 104.15 mm. Their outside edges line up." }
+section_brace_span = { mm = 408.56477, estimated = true, source = "symbols", basis = "The section diagonals meet the two horizontal axes at 49 degrees to the horizontal. Measured 204.2824 mm on each side of the centre for 470 mm rise." }
+pin_layout = "top-vertical"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "symbols", basis = "Measured the collar to the start of the chord. Its outside shoulder starts 66.3 mm from the joint face." }
+receiver_od = { mm = 60, estimated = true, source = "sheet", basis = "530 mm overall minus 470 mm centres in the end view gives 60 mm. The older symbols measure 58.8 mm. Keep the published overall size." }
+receiver_bore = { mm = 45, estimated = true, source = "square", basis = "The S36V sheet end view shows a mouth about 5.95 points across a 7.82 point collar on the same CCS7 connection. The symbols omit the bore." }
+pin_offset = { mm = 29.3, estimated = true, source = "symbols", basis = "Measured on all four chords at both ends of each available size. With the sheet end view upright the upper pin axes are vertical and the lower ones horizontal." }
+pin_hole = { mm = 17, estimated = true, source = "square", basis = "The larger opening on the S36V sheet CCS7 detail scales to about 17 mm from 1.51 points over a 26.69 point chord pitch of 299 mm. The symbols simplify the pin to a straight 10 mm hole." }
+pin_exit = { mm = 14, estimated = true, source = "square", basis = "The inner opening spans about 1.25 points on the same scale. The larger entry faces outward as in manual p. 17 figure 9." }
+# Axial distance and radius in mm. The S36V sheet places one band
+# at about 4 to 14 mm. Estimate 0.5 mm relief and 0.1 mm edge breaks.
+# The older CAD shoulder drops to radius 24.403 before its bevel to 22.
+# Estimate the 36 mm throat from the 4.76 point circle in the end view.
+# The taper ends before the pin. The S36V-L100 shank reaches x = 135 mm.
+receiver_outer_profile = [[0, 30], [4, 30], [4.1, 29.5], [13.9, 29.5], [14, 30], [66.2, 30], [66.3, 24.403], [70, 22]]
+receiver_inner_profile = [[0, 22.5], [19, 18], [135, 18]]
+load_document = { source = "sheet", page = "3" }
+not_published = ["finishes"]
+
+# The sheet, manual section 6 and the symbols agree on 470 mm centres.
+# Table 1 in the manual gives a conflicting 170 mm width for S52SV only.
+# Turn each symbol 90 degrees about +x to compare with the sheet.
+# Omit the buried shank clearance, small fasteners and loose connectors.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/s52v-l100-square-52-length-100-cm-l100000"
+title = "S52V Square Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/d9d5621e-7e01-4303-a3b4-460790a0f537/Product-Data-Sheet-S52SV-S52V.pdf.aspx"
+title = "S52SV and S52V, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S52V-(1).zip.aspx?lang=en-US"
+title = "S52V drawing symbols, STEP files by item number"
+edition = "April 2015 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S52V.zip.aspx?lang=en-US"
+title = "S52V drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "s52"
+url = "https://www.prolyte.com/getmedia/8146d0b2-115b-4149-a5ff-630da75046a2/9Prolyte_Trusses_S52_User_manual_Part_2_issue-1_July-2023_1.pdf.aspx"
+title = "S52F-V-SV truss user manual, Part 2, Table 1 and section 6"
+edition = "DN00172 Issue 1, July 2023"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "square"
+url = "https://www.prolyte.com/getmedia/2e463295-c4bb-4ded-9f62-86c5784d611a/Product-Data-Sheet-S36V_1.pdf.aspx"
+title = "S36V Square Serie Truss, CCS7 end and side views, page 1"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "square_drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V STEP symbols, CCS7 insert depth reference in 111110061.stp"
+edition = "September 2015 to December 2016 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.s52v.l060"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["S52V-L060", "111110120"]
+length = { mm = 600, published = "0,60 m", published_alt = "1,97 ft", source = "web", page = "S52V-L060, item 111110120" }
+weight = { kg = 12.700, published = "12,70 kg", published_alt = "28.00 lbs", source = "web", page = "S52V-L060, item 111110120" }
+brace_panels = 2
+panel_nodes = [117.33, 300.0, 482.67]
+panel_run = 152.712
+first_diagonal = "down"
+section_braces = [104.15, 495.85]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper."
+rev = 1
+notes = "Measured all faces and internal braces in symbols 111110120.stp (2015-04-07) and drawings S52V-L060.dwg. The first inner cross tube is at the bottom. Section braces land on paired tubes at 104.15 mm from both ends and at internal section stations."

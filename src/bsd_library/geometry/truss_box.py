@@ -4,7 +4,7 @@ import math
 
 from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
-from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, open_chord
+from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
@@ -12,8 +12,19 @@ from .rod import bent_rod
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
 BRACE_SIDES = 8
+# Panel nodes and section stations can be rounded independently. Allow two
+# microns of difference plus floating-point noise at the threshold.
+CROSS_STATION_TOLERANCE_MM = 0.002 + 1e-9
 
 Segment = tuple[Vec3, Vec3]
+
+
+def _section_supports(members: list[Segment], stations: tuple[float, ...], y: float, z: float) -> list[Segment]:
+    """A cross tube at every section brace, retaining other bends on this face."""
+    tolerance = CROSS_STATION_TOLERANCE_MM / 1000
+    positions = [mm / 1000 for mm in stations]
+    bends = [x for (x, _, _), _ in members if all(abs(x - at) > tolerance for at in positions)]
+    return [((x, -y, z), (x, y, z)) for x in sorted(positions + bends)]
 
 
 def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: float, cross: float) -> int:
@@ -49,6 +60,9 @@ def generate_straight(product: Product) -> Generated:
     if wide_brace:
         brace = (brace_od, 48)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
+    if series.section_brace_span is not None:
+        # The section braces seat on the curved faces of the large horizontal tubes.
+        cross = (cross[0], 48)
 
     # The panel grid usually starts at the middle of each frame, behind the end plate.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
@@ -63,7 +77,7 @@ def generate_straight(product: Product) -> Generated:
         offset = series.frame_inset.value / 1000
         frames = (offset, length - offset)
     elif receivers:
-        # The end diagonals and all four perimeter tubes share a plane.
+        # The end diagonals and the horizontal frame tubes share a plane.
         frames = (product.section_braces[0] / 1000, product.section_braces[-1] / 1000)
     inset = frames[0] if series.brace_inset is None else series.brace_inset.value / 1000
     span = frames[1] - inset if receivers and series.brace_inset is None else length - 2 * inset
@@ -107,6 +121,12 @@ def generate_straight(product: Product) -> Generated:
     end_frames, end_parts = [], []
     if exposed:
         end_parts.extend(inset_ends(series, length, y, z))
+    elif series.frame_post_inset is not None:
+        # Horizontal frame members are included with the other section supports.
+        post = series.frame_post_inset.value / 1000
+        for x, frame in zip((post, length - post), frames):
+            end_parts.extend(offset_post(x, cy, z, brace_od / 2, chord_od / 2, frame, cross[0] / 2)
+                             for cy in (-y, y))
     elif series.end_plate_recess is None:
         for x in frames:
             corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
@@ -172,9 +192,12 @@ def generate_straight(product: Product) -> Generated:
         top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
         bottom = [((x / 1000, -y, -z), (x / 1000, y, -z)) for x in product.cross_positions]
     elif series.cross_tubes == "alternating":
-        # Only the chord pair where the two side diagonals meet gets a cross tube.
+        # At each bend, join the chord pair where the two side diagonals meet.
         top = top[int(descending)::2]
         bottom = bottom[int(not descending)::2]
+        if series.section_brace_span is not None:
+            top = _section_supports(top, product.section_braces, y, z)
+            bottom = _section_supports(bottom, product.section_braces, y, -z)
     elif series.cross_tubes == "paired-every-second":
         # The lists start at bend 1. Keep both tubes at bends 2, 4, ... only.
         top, bottom = top[1::2], bottom[1::2]
@@ -239,6 +262,11 @@ def generate_straight(product: Product) -> Generated:
         x, side = place / 1000, -first_side if i % 2 else first_side
         if product.section_directions:
             side = y if product.section_directions[i] == "up" else -y
+        if series.section_brace_span is not None:
+            # The shorter diagonal sits on both cross tubes, clear of the chords and posts.
+            side = math.copysign(series.section_brace_span.value / 2000, side)
+            braces.append(fitted_tube((x, side, z), (x, -side, -z), brace_od, 48, 0.0, pair))
+            continue
         a, b = (x, side, z), (x, -side, -z)
         frame = receivers and x in frames
         if frame or x in top_stations or x in bottom_stations:
@@ -307,7 +335,8 @@ def generate_straight(product: Product) -> Generated:
     if receivers:
         main = [receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
         estimated.append("receiver_profile")
-        top_lines.extend(((x, -y), (x, y)) for x in frames)
+        if series.section_brace_span is None:
+            top_lines.extend(((x, -y), (x, y)) for x in frames)
     elif exposed:
         wall = series.chord_wall.value / 1000
         setback = series.end_insert_lip.value / 1000 if series.end_insert_lip else 0.0

@@ -1267,6 +1267,74 @@ def test_section_brace_fits_a_single_alternating_cross(fixture_catalog, assert_c
     assert touches
 
 
+def _offset_frame(catalog):
+    p = _product(catalog)
+    p = _series(p, receiver_rings=1, receiver_length=_mm(p, 45), receiver_od=_mm(p, 50),
+                receiver_bore=_mm(p, 36), pin_hole=_mm(p, 12), pin_exit=_mm(p, 10),
+                pin_offset=_mm(p, 28), diagonal_faces="sides", cross_tubes="alternating",
+                cross_od=_mm(p, 46), brace_od=_mm(p, 28), section_brace_span=_mm(p, 180),
+                frame_post_inset=_mm(p, 92))
+    # One interior brace sits between bends. The other shares a bend to within two microns.
+    return dataclasses.replace(p, brace_panels=4, first_diagonal="down", panel_nodes=(120, 810, 1500, 2190, 2880),
+                               section_braces=(100, 1190, 1500.002, 2900),
+                               section_directions=("up", "up", "down", "down"))
+
+
+def test_short_section_braces_land_on_cross_pairs_without_duplicate_tubes(fixture_catalog, assert_closed_and_outwards):
+    p = _offset_frame(fixture_catalog)
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    parts = _parts(g.standard)
+    top = [.1, 1.19, 1.500002, 2.9]
+    assert [a[0] for a, b in g.symbol[3:]] == pytest.approx(top, abs=1e-9)
+    for level, expected in ((CHORD_YZ, top), (-CHORD_YZ, [.1, .81, 1.19, 1.500002, 2.19, 2.9])):
+        crosses = [part for part in parts if all(abs(z - level) < .024 for _, _, z in part)
+                   and min(y for _, y, _ in part) < 0 < max(y for _, y, _ in part)]
+        assert sorted(sum(x for x, _, _ in part) / len(part) for part in crosses) == pytest.approx(expected, abs=1e-9)
+    for station, sign in zip(top, (1, 1, -1, -1)):
+        section, = [part for part in parts if all(abs(x - station) < .015 for x, _, _ in part)
+                    and all(min(axis) < 0 < max(axis) for axis in list(zip(*part))[1:])]
+        for x, y, z in section:
+            # Both rims fit the horizontal cylinders and lie on one oblique cylinder.
+            assert math.hypot(x - station, CHORD_YZ - abs(z)) == pytest.approx(.023)
+            distance = (CHORD_YZ * y - sign * .09 * z) / math.hypot(CHORD_YZ, .09)
+            assert math.hypot(x - station, distance) == pytest.approx(.014)
+            assert math.hypot(CHORD_YZ - abs(y), CHORD_YZ - abs(z)) > .025
+        # Hidden strips must follow the cross tube along Y. Check their midpoints,
+        # allowing for the small chord error between adjacent rim samples.
+        rim = set(section)
+        for face in g.standard.faces:
+            if g.standard.vertices[face[0]] not in rim:
+                continue
+            points = [g.standard.vertices[i] for i in face]
+            for a, b in zip(points, points[1:] + points[:1]):
+                x, _, z = ((u + v) / 2 for u, v in zip(a, b))
+                assert math.hypot(x - station, CHORD_YZ - abs(z)) >= .023 - .000025
+
+
+def test_offset_posts_fit_inner_cross_and_outer_chord(fixture_catalog):
+    parts = _parts(generate_straight(_offset_frame(fixture_catalog)).standard)
+    for (post, cross), cy in itertools.product(((.092, .1), (2.908, 2.9)), (-CHORD_YZ, CHORD_YZ)):
+        upright, = [part for part in parts if all(abs(x - post) < .015 and abs(y - cy) < .015 for x, y, _ in part)]
+        contacts = set()
+        for rim in upright[:-2]:
+            x, y, z = rim
+            assert math.hypot(x - post, y - cy) == pytest.approx(.014)
+            centre = upright[-1] if z > 0 else upright[-2]
+            # Check the cap as well as the saddle, all the way to the inset point.
+            for step in range(11):
+                x, y, z = (a + (b - a) * step / 10 for a, b in zip(rim, centre))
+                gaps = [math.hypot(y - cy, CHORD_YZ - abs(z)) - .025]
+                if abs(y) < CHORD_YZ:
+                    gaps.append(math.hypot(x - cross, CHORD_YZ - abs(z)) - .023)
+                assert min(gaps) >= -1e-9
+                if step == 0:
+                    assert min(gaps) == pytest.approx(0, abs=1e-9)
+                    contacts.add(gaps.index(min(gaps)))
+        assert contacts == {0, 1}
+
+
 @pytest.mark.parametrize("width", [260, 350])
 def test_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_and_outwards, width):
     p = _product(fixture_catalog)

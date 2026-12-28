@@ -1331,6 +1331,34 @@ def _fitting(lines=FITTING):
     return (BOXB, NAME_2M, "\n".join([NAME_2M, *("end_fitting." + line for line in lines)]))
 
 
+def _post_frame(post=98, span=180, cross=40, middle=1000):
+    sizes = dict(cross_od=cross, frame_post_inset=post)
+    if span is not None:
+        sizes["section_brace_span"] = span
+    line = (f"{NAME_2M}\nbrace_panels = 2\npanel_nodes = [140, 1000, 1860]\n"
+            f'section_braces = [104, {middle}, 1896]\nnotes = "Scaled the layout from ds page 1."')
+    return (SIDES, (BOXB, PANELS, ""), _added(*_receivers(), ALTERNATING, *_figures(**sizes)),
+            (BOXB, NAME_2M, line))
+
+
+@pytest.mark.parametrize("middle", [1000, 1000.002])
+def test_split_frame_accepts_section_braces_at_alternating_cross_tubes(mutate, tmp_path, middle):
+    catalog = mutate(tmp_path, *_post_frame(middle=middle))
+    assert validate(catalog) == []
+    series = next(s for s in catalog.series if s.id == "test.boxb")
+    assert series.frame_post_inset.value == 98 and series.section_brace_span.value == 180
+
+
+@pytest.mark.parametrize("changes,reason", [
+    (dict(span=None), "must be given together"), (dict(cross=24), "greater than brace_od"),
+    (dict(post=90), "must clear the receiver"), (dict(post=93), "within the depth"),
+    (dict(post=108), "within the depth"), (dict(span=201), "leave a brace diameter"),
+    (dict(middle=980), "leave room for each pair"), (dict(middle=999.997), "leave room for each pair"),
+])
+def test_split_frame_keeps_room_for_posts_and_cross_tubes(mutate, tmp_path, changes, reason):
+    assert any(reason in message for _, message in _said(mutate(tmp_path, *_post_frame(**changes))))
+
+
 def test_smooth_receivers_and_the_product_fitting_use_the_measured_profiles(mutate, tmp_path):
     assert validate(mutate(tmp_path / "plain", MEASURED)) == []
     # These places clear the product's frames but would cross the series' frames.

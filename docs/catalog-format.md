@@ -173,6 +173,8 @@ round both.
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
+| `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
+| `section_brace_span` | distance along y between the intersections of the section brace axis with the two cross tube axes | with `frame_post_inset` | quantity in `mm` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
@@ -244,6 +246,20 @@ Allow at least half a frame tube diameter beyond each receiver to the
 frame centre and more than one diameter between centres. The diameter is
 `cross_od` or, if absent, `brace_od`. Keep section braces, panel boundaries
 and measured runs or spans within the two frame centres.
+
+Where the vertical posts stand closer to the joint than the horizontal
+tubes, use `frame_post_inset` and `section_brace_span` together. Give
+`cross_od` for the horizontal tubes and `brace_od` for the posts and
+diagonals. The posts fit within the depth of the end cross tubes. Omit
+`frame_inset` and locate the end cross tubes with the first and last
+`section_braces` positions. Each section diagonal lands on a pair of
+horizontal tubes, centred about y = 0. Leave at least a brace diameter
+between each landing and the adjacent post axis.
+
+This layout uses welded receivers, `diagonal_faces = "sides"` and
+`cross_tubes = "alternating"`. Give `panel_nodes` on each straight.
+The ordinary cross tubes alternate at inner panel boundaries. Wherever
+a section diagonal meets a single cross tube, the model adds its partner.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
 give the fields from `end_plate_inset` through `end_frame_alignment` together.
@@ -463,7 +479,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
-`pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`
+`pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
+`frame_post_inset`, `section_brace_span`
 and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
