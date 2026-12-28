@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 3 | 0 | 0 | 23 |
+| 9 | Prolyte | 3 | 0 | 0 | 24 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -203,6 +203,7 @@ Draft products:
 - `prolyte.h30v.l300`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
 - `prolyte.h30v.l400`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
 - `prolyte.h40v.l025`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
+- `prolyte.h40v.l050`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
