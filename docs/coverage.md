@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 2 | 11 | 0 | 16 |
+| 1 | Tomcat | 3 | 11 | 0 | 29 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -19,6 +19,19 @@
 
 Draft products:
 
+- `tomcat.ld12-guardian-plus.1212-024g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-030g-plus`: No view confirms the panel count or first diagonal. The plate recess and returns are estimates.
+- `tomcat.ld12-guardian-plus.1212-036g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-048g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-060g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-072g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-096g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-120g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-c2g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c3g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c4g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c5g-plus`: The data sheet gives no dimensions or drawing to identify the closed face.
+- `tomcat.ld12-guardian-plus.1212-c6g-plus`: The data sheet gives no dimensions for this block.
 - `tomcat.ld12-guardian.1212-024g`: The plate recess, returns and hole diameter are estimated from views.
 - `tomcat.ld12-guardian.1212-030g`: No view confirms the panel count or first diagonal. The plate recess and returns are estimates.
 - `tomcat.ld12-guardian.1212-036g`: The plate recess, returns and hole diameter are estimated from views.
@@ -38,6 +51,12 @@ Draft products:
 
 Not published by the maker:
 
+- `tomcat.ld12-guardian-plus.1212-030g-plus`: brace_panels, first_diagonal
+- `tomcat.ld12-guardian-plus.1212-c2g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c3g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c4g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c5g-plus`: size, ways
+- `tomcat.ld12-guardian-plus.1212-c6g-plus`: size
 - `tomcat.ld12-guardian.1212-030g`: brace_panels, first_diagonal
 - `tomcat.ld12-guardian.1212-c2g`: size
 - `tomcat.ld12-guardian.1212-c3g`: size

@@ -176,7 +176,7 @@ round both.
 | `end_plate_inset` | gap from the section boundary to the outer edge of each bar | with chamfered plates | quantity in `mm` |
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for chamfered side bars, optional for chamfered horizontal bars and with `end_plate_recess` | quantity in `mm` |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
@@ -190,6 +190,9 @@ with the same radius as the chords. Each bar must be at least as wide as
 `chord_od`. If `end_plate_bar` is omitted, its width defaults to `chord_od`.
 The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
+On a straight, flat returns stand behind the outer and inner edges of
+the bars. They are as deep as the diameter of the cross tubes. Give
+`end_plate_return` where the inner returns have a different depth.
 
 **Welded receivers.** Use the seven receiver and pin fields together
 on a series of straights with open chords and radial pin holes at 45°.

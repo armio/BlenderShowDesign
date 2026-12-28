@@ -332,7 +332,10 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
-    if any(getattr(series, name) is not None for name in _CHAMFERED_END):
+    chamfered = [name for name in _CHAMFERED_END if getattr(series, name) is not None]
+    if series.end_plate_recess is not None and chamfered == ["end_plate_return"]:
+        chamfered = []  # Recessed bars can have inner returns of their own depth.
+    if chamfered:
         _check_chamfered_end(subject, series)
         return
     if series.end_plate is None:

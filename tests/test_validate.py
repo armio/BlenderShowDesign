@@ -1028,6 +1028,21 @@ def test_a_recess_fits_the_rounded_end(mutate, tmp_path, bar, recess, message):
     assert said == ([("test.boxb", message)] if message else [])
 
 
+@pytest.mark.parametrize("deep,message", [
+    (20, None),
+    (0, "end_plate_return must be a finite number above zero"),
+    (990, "end_plate and end_plate_return together must be less than half the length"),
+])
+def test_a_recessed_bar_can_have_a_return_of_its_own_depth(mutate, tmp_path, deep, message):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *_figures(end_plate_recess=10, end_plate_return=deep))
+    assert {text for _, text in said} == ({message} if message else set())
+
+
+def test_a_return_without_a_recess_belongs_to_a_chamfered_plate(mutate, tmp_path):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *_figures(end_plate_return=20))
+    assert "chamfered end plates need end_plate_inset" in [text for _, text in said]
+
+
 @pytest.mark.parametrize("reference,clear_height", [([], 250), ([CENTRES], 300)])
 @pytest.mark.parametrize("offset", [-1, 0, 1])
 def test_bolt_holes_must_clear_the_rounded_ends(mutate, tmp_path, reference, clear_height, offset):

@@ -1,0 +1,283 @@
+schema = 1
+
+[series]
+id = "tomcat.ld12-guardian-plus"
+brand = "Tomcat"
+brand_id = "tomcat"
+name = "Light Duty 12 in Guardian+"
+category = "truss"
+profile = "box"
+connection_system = "guardian-plus-12"
+connection_system_published = "Plated extrusion"
+joint_hardware = "5/8-11 x 2 connector (straight product pages), four sets included with standard lengths (ds page 1)"
+finishes = ["brushed natural aluminium", "powder coat on request"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
+height = { mm = 304.8, published = '12"', published_alt = "304.8 mm", source = "ds", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "ds", page = "1" }
+chord_wall = { mm = 4.7625, published = '3/16"', source = "ds", page = "1" }
+brace_od = { mm = 25.4, published = '1"', source = "ds", page = "1" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "ds", page = "1" }
+brace_verticals = false
+cross_tubes = "alternating"
+end_plate = { mm = 9.525, estimated = true, basis = "Half the difference between the 12.75 in four-way corner and the 12 in section on ds page 1. This is the thickness of the front face of the extrusion." }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 118.0, estimated = true, basis = "In the end view on ds page 1 each bar covers about 52.5 of the 136 pixels across the 304.8 mm section." }
+end_plate_recess = { mm = 17.0, estimated = true, basis = "In the end view on ds page 1 the flat ledge next to the opening sits about 7.5 of 136 pixels below the top of the 304.8 mm section. The curved ends follow the chords. The p024 view shows the return along each side behind the plate." }
+end_plate_return = { mm = 20.0, estimated = true, basis = "Overlays of the model on the p024, p036, p048 and p060 views fit best with flat returns about 20 to 22 mm deep at the inner edges of the bars. The returns at the outer edges are deeper." }
+bolt_centres = { mm = 171.98, published = "171.98 mm", published_alt = '6.77"', source = "ds", page = "1" }
+bolt_hole = { mm = 16.0, estimated = true, basis = "On ds page 1 the holes measure about 7 pixels across in the end view, against 136 pixels for 304.8 mm. No diameter is printed." }
+cross_od = { mm = 50.8, estimated = true, basis = "The cross tubes in the plan view on ds page 1 measure about 21 pixels across on a 1262 pixel span of 120 in, about the diameter of a chord. The plan view shows a similar depth for the flat members behind the plates." }
+brace_inset = { mm = 66.0, estimated = true, basis = "The cross tubes in the plan view on ds page 1 are evenly spaced and the pattern starts about 66 mm from each end, on a 1262 pixel span of 120 in. Overlays of the model on the p024, p036, p048 and p060 views give 64 to 66 mm." }
+diagonal_faces = "sides"
+load_document = { source = "ds", page = "2" }
+
+[[source]]
+key = "ds"
+url = "https://www.tomcatglobal.com/cdn/shop/files/tomcat-light-duty-truss-12-guardian-plus.pdf"
+title = 'Box Truss - Light Duty Truss 12" x 12" - Guardian +'
+edition = "data valid as of January 1, 2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p024"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-2ft-w-bolts-1212-024g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 2FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p036"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-3ft-w-bolts-1212-036g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 3FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p048"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-4ft-w-bolts-1212-048g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 4FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p060"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-5ft-w-bolts-1212-060g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 5FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p072"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-6ft-w-bolts-1212-072g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 6FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p096"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-8ft-w-bolts-1212-096g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 8FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "p120"
+url = "https://www.tomcatglobal.com/products/tc-12x12-guardian-plus-light-duty-truss-10ft-w-bolts-1212-120g"
+title = "12X12 GUARDIAN PLUS LIGHT DUTY TRUSS 10FT W/BOLTS"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-024g-plus"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["TC 1212-024G+"]
+length = { mm = 609.6, published = "2 ft", source = "ds", page = "1" }
+weight = { kg = 11.793, published = "26 lbs", published_alt = "12 kg", source = "ds", page = "1" }
+brace_panels = 2
+first_diagonal = "down"
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p024."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-030g-plus"
+kind = "straight"
+name = "2.5 ft straight"
+part_numbers = ["TC 1212-030G+"]
+length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
+weight = { kg = 13.608, published = "30 lbs", published_alt = "14 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "No view confirms the panel count or first diagonal. The plate recess and returns are estimates."
+rev = 1
+not_published = ["brace_panels", "first_diagonal"]
+notes = "The data sheet lists this length but only draws the 10 ft straight. The model estimates the panel count and assumes a rising first diagonal."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-036g-plus"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["TC 1212-036G+"]
+length = { mm = 914.4, published = "3 ft", source = "ds", page = "1" }
+weight = { kg = 14.969, published = "33 lbs", published_alt = "15 kg", source = "ds", page = "1" }
+brace_panels = 3
+first_diagonal = "up"
+section_braces = [457.2]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p036. That view places an internal brace near midspan."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-048g-plus"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["TC 1212-048G+"]
+length = { mm = 1219.2, published = "4 ft", source = "ds", page = "1" }
+weight = { kg = 18.144, published = "40 lbs", published_alt = "19 kg", source = "ds", page = "1" }
+brace_panels = 4
+first_diagonal = "down"
+section_braces = [682.0]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p048. The internal brace is estimated from an overlay on that view. It stands about 70 mm past midspan, beside the cross tube there."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-060g-plus"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["TC 1212-060G+"]
+length = { mm = 1524.0, published = "5 ft", source = "ds", page = "1" }
+weight = { kg = 21.319, published = "47 lbs", published_alt = "22 kg", source = "ds", page = "1" }
+brace_panels = 6
+first_diagonal = "down"
+section_braces = [838.0]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p060. The internal brace is estimated from an overlay on that view. It stands about 75 mm past midspan, beside the cross tube there."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-072g-plus"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["TC 1212-072G+"]
+length = { mm = 1828.8, published = "6 ft", source = "ds", page = "1" }
+weight = { kg = 24.494, published = "54 lbs", published_alt = "25 kg", source = "ds", page = "1" }
+brace_panels = 7
+first_diagonal = "down"
+section_braces = [480.0, 1348.8]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p072. The internal braces are estimated from an overlay on that view, about 480 mm in from each end."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-096g-plus"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["TC 1212-096G+"]
+length = { mm = 2438.4, published = "8 ft", source = "ds", page = "1" }
+weight = { kg = 30.844, published = "68 lbs", published_alt = "31 kg", source = "ds", page = "1" }
+brace_panels = 10
+first_diagonal = "down"
+section_braces = [672.0, 1766.4]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "Side panel count and starting direction from p096. The internal braces are estimated from an overlay on that view, about 672 mm in from each end."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-120g-plus"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["TC 1212-120G+"]
+length = { mm = 3048.0, published = "10 ft", published_alt = "3048 mm", source = "ds", page = "1" }
+weight = { kg = 36.741, published = "81 lbs", published_alt = "37 kg", source = "ds", page = "1" }
+brace_panels = 12
+first_diagonal = "down"
+section_braces = [956.0, 2092.0]
+status = "draft"
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
+rev = 1
+notes = "The elevation on ds page 1 and p120 show twelve side panels. The internal braces are about 396 and 866 pixels along the 1262 pixel span in the plan view. The first diagonal follows p120. The elevation shows the truss rolled half a turn."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-c2g-plus"
+kind = "junction"
+name = "2 way corner"
+part_numbers = ["TC 1212-C2G+"]
+ways = ["+x", "-y"]
+size = { x = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" }, y = { mm = 314.5, published = "314.5 mm", published_alt = '12.38"', source = "ds", page = "1" } }
+extent = { "+y" = { mm = 152.4, estimated = true, basis = "On ds page 1 the +y face has no plate, so it is half the 12 in frame from the centre." }, "-y" = { mm = 162.1, estimated = true, basis = "The plate is on the -y face in the drawing on ds page 1. This is the remainder of the 314.5 mm dimension." } }
+weight = { kg = 9.525, published = "21 lbs", published_alt = "10 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The drawing gives two dimensions. The height perpendicular to the drawing is missing."
+rev = 1
+not_published = ["size"]
+notes = "Faces follow the 2 way drawing on ds page 1. Tomcat asks the buyer to specify the orientation."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-c3g-plus"
+kind = "junction"
+name = "3 way corner"
+part_numbers = ["TC 1212-C3G+"]
+ways = ["+x", "-x", "-y"]
+size = { x = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" }, y = { mm = 314.5, published = "314.5 mm", published_alt = '12.38"', source = "ds", page = "1" } }
+extent = { "+y" = { mm = 152.4, estimated = true, basis = "On ds page 1 the +y face has no plate, so it is half the 12 in frame from the centre." }, "-y" = { mm = 162.1, estimated = true, basis = "The plate is on the -y face in the drawing on ds page 1. This is the remainder of the 314.5 mm dimension." } }
+weight = { kg = 11.340, published = "25 lbs", published_alt = "12 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The drawing gives two dimensions. The height perpendicular to the drawing is missing."
+rev = 1
+not_published = ["size"]
+notes = "Faces follow the 3 way drawing on ds page 1. Tomcat asks the buyer to specify the orientation."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-c4g-plus"
+kind = "junction"
+name = "4 way corner"
+part_numbers = ["TC 1212-C4G+"]
+ways = ["+x", "-x", "+y", "-y"]
+size = { x = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" }, y = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" } }
+weight = { kg = 13.608, published = "30 lbs", published_alt = "14 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The drawing gives two dimensions. The height perpendicular to the drawing is missing."
+rev = 1
+not_published = ["size"]
+notes = "Faces follow the 4 way drawing on ds page 1. Tomcat asks the buyer to specify the orientation."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-c5g-plus"
+kind = "junction"
+name = "5 way corner"
+part_numbers = ["TC 1212-C5G+"]
+weight = { kg = 14.515, published = "32 lbs", published_alt = "15 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The data sheet gives no dimensions or drawing to identify the closed face."
+rev = 1
+not_published = ["size", "ways"]
+notes = "The five connections are listed by count only. No orientation has been assumed."
+
+[[product]]
+id = "tomcat.ld12-guardian-plus.1212-c6g-plus"
+kind = "junction"
+name = "6 way corner"
+part_numbers = ["TC 1212-C6G+"]
+ways = ["+x", "-x", "+y", "-y", "+z", "-z"]
+weight = { kg = 15.422, published = "34 lbs", published_alt = "16 kg", source = "ds", page = "1" }
+status = "draft"
+status_reason = "The data sheet gives no dimensions for this block."
+rev = 1
+not_published = ["size"]
+notes = "All six faces take a connection on a six way block."
