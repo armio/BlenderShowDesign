@@ -1,0 +1,132 @@
+"""Box-truss corner and junction blocks. The origin is where the centre lines of the ways meet."""
+
+import itertools
+from collections.abc import Iterator
+
+from ..model import Product
+from . import (TWO_BARS, Connection, Generated, bars_along, joint_turns, plate_bar, plate_mesh, rectangle,
+               section_outside)
+from .mesh import MeshData, Vec3, box, merge, plate_bars, tube
+
+CHORD_SIDES = 12
+
+_FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
+
+
+def generate_junction(product: Product) -> Generated:
+    size, extent = product.size, product.extent
+    # Metres from the origin to each face of the block; a face not given is half the size away.
+    reach = {
+        face: (extent[face].value if face in extent else size[face[1]].value / 2) / 1000
+        for face in _FACES
+    }
+    lo = tuple(-reach[f"-{axis}"] for axis in "xyz")
+    hi = tuple(reach[f"+{axis}"] for axis in "xyz")
+
+    estimated = ["frame_layout"]
+    if any(face not in extent for face in _FACES):
+        estimated.append("extent_default")
+
+    connections = []
+    turns = joint_turns(product.series)
+    for way in product.ways:
+        sign, axis = (1.0 if way[0] == "+" else -1.0), "xyz".index(way[1])
+        pos, direction = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        pos[axis], direction[axis] = sign * reach[way], sign
+        up = (1.0, 0.0, 0.0) if way[1] == "z" else (0.0, 0.0, 1.0)
+        connections.append(Connection(way, tuple(pos), tuple(direction), up, turns))
+
+    chord_od = product.series.chord_od.value / 1000
+    width, height = section_outside(product.series)
+    plates, plate_lines = [], []
+    # The frame: a tube runs along its axis from one side of the run box to the other, and its centre line stands half
+    # a chord inside the stand box on the other two axes.
+    run_lo, run_hi = stand_lo, stand_hi = lo, hi
+    if product.series.end_plate is not None:
+        thickness = product.series.end_plate.value / 1000
+        run_lo = tuple(c + thickness * (f"-{axis}" in product.ways) for axis, c in zip("xyz", lo))
+        run_hi = tuple(c - thickness * (f"+{axis}" in product.ways) for axis, c in zip("xyz", hi))
+        stand_lo, stand_hi = _stand_box(product.ways, run_lo, run_hi, (width, height))
+        # In the order of the faces, so that the order of `ways` does not show.
+        for way in (face for face in _FACES if face in product.ways):
+            axis = "xyz".index(way[1])
+            span = (reach[way] - thickness, reach[way]) if way[0] == "+" else (-reach[way], thickness - reach[way])
+            # A way's up is x on z and z else: the first or the second of the two directions across.
+            up = 0 if way[1] == "z" else 1
+            plates += plate_mesh(product.series, axis, span, up, lo, hi)
+            first, second = (k for k in range(3) if k != axis)
+            along = bars_along(product.series.end_plate_bars, up)
+            # A ring is drawn as its whole outline; two bars each as their own.
+            outlines = (((-width / 2, width / 2), (-height / 2, height / 2)),) if along is None else plate_bars(
+                width, height, plate_bar(product.series), along)
+            for across, upwards in outlines:
+                ends = {axis: span, first: across, second: upwards}
+                plate_lines += _clipped((ends[0][0], ends[1][0], ends[0][1], ends[1][1]), lo, hi)
+        if product.series.end_plate_bars in TWO_BARS:
+            # Two bars that fall on each other in plan are drawn once.
+            plate_lines = list(dict.fromkeys(plate_lines))
+
+    outline = rectangle(lo[0], lo[1], hi[0], hi[1])
+    # The centre lines of the ways: they show in plan which sides connect.
+    centre_lines = [((0.0, 0.0), c.pos[:2]) for c in connections if c.name[1] != "z"]
+    if any(way[1] == "z" for way in product.ways):
+        # No further from the origin than the block reaches, so that it stays inside the outline.
+        r = min(width / 4, height / 4, *(reach[face] for face in ("+x", "-x", "+y", "-y")))
+        if r > 0:
+            centre_lines.append(((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0)))
+    return Generated(
+        standard=merge([*_edge_chords((run_lo, run_hi), (stand_lo, stand_hi), chord_od), *plates]),
+        simple=box(lo, hi),
+        symbol=(outline, *centre_lines, *plate_lines),
+        connections=tuple(connections),
+        expected_lo=lo,
+        expected_hi=hi,
+        estimated=tuple(estimated),
+    )
+
+
+def _clipped(plan: tuple[float, float, float, float], lo: Vec3, hi: Vec3) -> list[tuple]:
+    """The polyline around what of the rectangle `plan` (x0, y0, x1, y1) is inside the block in plan.
+
+    A list of one, or of none if nothing with an area is left.
+    """
+    x0, y0 = max(plan[0], lo[0]), max(plan[1], lo[1])
+    x1, y1 = min(plan[2], hi[0]), min(plan[3], hi[1])
+    # More than the noise of the arithmetic, as for the boxes of the mesh.
+    return [rectangle(x0, y0, x1, y1)] if x1 - x0 > 1e-9 and y1 - y0 > 1e-9 else []
+
+
+def _stand_box(ways: tuple[str, ...], run_lo: Vec3, run_hi: Vec3, section: tuple[float, float]) -> tuple[Vec3, Vec3]:
+    """The run box, with each side that is not a way held to the section of the trusses that join across it.
+
+    Such a side of the run box is the face of the block. `section` is the outside width and height of a truss.
+    """
+    lo, hi = list(run_lo), list(run_hi)
+    for axis, name in enumerate("xyz"):
+        # A truss on a way has the width along the first of the two directions across the way, as its plate does.
+        half = max((section[[k for k in "xyz" if k != way[1]].index(name)] / 2 for way in ways if way[1] != name),
+                   default=None)
+        if half is None:
+            continue
+        # A block that reaches no further than the section, but for noise of the arithmetic, keeps its face.
+        if f"-{name}" not in ways and -lo[axis] > half + 1e-9:
+            lo[axis] = -half
+        if f"+{name}" not in ways and hi[axis] > half + 1e-9:
+            hi[axis] = half
+    return tuple(lo), tuple(hi)
+
+
+def _edge_chords(run: tuple[Vec3, Vec3], stand: tuple[Vec3, Vec3], od: float) -> Iterator[MeshData]:
+    """A tube along each of the twelve edges of a frame.
+
+    Each runs the length of the `run` box, its centre line half its diameter inside the `stand` box.
+    """
+    inner = [(low + od / 2, high - od / 2) for low, high in zip(*stand)]
+    for axis in range(3):
+        first, second = (k for k in range(3) if k != axis)
+        for a, b in itertools.product(inner[first], inner[second]):
+            start = [0.0, 0.0, 0.0]
+            start[first], start[second] = a, b
+            end = list(start)
+            start[axis], end[axis] = run[0][axis], run[1][axis]
+            yield tube(tuple(start), tuple(end), od, CHORD_SIDES)

@@ -1,0 +1,112 @@
+"""The typed records of the gear catalog.
+
+The loader leaves a field as None when the file gives it the wrong type, whatever
+the annotation says, and reports that in a Problem.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Quantity:
+    value: float
+    unit: str
+    published: str | None
+    published_alt: str | None
+    source: str | None
+    page: str | None
+    estimated: bool
+    basis: str | None
+
+
+@dataclass(frozen=True)
+class Source:
+    key: str
+    url: str
+    title: str
+    edition: str
+    retrieved: str
+    access: str
+
+
+@dataclass(frozen=True)
+class Series:
+    id: str
+    brand: str
+    brand_id: str
+    name: str
+    category: str
+    profile: str
+    connection_system: str
+    connection_system_published: str
+    joint_hardware: str
+    finishes: tuple[str, ...]
+    cross_section_reference: str
+    width: Quantity | None
+    height: Quantity | None
+    chord_od: Quantity | None
+    chord_wall: Quantity | None
+    brace_od: Quantity | None
+    diagonal_faces: str | None
+    load_source: str | None
+    load_page: str | None
+    not_published: tuple[str, ...]
+    sources: dict[str, Source]
+    file: str
+    brace_wall: Quantity | None = None
+    brace_pitch: Quantity | None = None
+    brace_verticals: bool = False
+    end_plate: Quantity | None = None
+    end_plate_bars: str | None = None
+    end_plate_bar: Quantity | None = None
+    bolt_centres: Quantity | None = None
+    bolt_hole: Quantity | None = None
+    cross_od: Quantity | None = None
+    diagonal_run: Quantity | None = None
+
+
+@dataclass(frozen=True)
+class Product:
+    id: str
+    series: Series
+    kind: str
+    name: str
+    part_numbers: tuple[str, ...]
+    length: Quantity | None
+    size: dict[str, Quantity]
+    extent: dict[str, Quantity]
+    ways: tuple[str, ...]
+    brace_panels: int | None
+    # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
+    section_braces: tuple[float, ...] = field(default=(), kw_only=True)
+    weight: Quantity | None
+    power: Quantity | None
+    status: str
+    status_reason: str | None
+    rev: int
+    discontinued: bool
+    not_published: tuple[str, ...]
+    notes: str | None
+    # Facts the maker prints a figure for and the record leaves out; `notes` says why.
+    not_recorded: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Problem:
+    level: str  # "error" or "warning"
+    file: str
+    id: str | None
+    message: str
+
+
+@dataclass(frozen=True)
+class Catalog:
+    series: tuple[Series, ...]
+    products: tuple[Product, ...]
+    problems: tuple[Problem, ...]
+    raw_keys: dict[str, tuple[tuple[str | None, str], ...]]
+    # What was approved: {id: {"rev": int, "fingerprint": str}}.
+    approved: dict[str, dict] = field(default_factory=dict)
+    # The folder it was loaded from, for messages about the catalog as a whole.
+    folder: Path = field(default=Path("catalog"), compare=False)

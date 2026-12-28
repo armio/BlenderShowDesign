@@ -1,0 +1,32 @@
+# The order in which brands are entered, category by category: how often a designer
+# meets the brand on a real show. A series spells its brand as it is spelled here.
+
+[truss]
+title = "Truss"
+brands = ["Tomcat", "Tyler Truss", "Global Truss", "James Thomas Engineering", "XSF", "Total Structures",
+          "Show Solutions", "Applied", "Prolyte", "Trusst"]
+
+[hoists]
+title = "Hoists and rigging control"
+brands = ["CM", "Motion Labs", "ChainMaster / Liftket", "Stagemaker", "Broadweigh", "Kinesys",
+          "Skjonberg Controls", "Applied Electronics", "Eilon Engineering", "EXE Rise"]
+
+[staging]
+title = "Staging decks"
+brands = ["StageRight", "Stageline", "Wenger", "Staging Concepts", "SICO", "Steeldeck", "Staging Dimensions",
+          "Bil-Jax", "Prolyte StageDex", "Layher"]
+
+[lighting]
+title = "Lighting fixtures"
+brands = ["Martin", "ETC", "Chauvet Professional", "Robe", "Elation", "GLP", "ACME", "Ayrton", "Vari-Lite",
+          "Claypaky"]
+
+[led]
+title = "LED panels"
+brands = ["ROE Visual", "Absen", "INFiLED", "Unilumin", "Chauvet Professional", "Recience", "Yes Tech", "AOTO",
+          "Leyard / Planar", "PixelFLEX"]
+
+[loudspeakers]
+title = "Loudspeakers"
+brands = ["L-Acoustics", "d&b audiotechnik", "JBL Professional", "Meyer Sound", "QSC", "Clair Brothers", "EAW",
+          "Electro-Voice", "RCF", "Martin Audio"]

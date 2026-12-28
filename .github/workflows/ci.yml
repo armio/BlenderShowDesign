@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bpy: ['5.2.6', '5.3.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+      - run: pip install "bpy==${{ matrix.bpy }}" pytest -e .
+      - run: BSD_REQUIRE_BPY=1 pytest -q
+      - run: python -m bsd_library validate
+      - run: python -m bsd_library coverage --out docs/coverage.md --check
+      - run: if find catalog -mindepth 3 -name '*.toml' | grep -q .; then python -m bsd_library build --out "$RUNNER_TEMP/library"; fi

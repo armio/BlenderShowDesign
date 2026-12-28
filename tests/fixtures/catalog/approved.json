@@ -1,0 +1,14 @@
+{
+  "other.box.2000": {
+    "fingerprint": "c51b6d0c383d8822ba813ac513021b9482d4b15ea5f245e84a6a603e46678227",
+    "rev": 1
+  },
+  "test.box.3000": {
+    "fingerprint": "2cdccdad7b9953cc1203562fbb91a86c72b9cec26f4417efec2a35f09b950b96",
+    "rev": 1
+  },
+  "test.boxb.2000": {
+    "fingerprint": "4ab4158eac2695286535c7135cfc11d0fefe0c59a10de88f3ff67623decfdb90",
+    "rev": 1
+  }
+}

@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "bsd_gear"
+version = "0.1.0"
+name = "BlenderShowDesign Gear"
+tagline = "Inspect, connect and total live-event gear from the open library"
+maintainer = "BlenderShowDesign contributors"
+type = "add-on"
+blender_version_min = "5.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Object", "Scene"]
+
+[permissions]
+files = "Read the installed gear library"

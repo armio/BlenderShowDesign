@@ -1,0 +1,5 @@
+# Brand order for the invented catalog.
+
+[truss]
+title = "Truss"
+brands = ["Test Brand", "Third Brand"]

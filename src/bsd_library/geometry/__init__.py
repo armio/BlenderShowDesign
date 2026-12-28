@@ -1,0 +1,125 @@
+"""Mesh generators in plain Python. All lengths are in metres."""
+
+import math
+from collections.abc import Iterator
+from dataclasses import dataclass
+
+from ..model import Product, Series
+from .mesh import MeshData, Vec3, bounds, ring
+
+# The kinds of `end_plate_bars` that make a plate two bars; else it is a ring.
+TWO_BARS = ("sides", "top-bottom")
+
+SIZE_TOLERANCE_M = 0.001
+# One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
+_ROUNDING_M = 1e-9
+# An outside width and height closer than this make a square section.
+_SQUARE_M = 0.0001
+
+
+@dataclass(frozen=True)
+class Connection:
+    name: str
+    pos: Vec3
+    dir: Vec3
+    up: Vec3
+    # The number of equally spaced positions about `dir` in which the joint can be drawn.
+    turns: int
+
+
+@dataclass(frozen=True)
+class Generated:
+    standard: MeshData
+    simple: MeshData
+    symbol: tuple[tuple[tuple[float, float], ...], ...]
+    connections: tuple[Connection, ...]
+    expected_lo: Vec3
+    expected_hi: Vec3
+    estimated: tuple[str, ...]
+
+
+def size_errors(gen: Generated) -> list[str]:
+    """Why either mesh does not fill the expected box to within the tolerance."""
+    errors = []
+    for label, mesh in (("standard", gen.standard), ("simple", gen.simple)):
+        # Neither has a bounding box: min and max pass over a NaN.
+        if not mesh.vertices:
+            errors.append(f"{label} mesh: has no vertices")
+            continue
+        if not all(math.isfinite(c) for vertex in mesh.vertices for c in vertex):
+            errors.append(f"{label} mesh: has a coordinate that is not a finite number")
+            continue
+        lo, hi = bounds(mesh)
+        for end, actual, expected in (("min", lo, gen.expected_lo), ("max", hi, gen.expected_hi)):
+            for axis, got, want in zip("xyz", actual, expected):
+                if abs(got - want) > SIZE_TOLERANCE_M + _ROUNDING_M:
+                    errors.append(f"{label} mesh: {axis} {end} is {got:.4f} m, expected {want:.4f} m")
+    return errors
+
+
+def section_outside(series: Series) -> tuple[float, float]:
+    """The outside width and height of a truss section."""
+    width, height = series.width.value / 1000, series.height.value / 1000
+    if series.cross_section_reference == "centres":
+        chord_od = series.chord_od.value / 1000
+        width, height = width + chord_od, height + chord_od
+    return width, height
+
+
+def joint_turns(series: Series) -> int:
+    """How many ways round a truss of this series joins another.
+
+    Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
+    """
+    if series.end_plate_bars in TWO_BARS:
+        return 2
+    width, height = section_outside(series)
+    return 4 if abs(width - height) < _SQUARE_M else 2
+
+
+def bars_along(end_plate_bars: str | None, up: int) -> int | None:
+    """Which of a plate's two directions its bars run in, or None for a ring; up lies in the direction `up`."""
+    if end_plate_bars == "sides":
+        return up
+    return 1 - up if end_plate_bars == "top-bottom" else None
+
+
+def plate_bar(series: Series) -> float:
+    """The width of one bar of the connection plate, in metres."""
+    bar = series.chord_od if series.end_plate_bar is None else series.end_plate_bar
+    return bar.value / 1000
+
+
+def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo: Vec3, hi: Vec3) -> Iterator[MeshData]:
+    """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`."""
+    centres, hole = series.bolt_centres, series.bolt_hole
+    bolts = None if centres is None or hole is None else (centres.value / 1000, hole.value / 1000)
+    return ring(axis, span, *section_outside(series), plate_bar(series), lo, hi,
+                bars_along(series.end_plate_bars, up), bolts)
+
+
+def rectangle(x0: float, y0: float, x1: float, y1: float) -> tuple[tuple[float, float], ...]:
+    """A closed polyline of the plan symbol around the rectangle between two corners."""
+    return ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))
+
+
+def generate(product: Product) -> Generated:
+    """The model of `product`, from the generator for its profile and kind."""
+    generator = _generator(product)
+    if generator is None:
+        raise NotImplementedError(f"no generator for profile {product.series.profile!r}, kind {product.kind!r}")
+    return generator(product)
+
+
+def has_generator(product: Product) -> bool:
+    """Whether `generate` supports the product's profile and kind."""
+    return _generator(product) is not None
+
+
+def _generator(product: Product):
+    # Imported here because the generators import from this module.
+    from .junction import generate_junction
+    from .truss_box import generate_straight
+
+    generators = {("box", "straight"): generate_straight, ("box", "junction"): generate_junction}
+    return generators.get((product.series.profile, product.kind))

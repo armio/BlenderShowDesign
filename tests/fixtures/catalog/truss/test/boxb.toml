@@ -1,0 +1,40 @@
+# tests/fixtures/catalog/truss/test/boxb.toml   (invented product)
+schema = 1
+
+[series]
+id = "test.boxb"
+brand = "Test Brand"
+brand_id = "test"
+name = "Test Box B"
+category = "truss"
+profile = "box"                               # box | triangle | ladder | pre-rig | other
+connection_system = "test-pin-300"          # our slug: what must match to count as compatible
+connection_system_published = "Pinned"        # the maker's own name for it
+joint_hardware = "4 pins per joint"
+finishes = ["natural aluminium", "black"]
+cross_section_reference = "outside"           # outside | centres: what width and height measure
+width  = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }
+height = { mm = 300.0, published = "300 mm", source = "ds", page = "1" }
+chord_od   = { mm = 50.0, published = "50 mm", source = "ds", page = "1" }
+chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }
+brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }
+diagonal_faces = "all"                        # all | sides | top-bottom: the faces that carry diagonal braces
+load_document = { source = "ds", page = "2" }
+not_published = ["brace_panels"]
+
+[[source]]
+key = "ds"
+url = "https://example.invalid/test-box-b.pdf"
+title = "Test Box B data sheet"
+edition = "2026-01"
+retrieved = "2026-12-26"
+access = "open"                               # open | registration
+
+[[product]]
+id = "test.boxb.2000"
+kind = "straight"
+name = "2 m straight"
+length = { mm = 2000.0, published = "2 m", source = "ds", page = "1" }
+weight = { kg = 14.0, published = "14 kg", source = "ds", page = "1" }
+status = "approved"
+rev = 1
