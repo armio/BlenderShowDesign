@@ -332,6 +332,7 @@ All of these are needed.
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
+| `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
@@ -350,7 +351,7 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
@@ -399,6 +400,11 @@ axis meets the chord axes on the −y face. Keep `0 < start < end < length` for 
 pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
 `brace_inset` and `brace_verticals`. Explain the estimates in `notes`.
+
+When successive spans in the drawing lean the same way, replace
+`first_diagonal` with `diagonal_directions`. Read along +x on the −y face.
+Write `"up"` for each rising diagonal and `"down"` for each falling one.
+The other faces follow the same rotation or pairing as for an alternating run.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
@@ -484,7 +490,7 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products

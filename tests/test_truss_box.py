@@ -1395,6 +1395,17 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
                    and line[1] == pytest.approx((2.926, sign * .15)) for line in g.symbol)
 
 
+def test_repeated_face_directions_in_plan_and_mesh(fixture_catalog):
+    p = _series(_product(fixture_catalog), diagonal_faces="all-rotated")
+    p = dataclasses.replace(p, brace_panels=3, diagonal_spans=((100, 850), (950, 1700), (1850, 2600)))
+    down = dataclasses.replace(p, diagonal_directions=("down", "up", "down"))
+    assert generate_straight(down) == generate_straight(dataclasses.replace(p, first_diagonal="down"))
+    changed = generate_straight(dataclasses.replace(p, diagonal_directions=("down", "up", "up")))
+    assert digest(changed.standard) != digest(generate_straight(down).standard)
+    assert changed.symbol[-1][0] == pytest.approx((1.85, -.125))
+    assert changed.symbol[-1][1] == pytest.approx((2.6, .125))
+
+
 def test_chord_pitch_preserves_nominal_size_and_sets_actual_spacings(fixture_catalog, assert_closed_and_outwards):
     p = _product(fixture_catalog)
     p = _series(p, receiver_rings=1, receiver_length=_mm(p, 80), receiver_od=_mm(p, 48),

@@ -177,7 +177,8 @@ def generate_straight(product: Product) -> Generated:
         estimated.append("opposed_panel_offset")
 
     def face(grid, low, high, has_diagonals):
-        return _face_braces(grid, low, high, has_diagonals, run, measured, product.diagonal_spans)
+        return _face_braces(grid, low, high, has_diagonals, run, measured, product.diagonal_spans,
+                            product.diagonal_directions)
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
@@ -370,6 +371,7 @@ def generate_straight(product: Product) -> Generated:
 def _face_braces(
     nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool,
     run: float | None, measured: bool = False, spans: tuple[tuple[float, float], ...] = (),
+    directions: tuple[str, ...] = (),
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
@@ -384,8 +386,11 @@ def _face_braces(
     chords = (low, high)
     if spans:
         # Separate centre lines allow unequal pitches and gaps at the bends.
-        return [((x0 / 1000, *chords[i % 2]), (x1 / 1000, *chords[(i + 1) % 2]))
-                for i, (x0, x1) in enumerate(spans)]
+        braces = []
+        for i, (x0, x1) in enumerate(spans):
+            start = int(directions[i] == "down") if directions else i % 2
+            braces.append(((x0 / 1000, *chords[start]), (x1 / 1000, *chords[1 - start])))
+        return braces
     braces = []
     for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
         # A nanometre of floating-point noise, so that a panel as long as the run is filled from node to node.

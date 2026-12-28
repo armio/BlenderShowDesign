@@ -51,6 +51,7 @@ _WORDS = {
     "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
     "bend_radius": "bend radius of the diagonal braces",
     "end_fitting": "receiver and end frame dimensions",
+    "diagonal_directions": "directions of individual face diagonals",
     "diagonal_spans": "start and end positions of the diagonals",
     "cross_positions": "positions of the cross tube pairs",
     "section_directions": "directions of the braces inside the truss",
@@ -318,6 +319,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", False))
+    if product.diagonal_directions:
+        lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:

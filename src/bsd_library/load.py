@@ -392,6 +392,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         section_braces=table.take("section_braces", _numbers) or (),
         first_section_brace=table.take("first_section_brace", _text),
         section_directions=table.take("section_directions", lambda values: _texts(values) or None) or (),
+        diagonal_directions=table.take("diagonal_directions", lambda values: _texts(values) or None) or (),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),

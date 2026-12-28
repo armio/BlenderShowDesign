@@ -60,7 +60,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "opposed_panel_offset", "diagonal_spans", "cross_positions", "first_diagonal", "section_braces",
+                  "opposed_panel_offset", "diagonal_spans", "diagonal_directions", "cross_positions", "first_diagonal", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
@@ -681,6 +681,13 @@ def _check_product(subject: _Subject, product: Product) -> None:
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if product.panel_run is not None or product.opposed_panel_offset is not None:
             _check_panel_run(subject, product, frames)
+        if product.diagonal_directions:
+            if product.first_diagonal is not None:
+                subject.error("diagonal_directions cannot be used with first_diagonal")
+            if len(product.diagonal_directions) != len(product.diagonal_spans):
+                subject.error("diagonal_directions needs one direction per diagonal_spans pair")
+            if any(direction not in ("up", "down") for direction in product.diagonal_directions):
+                subject.error("diagonal_directions must contain only 'up' or 'down'")
         if product.diagonal_spans:
             _check_diagonal_spans(subject, product, frames)
         if product.cross_positions is not None:

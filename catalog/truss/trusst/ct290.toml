@@ -11,8 +11,8 @@ connection_system = "trusst-ct290"
 connection_system_published = "CT-CONKIT"
 joint_hardware = "Four conical connectors, eight spigots and eight cotter pins per joint (guide, pp. 2–3)"
 cross_section_reference = "outside"
-width = { mm = 290, published = "290 mm", source = "web402", page = "Dimensions" }
-height = { mm = 290, published = "290 mm", source = "web402", page = "Dimensions" }
+width = { mm = 290, published = "290 mm", published_alt = "11.42 in", source = "web402", page = "Dimensions" }
+height = { mm = 290, published = "290 mm", published_alt = "11.42 in", source = "web402", page = "Dimensions" }
 chord_pitch = { mm = 239, estimated = true, source = "cad402", basis = "The guide gives h = 290 mm on p. 4. The end view measures 239 mm between axes plus a 50 mm chord for 289 mm overall. Use 290 mm as the nominal outside size. All eight length drawings agree on the grid." }
 chord_od = { mm = 50, published = "50 mm", source = "web402", page = "Outer diameter tube" }
 chord_wall = { mm = 2, published = "2 mm", source = "guide", page = "4, Rung" }
@@ -34,6 +34,9 @@ receiver_inner_profile = [[0, 17.6], [0.3, 17.3], [10.867588, 15.15], [45, 15.15
 load_document = { source = "guide", page = "4" }
 not_published = ["finishes", "section_braces", "first_section_brace"]
 
+# The web pages round 50 mm to 2 in and 20 mm to 0.75 in. CT290 Load
+# Data p. 1 gives 1.97 in and 0.79 in. Follow the metric figures in the
+# guide, confirmed on the chord and brace surfaces in the drawings.
 # Each DWG shows an open frame at both ends. Count the diagonals in
 # the length-specific solid. The 1 m page reuses the 1.5 m photograph.
 # Use the matching CAD in preference to product images across the series.
@@ -43,6 +46,14 @@ key = "guide"
 url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/TRUSST_Sticks_QRG_Rev6_ML_WO.pdf"
 title = "TRUSST Quick Reference Guide, English"
 edition = "Rev. 6 ML, 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "data"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/load-rating-chart.pdf"
+title = "CT290 Load Data"
+edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
@@ -138,6 +149,22 @@ access = "open"
 key = "cad420"
 url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290420S.dwg_.zip"
 title = "TRUSST CT290-420S, CT290-420S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web425"
+url = "https://www.chauvetdj.com/products/straight-truss-2-5m/"
+title = "TRUSST CT290-425S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad425"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290425S.dwg_.zip"
+title = "TRUSST CT290-425S, CT290-425S.dwg"
 edition = "2017-08-15 (ZIP member date)"
 retrieved = "2026-12-28"
 access = "open"
@@ -263,3 +290,28 @@ status = "draft"
 status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
 rev = 1
 notes = "Counted 7 diagonals per face in cad420. Estimated each span from the intersections of the brace and chord axes. The first run descends on the near side. The drawing has seven panels while the image appears to show nine."
+
+[[product]]
+id = "trusst.ct290.ct290-425s"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["CT290-425S"]
+length = { mm = 2500, published = "2.5 m", published_alt = "8.2 ft", source = "web425", page = "Length" }
+weight = { kg = 15, published = "15 kg", published_alt = "33 lbs", source = "web425", page = "Weight" }
+brace_panels = 9
+diagonal_directions = ["down", "up", "down", "up", "down", "up", "down", "down", "down"]
+diagonal_spans = [
+    [114.652, 353.652],
+    [369.9359, 608.9359],
+    [625.2199, 864.2199],
+    [880.5038, 1119.5038],
+    [1135.7878, 1374.7878],
+    [1391.0717, 1630.0717],
+    [1646.3557, 1885.3557],
+    [1901.6396, 2140.6396],
+    [2156.9236, 2395.9236],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the repeated brace direction."
+rev = 1
+notes = "Counted 9 diagonals per face in cad425. Estimated each span from the intersections of the brace and chord axes. On all four faces the last three braces lean the same way. Preserved the drawing even though the product image suggests eleven alternating panels. Confirm against a physical piece."

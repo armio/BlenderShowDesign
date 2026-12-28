@@ -1646,6 +1646,21 @@ def test_bend_radius_needs_a_bend_between_panels(mutate, tmp_path):
     assert _said(cat) == [("test.boxb.2000", "bend_radius needs panel_nodes with at least two panels")]
 
 
+@pytest.mark.parametrize("values,extra,valid", [
+    ('"down", "up", "up"', "", True),
+    ('"down", "up"', "", False),
+    ('"up", "up", "flat"', "", False),
+    ('"up", "up", "down"', 'first_diagonal = "up"', False),
+])
+def test_each_individual_span_can_have_its_own_direction(mutate, tmp_path, values, extra, valid):
+    line = f"{SPAN_FIELDS}\ndiagonal_directions = [{values}]\n{extra}"
+    cat = mutate(tmp_path, ROTATED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    if valid:
+        assert validate(cat) == []
+    else:
+        assert any(msg.startswith("diagonal_directions") for _, msg in _said(cat))
+
+
 @pytest.mark.parametrize("first", ["up", "down"])
 def test_rotated_diagonal_spans_can_overlap_or_leave_gaps(mutate, tmp_path, first):
     line = f'{SPAN_FIELDS}\nfirst_diagonal = "{first}"'

@@ -124,6 +124,7 @@ class Product:
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)
     first_section_brace: str | None = field(default=None, kw_only=True)
     section_directions: tuple[str, ...] = field(default=(), kw_only=True)
+    diagonal_directions: tuple[str, ...] = field(default=(), kw_only=True)
     weight: Quantity | None
     power: Quantity | None
     status: str

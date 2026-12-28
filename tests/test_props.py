@@ -368,7 +368,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
-                                              "opposed_panel_offset", "diagonal_spans",
+                                              "opposed_panel_offset", "diagonal_spans", "diagonal_directions",
                                               "cross_positions", "first_diagonal", "section_braces",
                                               "first_section_brace", "section_directions", "end_fitting",
                                               "bend_radius", "end_bend")}
