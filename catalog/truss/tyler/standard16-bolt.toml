@@ -78,7 +78,7 @@ weight = { kg = 24.040, published = "53 lbs", source = "cat", page = "12" }
 brace_panels = 4
 section_braces = [904.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit."
 rev = 1
 notes = "Side diagonals counted in cad60. The internal brace is about 35.6 in from the drawing origin. The 16x16 product page also lists 53 for this bolted length. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
 
@@ -92,7 +92,7 @@ weight = { kg = 33.112, published = "73 lbs", source = "cat", page = "12" }
 brace_panels = 6
 section_braces = [701.0, 1737.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit."
 rev = 1
 notes = "Side diagonals counted in cad96. The internal braces are about 27.6 and 68.4 in from the drawing origin. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
 
@@ -106,6 +106,6 @@ weight = { kg = 36.287, published = "80 lbs", source = "cat", page = "12" }
 brace_panels = 8
 section_braces = [1028.0, 2020.0]
 status = "draft"
-status_reason = "The 2008 cut sheet and the 2027 catalog disagree on weight."
+status_reason = "The catalog lists 80 without a unit. The cut sheet gives 95 lb. The model covers the chord ends with flat plates and draws the rectangular end tubes as round."
 rev = 1
 notes = "Side diagonals counted in cut120 on page 1. The internal braces sit about 33.7 percent of the length in from each end in plan. The 2008 cut sheet gives 95 lbs. This draft uses 80 lbs from the newer 2027 catalog pending confirmation. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."

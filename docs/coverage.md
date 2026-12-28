@@ -36,16 +36,16 @@ Published by the maker but not recorded:
 
 Draft products:
 
-- `tyler.standard12-bolt.820024p`: Tyler lists the part but gives no total weight for this length.
-- `tyler.standard12-bolt.820036p`: Tyler lists the part but gives no total weight for this length.
-- `tyler.standard12-bolt.820048p`: Tyler lists the part but gives no total weight for this length.
-- `tyler.standard12-bolt.820060p`: Waiting for a second reader.
-- `tyler.standard12-bolt.820072p`: Tyler lists the part but gives no total weight for this length.
-- `tyler.standard12-bolt.820096p`: Waiting for a second reader.
-- `tyler.standard12-bolt.820120p`: Waiting for a second reader.
-- `tyler.standard16-bolt.826060p`: Waiting for a second reader.
-- `tyler.standard16-bolt.826096p`: Waiting for a second reader.
-- `tyler.standard16-bolt.826120p`: The 2008 cut sheet and the 2027 catalog disagree on weight.
+- `tyler.standard12-bolt.820024p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820036p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820048p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820060p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820072p`: Tyler gives no brace layout or total weight for this length. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820096p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard12-bolt.820120p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
+- `tyler.standard16-bolt.826060p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826096p`: The model covers the chord ends with flat plates and draws the rectangular end tubes as round. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826120p`: The catalog lists 80 without a unit. The cut sheet gives 95 lb. The model covers the chord ends with flat plates and draws the rectangular end tubes as round.
 
 Not published by the maker:
 
