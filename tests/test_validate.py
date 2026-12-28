@@ -1800,6 +1800,11 @@ def test_zero_panels_exclude_other_bracing(mutate, tmp_path, field, value):
     assert any(field in msg for _, msg in _said(catalog))
 
 
+def test_zero_panels_allow_diagonals_across_the_end_frames(mutate, tmp_path):
+    line = (BOXB, NAME_2M, f'{UNBRACED}\nsection_braces = [130, 1870]\nfirst_section_brace = "up"')
+    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+
+
 def test_frame_inset_requires_receivers_and_clearance_on_every_straight(mutate, tmp_path):
     plain = mutate(tmp_path / "plain", _added(*_figures(frame_inset=125)))
     assert _said(plain) == [("test.boxb", "frame_inset needs receivers")]
@@ -2070,3 +2075,34 @@ def test_receiver_outer_profile_cannot_repeat_a_distance_after_the_pin(mutate, t
     outer = "receiver_outer_profile = [[0, 23], [50, 23], [50, 21], [80, 21]]"
     cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), outer, INNER_PROFILE))
     assert any(message.startswith("receiver_outer_profile ") for _, message in _said(cat))
+
+
+def _centre_frame(**changes):
+    sizes = dict(centre_frame_setback=11, cross_od=50, cross_wall=3, section_brace_rise=228, brace_wall=3)
+    return _added(*_receivers(**(sizes | changes)))
+
+
+def _centre_line(place=1000):
+    return (BOXB, NAME_2M, f'{UNBRACED}\nsection_braces = [{place}]\nfirst_section_brace = "up"')
+
+
+def test_centre_frame_is_a_single_section_at_half_length(mutate, tmp_path):
+    base = (BOXB, PANELS, "")
+    assert validate(mutate(tmp_path / "ok", base, _centre_frame(), _centre_line())) == []
+    offset = mutate(tmp_path / "offset", base, _centre_frame(), _centre_line(990))
+    assert any("at half the length" in msg for _, msg in _said(offset))
+    short = (BOXB, 'mm = 2000.0, published = "2 m"', 'mm = 200, published = "200 mm"')
+    tight = mutate(tmp_path / "short", base, _centre_frame(), _centre_line(100), short)
+    assert any("fit between the receivers" in msg for _, msg in _said(tight))
+
+
+@pytest.mark.parametrize("change, wording", [
+    (dict(frame_inset=125), "cannot use frame_inset"),
+    (dict(cross_od=25), "equal to chord_od"),
+    (dict(cross_wall=25), "less than the corresponding radius"),
+    (dict(centre_frame_setback=25), "twice centre_frame_setback"),
+    (dict(section_brace_rise=252), "must reach the posts"),
+])
+def test_centre_frame_sizes(mutate, tmp_path, change, wording):
+    catalog = mutate(tmp_path, (BOXB, PANELS, ""), _centre_frame(**change), _centre_line())
+    assert any(wording in msg for _, msg in _said(catalog))

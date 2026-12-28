@@ -1493,6 +1493,22 @@ def _smooth_receivers(catalog):
                    receiver_inner_profile=((0, 16), (16, 13), (84, 13)), diagonal_faces="all-rotated")
 
 
+def test_section_diagonals_on_a_spacer_do_not_add_panels(fixture_catalog, assert_closed_and_outwards):
+    p = _smooth_receivers(fixture_catalog)
+    p = dataclasses.replace(p, length=_mm(p, 232), brace_panels=0)
+    g = generate_straight(dataclasses.replace(p, section_braces=(81, 151), first_section_brace="up"))
+    assert_closed_and_outwards(g.standard)
+    assert g.symbol == generate_straight(p).symbol
+    parts = _parts(g.standard)
+    assert len(parts) == 14
+    across = [part for part in parts if all(0 < x < .232 for x, _, _ in part)
+              and max(y for _, y, _ in part) > 0 > min(y for _, y, _ in part)
+              and max(z for _, _, z in part) > 0 > min(z for _, _, z in part)]
+    assert len(across) == 2
+    for part in across:
+        assert all(y * z > 0 if x < .116 else y * z < 0 for x, y, z in part)
+
+
 def test_zero_panels_leave_just_the_chords_and_end_frames(fixture_catalog, assert_closed_and_outwards):
     p = _smooth_receivers(fixture_catalog)
     g = generate_straight(dataclasses.replace(p, length=_mm(p, 232), brace_panels=0))
@@ -1583,3 +1599,34 @@ def test_receiver_bore_keeps_the_pin_land_before_an_internal_step(fixture_catalo
                     assert radius in (13, 23)
             assert rings[30, 13] > 0
             assert rings[48, 13] == rings[48, 12.5] == rings[84, 12.5] == rings[0, 16] > 0
+
+
+@pytest.mark.parametrize("first,sign", [("up", 1), ("down", -1)])
+def test_mitred_centre_frame_and_offset_diagonal(fixture_catalog, assert_closed_and_outwards, first, sign):
+    p = _smooth_receivers(fixture_catalog)
+    p = _series(p, frame_inset=None, width=_mm(p, 290), height=_mm(p, 290), chord_od=_mm(p, 50),
+                cross_od=_mm(p, 50), cross_wall=_mm(p, 3), centre_frame_setback=_mm(p, 11),
+                brace_od=_mm(p, 20), brace_wall=_mm(p, 3), section_brace_rise=_mm(p, 218))
+    p = dataclasses.replace(p, length=_mm(p, 180), brace_panels=0, section_braces=(90,), first_section_brace=first)
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert len(g.symbol) == 4
+    assert g.symbol[-1][0] == pytest.approx((.09, -.12))
+    assert g.symbol[-1][1] == pytest.approx((.09, .12))
+    parts = _parts(g.standard)
+    assert len(parts) == 9
+    for part in parts[4:8]:
+        radii = []
+        for x, y, z in part:
+            along, fixed = sorted((abs(y), abs(z)))
+            inward = .12 - fixed
+            radii.append(math.hypot(x - .09, inward))
+            saddle = math.sqrt(max(0, .025**2 - inward**2))
+            assert .12 - along == pytest.approx(max(.011, saddle, inward), abs=1e-9)
+        assert (min(radii), max(radii)) == pytest.approx((.022, .025))
+    radii = []
+    for x, y, z in parts[-1]:
+        distance = (109 * y - sign * 120 * z) / math.hypot(109, 120)
+        radii.append(math.hypot(x - .09, distance))
+        assert math.hypot(x - .09, .12 - max(abs(y), abs(z))) == pytest.approx(.025)
+    assert (min(radii), max(radii)) == pytest.approx((.007, .01))

@@ -8,6 +8,7 @@ from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_p
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
+from .spacer import centre_frame
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -73,7 +74,10 @@ def generate_straight(product: Product) -> Generated:
     frame_depth = series.end_frame_depth.value / 1000 if exposed else cross[0]
     frame_centre = thickness + frame_depth / 2
     frames = (frame_centre, length - frame_centre)
-    if series.frame_inset is not None:
+    single = series.centre_frame_setback is not None and product.brace_panels == 0
+    if single:
+        frames = (length / 2, length / 2)
+    elif series.frame_inset is not None:
         offset = series.frame_inset.value / 1000
         frames = (offset, length - offset)
     elif receivers:
@@ -106,8 +110,13 @@ def generate_straight(product: Product) -> Generated:
     # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
     estimated.append("frame_layout")
 
+    if receivers and not single and panels == 0 and product.section_braces:
+        # Resolve the double saddle where the diagonal meets both
+        # tubes at the corner of a spacer frame.
+        cross = (cross[0], 96)
+
     if panels == 0:
-        # A short receiver piece may have just the two perimeter frames.
+        # Section braces can still cross the end frames of a short spacer.
         nodes = []
     elif product.panel_nodes:
         nodes = [mm / 1000 for mm in product.panel_nodes]
@@ -122,7 +131,9 @@ def generate_straight(product: Product) -> Generated:
         ]
 
     end_frames, end_parts = [], []
-    if exposed:
+    if single:
+        end_parts.extend(centre_frame(series, length / 2, y, product.first_section_brace == "up"))
+    elif exposed:
         end_parts.extend(inset_ends(series, length, y, z))
     elif series.frame_post_inset is not None:
         # Horizontal frame members are included with the other section supports.
@@ -270,7 +281,8 @@ def generate_straight(product: Product) -> Generated:
     top_stations = {start[0] for start, _ in top} if alternating else set()
     bottom_stations = {start[0] for start, _ in bottom} if alternating else set()
     first_side = y if product.first_section_brace == "up" else -y
-    for i, place in enumerate(product.section_braces):
+    # The single frame already includes its fitted diagonal.
+    for i, place in enumerate(() if single else product.section_braces):
         x, side = place / 1000, -first_side if i % 2 else first_side
         if product.section_directions:
             side = y if product.section_directions[i] == "up" else -y
@@ -280,7 +292,9 @@ def generate_straight(product: Product) -> Generated:
             braces.append(fitted_tube((x, side, z), (x, -side, -z), brace_od, 48, 0.0, pair))
             continue
         a, b = (x, side, z), (x, -side, -z)
-        frame = receivers and x in frames
+        # Subtracting an inset from the length can round differently
+        # from converting the same section station directly to metres.
+        frame = receivers and any(math.isclose(x, at, abs_tol=1e-12) for at in frames)
         if frame or x in top_stations or x in bottom_stations:
             # On an alternating layout the unsupported end stays seated
             # against the chord. Only the other end needs a second cut.
@@ -347,7 +361,9 @@ def generate_straight(product: Product) -> Generated:
     if receivers:
         main = [receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
         estimated.append("receiver_profile")
-        if series.section_brace_span is None:
+        if single:
+            top_lines.append(((length / 2, -y), (length / 2, y)))
+        elif series.section_brace_span is None:
             top_lines.extend(((x, -y), (x, y)) for x in frames)
     elif exposed:
         wall = series.chord_wall.value / 1000
