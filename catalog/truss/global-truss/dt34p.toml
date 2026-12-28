@@ -179,6 +179,14 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-4111p"
+url = "https://www.globaltruss.com/dt-4111p"
+title = "DT-4111P, SKU DT34P0027"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt34p.dt-4109p"
 kind = "straight"
@@ -207,3 +215,17 @@ status = "draft"
 status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
 rev = 1
 notes = "No individual DT34P drawing. Estimated 3 panels per face from SQ-4110.dwg in reference and Global Truss F34P-100 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4111p"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["DT-4111P", "DT34P0027"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web", page = "DT-4111P" }
+weight = { kg = 12.71, published = "12.71 kg", published_alt = "28 lbs", source = "web", page = "DT-4111P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 875, 1125, 1420]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 5 panels per face from SQ-4111.dwg in reference and Global Truss F34P-150 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
