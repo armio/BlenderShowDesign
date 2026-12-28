@@ -124,8 +124,21 @@ def _file_as_folder(option: str, path: Path | None) -> Problem | None:
     return Problem("error", str(path), None, f"{option} is a file, not a folder")
 
 
+def _check_out(path: Path, *, folder: bool) -> Problem | None:
+    """Check --out before loading the catalog or starting Blender."""
+    if not folder and path.is_dir():
+        return Problem("error", str(path), None, "--out is a folder, not a file")
+    # Missing parents can be created if the first existing one is a folder.
+    for parent in path.parents:
+        if parent.is_dir():
+            break
+        if parent.exists():
+            return Problem("error", str(path), None, f"--out needs a folder at {parent}, which is a file")
+    return _file_as_folder("--out", path) if folder else None
+
+
 def _build(args: argparse.Namespace) -> int:
-    taken = [_file_as_folder("--out", args.out), _file_as_folder("--thumbs", args.thumbs)]
+    taken = [_check_out(args.out, folder=True), _file_as_folder("--thumbs", args.thumbs)]
     if any(taken):
         return _report([problem for problem in taken if problem])
     catalog = _load(args.catalog)
@@ -151,7 +164,7 @@ def _print_skipped(skipped: dict[str, str]) -> None:
 
 
 def _contact_sheet(args: argparse.Namespace) -> int:
-    taken = _file_as_folder("--out", args.out)
+    taken = _check_out(args.out, folder=True)
     if taken:
         return _report([taken])
     catalog = _load(args.catalog)
@@ -199,8 +212,8 @@ def _contact_sheet(args: argparse.Namespace) -> int:
 
 
 def _coverage(args: argparse.Namespace) -> int:
-    if args.out.is_dir():
-        return _report([Problem("error", str(args.out), None, "--out is a folder, not a file")])
+    if taken := _check_out(args.out, folder=False):
+        return _report([taken])
     catalog = _load(args.catalog)
     if catalog is None:
         return 1

@@ -68,6 +68,17 @@ def test_a_catalog_path_that_is_not_a_folder_is_an_error(command, name, tmp_path
     assert capsys.readouterr().out == f"{path}: -: error: catalog folder not found\n"
 
 
+@pytest.mark.parametrize("command", ["build", "contact-sheet", "coverage"])
+@pytest.mark.parametrize("name", ["out", "sub/out"])
+def test_a_file_in_the_output_path_is_reported_before_any_work(command, name, tmp_path, fixtures_dir, capsys):
+    taken = tmp_path / "taken"
+    taken.write_text("mine", encoding="utf-8")
+    out = taken / name
+    assert main([command, "--catalog", str(fixtures_dir), "--out", str(out)]) == 1
+    assert capsys.readouterr().out == f"{out}: -: error: --out needs a folder at {taken}, which is a file\n"
+    assert taken.read_text(encoding="utf-8") == "mine"
+
+
 @pytest.mark.parametrize("command", COMMANDS)
 def test_a_folder_without_catalog_files_is_a_warning(command, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "_fetch", _no_fetch)
