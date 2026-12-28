@@ -115,3 +115,20 @@ status = "draft"
 status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
 rev = 1
 notes = "Counted and measured on the 339 mm chord grid in symbols 111050172.stp and drawings H40V-L050.dwg. All four faces have equal runs. Measured end frames at 60 and 440 mm. Bottom and right axes meet the midline at 263.728 mm in both drawings, 13.728 mm after the top and left. This could be a drawing error. Both files confirm 500 mm. The web table prints 1,90 ft and the sheet gives 1.90 ft, which disagrees with the metric length."
+
+[[product]]
+id = "prolyte.h40v.l075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["H40V-L075", "111050183"]
+length = { mm = 750, published = "0,75 m", published_alt = "2,46 ft", source = "web", page = "H40V-L075, item 111050183" }
+weight = { kg = 6.300, published = "6,30 kg", published_alt = "13.89 lbs", source = "web", page = "H40V-L075, item 111050183" }
+brace_panels = 2
+panel_nodes = [81.655, 375.0, 668.345]
+panel_run = 284.455
+section_braces = [60.0, 690.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050183.stp and drawings H40V-L075.dwg. All four faces have equal runs. Measured end frames at 60 and 690 mm."
