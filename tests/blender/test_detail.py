@@ -37,6 +37,13 @@ def test_switch_never_hands_out_a_plainly_linked_mesh(bpy, addon, registered_lib
     assert obj.data.library is None or obj.data.is_linked_packed
 
 
+def test_same_detail_replaces_a_plainly_linked_mesh(bpy, addon, registered_library, blend):
+    obj = place_appended(blend, NAME)
+    obj.data = place_linked(blend, NAME).data
+    set_detail([obj], "standard")
+    assert obj.data.library is None
+
+
 def test_switch_changes_only_the_given_user_of_a_shared_mesh(bpy, addon, registered_library, blend):
     a, b = place(blend, NAME), place(blend, NAME); set_detail([a], "simple")
     assert a.data.name.endswith(".simple") and not b.data.name.endswith(".simple")
@@ -116,6 +123,14 @@ def test_fetch_mesh_takes_a_local_mesh_before_a_packed_one(bpy, addon, registere
     assert fetch_mesh(root, entry, entry["mesh"]) == packed.data
 
 
+def test_same_detail_keeps_a_packed_mesh_beside_a_local_one(bpy, addon, registered_library, blend):
+    packed = place(blend, NAME); mesh = packed.data
+    local = place_appended(blend, NAME)
+    assert mesh.name == local.data.name and mesh.is_linked_packed
+    set_detail([packed], "standard")
+    assert packed.data == mesh
+
+
 def test_fetch_mesh_loads_a_copy_beside_a_linked_mesh(bpy, addon, registered_library, blend):
     linked = place_linked(blend, NAME)
     root, entry = entry_for(linked)
@@ -162,6 +177,22 @@ def test_operator_cancels_when_nothing_changed(bpy, addon, registered_library, b
     assert bpy.ops.bsd.detail_set(level="STANDARD") == {"FINISHED"}
     select_only(place_linked(blend, NAME))
     assert bpy.ops.bsd.detail_set(level="SIMPLE") == {"CANCELLED"}
+
+
+@pytest.mark.parametrize("level", ["STANDARD", "SIMPLE"])
+def test_same_detail_keeps_a_separate_copy_of_the_mesh(bpy, addon, registered_library, blend, level):
+    a, b = place_appended(blend, NAME), place_appended(blend, NAME)
+    if level == "SIMPLE":
+        set_detail([a, b], "simple")
+        b.data = b.data.copy()
+    mesh = b.data
+    assert mesh.name == a.data.name + ".001"
+    mesh.materials.append(bpy.data.materials.new("Blue"))
+    mesh.polygons[0].material_index = 1
+    select_only(b)
+    assert bpy.ops.bsd.detail_set(level=level) == {"CANCELLED"}
+    assert b.data == mesh and b.data.polygons[0].material_index == 1
+    assert len(a.data.materials) == 1
 
 
 def test_operator_reports_and_takes_the_selection_only(bpy, addon, registered_library, blend, capfd):
