@@ -252,6 +252,14 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34025p-b"
+url = "https://globaltruss.de/detail/98c2297f5d2744eea5ba7f11f11f09f8/datasheet"
+title = "F34025P-B · F34 P 25cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34p.f34050p"
 kind = "straight"
@@ -406,3 +414,47 @@ status = "draft"
 status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
 rev = 1
 notes = "Counted 19 panels per face on report p. 34, F34500P, edition 1. The chord cut is 4900 mm. Measured the same descending start on all four faces in Global Truss F34P-500 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34025p-b"
+kind = "straight"
+name = "25 cm straight, Stage Black"
+part_numbers = ["F34025P-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025p-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4, published = "4 kg", source = "f34025p-b", page = "1, Hardware" }
+brace_panels = 1
+finish = "Stage Black"
+end_fitting.frame_inset = { mm = 70, estimated = true, source = "cad", basis = "Frame centres measured 70 mm in on this short length." }
+end_fitting.chord_wall = { mm = 3, published = "3 mm", source = "f34050p", page = "1, Wandstärke Hauptrohr" }
+end_fitting.receiver_length = { mm = 50, estimated = true, source = "report", basis = "On pp. 25–34 each chord cut is 100 mm shorter than the finished piece. The 50 mm exposed ends and about 30 mm of inserted shank match the elevation on p. 25." }
+end_fitting.receiver_od = { mm = 50, estimated = true, source = "report", basis = "The collar lies flush with the 50 mm chord except for the end chamfer, grip grooves and weld bevel. The DWG cylinder omits the surface relief." }
+end_fitting.receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "Assumed the entry of the 5019 through socket, 37 mm tapering to 30.3 mm with R3 at the throat. The 5003F section shows the same entry. Leave the welded tube open behind the shank." }
+end_fitting.pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "The pin centre scales to about 23 mm on report p. 25. The 5019 and 5003F drawings give 22.98 mm and the male connector gives 22.9 mm. The simplified straight DWGs put the axis at 25 mm." }
+end_fitting.pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Use the 5019 outer diameter at the 45 degree radial pin. The 5003F entry is 12.02 mm. The simplified straight drawings measure about 11.735 mm." }
+end_fitting.pin_exit = { mm = 9.5, estimated = true, source = "socket", basis = "Use the inward opening on 5019 and 5003F. This gives the pin taper of about 1.5 degrees. The straight DWGs measure 9.085 mm." }
+end_fitting.receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+end_fitting.receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+first_diagonal = "up"
+panel_nodes = [93.44122, 156.55878]
+status = "draft"
+status_reason = "Confirm the short section dimensions, wall thickness, hardware and receiver profile."
+rev = 1
+notes = "Counted the tubes on all four faces in Global Truss F34P-025-B Straight.dwg. Estimated the single rising span at the chord axes. The report starts at 50 cm. Assumed the same connection hardware and measured the frame positions in the DWG. The silver and black items specify different brace walls despite matching drawings."
