@@ -204,6 +204,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34300p"
+url = "https://globaltruss.de/detail/ed565221e3314affb54a4d6fb738ab46/datasheet"
+title = "F34300P · F34 P 300cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34300p-b"
+url = "https://globaltruss.de/detail/52de4da41c734dd59d1f39e7f3a84a03/datasheet"
+title = "F34300P-B · F34 P 300cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34p.f34050p"
 kind = "straight"
@@ -279,3 +295,18 @@ status = "draft"
 status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
 rev = 1
 notes = "Counted 9 panels per face on report p. 29, F34250P, edition 2. The chord cut is 2400 mm. Measured the same descending start on all four faces in Global Truss F34P-250 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34250P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34300p"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F34300P", "F34300P-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f34300p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 20, published = "20 kg", source = "f34300p", page = "1, Hardware" }
+brace_panels = 11
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 11 panels per face on report p. 30, F34300P, edition 1. The chord cut is 2900 mm. Measured the same descending start on all four faces in Global Truss F34P-300 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34300P-B shares the same CAD geometry and hardware mass. Used the black product sheet code. Its DWG name field repeats the silver code."
