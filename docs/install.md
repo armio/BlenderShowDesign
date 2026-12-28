@@ -49,6 +49,53 @@ arrives with Pack:
   the selected pieces that are offered in it. The finish is recorded on the
   piece; it does not change how the piece looks.
 
+    The inspector's rows appear in the order below, and a row is left out when the record has nothing to show in it:
+
+  - **Name** — the name of the selected item.
+  - **Brand** — the brand recorded for the item.
+  - **Series** — the product series recorded for the item.
+  - **ID** — the item's identifier in the library.
+  - **Revision** — the revision of the item's record.
+  - **Record status** — how far the record has got, where `draft` and `checked` are earlier stages and `approved` means the project owner reviewed the record, which says nothing about whether the item is safe to use.
+  - **Part numbers** — the part numbers recorded for the item, each with its label where one is recorded.
+  - **Size** — the size recorded for the item.
+  - **Weight** — the weight recorded for the item, in kilograms.
+  - **Power** — the electrical power recorded for the item, in watts.
+  - **Finish** — the finish recorded for the item, such as its colour or coating.
+  - **Connection** — the kind of connection the item makes, where one is recorded.
+  - **Connections** — the item's connection points, written as a point name such as `end_a` (one named end of the item), the kind of connection at that point, and, where recorded, a direction such as `+x`, which is the positive x direction in the item's own axes.
+  - **Joint hardware** — the hardware recorded for joining the item to another item.
+  - **Estimated** — the parts of the record that were estimated rather than taken from a published source, listed by their internal names (explained below).
+  - **Not published** — the values the maker does not publish, where that is recorded.
+  - **Not recorded** — the values that are not in the record yet.
+  - **Source** — where the record's information came from, shown once for each source.
+  - **Load document** — a button that loads a document recorded for the item, shown when the record has one.
+  - **Notice** — a warning about the selected item, shown at the end when there is one.
+
+  The names the **Estimated** row can show mean:
+
+  - `length`, `width` and `height` — the item's length, width and height.
+  - `size` — the item's recorded size.
+  - `extent` — the item's overall extent.
+  - `weight` — the item's weight.
+  - `power` — the item's electrical power.
+  - `positions` — where parts of the item sit.
+  - `member_layout` — how the item's members are laid out.
+  - `frame_layout` — how the item's frame is laid out.
+  - `count` — how many of something the item has.
+  - `ways` — how many ways the item splits or connects.
+  - `chord_od` — the outside diameter of a chord, one of the main tubes.
+  - `chord_wall` — the wall thickness of a chord.
+  - `brace_od` — the outside diameter of a brace, one of the smaller tubes between the chords.
+  - `brace_wall` — the wall thickness of a brace.
+  - `brace_pitch` — the spacing of the braces.
+  - `end_plate` — the plate at the end of the item.
+  - `end_plate_bar` — the bar on the end plate.
+  - `bolt_centres` — the distance between the centres of the bolt holes.
+  - `bolt_hole` — a bolt hole.
+  - `cross_od` — the outside diameter of a cross tube.
+  - `diagonal_run` — the run of a diagonal member.
+
   Every model is simplified. The layout and the member sizes of frame and
   bracing are listed as estimated on every piece: every brace, upright and cross
   member of a straight is drawn at the brace diameter of the record, and the
