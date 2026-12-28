@@ -84,3 +84,16 @@ status = "draft"
 status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "The p. 14 perspective fits a 10 ft straight using the end patterns. Both sides start up. Eight panels give a 365.8 mm run, close to the median 14.44 in from projecting the edges of the sixteen side tubes. The three visible upper cross tubes match bends 2, 4 and 6. The lower ones are hidden. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp15.b1508"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["B1508"]
+length = { mm = 2438.4, published = "8‘", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 24.040, published = "53 lbs", source = "sheet", page = "14, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No length-specific drawing. Estimate six panels and one centre pair from the 10 ft pitch and the spacing in both drawn views. Assume a rising start as on B1510. Tube sizes agree with web. Omit welds, markings and loose hardware."
