@@ -117,6 +117,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54100"
+url = "https://globaltruss.de/detail/ae78332f18d84305a6a908fd3d8d293f/datasheet"
+title = "F54100 · F54 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -133,3 +141,20 @@ status = "draft"
 status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
 rev = 1
 notes = "Counted 1 diagonal per face and one 45 degree brace in each end frame on report p. 25. Measured all four webs and both frames in Global Truss F54-050 Straight__DWG.dwg. The report marks 61.7 degrees. The DWG measures 61.991 degrees. Used the printed 358.8 mm chord cut to close a 0.144 mm gap at the two lower DWG shoulders."
+
+[[product]]
+id = "global-truss.f54.f54100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F54100"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f54100", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 20.7, published = "20,70 kg", source = "f54100", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [119, 500, 881]
+section_braces = [95, 905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 2 diagonals per face and one 45 degree brace in each end frame on report p. 26. Measured all four webs and both frames in Global Truss F54-100 Straight__DWG.dwg."
