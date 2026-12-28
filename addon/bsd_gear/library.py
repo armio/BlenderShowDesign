@@ -67,8 +67,11 @@ def entry_for(obj) -> tuple[Path, dict] | None:
     return best_entry(find_indexes(), product_id) if product_id else None
 
 
-def fetch_mesh(library_root: Path, entry: dict, name: str) -> bpy.types.Mesh | None:
-    """The mesh `name` of the product in `entry`: the one in the scene file, or else a copy from the library.
+def fetch_mesh(
+    library_root: Path, entry: dict, name: str, current: bpy.types.Mesh | None = None
+) -> bpy.types.Mesh | None:
+    """Get the mesh `name` of the product in `entry`. Keep the piece's own copy if it has one,
+    else find one in the scene file or load it from the library.
 
     A plainly linked mesh is never handed out. None if the library's file cannot give the mesh,
     or if the entry names a file outside `library_root`.
@@ -80,6 +83,10 @@ def fetch_mesh(library_root: Path, entry: dict, name: str) -> bpy.types.Mesh | N
             return None
     except (OSError, ValueError):
         return None
+    # An appended copy can have its own UV maps and material assignments.
+    if (current is not None and (current.library is None or current.is_linked_packed)
+            and _original_name(current) == name):
+        return current
     # By this key only a local mesh is found.
     mesh = bpy.data.meshes.get((name, None)) or next(
         (each for each in bpy.data.meshes if each.name == name and each.is_linked_packed), None)
@@ -94,6 +101,10 @@ def fetch_mesh(library_root: Path, entry: dict, name: str) -> bpy.types.Mesh | N
     return next(iter(dst.meshes), None)
 
 
+def _original_name(mesh: bpy.types.Mesh) -> str:
+    return _COPY_ENDING.sub("", mesh.name)
+
+
 def uses_mesh(obj, entry: dict) -> bool:
     """Whether `obj` has one of the two meshes of `entry`, or a copy of one."""
-    return obj.type == "MESH" and _COPY_ENDING.sub("", obj.data.name) in (entry["mesh"], entry["mesh_simple"])
+    return obj.type == "MESH" and _original_name(obj.data) in (entry["mesh"], entry["mesh_simple"])

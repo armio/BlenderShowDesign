@@ -35,6 +35,7 @@ def _set_detail(objs, level: str) -> tuple[list[tuple[str, str]], int]:
     """The reports of `set_detail`, and how many pieces were changed."""
     skipped: Counter = Counter()
     done = changed = 0
+    mesh_key = "mesh_simple" if level == "simple" else "mesh"
     for obj in dict.fromkeys(objs):
         if not is_gear(obj):
             continue
@@ -47,7 +48,7 @@ def _set_detail(objs, level: str) -> tuple[list[tuple[str, str]], int]:
             skipped[OUT_OF_DATE] += 1
         elif reason := mesh_is_fixed(obj):
             skipped[reason] += 1
-        elif (mesh := fetch_mesh(root, entry, entry["mesh_simple" if level == "simple" else "mesh"])) is None:
+        elif (mesh := fetch_mesh(root, entry, entry[mesh_key], obj.data)) is None:
             skipped[NO_FILE] += 1
         elif not can_keep_materials(obj, mesh):
             skipped[MATERIAL_LOST] += 1

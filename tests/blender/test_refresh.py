@@ -124,6 +124,28 @@ def test_appended_copies_count_as_up_to_date(bpy, addon, registered_library, ble
     assert refresh_objects([a, b]) == [("INFO", "Refreshed 0, 2 already up to date.")]
 
 
+def test_refresh_keeps_an_appended_mesh_until_it_changes(bpy, addon, registered_library, blend, library_rev2):
+    a, b = place_appended(blend, NAME), place_appended(blend, NAME)
+    mesh = b.data
+    mesh.uv_layers.new(name="Custom UV")
+    del b["bsd_weight_kg"]
+    assert refresh_objects([a, b]) == [refreshed(1, 1)]
+    assert b["bsd_weight_kg"] == a["bsd_weight_kg"]
+    assert b.data == mesh and "Custom UV" in b.data.uv_layers and b.data != a.data
+
+    register_library(library_rev2, "BSD Test 2")
+    assert refresh_objects([b]) == [refreshed(1, 0)]
+    assert b.data != mesh and b["bsd_rev"] == 2
+
+
+def test_refresh_checks_the_path_even_with_a_matching_copy(bpy, addon, built_library, blend, tmp_path):
+    edited_library(built_library, tmp_path / "lib", lambda entry: entry.update(file="../outside.blend"))
+    a, b = place_appended(blend, NAME), place_appended(blend, NAME)
+    del b["bsd_weight_kg"]
+    assert refresh_objects([b]) == [refreshed(0, 0), ("WARNING", "Skipped 1: library file missing.")]
+    assert "bsd_weight_kg" not in b and b.data != a.data
+
+
 def test_detail_refuses_out_of_date(bpy, addon, registered_library, library_rev2, blend):
     obj = place(blend, NAME); register_library(library_rev2, "BSD Test 2")
     mesh = obj.data
