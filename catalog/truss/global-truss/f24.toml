@@ -94,6 +94,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-875"
+url = "https://www.globaltruss.com/sq-f24-875"
+title = "SQ-F24-875, SKU F240157"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad875"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12168/SQ-F24-875.dwg"
+title = "SQ-F24-875, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -137,3 +153,20 @@ pin_hole = { mm = 6.78636, estimated = true, source = "cad75", basis = "Fitted a
 pin_exit = { mm = 5.93864, estimated = true, source = "cad75", basis = "Diameter of the fitted cone at the inward surface." }
 receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
 receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-875"
+kind = "straight"
+name = "0.875 m straight"
+part_numbers = ["SQ-F24-875", "F240157"]
+length = { mm = 875, published = "0.875 m", published_alt = "2.87 ft", source = "web", page = "SQ-F24-875" }
+weight = { kg = 3.63, published = "3.63 kg", published_alt = "8 lbs", source = "web", page = "SQ-F24-875" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [60.159, 234.728, 380.49, 526.297, 672.104, 817.91]
+bend_radius = { mm = 10, estimated = true, source = "cad875", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+end_bend = true
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad875. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The last turn ends parallel to the chord at 817.91 mm. The drawing has a thinner chord wall than the US table."
