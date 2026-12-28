@@ -4,6 +4,7 @@ import http.server
 import importlib.util
 import json
 import re
+import socket
 import sys
 import threading
 from pathlib import Path
@@ -73,6 +74,25 @@ def test_claim_of_an_issue_that_is_no_task():
     assert "maintainer" in reply
 
 
+def test_claim_finds_the_task_label_among_others():
+    action, _ = decide("/claim", issue(labels=["bug", "task", "help wanted"]))
+    assert action == "assign"
+
+
+@pytest.mark.parametrize(
+    "labels, assignees",
+    [(["tasks"], []), (["subtask", "bug"], []), ([], ["ada-example"]), (["bug"], ["bo-example"])],
+)
+def test_claim_needs_the_label_itself_whoever_is_assigned(labels, assignees):
+    action, reply = decide("/claim", issue(labels=labels, assignees=assignees))
+    assert action is None
+    assert "not on the task list" in reply
+
+
+def test_claim_names_the_issues_own_number():
+    assert "`Closes #412`" in decide("/claim", issue(number=412))[1]
+
+
 @pytest.mark.parametrize("task", [issue(state="closed"), issue(state="closed", assignees=["ada-example"], labels=[])])
 def test_claim_of_a_closed_issue(task):
     action, reply = decide("/claim", task)
@@ -135,6 +155,24 @@ def test_nothing_on_a_pull_request(text):
         ("~~~text\r\n/claim\r\n~~~", None),
         ("````\n```\n/claim\n````", None),
         ("```\n/claim", None),
+        ("```\n``` not the end\n/claim\n```", None),
+        ("```\n```python\n/claim", None),
+        # A fence behind a list mark, nested ones too.
+        ("- ```\n  /claim\n  ```", None),
+        ("* ~~~\n/claim\n~~~", None),
+        ("+ ```python\n  /claim\n  ```", None),
+        ("1. ```\n   /claim\n   ```", None),
+        ("12) ```\n    /claim\n    ```", None),
+        ("- - ```\n    /claim\n    ```", None),
+        ("- one\n  1. ```\n     /claim\n     ```", None),
+        ("- ```\n  code\n  ```\n/claim", "claim"),
+        ("1. - ```\n     code\n     ```\n/release", "release"),
+        ("```\n- ```\n/claim\n```", None),
+        # Any white space is space.
+        ("\u00a0/claim\u00a0", "claim"),
+        ("/release\u3000", "release"),
+        ("\u2003\f/Claim \u202f\r\n", "claim"),
+        ("\u00a0/claim please", None),
         ("", None),
         (None, None),
     ],
@@ -200,7 +238,7 @@ def api():
 
 @pytest.fixture
 def run(api, tmp_path, monkeypatch):
-    def run(body="/claim", number=7, user_type="User", event_issue=None):
+    def run(body="/claim", number=7, user_type="User", event_issue=None, url=None):
         event = {
             "action": "created",
             "issue": {**(event_issue or issue()), "number": number},
@@ -210,7 +248,7 @@ def run(api, tmp_path, monkeypatch):
         path.write_text(json.dumps(event), encoding="utf-8")
         monkeypatch.setenv("GITHUB_EVENT_PATH", str(path))
         monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
-        monkeypatch.setenv("GITHUB_API_URL", f"http://127.0.0.1:{api.server_port}")
+        monkeypatch.setenv("GITHUB_API_URL", url or f"http://127.0.0.1:{api.server_port}")
         monkeypatch.setenv("GITHUB_REPOSITORY", REPOSITORY)
         monkeypatch.setenv("no_proxy", "127.0.0.1")
         return claim.main()
@@ -308,6 +346,97 @@ def test_main_names_a_failed_request_and_not_the_token(api, run, capsys, failing
     assert TOKEN not in output.out + output.err
 
 
+@pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
+@pytest.mark.parametrize(
+    "body, failing",
+    [
+        ("/claim", ("POST", ISSUE + "/assignees")),
+        ("/claim", ("POST", ISSUE + "/comments")),
+        ("/release", ("DELETE", ISSUE + "/assignees")),
+    ],
+)
+def test_main_follows_no_redirect_of_a_change(api, run, capsys, body, failing, code):
+    api.answers = {
+        ("GET", ISSUE): (200, issue(assignees=["ada-example"] if body == "/release" else [])),
+        ("POST", ISSUE + "/assignees"): (201, issue(assignees=["ada-example"])),
+        ("POST", ISSUE + "/comments"): (201, {}),
+        failing: (code, {}, "/elsewhere"),
+        ("GET", "/elsewhere"): (200, issue(assignees=["ada-example"])),
+    }
+    assert run(body) == 1
+    assert calls(api)[-1] == failing
+    output = capsys.readouterr()
+    assert f"{failing[0]} {failing[1]} failed: {code}" in output.err
+    assert TOKEN not in output.out + output.err
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        [],
+        None,
+        "text",
+        {},
+        {**issue(), "assignees": None},
+        {**issue(), "assignees": ["ada-example"]},
+        {**issue(), "assignees": [{}]},
+        {**issue(), "labels": [{"name": None}]},
+        {key: value for key, value in issue().items() if key != "assignees"},
+        {key: value for key, value in issue().items() if key != "labels"},
+        {key: value for key, value in issue().items() if key != "state"},
+        {key: value for key, value in issue().items() if key != "number"},
+    ],
+)
+def test_main_names_an_issue_of_another_shape(api, run, capsys, answer):
+    api.answers = {("GET", ISSUE): (200, answer)}
+    assert run() == 1
+    assert calls(api) == [("GET", ISSUE)]
+    assert f"GET {ISSUE} failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("answer", [[], None, {}, {"assignees": [None]}])
+@pytest.mark.parametrize("body, method", [("/claim", "POST"), ("/release", "DELETE")])
+def test_main_names_a_change_answered_in_another_shape(api, run, capsys, body, method, answer):
+    api.answers = {
+        ("GET", ISSUE): (200, issue(assignees=["ada-example"] if body == "/release" else [])),
+        (method, ISSUE + "/assignees"): (200, answer),
+    }
+    assert run(body) == 1
+    assert calls(api)[-1] == (method, ISSUE + "/assignees")
+    assert f"{method} {ISSUE}/assignees failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("answer", [[], None])
+def test_main_names_a_comment_answered_in_another_shape(api, run, capsys, answer):
+    api.answers = {("GET", ISSUE): (200, issue(state="closed")), ("POST", ISSUE + "/comments"): (201, answer)}
+    assert run() == 1
+    assert f"POST {ISSUE}/comments failed" in capsys.readouterr().err
+
+
+def test_main_says_so_when_the_removal_is_ignored(api, run, capsys):
+    api.answers = {
+        ("GET", ISSUE): (200, issue(assignees=["ada-example"])),
+        ("DELETE", ISSUE + "/assignees"): (200, issue(assignees=["Ada-Example"])),
+        ("POST", ISSUE + "/comments"): (201, {}),
+    }
+    assert run("/release") == 1
+    assert calls(api)[-1] == ("POST", ISSUE + "/comments")
+    reply = api.requests[-1][3]["body"]
+    assert "Giving it back did not work" in reply and "maintainer" in reply
+    assert "free" not in reply
+    assert "removal was not accepted" in capsys.readouterr().err
+
+
+def test_main_names_a_request_to_an_address_that_refuses(run, capsys):
+    # Bound and not listening: a connection to it is refused.
+    with socket.socket() as closed:
+        closed.bind(("127.0.0.1", 0))
+        assert run(url=f"http://127.0.0.1:{closed.getsockname()[1]}") == 1
+    output = capsys.readouterr()
+    assert f"GET {ISSUE} failed: URLError" in output.err
+    assert TOKEN not in output.out + output.err
+
+
 @pytest.mark.parametrize("answer", [None, "cut off"])
 def test_main_names_a_request_that_gets_no_whole_answer(api, run, capsys, answer):
     api.answers = {("GET", ISSUE): answer}
@@ -334,9 +463,15 @@ def test_main_does_not_send_the_token_on_to_a_redirect(api, run):
 # The workflow file, read as text
 
 
+def flat(text):
+    return " ".join(text.split())
+
+
 def test_workflow_runs_on_new_comments_only():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "on:\n  issue_comment:\n    types: [created]\n" in text
+    # All that stands under `on:`, up to the next key at the left margin.
+    blocks = re.findall(r"^on:(.*?)(?=^[^\s#])", text, re.M | re.S)
+    assert [flat(block) for block in blocks] == ["issue_comment: types: [created]"]
 
 
 def test_workflow_permissions():
@@ -345,12 +480,17 @@ def test_workflow_permissions():
     assert "\npermissions:\n  contents: read\n  issues: write\n\n" in text
 
 
+def test_workflow_job_starts_for_a_command_on_an_issue_from_a_person():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    conditions = re.findall(r"^    if:(.*?)(?=^ {0,4}\S)", text, re.M | re.S)
+    assert [flat(condition) for condition in conditions] == [
+        ">- !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' && "
+        "(contains(github.event.comment.body, '/claim') || contains(github.event.comment.body, '/release'))"
+    ]
+
+
 def test_workflow_job():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "!github.event.issue.pull_request" in text
-    assert "github.event.comment.user.type != 'Bot'" in text
-    assert "contains(github.event.comment.body, '/claim')" in text
-    assert "contains(github.event.comment.body, '/release')" in text
     assert "group: claim-${{ github.event.issue.number }}" in text
     assert "cancel-in-progress: false" in text
     assert "queue: max" in text
@@ -370,6 +510,5 @@ def test_workflow_puts_no_visitors_value_in_a_run_line():
                 if more.strip() and len(more) - len(more.lstrip(" ")) <= len(found[1]):
                     break
                 runs.append(more)
-    assert runs
-    assert "${{" not in "\n".join(runs)
+    assert flat("\n".join(runs)) == "- run: python tools/claim.py"
     assert set(re.findall(r"\$\{\{ *(.*?) *\}\}", text)) == {"github.event.issue.number", "github.token"}

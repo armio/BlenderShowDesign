@@ -10,6 +10,12 @@ import urllib.parse
 import urllib.request
 
 FENCE = re.compile(r"[ \t]*(`{3,}(?=[^`]*$)|~{3,})")
+# A block may also open behind one or more list marks; it does not close behind one.
+OPENING = re.compile(r"(?:[ \t]*(?:[-*+]|[0-9]{1,9}[.)])(?=[ \t]))*" + FENCE.pattern)
+
+# What an answer of the API must hold: a dict names its keys, a list what each of its items is.
+ASSIGNEES = {"assignees": [{"login": str}]}
+ISSUE = {"number": int, "state": str, "labels": [{"name": str}], **ASSIGNEES}
 
 
 def command(text):
@@ -17,15 +23,15 @@ def command(text):
     fence = None
     for line in (text or "").split("\n"):
         line = line.rstrip("\r")
-        match = FENCE.match(line)
+        match = (FENCE if fence else OPENING).match(line)
         if fence:
             # A block of code ends at a run of the same mark, at least as long, with nothing after it.
             if match and match[1].startswith(fence) and not line[match.end() :].strip():
                 fence = None
         elif match:
             fence = match[1]
-        elif line.strip(" \t").lower() in ("/claim", "/release"):
-            return line.strip(" \t/").lower()
+        elif line.strip().lower() in ("/claim", "/release"):
+            return line.strip().lower()[1:]
     return None
 
 
@@ -72,8 +78,23 @@ class Failed(Exception):
     """A request that did not succeed. The message never holds the token."""
 
 
-def request(method, path, body=None):
-    """One call of the API; the decoded answer."""
+def fits(value, shape):
+    if isinstance(shape, dict):
+        return isinstance(value, dict) and all(key in value and fits(value[key], shape[key]) for key in shape)
+    if isinstance(shape, list):
+        return isinstance(value, list) and all(fits(item, shape[0]) for item in value)
+    return isinstance(value, shape)
+
+
+class GetRedirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect of a GET only: any other request that is redirected has failed."""
+
+    def redirect_request(self, req, *args):
+        return super().redirect_request(req, *args) if req.get_method() == "GET" else None
+
+
+def request(method, path, body=None, shape={}):
+    """One call of the API; the decoded answer, which has at least the given shape."""
     call = urllib.request.Request(
         os.environ["GITHUB_API_URL"] + path,
         data=None if body is None else json.dumps(body).encode(),
@@ -88,13 +109,16 @@ def request(method, path, body=None):
     # Not sent on to wherever a redirect points.
     call.add_unredirected_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     try:
-        with urllib.request.urlopen(call, timeout=30) as answer:
-            return json.load(answer)
+        with urllib.request.build_opener(GetRedirects).open(call, timeout=30) as response:
+            answer = json.load(response)
     except urllib.error.HTTPError as error:
         raise Failed(f"{method} {path} failed: {error.code}") from None
     except (OSError, http.client.HTTPException, ValueError) as error:
         # Only the kind of error: its text can quote a header.
         raise Failed(f"{method} {path} failed: {type(error).__name__}") from None
+    if not fits(answer, shape):
+        raise Failed(f"{method} {path} failed: the answer is not of the expected shape")
+    return answer
 
 
 def handle(event):
@@ -111,17 +135,17 @@ def handle(event):
     path = f"/repos/{repository}/issues/{number}"
 
     # Afresh: the event holds the issue as it was when the comment was written.
-    action, reply = decide(comment["body"], login, request("GET", path), repository)
+    action, reply = decide(comment["body"], login, request("GET", path, shape=ISSUE), repository)
     status = 0
-    if action == "assign":
-        answer = request("POST", path + "/assignees", {"assignees": [login]})
-        # An assignee that is not accepted is left out without an error.
-        if login.lower() not in [assignee["login"].lower() for assignee in answer["assignees"]]:
-            reply = "Assigning you did not work; a maintainer will see to it."
+    if action:
+        assign = action == "assign"
+        method = "POST" if assign else "DELETE"
+        answer = request(method, path + "/assignees", {"assignees": [login]}, ASSIGNEES)
+        # An assignee, or a removal, that is not accepted is left out without an error.
+        if (login.lower() in [assignee["login"].lower() for assignee in answer["assignees"]]) != assign:
+            reply = f"{'Assigning you' if assign else 'Giving it back'} did not work; a maintainer will see to it."
             status = 1
-            print(f"The assignee was not accepted on issue {number}.", file=sys.stderr)
-    elif action == "unassign":
-        request("DELETE", path + "/assignees", {"assignees": [login]})
+            print(f"The {'assignee' if assign else 'removal'} was not accepted on issue {number}.", file=sys.stderr)
     if reply is not None:
         request("POST", path + "/comments", {"body": reply})
     return status
