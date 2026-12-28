@@ -173,6 +173,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54450"
+url = "https://globaltruss.de/detail/16d41cef5fdb448db5f40090a0083e03/datasheet"
+title = "F54450 · F54 450cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -311,3 +319,21 @@ status = "draft"
 status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
 rev = 1
 notes = "Counted 8 diagonals per face and one 45 degree brace in each end frame on report p. 32. Measured all four webs and both frames in Global Truss F54-400 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom. The DWG Weight field gives 58.88 kg. Weight_Metric and Hardware agree on 58.90 kg."
+
+[[product]]
+id = "global-truss.f54.f54450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F54450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f54450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 66.5, published = "66,50 kg", source = "f54450", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "down"
+panel_nodes = [120, 598, 1070, 1542, 2014, 2486, 2958, 3430, 3902, 4374]
+top_panel_nodes = [126, 598, 1070, 1542, 2014, 2486, 2958, 3430, 3902, 4374]
+section_braces = [95, 4405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 9 diagonals per face and one 45 degree brace in each end frame on report p. 33. Measured all four webs and both frames in Global Truss F54-450 Straight__DWG.dwg. The first side run spans 120–598 mm. The top and bottom span 126–598 mm, then all four faces run 472 mm per panel. The entire web grid in the file is displaced by +0.625491 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 44.7 degrees. The DWG measures 44.517 and 44.878 degrees. The DWG Weight field gives 66.51 kg. Weight_Metric and Hardware agree on 66.50 kg."
