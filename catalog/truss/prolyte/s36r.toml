@@ -123,3 +123,21 @@ status = "draft"
 status_reason = "No S36R-L050 drawing found. Verify the two estimated side panels and single bottom cross tube. Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
 rev = 1
 notes = "Estimated from S36V-L050, square_drawings 111110057.stp. All 13 common CAD sizes have matching side runs, centres and section diagonals in the two series. Applied the S36R alternating cross pattern to the one inner node. Only length, codes and weight are specific to the L050 listing."
+
+[[product]]
+id = "prolyte.s36r.l060"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["S36R-L060", "111110042"]
+length = { mm = 600, published = "0,60 m", published_alt = "1,97 ft", source = "web", page = "S36R-L060, item 111110042" }
+weight = { kg = 8.900, published = "8,90 kg", published_alt = "19.62 lbs", source = "web", page = "S36R-L060, item 111110042" }
+brace_panels = 2
+panel_nodes = [114.464, 300.0, 485.536]
+panel_run = 165.738
+first_diagonal = "down"
+section_braces = [92.5, 507.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 1 alternating cross tubes in symbols 111110042.stp (2016-09-12) and drawings S36R-L060.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
