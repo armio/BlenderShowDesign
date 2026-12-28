@@ -109,6 +109,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp5"
+url = "https://www.globaltruss.com/dt-gp5"
+title = "DT-GP5, SKU GP0066 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad5"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12676/DT-GP5.dwg"
+title = "DT-GP5 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -165,3 +181,24 @@ status = "draft"
 status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
 rev = 1
 notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad4. Scaled axial positions to the nominal 4 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid is 1220 mm long. The central section diagonal shares its station with the cross pair. Trim it to both cylinders where the solid shows a small overlap."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp5"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["DT-GP5", "GP0066"]
+length = { mm = 1524.0, published = "5 ft", source = "web", page = "DT-GP5" }
+weight = { kg = 15.89, published = "15.89 kg", published_alt = "35 lbs", source = "web", page = "DT-GP5" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [
+    [71.14, 299.69], [301.9, 530.45], [533.09, 761.64],
+    [763.85, 992.4], [995.04, 1223.6], [1225.81, 1454.36],
+]
+cross_positions = [762.0]
+section_braces = [762.0]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad5. Scaled axial positions to the nominal 5 ft length and used the 12 in end drawing for the 305 mm section in the solid. The central section diagonal meets the cross pair. Trim it to both cylinders where the solid shows a small overlap."
