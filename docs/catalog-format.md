@@ -154,7 +154,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating` or `paired-every-second` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second` or `paired-every-third` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
@@ -247,19 +247,26 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
 `first_diagonal = "down"`. Between the end frames, each bend of the zigzag
-normally has a pair of cross tubes, one on top and one underneath. With
-`cross_tubes = "alternating"`, only the face where the diagonals meet gets
-a cross tube. With `cross_tubes = "paired-every-second"`, pairs occur only
-at bends 2, 4 and so on, counting from the first end. Both options require
-`brace_verticals` to be false or absent and `diagonal_run` to be absent.
+normally has a pair of cross tubes, one on top and one underneath.
+To change this pattern, use `diagonal_faces = "sides"`, leave out
+`brace_verticals` and choose one of these settings.
 
-For `paired-every-second` without a recorded `brace_panels`, the model
+- With `cross_tubes = "alternating"`, only the face where the diagonals
+  meet gets a cross tube.
+- With `cross_tubes = "paired-every-second"`, pairs occur at bends 2, 4
+  and so on, counting from the start end.
+- With `cross_tubes = "paired-every-third"`, place a pair at the middle
+  bend and every third bend towards either end. This needs an even number
+  of panels. Ten panels give pairs at bends 2, 5 and 8. Eight panels give
+  pairs at 1, 4 and 7. You can use `diagonal_run` here to centre a shorter
+  diagonal in each panel. Omit it with the first two settings.
+
+For either paired pattern without a recorded `brace_panels`, the model
 estimates the nearest whole number of panel pairs, at least one, rounding
 ties up. It uses the distance between the first and last panel boundaries
 and a panel length of `brace_pitch` or, if absent, the section height.
 When the cross tubes and chords have the same diameter, the estimate
-leaves room for the diagonals where they meet the cross tubes on the chords.
-A recorded count always takes precedence, even if odd.
+allows for clearance at their junctions. A recorded count takes precedence.
 
 By default the panels run from the centre of one end frame to the centre of
 the other. Use `brace_inset` to move the panel boundaries without moving

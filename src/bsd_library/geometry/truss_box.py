@@ -55,7 +55,7 @@ def generate_straight(product: Product) -> Generated:
     estimated = []
     panels = product.brace_panels
     if panels is None:
-        if series.cross_tubes == "paired-every-second":
+        if series.cross_tubes in ("paired-every-second", "paired-every-third"):
             pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
             panels = _paired_panels(length - 2 * inset, pitch, 2 * z, chord_od, brace_od, cross[0])
         elif series.brace_pitch is None:
@@ -131,6 +131,10 @@ def generate_straight(product: Product) -> Generated:
     elif series.cross_tubes == "paired-every-second":
         # The lists start at bend 1. Keep both tubes at bends 2, 4, ... only.
         top, bottom = top[1::2], bottom[1::2]
+    elif series.cross_tubes == "paired-every-third":
+        # Index zero is bend 1. Count every third bend outwards from the middle.
+        first = (panels // 2 - 1) % 3
+        top, bottom = top[first::3], bottom[first::3]
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []
