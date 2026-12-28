@@ -19,14 +19,14 @@
 
 Draft products:
 
-- `tomcat.ld12-guardian-plus.1212-024g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-030g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-036g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-048g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-060g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-072g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-096g-plus`: Waiting for a second reader.
-- `tomcat.ld12-guardian-plus.1212-120g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-024g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-030g-plus`: No view confirms the panel count or first diagonal. The plate recess and returns are estimates.
+- `tomcat.ld12-guardian-plus.1212-036g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-048g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-060g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-072g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-096g-plus`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian-plus.1212-120g-plus`: The plate recess, returns and hole diameter are estimated from views.
 - `tomcat.ld12-guardian-plus.1212-c2g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
 - `tomcat.ld12-guardian-plus.1212-c3g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
 - `tomcat.ld12-guardian-plus.1212-c4g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.

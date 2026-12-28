@@ -104,7 +104,7 @@ weight = { kg = 11.793, published = "26 lbs", published_alt = "12 kg", source = 
 brace_panels = 2
 first_diagonal = "down"
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p024."
 
@@ -116,7 +116,7 @@ part_numbers = ["TC 1212-030G+"]
 length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
 weight = { kg = 13.608, published = "30 lbs", published_alt = "14 kg", source = "ds", page = "1" }
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "No view confirms the panel count or first diagonal. The plate recess and returns are estimates."
 rev = 1
 not_published = ["brace_panels", "first_diagonal"]
 notes = "The data sheet lists this length but only draws the 10 ft straight. The model estimates the panel count and assumes a rising first diagonal."
@@ -132,7 +132,7 @@ brace_panels = 3
 first_diagonal = "up"
 section_braces = [457.2]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p036. That view places an internal brace near midspan."
 
@@ -147,7 +147,7 @@ brace_panels = 4
 first_diagonal = "down"
 section_braces = [609.6]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p048. That view places an internal brace near midspan."
 
@@ -162,7 +162,7 @@ brace_panels = 6
 first_diagonal = "down"
 section_braces = [762.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p060. That view places an internal brace near midspan."
 
@@ -177,7 +177,7 @@ brace_panels = 7
 first_diagonal = "down"
 section_braces = [550.0, 1279.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p072. The internal braces appear about 30 percent of the length in from each end in that view."
 
@@ -192,7 +192,7 @@ brace_panels = 10
 first_diagonal = "down"
 section_braces = [730.0, 1708.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p096. The internal braces appear about 30 percent of the length in from each end in that view."
 
@@ -207,7 +207,7 @@ brace_panels = 12
 first_diagonal = "down"
 section_braces = [956.0, 2092.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "The elevation on ds page 1 and p120 show twelve side panels. The internal braces are about 396 and 866 pixels along the 1262 pixel span in the plan view. The first diagonal follows p120. The elevation shows the truss rolled half a turn."
 
