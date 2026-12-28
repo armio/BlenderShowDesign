@@ -67,6 +67,8 @@ class Series:
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
     frame_inset: Quantity | None = field(default=None, kw_only=True)
+    frame_post_inset: Quantity | None = field(default=None, kw_only=True)
+    section_brace_span: Quantity | None = field(default=None, kw_only=True)
     end_plate_recess: Quantity | None = None
     end_plate_inset: Quantity | None = None
     end_plate_height: Quantity | None = None

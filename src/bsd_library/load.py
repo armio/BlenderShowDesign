@@ -336,6 +336,8 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
         frame_inset=table.quantity("frame_inset", "mm"),
+        frame_post_inset=table.quantity("frame_post_inset", "mm"),
+        section_brace_span=table.quantity("section_brace_span", "mm"),
     )
     table.close()
     return one_series
