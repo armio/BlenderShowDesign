@@ -231,3 +231,21 @@ status = "draft"
 status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size. Confirm the weight against L150."
 rev = 1
 notes = "Measured both sides, section diagonals and 5 alternating cross tubes in symbols 111110048.stp (2016-09-14) and drawings S36R-L160.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom. The table gives 14,37 kg here and 16,40 kg for the shorter L150. Kept both printed weights."
+
+[[product]]
+id = "prolyte.s36r.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["S36R-L200", "111110049"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "S36R-L200, item 111110049" }
+weight = { kg = 20.500, published = "20,50 kg", published_alt = "45.19 lbs", source = "web", page = "S36R-L200, item 111110049" }
+brace_panels = 8
+panel_nodes = [122.19, 341.643, 561.095, 780.548, 1000.0, 1219.452, 1438.905, 1658.357, 1877.81]
+panel_run = 186.836
+first_diagonal = "down"
+section_braces = [92.5, 1907.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 7 alternating cross tubes in symbols 111110049.stp (2016-09-14) and drawings S36R-L200.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
