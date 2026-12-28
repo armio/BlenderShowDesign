@@ -8,22 +8,30 @@ Spotlight carries a show further, because an object in it is a piece of gear: it
 has a 3D model, a plan symbol and data. Gear lists, drawings and file exchange
 are all read from those objects.
 
-This project brings that way of working to Blender. It starts with a complete,
-open library of stage gear, because everything else reads from it.
+This project brings that way of working to Blender, for the whole show: rigging,
+staging, lighting, LED and audio. It starts with a complete, open library of
+stage gear, because everything else reads from it.
 
 ## Development plan
 
 | Stage | What it gives you | State |
 |-------|-------------------|-------|
 | 1. Gear library | real products to drag into a scene, each with a model to size, a plan symbol and its published data | in progress |
-| 2. Paperwork | gear lists, weights for each truss and hang point, power totals, patch, and gear lists for rental systems | planned |
-| 3. Drawings | plan, elevation and section sheets to scale, with symbols and labels, as PDF and DXF | planned |
-| 4. Exchange | MVR and GDTF in and out, working alongside BlenderDMX | planned |
+| 2. Rigging | truss runs, hoists and hang points, trim heights, and the weight that hangs from each truss | planned |
+| 3. Staging | stages built from real decks, with legs, stairs, rails and skirts, and the count of every part | planned |
+| 4. Lighting | fixtures on their positions, with unit numbers, patch and focus | planned |
+| 5. LED and video | walls built from real panels, with pixels, weight, power, and data and power runs | planned |
+| 6. Audio | arrays, subwoofers and fills, with angles, trim heights and weight | planned |
+| 7. Power and cable | circuits, distribution, cable runs and cable lists for all of the above | planned |
+| 8. Paperwork | one set of lists for the whole show, also for rental systems | planned |
+| 9. Drawings | plan, elevation and section sheets to scale, with symbols and labels, as PDF and DXF | planned |
+| 10. Exchange | MVR and GDTF in and out, working alongside BlenderDMX | planned |
 
 The library grows one brand at a time, the most used brands first, and truss
-comes before all other gear. There is no release yet. The
-[roadmap](docs/roadmap.md) says what comes next and what finishes each step, and
-the [coverage page](docs/coverage.md) shows what is in the library so far.
+comes before all other gear. The tools for a kind of gear can start as soon as its
+first brands are in. There is no release yet. The [roadmap](docs/roadmap.md) says
+what comes next and what finishes each step, and the
+[coverage page](docs/coverage.md) shows what is in the library so far.
 
 ## What is here today
 
