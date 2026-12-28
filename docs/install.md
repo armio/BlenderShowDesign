@@ -68,7 +68,9 @@ arrives with Pack:
 
   The standard mesh of a straight with welded receivers also has open
   chords. Each receiver has a tapered bore, up to two recessed bands and
-  a pin hole running diagonally inwards. Where available, measured axial
+  a pin hole. The pin usually runs diagonally inwards. Some receivers
+  take vertical pins at the top and horizontal pins at the bottom.
+  Where available, measured axial
   distances and radii guide the shape of the bore, bands and shoulder.
   These profiles are estimates. The model omits welds, hidden clearance
   between insert and chord, loose connectors, pins and clips. A recorded
@@ -79,7 +81,8 @@ arrives with Pack:
   length and places the end faces together. It omits any assembly gap.
 
   All other tubes are solid with closed ends. The simple mesh always uses
-  solid chords.
+  solid chords. Where the receivers stand proud of the chord, both detail
+  levels and the plan show wider ends on the same chord centres.
 
   A measured bend radius gives one continuous rod on each face. The rod
   curves around the recorded bend centres, touching the inner sides of
@@ -132,7 +135,9 @@ arrives with Pack:
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
-  Turn a piece roughly the way it should sit before you connect it. A joint has
+  Turn a piece roughly the way it should sit before you connect it. A joint
+  with vertical pins at the top and horizontal pins at the bottom has one
+  position to keep the axes aligned. Otherwise a joint has
   two positions for truss that is not square, and for truss whose connection
   plates have bars on two sides only, which meet bar on bar. Other square truss
   has four. Of those positions, Connect takes the one that tips the piece least

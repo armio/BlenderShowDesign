@@ -6,7 +6,7 @@ from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
 from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, open_chord
 from .mesh import Vec3, box, merge, tube
-from .receiver import receiver_chord
+from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
 
 CHORD_SIDES = 12
@@ -230,7 +230,10 @@ def generate_straight(product: Product) -> Generated:
             side = y if product.section_directions[i] == "up" else -y
         a, b = (x, side, z), (x, -side, -z)
         if receivers and x in frames:
-            braces.append(fitted_tube(a, b, *brace, chord_od / 2, cross[0] / 2, frame_radius=cross[0] / 2))
+            # A wide section brace follows both frame tubes over a longer
+            # arc. Sample its saddle more closely at the two creases.
+            sides = 64 if 2 * brace_od >= chord_od else brace[1]
+            braces.append(fitted_tube(a, b, brace_od, sides, chord_od / 2, cross[0] / 2, frame_radius=cross[0] / 2))
         elif fitted and product.cross_positions and place in product.cross_positions:
             braces.append(fitted_tube(a, b, *brace, chord_od / 2, cross[0] / 2))
         else:
@@ -239,9 +242,22 @@ def generate_straight(product: Product) -> Generated:
         estimated.append("section_braces")
 
     half_width, half_height = width / 2, height / 2
+    if receivers and series.receiver_od.value > series.chord_od.value:
+        # The published centre grid stays fixed. Only the receiver collars
+        # extend beyond the section of the four main chords.
+        outer, depth = series.receiver_od.value / 2000, series.receiver_length.value / 1000
+        half_width, half_height = y + outer, z + outer
+        simple = [simple_receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
+        edges = []
+        for cy in (-y, y):
+            edges.extend((rectangle(0, cy - outer, depth, cy + outer),
+                          rectangle(length - depth, cy - outer, length, cy + outer)))
+            edges.extend(((depth, edge), (length - depth, edge)) for edge in (cy - chord_od / 2, cy + chord_od / 2))
+    else:
+        simple = chords(SIMPLE_CHORD_SIDES, 0.0)
+        edges = [rectangle(0.0, -half_width, length, half_width)]
+        edges.extend(((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od))
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
-    outline = rectangle(0.0, -half_width, length, half_width)
-    inner_edges = [((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od)]
     if bent_plan is not None:
         top_lines = [bent_plan]
     elif top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
@@ -283,8 +299,8 @@ def generate_straight(product: Product) -> Generated:
     turns = joint_turns(series)
     return Generated(
         standard=merge(main + braces + plates + end_parts),
-        simple=merge(chords(SIMPLE_CHORD_SIDES, 0.0)),
-        symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights),
+        simple=merge(simple),
+        symbol=(*edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights),
                 *plate_lines),
         connections=(
             Connection("end_a", (0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), up, turns),

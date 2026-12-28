@@ -327,6 +327,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         pin_offset=table.quantity("pin_offset", "mm"),
         pin_hole=table.quantity("pin_hole", "mm"),
         pin_exit=table.quantity("pin_exit", "mm"),
+        pin_layout=table.take("pin_layout", _text),
         receiver_outer_profile=table.take("receiver_outer_profile", _spans) or (),
         receiver_inner_profile=table.take("receiver_inner_profile", _spans) or (),
         bolt_centres=table.quantity("bolt_centres", "mm"),

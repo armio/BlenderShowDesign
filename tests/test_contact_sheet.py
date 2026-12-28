@@ -499,6 +499,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_insert_lip = { mm = 5.0, estimated = true, basis = "walk" }\n'
          'end_insert_clearance = { mm = 2.5, estimated = true, basis = "walk" }\n'
          'receiver_rings = 2\n'
+         'pin_layout = "top-vertical"\n'
          'receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]\n'
          'receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]\n'
          'receiver_length = { mm = 80, estimated = true, basis = "walk" }\n'
@@ -559,6 +560,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_insert_lip": "end_insert_lip: 5 mm, estimated, basis: walk",
         "Series.end_insert_clearance": "end_insert_clearance: 2.5 mm, estimated, basis: walk",
         "Series.receiver_rings": "receiver_rings: 2",
+        "Series.pin_layout": "pin_layout: top-vertical",
         "Series.receiver_outer_profile": "receiver_outer_profile: (0, 23), (68, 23), (80, 21.5)",
         "Series.receiver_inner_profile": "receiver_inner_profile: (0, 18), (20, 14), (106, 14)",
         "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
@@ -674,6 +676,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_insert_clearance": "radial gap between the insert and the chord",
         "end_insert_profile": "shape of the chord insert and its bevels",
         "receiver_rings": "number of identification rings on the receiver",
+        "pin_layout": "orientation of the receiver pin holes",
         "receiver_profile": "shape of the receiver and its identification rings",
         "end_fitting": "receiver and end frame dimensions",
         "bend_radius": "bend radius of the diagonal braces",

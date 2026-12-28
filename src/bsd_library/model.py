@@ -86,6 +86,7 @@ class Series:
     pin_offset: Quantity | None = None
     pin_hole: Quantity | None = None
     pin_exit: Quantity | None = None
+    pin_layout: str | None = field(default=None, kw_only=True)
     # Pairs of (distance from the end, radius), both in mm.
     receiver_outer_profile: tuple[tuple[float, float], ...] = ()
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
