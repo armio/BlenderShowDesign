@@ -76,7 +76,9 @@ arrives with Pack:
   solid chords.
 
   Panels normally divide the distance between frame centres evenly.
-  The record can give a separate brace inset or individual panel
+  The panel boundaries can start further in than the end frames when the
+  series gives a brace inset.
+  The record can also give individual panel
   boundaries. With opposed diagonals the first brace rises on one side
   and falls on the other. With rotated diagonals the zigzag repeats in
   quarter turns around the truss. Each diagonal can have its own measured
