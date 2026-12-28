@@ -250,3 +250,21 @@ status = "draft"
 status_reason = "Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size."
 rev = 1
 notes = "Counted all faces and measured brace runs and centres in symbols 111110069.stp (2016-12-22) and drawings S36V-L250.dwg. The end frames are 92.5 mm in. The sheet and CAD agree on 299 mm in both directions. Table 1 in the S36 manual gives 207 mm on one axis."
+
+[[product]]
+id = "prolyte.s36v.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["S36V-L300", "111110070"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "S36V-L300, item 111110070" }
+weight = { kg = 31.600, published = "31,60 kg", published_alt = "69.67 lbs", source = "web", page = "S36V-L300, item 111110070" }
+brace_panels = 10
+panel_nodes = [118.374, 394.699, 671.024, 947.35, 1223.675, 1500.0, 1776.325, 2052.65, 2328.976, 2605.301, 2881.626]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 1500.0, 2907.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size."
+rev = 1
+notes = "Counted all faces and measured brace runs and centres in symbols 111110070.stp (2016-09-09) and drawings S36V-L300.dwg. The end frames are 92.5 mm in. The sheet and CAD agree on 299 mm in both directions. Table 1 in the S36 manual gives 207 mm on one axis."
