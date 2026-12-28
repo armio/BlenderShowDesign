@@ -156,6 +156,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34150p"
+url = "https://globaltruss.de/detail/7e53d2757a57440bb31546c0947726f3/datasheet"
+title = "F34150P · F34 P 150cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150p-b"
+url = "https://globaltruss.de/detail/de99dbabca674c96b907c61d633a2265/datasheet"
+title = "F34150P-B · F34 P 150cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34p.f34050p"
 kind = "straight"
@@ -186,3 +202,18 @@ status = "draft"
 status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
 rev = 1
 notes = "Counted 3 panels per face on report p. 26, F34100P, edition 2. The chord cut is 900 mm. Measured the same descending start on all four faces in Global Truss F34P-100 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34100P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34150p"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F34150P", "F34150P-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f34150p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12, published = "12 kg", source = "f34150p", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 5 panels per face on report p. 27, F34150P, edition 2. The chord cut is 1400 mm. Measured the same descending start on all four faces in Global Truss F34P-150 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34150P-B shares the same CAD geometry and hardware mass."
