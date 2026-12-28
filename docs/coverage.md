@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 10 | 0 | 0 | 83 |
+| 3 | Global Truss | 10 | 0 | 0 | 84 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -72,6 +72,7 @@ Draft products:
 - `global-truss.dt34p-compact.sq-2917p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-compact.sq-2918p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-compact.sq-2919p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
+- `global-truss.dt34p-compact.sq-2920p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-spacers.sq-2921p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
 - `global-truss.dt34p-spacers.sq-2922p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
 - `global-truss.dt34p-spacers.sq-2923p`: Check the conflicting pounds on the item page and confirm the chord wall.
