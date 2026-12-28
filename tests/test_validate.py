@@ -719,22 +719,24 @@ def _first_diagonal(value):
 
 
 @pytest.mark.parametrize("first", ['"up"', '"down"'])
-def test_first_diagonal_with_paired_or_alternating_cross_tubes(mutate, tmp_path, first):
+def test_first_diagonal_with_each_cross_tube_arrangement(mutate, tmp_path, first):
     edits = [SIDES, _first_diagonal(first)]
     assert _said(mutate(tmp_path / "paired", *edits)) == []
     assert _said(mutate(tmp_path / "alternating", *edits, _added(ALTERNATING))) == []
+    assert _said(mutate(tmp_path / "every-second", *edits, _added('cross_tubes = "paired-every-second"'))) == []
 
 
 @pytest.mark.parametrize("faces", ['diagonal_faces = "all"', 'diagonal_faces = "top-bottom"', ""])
-def test_alternating_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces):
-    catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(ALTERNATING), _first_diagonal('"up"'))
+@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"'])
+def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces, layout):
+    catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
     assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
                               ("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides"')]
 
 
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
-    (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating"),
+    (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, paired-every-second"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(ALTERNATING, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),

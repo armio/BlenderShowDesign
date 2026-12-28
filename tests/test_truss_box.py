@@ -375,6 +375,33 @@ def test_cross_tubes_alternate_at_the_side_diagonal_nodes(fixture_catalog, first
     assert [line[0][0] for line in g.symbol[3:]] == pytest.approx(top)
 
 
+@pytest.mark.parametrize("panels", [1, 2, 5, 6])
+@pytest.mark.parametrize("first", ["up", "down"])
+def test_cross_tubes_in_pairs_at_every_second_bend(fixture_catalog, first, panels):
+    p = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes="paired-every-second")
+    g = generate_straight(dataclasses.replace(p, first_diagonal=first, brace_panels=panels))
+    nodes, lines = _nodes(panels), _brace_lines(g.standard)
+    for i, x in enumerate(nodes[1:-1], 1):
+        for z in (-CHORD_YZ, CHORD_YZ):
+            axis = _segment((x, -CHORD_YZ, z), (x, CHORD_YZ, z))
+            assert (axis in lines) == (i % 2 == 0)
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx(nodes[2:-1:2])
+    assert "brace_panels" not in g.estimated
+
+
+@pytest.mark.parametrize("pitch,panels", [(450, 6), (500, 6), (600, 4), (5000, 2)])
+def test_estimate_complete_pairs_of_panels_between_insets(fixture_catalog, pitch, panels):
+    # Between the two 250 mm insets there are 2500 mm. Five panels round up to six.
+    p = _product(fixture_catalog)
+    g = generate_straight(_series(p, diagonal_faces="sides", cross_tubes="paired-every-second",
+                                  brace_pitch=_mm(p, pitch), brace_inset=_mm(p, 250)))
+    assert "brace_panels" in g.estimated
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx(
+        [.25 + i * 2.5 / panels for i in range(2, panels, 2)])
+    s = CHORD_YZ
+    assert _segment((.25, -s, -s), (.25 + 2.5 / panels, -s, s)) in _brace_lines(g.standard)
+
+
 def test_recessed_bars_follow_the_chords_and_leave_the_bolt_holes_open(assert_closed_and_outwards, fixture_catalog):
     product = _product(fixture_catalog)
     plated = _plated(product, bar=80.0, centres=180.0, hole=16.0, end_plate_bars="sides")
@@ -836,3 +863,20 @@ def test_default_panel_boundaries_use_the_rectangular_frame_depth(fixture_catalo
     # 10 mm plate + half the 48 mm end member. The cross tube size is independent.
     g = generate_straight(_series(p, cross_od=_mm(p, 40)))
     assert [line[0][0] for line in g.symbol[3:5]] == pytest.approx([.034 + 2.932 * i / 3 for i in (1, 2)])
+
+
+@pytest.mark.parametrize("span,pairs", [(880, 1), (884, 2)])
+def test_estimated_panels_leave_room_for_paired_tubes_at_the_saddle(fixture_catalog, span, pairs):
+    # A 25 mm diagonal and a 50 mm cross tube on a 50 mm chord need just
+    # over 220 mm of run across the 250 mm gap between chord centres.
+    p = _inset_product(fixture_catalog)
+    p = _series(p, cross_tubes="paired-every-second", cross_od=_mm(p, 50),
+                brace_inset=_mm(p, 65), brace_pitch=_mm(p, 225))
+    p = dataclasses.replace(p, length=_mm(p, span + 130))
+    g = generate_straight(p)
+    assert len(g.symbol[3:-4]) == pairs - 1
+    assert "brace_panels" in g.estimated
+    # A count supplied by the record is never reduced by the estimate.
+    given = generate_straight(dataclasses.replace(p, brace_panels=4))
+    assert len(given.symbol[3:-4]) == 1
+    assert "brace_panels" not in given.estimated
