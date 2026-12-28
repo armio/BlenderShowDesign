@@ -588,6 +588,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOXB, NAME_2M, f'extent = {{ "+x" = {FIGURE} }}', "extent", "straight"),
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
+    (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
@@ -1238,6 +1239,46 @@ def test_a_series_without_a_plate_has_no_room_behind_it_to_check(mutate, tmp_pat
     assert not any("less its plates" in message for _, message in _said(catalog))
 
 
+NODES = 'panel_nodes = [25, 760, 1974.5]'
+NODE_NOTES = 'notes = "Scaled the panel boundaries from the side view, ds p. 1"'
+NODE_FIELDS = f'{NAME_2M}\nbrace_panels = 2\n{NODES}\n{NODE_NOTES}'
+
+
+@pytest.mark.parametrize("old,new,message", [
+    ("brace_panels = 2", "", "panel_nodes needs brace_panels"),
+    ("brace_panels = 2", "brace_panels = 1", "panel_nodes needs one more place than brace_panels"),
+    ("brace_panels = 2", "brace_panels = 3", "panel_nodes needs one more place than brace_panels"),
+    ("25,", "0,", "panel_nodes holds a place outside the length"),
+    ("1974.5", "2000", "panel_nodes holds a place outside the length"),
+    ("760", "nan", "panel_nodes holds a place outside the length"),
+    ("760", "25", "panel_nodes must be strictly increasing"),
+    ("760", "20", "panel_nodes must be strictly increasing"),
+    (NODE_NOTES, "", "panel_nodes needs notes that say how the positions were estimated"),
+    (NODE_NOTES, 'notes = "  "', "panel_nodes needs notes that say how the positions were estimated"),
+])
+def test_panel_nodes_bound_each_panel_inside_the_length(mutate, tmp_path, old, new, message):
+    line = NODE_FIELDS.replace(old, new)
+    catalog = mutate(tmp_path, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(catalog) == [("test.boxb.2000", message)]
+
+
+def test_panel_nodes_can_give_unequal_panels_but_not_with_a_series_inset(mutate, tmp_path):
+    product = (BOXB, NAME_2M, NODE_FIELDS)
+    assert validate(mutate(tmp_path / "alone", (BOXB, PANELS, ""), product)) == []
+    inset = 'brace_inset = { mm = 25, estimated = true, basis = "scaled" }'
+    catalog = mutate(tmp_path / "both", (BOXB, PANELS, inset), product)
+    assert _said(catalog) == [("test.boxb.2000", "panel_nodes cannot be used with brace_inset")]
+
+
+@pytest.mark.parametrize("key", ["not_published", "not_recorded"])
+def test_panel_nodes_can_be_listed_only_when_absent(mutate, tmp_path, key):
+    listed = NODE_FIELDS + f'\n{key} = ["panel_nodes"]'
+    for name, line in (("absent", listed.replace(NODES, "")), ("given", listed)):
+        catalog = mutate(tmp_path / name, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+        error = ("test.boxb.2000", f"panel_nodes is recorded and also listed in {key}")
+        assert _said(catalog) == ([] if name == "absent" else [error])
+
+
 OUTSIDE = "section_braces holds a place outside the length"
 
 
@@ -1302,3 +1343,17 @@ def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path, name)
     line = f'{NAME_2M}\nsection_braces = [100.0]\nfirst_section_brace = "up"'
     both = mutate(tmp_path / "both", listed, (BOXB, NAME_2M, line))
     assert _said(both) == [("test.boxb", f"{name} is recorded and also listed in not_published")]
+
+
+def test_horizontal_chamfered_bars_fit_across_the_width_and_need_no_return(mutate, tmp_path):
+    wide = (BOXB, 'width  = { mm = 300.0, published = "300 mm"', 'width  = { mm = 330.0, published = "330 mm"')
+    bars = _chamfered(bars="top-bottom", end_plate_height=312, end_plate_chamfer=60, end_plate_return=None)
+    assert _said(mutate(tmp_path / "wide", wide, _added(*bars))) == []
+    assert any("end_plate_height" in message for _, message in _plate_said(mutate, tmp_path / "square", *bars))
+
+
+def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tmp_path):
+    flat = dict(bars="top-bottom", end_plate_return=None)
+    assert _plate_said(mutate, tmp_path / "fits", *_chamfered(**flat, bolt_centres=111)) == []
+    said = _plate_said(mutate, tmp_path / "touch", *_chamfered(**flat, bolt_centres=110))
+    assert len(said) == 1 and "bolt holes" in said[0][1]

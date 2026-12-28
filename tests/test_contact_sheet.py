@@ -493,6 +493,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+         'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -532,6 +533,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
+                               "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
@@ -578,6 +581,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     words = {
         "brace_panels": "number of brace panels",
+        "panel_nodes": "positions of the brace panel boundaries",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",
         "brace_od": "brace diameter",
@@ -889,3 +893,14 @@ def test_every_sheet_says_that_models_are_simplified_straight_before_the_key(fix
     sizes = {t.get("font-size") for t in ET.fromstring(svg).findall(f"{SVG}text")
              if t.text.startswith(("Every model", "Key: "))}
     assert sizes == {"12"} and "Every model" not in marked(svg)
+
+
+def test_horizontal_plate_estimates_describe_the_bar_span(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, estimated=True, basis="drawing")
+    series = dataclasses.replace(series, end_plate_bars="top-bottom", end_plate_height=guess,
+                                 end_plate_inset=guess, end_plate_chamfer=guess)
+    p = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    marked = cell_marks(series, p, {})
+    assert "span of the horizontal bars" in marked
+    assert "side bars" not in marked

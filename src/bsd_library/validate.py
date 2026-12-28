@@ -9,6 +9,7 @@ import re
 import unicodedata
 from collections.abc import Callable
 from datetime import date
+from itertools import pairwise
 
 from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import TWO_BARS, bars_along, section_outside
@@ -54,7 +55,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "first_diagonal",
+_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "first_diagonal",
                   "section_braces", "first_section_brace", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
@@ -325,13 +326,16 @@ def _check_plate_recess(subject: _Subject, series: Series) -> None:
 
 
 def _check_chamfered_end(subject: _Subject, series: Series) -> None:
-    """Two inset side bars with cut corners, inner returns and a rectangular end frame."""
-    if series.end_plate_bars != "sides":
-        subject.error('chamfered end plates need end_plate_bars = "sides"')
+    """Check the end in the same bar-local coordinates as the generator."""
+    horizontal = series.end_plate_bars == "top-bottom"
+    if series.end_plate_bars not in TWO_BARS:
+        subject.error('chamfered end plates need end_plate_bars = "sides" or "top-bottom"')
     if series.end_plate_recess is not None:
         subject.error("chamfered end plates cannot have end_plate_recess")
     _check_choice(subject, "end_frame_alignment", series.end_frame_alignment, _REFERENCES)
     sizes = (*CHAMFERED_END_SIZES, "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "chord_od", "chord_wall")
+    if horizontal and series.end_plate_return is None:
+        sizes = tuple(name for name in sizes if name != "end_plate_return")
     for name in (*sizes, "end_frame_alignment"):
         if getattr(series, name) is None:
             subject.error(f"chamfered end plates need {name}")
@@ -341,6 +345,8 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
         return
 
     width, height = (outside * 1000 for outside in section_outside(series))
+    if horizontal:
+        width, height = height, width
     chord, frame = series.chord_od.value, series.end_frame_width.value
     if 2 * series.chord_wall.value >= chord:
         subject.error("chord_wall must be less than half of chord_od")
@@ -354,7 +360,7 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     if inner <= _SLACK:
         subject.error("end_plate_inset and end_plate_bar must leave a gap between the bars")
     if 2 * top > height + _SLACK:
-        subject.error("end_plate_height exceeds the section height")
+        subject.error("end_plate_height exceeds the section " + ("width" if horizontal else "height"))
     if chamfer >= min(top, series.end_plate_bar.value):
         subject.error("end_plate_chamfer must be less than the bar width and half the plate height")
 
@@ -369,8 +375,9 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     if outer <= frame_y + _SLACK and top <= frame_z + _SLACK:
         subject.error("the plate does not reach the end frame")
     # The inner return is as thick as the plate. Both it and the frame must leave the hole open.
-    lip, rise = inner + series.end_plate.value, min(top, frame_z)
-    if lip + rise > limit + _SLACK:
+    lip = inner + (series.end_plate.value if series.end_plate_return else 0.0)
+    rise = min(top, frame_z)
+    if series.end_plate_return and lip + rise > limit + _SLACK:
         subject.error("the return extends beyond end_plate_chamfer")
     clear = ((lip, min(outer, frame_y)), (0, rise))
     centres, hole = series.bolt_centres.value, series.bolt_hole.value
@@ -471,6 +478,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:
             subject.error("brace_inset must be less than half the length")
+        if product.panel_nodes:
+            _check_panel_nodes(subject, product)
         _check_section_braces(subject, product)
 
     size = product.size or {}
@@ -497,6 +506,23 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_frame_fits(subject, product)
 
     _check_plates_fit(subject, product)
+
+
+def _check_panel_nodes(subject: _Subject, product: Product) -> None:
+    """Each pair of consecutive boundaries defines one panel of a straight."""
+    nodes, length = product.panel_nodes, product.length
+    if product.brace_panels is None:
+        subject.error("panel_nodes needs brace_panels")
+    elif len(nodes) != product.brace_panels + 1:
+        subject.error("panel_nodes needs one more place than brace_panels")
+    if _usable(length) and not all(0 < place < length.value for place in nodes):
+        subject.error("panel_nodes holds a place outside the length")
+    elif not all(a < b for a, b in pairwise(nodes)):
+        subject.error("panel_nodes must be strictly increasing")
+    if product.series.brace_inset is not None:
+        subject.error("panel_nodes cannot be used with brace_inset")
+    if not (product.notes or "").strip():
+        subject.error("panel_nodes needs notes that say how the positions were estimated")
 
 
 def _check_section_braces(subject: _Subject, product: Product) -> None:

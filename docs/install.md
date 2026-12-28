@@ -101,14 +101,17 @@ arrives with Pack:
 
   On straights with inset, chamfered plates the four chords are open at both
   ends. The standard mesh uses the recorded chord wall thickness. The braces
-  and rectangular end members fit around the chord openings. The rear flanges
-  follow the inner edges of the plates. Small edge radii are omitted.
+  and rectangular end members fit around the chord openings. Side uprights
+  also fit around cross tubes of the same diameter as the chords. Plates
+  may stand vertically or run across the top and bottom. Where present,
+  rear flanges follow their inner edges. Small edge radii are omitted.
   All other tubes are solid with closed ends. The simple mesh always uses
   solid chords.
 
   The panel boundaries can start further in than the end frames when the
   record gives a brace inset. Otherwise they start at the frame centres.
-  The panels are evenly spaced. Side diagonals start by
+  Panels are evenly spaced unless the record gives individual panel
+  boundaries. Side diagonals start by
   rising unless the record gives a downward start. On a series with alternating
   cross tubes, each tube joins the two peaks or the two valleys at that point.
   Other series have a pair of cross tubes at every bend or every second

@@ -125,18 +125,20 @@ def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path)
     assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
 
 
-def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = [956, 2091.5]"))
-    places = {p.id: p.section_braces for p in cat.products}
-    assert places.pop("test.box.3000") == (956.0, 2091.5) and set(places.values()) == {()}
-    assert [type(place) for place in next(p for p in cat.products if p.id == "test.box.3000").section_braces] == [
-        float, float]
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
+def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = [956, 2091.5]"))
+    places = {p.id: getattr(p, name) for p in cat.products}
+    given = places.pop("test.box.3000")
+    assert given == (956.0, 2091.5) and set(places.values()) == {()}
+    assert [type(place) for place in given] == [float, float]
     assert cat.problems == () and cat.raw_keys == {}
 
 
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
 @pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
-def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, value):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = {value}"))
+def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, name, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = {value}"))
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
-        ("error", "test.box.3000", "section_braces has the wrong type")]
-    assert next(p for p in cat.products if p.id == "test.box.3000").section_braces == ()
+        ("error", "test.box.3000", f"{name} has the wrong type")]
+    assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()

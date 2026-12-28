@@ -1,4 +1,4 @@
-"""Open chords, rectangular end frames and chamfered side plates for box truss."""
+"""Open chords, rectangular end frames and chamfered plates for box truss."""
 
 import math
 from collections.abc import Iterator
@@ -41,6 +41,41 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) 
         indices = (i, i + 1, sides - i - 1, -i % sides)
         strip = tuple(dict.fromkeys(indices))
         faces.extend((strip[::-1], tuple(k + sides for k in strip)))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def fitted_upright(x: float, y: float, z: float, radius: float, tube_radius: float) -> MeshData:
+    """Fit a vertical between chords where equal-diameter cross tubes meet them.
+
+    The outer half follows the chord alone. On the inner half, the 45°
+    points reach between the two tubes. Use a tangent to keep both short
+    edges leading to each tip clear of the cylinders.
+    """
+    t = radius * math.sin(math.pi / 8)
+    # Slope of the second tangent from (t, tube_radius) to the circular profile.
+    slope = 2 * t * tube_radius / (tube_radius**2 - t**2)
+    tip = tube_radius - slope * (radius / math.sqrt(2) - t)
+    inward = -1 if y > 0 else 1
+    vertices = []
+    for sign in (-1, 1):
+        for i in range(16):
+            angle = i * math.tau / 16
+            dx, dy = inward * radius * math.cos(angle), inward * radius * math.sin(angle)
+            if i > 8:
+                inset = math.sqrt(tube_radius**2 - dy**2)
+            else:
+                inset = tip if i in (2, 6) else tube_radius
+            vertices.append((x + dx, y + dy, sign * (z - inset)))
+
+    faces = []
+    for i in range(16):
+        j = (i + 1) % 16
+        faces.append((i, j, j + 16, i + 16))
+    # Two triangular tips and a flat on the inside, then four strips along the chord.
+    caps = [(1, 2, 3), (5, 6, 7), (0, 1, 3, 4, 5, 7, 8),
+            (8, 9, 15, 0), (9, 10, 14, 15), (10, 11, 13, 14), (11, 12, 13)]
+    for face in caps:
+        faces.extend((face[::-1], tuple(i + 16 for i in face)))
     return MeshData(tuple(vertices), tuple(faces))
 
 
@@ -94,7 +129,16 @@ def _member(span: Span, half: float, axis: float, radius: float, width: float,
 
 
 def inset_ends(series: Series, length: float, y: float, z: float) -> Iterator[MeshData]:
-    """Two inset bars, rear flanges and four frame members at each end of the straight."""
+    """Build the end in bar-local coordinates, then orient it about the truss axis."""
+    if series.end_plate_bars == "top-bottom":
+        for part in _vertical_ends(series, length, z, y):
+            yield MeshData(tuple((x, -v, u) for x, u, v in part.vertices), part.faces)
+    else:
+        yield from _vertical_ends(series, length, y, z)
+
+
+def _vertical_ends(series: Series, length: float, y: float, z: float) -> Iterator[MeshData]:
+    """Two inset bars, optional rear flanges and four frame members at each end."""
     radius = series.chord_od.value / 2000
     depth = series.end_frame_depth.value / 1000
     width = series.end_frame_width.value / 1000
@@ -104,7 +148,7 @@ def inset_ends(series: Series, length: float, y: float, z: float) -> Iterator[Me
     inner = outer - series.end_plate_bar.value / 1000
     height = series.end_plate_height.value / 2000
     cut = series.end_plate_chamfer.value / 1000
-    reach = series.end_plate_return.value / 1000
+    reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.0
     rise = min(height, z + radius - width if outside else z - width / 2)
     for start, end in ((0.0, thick), (length - thick, length)):
         frame = (end, end + depth) if start == 0 else (start - depth, start)
@@ -112,8 +156,9 @@ def inset_ends(series: Series, length: float, y: float, z: float) -> Iterator[Me
         for side in (-1, 1):
             yield _member(frame, y, z, radius, width, outside, side, False)
             yield _member(frame, z, y, radius, width, outside, side, True)
-            lo, hi = sorted((side * inner, side * (inner + thick)))
-            yield box((x0, lo, -rise), (x1, hi, rise))
+            if reach:
+                lo, hi = sorted((side * inner, side * (inner + thick)))
+                yield box((x0, lo, -rise), (x1, hi, rise))
             for sign in (-1, 1):
                 yield _bar_half((start, end), inner, outer, height, cut,
                                 series.bolt_centres.value / 2000, series.bolt_hole.value / 2000, side, sign)
