@@ -387,6 +387,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         bend_radius=table.quantity("bend_radius", "mm"),
         end_bend=table.take("end_bend", _flag, False),
         end_fitting=_read_end_fitting(table),
+        opposite_spans=table.take("opposite_spans", _spans) or (),
         diagonal_spans=table.take("diagonal_spans", _spans) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),
         first_diagonal=table.take("first_diagonal", _text),

@@ -206,10 +206,21 @@ def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutat
     assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
 
 
+def test_opposite_spans_are_optional_pairs_of_distances(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nopposite_spans = [[103.5, 1410], [1400, 2900]]"))
+    assert cat.problems == () and cat.raw_keys == {}
+    spans = {p.id: p.opposite_spans for p in cat.products}
+    given = spans.pop("test.box.3000")
+    assert given == ((103.5, 1410.0), (1400.0, 2900.0))
+    assert all(type(x) is float for pair in given for x in pair)
+    assert set(spans.values()) == {()}
+
+
+@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans"])
 @pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
-def test_diagonal_spans_need_pairs_of_numbers(mutate, tmp_path, value):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ndiagonal_spans = {value}"))
-    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "diagonal_spans has the wrong type")]
+def test_spans_need_pairs_of_numbers(mutate, tmp_path, field, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", f"{field} has the wrong type")]
 
 
 @pytest.mark.parametrize("value,expected", [("[]", ()), ("[312, 950.5]", (312.0, 950.5))])

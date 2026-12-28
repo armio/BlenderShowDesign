@@ -591,6 +591,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
     (BOX, NAME_C3, "opposed_panel_offset = 0", "opposed_panel_offset", "junction"),
+    (BOX, NAME_C3, "opposite_spans = [[15, 60]]", "opposite_spans", "junction"),
     (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
@@ -1698,6 +1699,41 @@ def test_diagonal_spans_reject_conflicting_layouts_and_sides_without_cross_posit
     edits = [edit] if edit == SIDES else [ROTATED, edit]
     catalog = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, SPAN_FIELDS))
     assert any(message.startswith("diagonal_spans ") for _, message in _said(catalog))
+
+
+OPPOSITE = "opposite_spans = [[131, 721], [712, 1200], [1203, 1869]]"
+OPPOSITE_NODES = "panel_nodes = [130, 720, 1200, 1870]"
+OPPOSITE_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{OPPOSITE_NODES}\n{OPPOSITE}\n{NODE_NOTES}"
+
+
+@pytest.mark.parametrize("panels", [PANELS, "brace_panels = 3"])
+def test_opposite_spans_follow_each_panel_with_gaps_or_overlaps(mutate, tmp_path, panels):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace("brace_panels = 3", panels))
+    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+
+
+@pytest.mark.parametrize("old,new,why", [
+    (OPPOSITE_NODES, "", "panel_nodes"), (NODE_NOTES, "", "notes"), (", [1203, 1869]", "", "panel"),
+    ("131", "129", "end frames"), ("1869", "1871", "end frames"), ("131", "nan", "finite"),
+    ("721", "131", "start before"), ("712", "131", "increasing"), ("1869", "1200", "start before"),
+    ("712, 1200", "712, 721", "increasing"),
+])
+def test_opposite_spans_are_ordered_and_fit_between_the_frames(mutate, tmp_path, old, new, why):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace(old, new))
+    problems = _said(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
+
+
+@pytest.mark.parametrize("edits,extra,why", [
+    ([], "", "frame_inset"), ([MEASURED, ROTATED], "", "diagonal_faces"),
+    ([MEASURED], "panel_run = 230", "panel_run"), ([MEASURED], BEND, "bend_radius"),
+    ([MEASURED, _added(*_figures(diagonal_run=230))], "", "diagonal_run"),
+    ([MEASURED, _added("brace_verticals = true")], "", "brace_verticals"),
+])
+def test_opposite_spans_require_individual_diagonals_on_matching_faces(mutate, tmp_path, edits, extra, why):
+    line = (BOXB, NAME_2M, f"{OPPOSITE_FIELDS}\n{extra}")
+    problems = _said(mutate(tmp_path, *edits, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
 
 
 @pytest.mark.parametrize("positions", ["[]", "[296, 911.5, 1731]"])

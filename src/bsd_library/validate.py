@@ -60,8 +60,9 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "opposed_panel_offset", "diagonal_spans", "diagonal_directions", "cross_positions", "first_diagonal", "section_braces",
-                  "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
+                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions", "cross_positions",
+                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "end_fitting",
+                  "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -692,6 +693,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 subject.error("diagonal_directions must contain only 'up' or 'down'")
         if product.diagonal_spans:
             _check_diagonal_spans(subject, product, frames)
+        if product.opposite_spans:
+            _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
 
@@ -872,15 +875,38 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
                         ("brace_verticals", series.brace_verticals), ("brace_inset", series.brace_inset)):
         if value:
             subject.error(f"diagonal_spans cannot be used with {name}")
+    _check_span_positions(subject, "diagonal_spans", spans, frames, product.length)
+
+
+def _check_opposite_spans(subject: _Subject, product: Product, series: Series,
+                          frames: tuple[float, float] | None) -> None:
+    """The bottom and +Y faces follow the same panels, with their own endpoints."""
+    if series.diagonal_faces != "all":
+        subject.error('opposite_spans needs diagonal_faces = "all"')
+    if series.frame_inset is None:
+        subject.error("opposite_spans needs frame_inset")
+    if not product.panel_nodes:
+        subject.error("opposite_spans needs panel_nodes")
+    elif len(product.opposite_spans) != len(product.panel_nodes) - 1:
+        subject.error("opposite_spans needs one pair per panel")
+    for name, value in (("panel_run", product.panel_run), ("diagonal_run", series.diagonal_run),
+                        ("bend_radius", product.bend_radius), ("brace_verticals", series.brace_verticals)):
+        if value:
+            subject.error(f"opposite_spans cannot be used with {name}")
+    _check_span_positions(subject, "opposite_spans", product.opposite_spans, frames, product.length)
+
+
+def _check_span_positions(subject: _Subject, field: str, spans: tuple[tuple[float, float], ...],
+                          frames: tuple[float, float] | None, length: Quantity | None) -> None:
     if not all(0 < a < b and math.isfinite(b) for a, b in spans):
-        subject.error("diagonal_spans needs finite positive positions with the start before the end")
+        subject.error(f"{field} needs finite positive positions with the start before the end")
     elif not all(a < c and b < d for (a, b), (c, d) in pairwise(spans)):
-        subject.error("diagonal_spans must have strictly increasing starts and ends")
+        subject.error(f"{field} must have strictly increasing starts and ends")
     elif frames is not None:
         if spans[0][0] < frames[0] - _SLACK or spans[-1][1] > frames[1] + _SLACK:
-            subject.error("diagonal_spans must lie between the end frames")
-    elif _usable(product.length) and spans[-1][1] >= product.length.value:
-        subject.error("diagonal_spans must lie inside the length")
+            subject.error(f"{field} must lie between the end frames")
+    elif _usable(length) and spans[-1][1] >= length.value:
+        subject.error(f"{field} must lie inside the length")
 
 
 def _check_panel_run(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:

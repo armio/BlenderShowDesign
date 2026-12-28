@@ -117,6 +117,8 @@ class Product:
     end_bend: bool = field(default=False, kw_only=True)
     # A complete set of measured receiver sizes and profiles for this straight.
     end_fitting: dict[str, Quantity | tuple[tuple[float, float], ...]] | None = field(default=None, kw_only=True)
+    # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
+    opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Paired cross tubes, in mm from the start end. None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)

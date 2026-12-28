@@ -19,7 +19,7 @@ INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
-                                  "opposed_panel_offset", "diagonal_spans", "diagonal_directions",
+                                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions",
                                   "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
