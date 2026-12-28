@@ -244,6 +244,14 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34500p"
+url = "https://globaltruss.de/detail/0b55c172628a4def9d2594e41f89ab7a/datasheet"
+title = "F34500P · F34 P 500cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34p.f34050p"
 kind = "straight"
@@ -379,3 +387,18 @@ status = "draft"
 status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
 rev = 1
 notes = "Counted 17 panels per face on report p. 33, F34450P, edition 1. The chord cut is 4400 mm. Measured the same descending start on all four faces in Global Truss F34P-450 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34500p"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F34500P"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f34500p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 31, published = "31 kg", source = "f34500p", page = "1, Hardware" }
+brace_panels = 19
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4375, 4625, 4920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 19 panels per face on report p. 34, F34500P, edition 1. The chord cut is 4900 mm. Measured the same descending start on all four faces in Global Truss F34P-500 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
