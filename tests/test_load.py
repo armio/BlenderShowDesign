@@ -87,6 +87,37 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
     for series in fixture_catalog.series:
         assert (series.end_plate_bars, series.end_plate_bar, series.end_plate_recess, series.bolt_centres,
                 series.bolt_hole, series.cross_od) == (None,) * 6
+        assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
+                series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
+
+
+def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
+    lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines]
+    cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
+    assert cat.problems == () and cat.raw_keys == {}
+    for record in cat.series:
+        if record.id == "test.box":
+            assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            for name, mm in sizes.items():
+                quantity = getattr(record, name)
+                assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
+        else:
+            assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+
+
+def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
+    line = 'name = "3 m straight"'
+    cat = mutate(tmp_path, (BOX, line, line + '\npanel_run = 450\nsection_directions = ["down", "down"]'))
+    assert cat.problems == () and cat.raw_keys == {}
+    for p in cat.products:
+        if p.id == "test.box.3000":
+            assert p.panel_run == 450.0 and type(p.panel_run) is float
+            assert p.section_directions == ("down", "down")
+        else:
+            assert p.panel_run is None and p.section_directions == ()
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
@@ -111,18 +142,32 @@ def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mut
     assert first.pop("test.box.3000") == "down" and set(first.values()) == {None}
 
 
-def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = [956, 2091.5]"))
-    places = {p.id: p.section_braces for p in cat.products}
-    assert places.pop("test.box.3000") == (956.0, 2091.5) and set(places.values()) == {()}
-    assert [type(place) for place in next(p for p in cat.products if p.id == "test.box.3000").section_braces] == [
-        float, float]
+def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    inset = 'brace_inset = { mm = 41.0, estimated = true, basis = "scaled" }'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\n{inset}"),
+                 (BOX, NAME_3M, f'{NAME_3M}\nsection_braces = [900]\nfirst_section_brace = "up"'))
+    assert cat.problems == () and cat.raw_keys == {}
+    assert {s.id: s.brace_inset and s.brace_inset.value for s in cat.series} == {
+        "other.box": None, "test.box": 41.0, "test.boxb": None}
+    first = {p.id: p.first_section_brace for p in cat.products}
+    assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
+
+
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
+def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = [956, 2091.5]"))
+    places = {p.id: getattr(p, name) for p in cat.products}
+    given = places.pop("test.box.3000")
+    assert given == (956.0, 2091.5) and set(places.values()) == {()}
+    assert [type(place) for place in given] == [float, float]
     assert cat.problems == () and cat.raw_keys == {}
 
 
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
 @pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
-def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, value):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = {value}"))
+def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, name, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = {value}"))
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
-        ("error", "test.box.3000", "section_braces has the wrong type")]
-    assert next(p for p in cat.products if p.id == "test.box.3000").section_braces == ()
+        ("error", "test.box.3000", f"{name} has the wrong type")]
+    assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()

@@ -1,0 +1,131 @@
+schema = 1
+
+[series]
+id = "tyler.standard16-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 Standard Bolt"
+category = "truss"
+profile = "box"
+connection_system = "standard-bolt-16"
+connection_system_published = "Bolt"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut120", page = "1" }
+height = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut120", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+chord_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+brace_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_verticals = true
+diagonal_faces = "sides"
+diagonal_run = { mm = 302.788, estimated = true, basis = "In cad60, cad96 and cad120 the ends of each side diagonal lie about 11.9208 in apart along the truss, measured between chord centre lines." }
+brace_inset = { mm = 47.625, estimated = true, basis = "Subtracting one panel spacing from the first upright position gives 1.875 in in cad60, cad96 and cad120. For example, cad60 gives a first upright at 15.9375 in and a panel spacing of 14.0625 in." }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+end_plate = { mm = 9.525, published = '0.375"', source = "cut120", page = "1" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 85.725, estimated = true, basis = "Width of each bar in cad60, cad96 and cad120 is 3.375 in, measured across the flat part." }
+end_plate_inset = { mm = 18.04, estimated = true, basis = "The edges of the bars in cad60 are 7.29 in from the section centre, 0.71 in inside the 16 in section." }
+end_plate_height = { mm = 374.65, estimated = true, basis = "The ends of the flat bars in cad60 extend from 7.375 in above the chord pattern centre to 7.375 in below." }
+end_plate_chamfer = { mm = 60.325, estimated = true, basis = "In the end view on cut120 page 1 each 45 degree cut spans about 2.375 in along each axis. This includes the rounded lip in cad60, modelled with a straight edge." }
+end_plate_return = { mm = 25.4, estimated = true, basis = "In cad60 the flat return projects 1 in behind the 0.375 in face. The model uses that depth on both bars, omitting edge radii." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 273.05, estimated = true, basis = "The hole axes in cad60 are about 10.75 in apart in both directions. The end view on cut120 page 1 shows the same proportions without dimensions." }
+bolt_hole = { mm = 17.4625, estimated = true, basis = "The bolt holes in cad60 measure about 0.6875 in across. The cut sheet gives no diameter." }
+load_document = { source = "cat", page = "12" }
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = 'Product Catalog 2027'
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/16x16/"
+title = '16×16'
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-120-Standard-Bolt-Truss-Cut-Sheet.pdf"
+title = '16" x 16" x 120" Bolting Truss'
+edition = "Revision A, 02/11/2008"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/16x16-60standard-bolt-cad/"
+title = '16x16 (60)(Standard Bolt) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/16x16-96standard-bolt-cad/"
+title = '16x16 (96)(Standard Bolt) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/16x16-120standard-bolt-cad/"
+title = '16x16 (120)(Standard Bolt) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "tyler.standard16-bolt.826060p"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["826060P"]
+length = { mm = 1524.0, published = '60"', source = "cat", page = "26" }
+weight = { kg = 24.040, published = "53 lbs", source = "cat", page = "12" }
+brace_panels = 4
+first_diagonal = "down"
+section_braces = [904.2]
+first_section_brace = "up"
+status = "draft"
+status_reason = "The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The CAD side diagonals are offset by 2.7 mm in y. The catalog omits the weight unit."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad60. The model puts the side diagonals on the chord centre lines. The internal brace rises towards +y. The 16x16 product page also lists 53 for this bolted length. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
+
+[[product]]
+id = "tyler.standard16-bolt.826096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["826096P"]
+length = { mm = 2438.4, published = '96"', source = "cat", page = "26" }
+weight = { kg = 33.112, published = "73 lbs", source = "cat", page = "12" }
+brace_panels = 6
+first_diagonal = "down"
+section_braces = [701.3, 1737.1]
+status = "draft"
+status_reason = "The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog omits the weight unit."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad96. Cross tubes in cad96 lie up to 0.8 mm from the evenly spaced positions in the model. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets."
+
+[[product]]
+id = "tyler.standard16-bolt.826120p"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["826120P"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1" }
+weight = { kg = 36.287, published = "80 lbs", source = "cat", page = "12" }
+brace_panels = 8
+first_diagonal = "down"
+section_braces = [1028.7, 2019.3]
+status = "draft"
+status_reason = "The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad120. Cross tubes in cad120 lie up to 0.8 mm from the evenly spaced positions in the model. The 2008 cut sheet gives 95 lbs. This draft uses 80 lbs from the newer 2027 catalog pending confirmation. Page 12 of cat omits the weight unit. Pounds follow the 12x12 table on that page and its matching cut sheets. The first side diagonal descends in cad120 and rises on cut120 page 1."

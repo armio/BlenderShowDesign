@@ -1,0 +1,254 @@
+schema = 1
+
+[series]
+id = "prolyte.h30v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "H30V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs6-h30v"
+connection_system_published = "CCS6"
+joint_hardware = "Conical connector, pins and R-clips (sheet p. 1, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 287, published = "287 mm", source = "sheet", page = "1, end view" }
+height = { mm = 287, published = "287 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 48, published = "48 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 16, published = "16 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 2, published = "2 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "all-opposed"
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "symbols", basis = "The shoulder at the start of each chord lies 40 mm from the end face in the item drawings. The bevel at this joint is simplified." }
+receiver_od = { mm = 48, estimated = true, source = "symbols", basis = "The older symbols use 48.3 mm for both tube and socket. Use the 48 mm chord from sheet page 1 across the receiver too to keep the published 287 mm envelope. Manual page 12 also mentions a later 48.1 × 3.05 mm variant." }
+receiver_bore = { mm = 36, estimated = true, source = "web", basis = "The long axes of the mouth ellipses on web are about 75% of the outside diameter. The symbols omit the bore. A taper to 30 mm at the shoulder is assumed from the conical connection in manual figure 1." }
+pin_offset = { mm = 25, estimated = true, source = "symbols", basis = "The pin axes in the item drawings intersect the chord axes 25 mm from each face. They point inwards at 45 degrees in the sheet end view." }
+pin_hole = { mm = 12, estimated = true, source = "sheet", basis = "The opening spans about 1.06 points against 21.2 points between chord centres (239 mm) in the page 1 side view. Manual page 17, figure 9 places the larger opening outside." }
+pin_exit = { mm = 10, estimated = true, source = "manual", basis = "Figure 9 shows a smaller exit. Use the 10 mm diameter measured in the simplified straight pin holes in symbols for this opening only." }
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# Sheet p. 1 identifies the rings. The shallow front band spans about 2.5 to
+# 12.5 mm in the side drawing. Groove depth, the rear bevel and the placement
+# of any second band around the pin are estimates from the receiver photo.
+# Each item uses the orientation of its symbol. The perspective photo on web
+# appears to show different end diagonals on the 1 m piece.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/h30v-l100-square-30-length-100-cm"
+title = "H30V Square Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/d41813c5-e5c5-46cf-982f-76c17ddea6fb/Product-Data-Sheet-H30V.pdf.aspx"
+title = "H30V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H30V-(2).zip.aspx?lang=en-US"
+title = "H30V drawing symbols, STEP files by item number"
+edition = "December 2014 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.h30v.l025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["H30V-L025", "111050062"]
+length = { mm = 250, published = "0,25 m", published_alt = "0,82 ft", source = "web", page = "H30V-L025, item 111050062" }
+weight = { kg = 2.700, published = "2,70 kg", published_alt = "5.95 lbs", source = "web", page = "H30V-L025, item 111050062" }
+brace_panels = 1
+panel_nodes = [69.276, 180.724]
+panel_run = 111.448
+section_braces = [53.0, 197.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050062.stp. End frames at 53 and 197 mm."
+
+[[product]]
+id = "prolyte.h30v.l029"
+kind = "straight"
+name = "29 cm straight"
+part_numbers = ["H30V-L029", "111050064"]
+length = { mm = 290, published = "0,29 m", published_alt = "0,95 ft", source = "web", page = "H30V-L029, item 111050064" }
+weight = { kg = 2.900, published = "2,90 kg", published_alt = "6.39 lbs", source = "web", page = "H30V-L029, item 111050064" }
+brace_panels = 1
+panel_nodes = [76.007, 213.993]
+panel_run = 137.986
+section_braces = [60.0, 230.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050064.stp. End frames at 60 and 230 mm."
+
+[[product]]
+id = "prolyte.h30v.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["H30V-L050", "111050077"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "H30V-L050, item 111050077" }
+weight = { kg = 4.200, published = "4,20 kg", published_alt = "9.26 lbs", source = "web", page = "H30V-L050, item 111050077" }
+brace_panels = 2
+panel_nodes = [77.646, 250.0, 422.354]
+panel_run = 167.35
+section_braces = [60.0, 440.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050077.stp. End frames at 60 and 440 mm."
+
+[[product]]
+id = "prolyte.h30v.l071"
+kind = "straight"
+name = "71 cm straight"
+part_numbers = ["H30V-L071", "111050086"]
+length = { mm = 710, published = "0,71 m", published_alt = "2,33 ft", source = "web", page = "H30V-L071, item 111050086" }
+weight = { kg = 5.400, published = "5,40 kg", published_alt = "11.90 lbs", source = "web", page = "H30V-L071, item 111050086" }
+brace_panels = 3
+panel_nodes = [82.353, 264.118, 445.882, 627.648]
+panel_run = 167.349
+section_braces = [60.0, 650.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050086.stp. End frames at 60 and 650 mm."
+
+[[product]]
+id = "prolyte.h30v.l075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["H30V-L075", "111050088"]
+length = { mm = 750, published = "0,75 m", published_alt = "2,46 ft", source = "web", page = "H30V-L075, item 111050088" }
+weight = { kg = 5.700, published = "5,70 kg", published_alt = "12.57 lbs", source = "web", page = "H30V-L075, item 111050088" }
+brace_panels = 4
+panel_nodes = [77.969, 226.485, 375.0, 523.515, 672.031]
+panel_run = 137.987
+section_braces = [60.0, 690.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050088.stp. End frames at 60 and 690 mm. The web table includes L075, omitted from the sheet list."
+
+[[product]]
+id = "prolyte.h30v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["H30V-L100", "111050094"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "H30V-L100, item 111050094" }
+weight = { kg = 7.000, published = "7,00 kg", published_alt = "15.43 lbs", source = "web", page = "H30V-L100, item 111050094" }
+brace_panels = 4
+panel_nodes = [75.821, 287.911, 500.0, 712.089, 924.179]
+panel_run = 219.003
+section_braces = [60.0, 940.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050094.stp. End frames at 60 and 940 mm. Both end diagonals rise with y in the item drawing. The far end in the web photo appears reversed."
+
+[[product]]
+id = "prolyte.h30v.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["H30V-L150", "111050100"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "H30V-L150, item 111050100" }
+weight = { kg = 10.100, published = "10,10 kg", published_alt = "22.27 lbs", source = "web", page = "H30V-L150, item 111050100" }
+brace_panels = 6
+panel_nodes = [74.003, 299.335, 524.668, 750.0, 975.332, 1200.665, 1425.997]
+panel_run = 239.0
+section_braces = [60.0, 1440.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050100.stp. End frames at 60 and 1440 mm."
+
+[[product]]
+id = "prolyte.h30v.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["H30V-L200", "111050106"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "H30V-L200, item 111050106" }
+weight = { kg = 12.900, published = "12,90 kg", published_alt = "28.44 lbs", source = "web", page = "H30V-L200, item 111050106" }
+brace_panels = 8
+panel_nodes = [76.743, 307.557, 538.371, 769.185, 999.999, 1230.814, 1461.628, 1692.442, 1923.256]
+panel_run = 239.0
+section_braces = [60.0, 1940.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050106.stp. End frames at 60 and 1940 mm."
+
+[[product]]
+id = "prolyte.h30v.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["H30V-L250", "111050111"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "H30V-L250, item 111050111" }
+weight = { kg = 15.700, published = "15,70 kg", published_alt = "34.61 lbs", source = "web", page = "H30V-L250, item 111050111" }
+brace_panels = 10
+panel_nodes = [78.488, 312.79, 547.093, 781.395, 1015.698, 1250.0, 1484.302, 1718.605, 1952.907, 2187.21, 2421.512]
+panel_run = 239.0
+section_braces = [60.0, 2440.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050111.stp. End frames at 60 and 2440 mm."
+
+[[product]]
+id = "prolyte.h30v.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["H30V-L300", "111050117"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "H30V-L300, item 111050117" }
+weight = { kg = 18.900, published = "18,90 kg", published_alt = "41.67 lbs", source = "web", page = "H30V-L300, item 111050117" }
+brace_panels = 12
+panel_nodes = [79.695, 316.413, 553.13, 789.848, 1026.565, 1263.283, 1500.0, 1736.717, 1973.435, 2210.152, 2446.87, 2683.587, 2920.305]
+panel_run = 239.0
+section_braces = [60.0, 1500.0, 2940.0]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050117.stp. End frames at 60 and 2940 mm."
+
+[[product]]
+id = "prolyte.h30v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["H30V-L400", "111050123"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "H30V-L400, item 111050123" }
+weight = { kg = 24.600, published = "24,60 kg", published_alt = "54.23 lbs", source = "web", page = "H30V-L400, item 111050123" }
+brace_panels = 16
+panel_nodes = [81.258, 321.101, 560.943, 800.786, 1040.63, 1280.473, 1520.315, 1760.159, 2000.002, 2239.844, 2479.688, 2719.53, 2959.374, 3199.216, 3439.059, 3678.903, 3918.745]
+panel_run = 239.0
+section_braces = [60.0, 2000.0, 3940.0]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter."
+rev = 1
+notes = "Counted all four faces and measured brace centres, runs and section diagonals on the 239 mm chord grid in symbols, 111050123.stp. End frames at 60 and 3940 mm."

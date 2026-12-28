@@ -37,13 +37,31 @@ def test_common_printed_forms(text, value, unit):
     assert u == unit and v == pytest.approx(value, abs=1e-6)
 
 
+@pytest.mark.parametrize("text,plain", [
+    ("0,37 m", "0.37 m"), ("6,00 m", "6.00 m"), ("1,50 kg", "1.50 kg"),
+    ("8,40 kg", "8.40 kg"), ("3,67 ft", "3.67 ft"), ("5,20 lbs", "5.20 lbs"),
+])
+def test_decimal_comma_with_two_places_keeps_the_printed_precision(text, plain):
+    assert to_si(text) == to_si(plain)
+    assert resolution(text) == resolution(plain)
+
+
 @pytest.mark.parametrize("text", [
-    "1,5 kg", "1,50 kg", "1,2190 mm", "1234,567 mm", "0,500 kg", ",500 kg", "1,219, mm", "1.219,5 mm",
+    "1,5 kg", "1,2190 mm", "1234,567 mm", "0,500 kg", ",500 kg", "1,219, mm", "1.219,5 mm",
+    ",50 kg", "1,50.5 kg", "1,219,50 mm", "1.219,50 mm", "1,50,000 mm",
     "5' 6", "5 6\"", "'", '"', "10 ft.", "62 kg.", "",
 ])
 def test_what_is_still_refused(text):
     with pytest.raises(UnitError):
         to_si(text)
+
+
+def test_right_quotation_marks_can_stand_for_feet_and_inches():
+    for printed, plain in [("7.5’", "7.5 ft"), ("1.25”", "1.25 in"), ("7’ 3”", "7' 3\"")]:
+        assert to_si(printed) == to_si(plain)
+        assert resolution(printed) == resolution(plain)
+    with pytest.raises(UnitError):
+        to_si("7” 3’")
 
 
 def test_resolution_of_the_printed_forms():
@@ -60,3 +78,26 @@ def test_resolution():
     assert resolution("62 lbs") == pytest.approx(0.45359237)
     assert resolution("1/8 in") == pytest.approx(3.175)
     assert resolution("10'-0\"") == pytest.approx(25.4)
+
+
+@pytest.mark.parametrize("text,value,step", [
+    (".125 in", 3.175, .0254),
+    ('12-1/8"', 307.975, 3.175),
+    ("10 ft 6 in", 3200.4, 25.4),
+    ("2 ft 7-1/2 in", 800.1, 12.7),
+    ('10\'-11 7/8"', 3349.625, 3.175),
+])
+def test_additional_printed_forms(text, value, step):
+    assert to_si(text) == (pytest.approx(value), "mm")
+    assert resolution(text) == pytest.approx(step)
+
+
+@pytest.mark.parametrize("text", [
+    '10\'-14"', "10 ft 12 in", '10\'-11 8/8"', '12-1/0"',
+    "-.125 in", ". in", "10 ft -6 in", "12--1/8 in",
+])
+def test_additional_invalid_forms(text):
+    with pytest.raises(UnitError):
+        to_si(text)
+    with pytest.raises(UnitError):
+        resolution(text)
