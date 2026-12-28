@@ -149,6 +149,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54300"
+url = "https://globaltruss.de/detail/a3cd0a5f2e5444dc866fab15a1f0573e/datasheet"
+title = "F54300 · F54 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -234,3 +242,21 @@ status = "draft"
 status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
 rev = 1
 notes = "Counted 5 diagonals per face and one 45 degree brace in each end frame on report p. 29. Measured all four webs and both frames in Global Truss F54-250 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom."
+
+[[product]]
+id = "global-truss.f54.f54300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F54300"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f54300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 46.0, published = "46 kg", source = "f54300", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "down"
+panel_nodes = [117.1, 578.066667, 1039.033333, 1500, 1960.966667, 2421.933333, 2882.9]
+first_top_diagonal = "up"
+section_braces = [95, 2905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 6 diagonals per face and one 45 degree brace in each end frame on report p. 30. Measured all four webs and both frames in Global Truss F54-300 Straight__DWG.dwg. The archived side view starts down. The DWG starts down on the sides and up on the top and bottom. The entire web grid in the file is displaced by +0.251645 mm in Y and +0.401468 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 45.5 degrees. The DWG measures 45.556 degrees. The DWG Weight field gives 45.99 kg. Weight_Metric and Hardware agree on 46.00 kg."

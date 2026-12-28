@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 12 | 0 | 0 | 100 |
+| 3 | Global Truss | 12 | 0 | 0 | 101 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -162,6 +162,7 @@ Draft products:
 - `global-truss.f54.f54150`: Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket.
 - `global-truss.f54.f54200`: Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket.
 - `global-truss.f54.f54250`: Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket.
+- `global-truss.f54.f54300`: Confirm the submillimetre web offset in the drawing and the estimated socket detail.
 
 Not published by the maker:
 
