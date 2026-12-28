@@ -487,6 +487,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
          'receiver_rings = 2\n'
+         'receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]\n'
+         'receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]\n'
          'receiver_length = { mm = 80, estimated = true, basis = "walk" }\n'
          'receiver_bore = { mm = 36, estimated = true, basis = "walk" }\n'
          'pin_offset = { mm = 48, estimated = true, basis = "walk" }\n'
@@ -497,11 +499,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
-         'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }'),
+         'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
+         'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
+         'diagonal_spans = [[151, 487.5], [470, 815]]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -532,6 +536,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
         "Series.receiver_rings": "receiver_rings: 2",
+        "Series.receiver_outer_profile": "receiver_outer_profile: (0, 23), (68, 23), (80, 21.5)",
+        "Series.receiver_inner_profile": "receiver_inner_profile: (0, 18), (20, 14), (106, 14)",
         "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
         "Series.receiver_bore": "receiver_bore: 36 mm, estimated, basis: walk",
         "Series.pin_offset": "pin_offset: 48 mm, estimated, basis: walk",
@@ -541,6 +547,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
+        "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -552,6 +559,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                                "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
         "Product.panel_run": "panel_run: 381.2 mm",
+        "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
@@ -567,7 +575,10 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         kind, field = name.split(".")
         records = [series] if kind == "Series" else products
         assert any(getattr(record, field) not in (None, "", (), {}, False) for record in records), f"{name} is empty"
-    shown = " ".join(texts(render_contact_sheet(series, products, {}, {})))
+    svg = render_contact_sheet(series, products, {}, {})
+    shown = " ".join(texts(svg))
+    for name in ("Series.receiver_outer_profile", "Series.receiver_inner_profile"):
+        assert f"{expected[name]} (distance from the end, radius) in mm, estimated" in marked(svg)
     assert [name for name, text in expected.items() if text not in shown] == []
 
 
@@ -600,6 +611,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "brace_panels": "number of brace panels",
         "panel_nodes": "positions of the brace panel boundaries",
         "panel_run": "distance each panel diagonal runs along the truss",
+        "diagonal_spans": "start and end positions of the diagonals",
+        "frame_inset": "distance from each end to the centre of the end frame",
         "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",
@@ -621,6 +634,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_frame_alignment": "alignment of the end frame",
         "receiver_rings": "number of identification rings on the receiver",
         "receiver_profile": "shape of the receiver and its identification rings",
+        "receiver_outer_profile": "outer profile of the receiver",
+        "receiver_inner_profile": "inner profile of the receiver",
         "receiver_length": "length of the receiver",
         "receiver_bore": "diameter of the receiver opening",
         "pin_offset": "distance from the end to the pin centre",

@@ -1,0 +1,105 @@
+schema = 1
+
+[series]
+id = "global-truss.f34"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34 Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34"
+connection_system_published = "F34"
+joint_hardware = "One conical coupler, two tapered pins and two R-clips per chord (loads, S0.0)"
+cross_section_reference = "outside"
+width = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+height = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 2, published = "2 mm", source = "web", page = "Tubes" }
+brace_od = { mm = 20, published = "20 mm", source = "web", page = "Braces" }
+brace_wall = { mm = 2, published = "2 mm", source = "web", page = "Braces" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 80, estimated = true, source = "cad", basis = "Each item PDF gives 70 mm to the near edge of the 20 mm frame tube. The 2 m drawing in cad confirms the axis at 80 mm. No diagonal crosses the open end." }
+receiver_rings = 2
+receiver_length = { mm = 50, estimated = true, source = "cad", basis = "Measured from the face to the chord joint. The 2 m elevation has 1900 mm between shoulders." }
+receiver_od = { mm = 50, estimated = true, source = "cad", basis = "The land around the pin matches the outside of the chord. The 47 mm lip opens to this diameter over 1.5 mm." }
+receiver_bore = { mm = 37, estimated = true, source = "cad", basis = "Measured 18.5 mm radius at the face, tapering through a rounded transition to a 15.15 mm throat. The insert extends 30 mm into the chord." }
+pin_offset = { mm = 23.23, estimated = true, source = "cad", basis = "The pin axis crosses the chord axis 23.23 mm behind the face and points towards the section centre at 45 degrees." }
+pin_hole = { mm = 12.119, estimated = true, source = "cad", basis = "The large opening faces out. A 1.5 degree half angle adds 2.619 mm to the small diameter across the 50 mm chord." }
+pin_exit = { mm = 9.5, estimated = true, source = "cad", basis = "Measured the cone at the inward surface on the pin axis." }
+# Distances from the face and radii in mm, estimated from axial sections in cad.
+# Sample both 6 mm radius grooves and their rounded ridge. Merge the buried
+# insert with the tube wall, omitting 0.1 mm radial clearance and a rear chamfer.
+receiver_outer_profile = [
+    [0, 23.5], [1.5, 25.0], [2.5, 24.541], [3.5, 24.283],
+    [4.493, 24.2], [5.6, 24.303], [6.673, 24.61], [7.7, 24.903],
+    [8.747, 25.0], [9.8, 24.902], [10.82, 24.61], [11.9, 24.302],
+    [13, 24.2], [14, 24.284], [15, 24.543], [15.993, 25.0],
+    [46.363, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.937, 17.3], [11.209, 15.21],
+    [11.506, 15.165], [11.807, 15.15], [80, 15.15],
+]
+load_document = { source = "loads", page = "1, S0.0" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# Product sources pair the page giving the SKU with the drawing linked there.
+# Use the newer PDFs for panel counts and positions when older DWGs differ.
+# The perspective view identifies the first rising or falling brace on -Y.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/f34-square-truss/straight-segments-2"
+title = "F34 Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/f/3/f34_load_tables-2026.pdf"
+title = "F34 Load Span Tables, project 26.149.03"
+edition = "27 May 2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11145/SQ-4112.dwg"
+title = "SQ-4112, 2 m straight, DWG linked on the product page"
+edition = "May 2012 (solid model header)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4109-page"
+url = "https://www.globaltruss.com/sq-4109"
+title = "SQ-4109, SKU F340014"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4109"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11046/F34-SQ-4109.pdf"
+title = "F34 SQ-4109, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f34.sq-4109"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["SQ-4109", "F340014"]
+length = { mm = 500, published = "500 mm", source = "sq-4109", page = "1, elevation" }
+weight = { kg = 5.45, published = "5.45 kg", published_alt = "12 lbs", source = "web", page = "SQ-4109" }
+brace_panels = 2
+first_diagonal = "up"
+diagonal_spans = [
+    [108.2, 234.0], [266.4, 392.2],
+]
+status = "draft"
+status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
+rev = 1
+notes = "Counted the panels on SQ-4109 p. 1. Estimated the brace axes from the elevation using the 500 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows steeper diagonals than the older DWG (about 62 versus 60 degrees)."

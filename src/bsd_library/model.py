@@ -66,6 +66,7 @@ class Series:
     cross_od: Quantity | None = None
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
+    frame_inset: Quantity | None = field(default=None, kw_only=True)
     end_plate_recess: Quantity | None = None
     end_plate_inset: Quantity | None = None
     end_plate_height: Quantity | None = None
@@ -81,6 +82,9 @@ class Series:
     pin_offset: Quantity | None = None
     pin_hole: Quantity | None = None
     pin_exit: Quantity | None = None
+    # Pairs of (distance from the end, radius), both in mm.
+    receiver_outer_profile: tuple[tuple[float, float], ...] = ()
+    receiver_inner_profile: tuple[tuple[float, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -98,6 +102,7 @@ class Product:
     # All panel boundaries, including the first and last, in mm from the start end.
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     panel_run: float | None = field(default=None, kw_only=True)
+    diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)

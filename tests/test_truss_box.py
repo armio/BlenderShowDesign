@@ -1014,6 +1014,28 @@ def test_opposed_faces_and_measured_runs(fixture_catalog, assert_closed_and_outw
     assert_closed_and_outwards(g.standard)
 
 
+@pytest.mark.parametrize("first", [None, "up", "down"])
+def test_rotated_faces_repeat_each_span_at_quarter_turns(fixture_catalog, first):
+    p = _series(_product(fixture_catalog), diagonal_faces="all-rotated")
+    # One overlap and one gap. No two spans have the same length.
+    spans = ((180, 910), (895, 1830), (1940, 2800))
+    g = generate_straight(dataclasses.replace(p, brace_panels=3, first_diagonal=first, diagonal_spans=spans))
+    s = CHORD_YZ
+    corners = ((-s, -s), (-s, s), (s, s), (s, -s))
+    expected = []
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+        expected.extend(_segment((x, *a), (x, *b)) for x in (NODE_START, NODE_END))
+        if first == "down":
+            a, b = b, a
+        for start, end in spans:
+            expected.append(_segment((start / 1000, *a), (end / 1000, *b)))
+            a, b = b, a
+    assert _brace_lines(g.standard) == collections.Counter(expected)
+    y = s if first == "down" else -s
+    assert _rounded(g.symbol[3:]) == [((.18, y), (.91, -y)), ((.895, -y), (1.83, y)), ((1.94, y), (2.8, -y))]
+    assert "diagonal_spans" in g.estimated
+
+
 @pytest.mark.parametrize("rings,od", [(1, 48), (2, 50)])
 def test_receivers_have_open_mouths_and_radial_pin_holes(
         fixture_catalog, assert_closed_and_outwards, rings, od):
@@ -1054,3 +1076,51 @@ def test_receivers_have_open_mouths_and_radial_pin_holes(
     edges = {tuple(sorted((a, b))) for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])}
     parts = _parts(g.standard)
     assert len(g.standard.vertices) - len(edges) + len(g.standard.faces) == 2 * len(parts) - 2 * 5 * 4
+
+
+def test_measured_receivers_and_independent_frame_insets(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    outer = ((0, 22), (2, 24), (6, 23), (11, 24), (15, 22.5), (19, 24), (56, 24), (61, 21))
+    inner = ((0, 17), (3, 16), (13, 14), (97, 14))
+    p = _series(p, receiver_rings=2, receiver_length=_mm(p, 61), receiver_od=_mm(p, 48),
+                receiver_bore=_mm(p, 34), receiver_outer_profile=outer, receiver_inner_profile=inner,
+                pin_hole=_mm(p, 13), pin_exit=_mm(p, 7), pin_offset=_mm(p, 31), frame_inset=_mm(p, 117),
+                brace_od=_mm(p, 16), diagonal_faces="all-rotated")
+    g = generate_straight(dataclasses.replace(p, brace_panels=2, diagonal_spans=((160, 1370), (1480, 2770))))
+    mesh = g.standard
+    assert size_errors(g) == []
+    assert_closed_and_outwards(mesh)
+    assert set(itertools.chain.from_iterable(mesh.faces)) == set(range(len(mesh.vertices)))
+    assert [line[0][0] for line in g.symbol[-2:]] == pytest.approx([.117, 2.883])
+    parts = _parts(mesh)
+    # All four bars in each frame sit at the inset, independently of the diagonal ends.
+    frames = [part for part in parts if max(x for x, _, _ in part) - min(x for x, _, _ in part) < .02]
+    assert sorted(sum(x for x, _, _ in part) / len(part) for part in frames) == pytest.approx([.117] * 4 + [2.883] * 4)
+
+    chords = [part for part in parts if any(x == 0 for x, _, _ in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        cy, cz = (math.copysign(CHORD_YZ, a) for a in chord[0][1:])
+        for end in (0, 3):
+            rings, rims = collections.Counter(), collections.Counter()
+            for x, y, z in chord:
+                # Measure in millimetres from the mating face and the chord axis.
+                dx, dy, dz = 1000 * abs(x - end), 1000 * (y - cy), 1000 * (z - cz)
+                radius = round(math.hypot(dy, dz), 6)
+                rings[round(dx, 6), radius] += 1
+                if abs(dx - 31) > 7:
+                    continue
+                # Both walls meet one cone. Its radius grows from 3.5 to 6.5 mm
+                # along the 48 mm radial pin axis, with the large opening outside.
+                along = (dy * cy + dz * cz) / (CHORD_YZ * math.sqrt(2))
+                across = (dy * cz - dz * cy) / (CHORD_YZ * math.sqrt(2))
+                clearance = math.hypot(dx - 31, across) - (5 + along / 16)
+                assert clearance >= -1e-8
+                if abs(clearance) < 1e-8:
+                    rims[along > 0, radius] += 1
+            # The outer bevel meets the chord at 61 mm and the throat ends deeper inside.
+            for place in (*outer, *inner, (61, 25), (97, 22)):
+                assert rings[place] == rings[0, 17] >= 16
+            for side in (True, False):
+                for radius in (14, 24):
+                    assert rims[side, radius] >= 16

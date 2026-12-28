@@ -333,14 +333,16 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 
 @pytest.mark.parametrize(("ident", "names"), [
-    ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "section_directions", "length", "chord_wall",
-                       "weight", "power", "cross_tubes", "first_diagonal"]),
+    ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "section_directions",
+                       "receiver_outer_profile", "receiver_inner_profile",
+                       "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
-    listed = ("brace_panels", "panel_nodes", "panel_run", "section_directions", "size", "extent", "ways",
-              "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
+    listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "section_directions",
+              "receiver_outer_profile", "receiver_inner_profile",
+              "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
     own = dataclasses.replace(product, series=series, not_published=("power", "weight"))
@@ -363,8 +365,9 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
-                                 "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
-                                              "section_braces", "first_section_brace", "section_directions")}
+                                 "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "diagonal_spans",
+                                              "first_diagonal", "section_braces", "first_section_brace",
+                                              "section_directions")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -423,7 +426,7 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
-@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset"])
+@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset"])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)

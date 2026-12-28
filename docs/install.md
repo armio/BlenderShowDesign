@@ -64,27 +64,32 @@ arrives with Pack:
 
   The standard mesh of a straight with welded receivers also has open
   chords. Each receiver has a tapered bore, one or two recessed bands and
-  a pin hole running diagonally inwards. The bore taper, ring profiles and
-  shoulder are approximate. Loose connectors, pins and clips are omitted.
+  a pin hole running diagonally inwards. Where available, measured axial
+  distances and radii guide the shape of the bore, bands and shoulder.
+  These profiles are estimates. The model omits welds, hidden clearance
+  between insert and chord, loose connectors, pins and clips. A recorded
+  frame inset locates the end frames even without section braces.
   The plan shows the top tube of each end frame. Snapping uses the nominal
   length and places the end faces together. It omits any assembly gap.
 
   All other tubes are solid with closed ends. The simple mesh always uses
   solid chords.
 
-  The panel boundaries can start further in than the end frames when the
-  record gives a brace inset. Otherwise they start at the frame centres.
-  Panels are evenly spaced unless the record gives individual panel
+  Panels normally divide the distance between frame centres evenly.
+  The record can give a separate brace inset or individual panel
   boundaries. With opposed diagonals the first brace rises on one side
-  and falls on the other. Otherwise both sides start by rising unless
-  the record gives a downward start. On a series with alternating
-  cross tubes, each tube joins the two peaks or the two valleys at that point.
-  Other series have pairs of cross tubes at every bend, every second bend
-  from the start, or every third bend counting outwards from a pair in the
-  middle. The plan symbol shows only the top tubes. A diagonal runs from corner to
-  corner of its panel unless the record gives a run centred in the panel.
-  A measured run can extend into the next panel at the chord axis. Braces inside the truss are drawn only where the record
-  gives their places, and the bracing of a corner block is not drawn at all.
+  and falls on the other. With rotated diagonals the zigzag repeats in
+  quarter turns around the truss. Each diagonal can have its own measured
+  span, with gaps or overlaps along the chord. On straights with diagonals
+  on the sides only, both sides start by rising unless the record gives
+  a downward start. Alternating cross tubes join the two peaks or the
+  two valleys at each bend. Pairs of cross tubes can occur at every bend,
+  every second bend from the start, or every third bend counting outwards
+  from a pair in the middle. The plan symbol shows only the top tubes.
+  Without individual spans a diagonal runs from corner to corner of its
+  panel unless the record gives a centred run. A measured run can extend into
+  the next panel at the chord axis. Braces inside the truss are drawn only
+  where the record gives their places. Corner block bracing is omitted.
   Connection plates are drawn where the record gives a plate thickness, and the
   frame stands behind them. The plate is a ring or two bars, with holes where
   the record gives their centres and size. Where a recess is recorded, the

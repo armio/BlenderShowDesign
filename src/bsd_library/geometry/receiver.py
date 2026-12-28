@@ -10,6 +10,21 @@ _STEP = math.tau / _SIDES
 _QUARTER = _SIDES // 4
 
 
+def _pin_radius(radius, angle, outer, large, small, outside):
+    """Intersect a conical pin with a cylindrical wall at one angle around the pin.
+
+    At distance s along the radial pin axis, the pin radius p = mid + slope*s.
+    On the wall, s² + (p*sin(angle))² = radius². The two roots select the
+    outward entry and the exit facing the centre of the section.
+    """
+    mid = (large + small) / 2
+    slope = (large - small) / (2 * outer)
+    sine = math.sin(angle)
+    a = 1 + (slope * sine) ** 2
+    delta = slope * math.sqrt(a * radius ** 2 - (mid * sine) ** 2)
+    return (mid + (delta if outside else -delta)) / a
+
+
 def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshData:
     """One continuous wall. At each end the pin runs inwards along the section diagonal."""
     radius = series.chord_od.value / 2000
@@ -19,6 +34,8 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
     depth = series.receiver_length.value / 1000
     centre = series.pin_offset.value / 1000
     large, small = series.pin_hole.value / 2000, series.pin_exit.value / 2000
+    outside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_outer_profile]
+    inside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_inner_profile]
     phase = math.atan2(math.copysign(1, z), math.copysign(1, y))
     vertices, faces = [], []
 
@@ -27,16 +44,22 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
             j = (i + 1) % len(first)
             faces.append((first[i], first[j], second[j], second[i]))
 
-    # The photo shows shallow identification bands and a bevel at the weld.
-    # Only the number of bands is specified. Limit all relief to the available wall.
+    # Without measured profiles, estimate the identification bands and weld bevel.
+    # Limit the relief to the available wall.
     relief = min(outer / 75, (outer - mouth) / 4)
     bevel = min(depth / 20, (outer - mouth) / 2, radius - inside, (length - 2 * depth) / 4)
     neck = max(outer - bevel, min(inside, outer - relief))
     pin_band = outer - relief if series.receiver_rings == 2 else outer
     margin = min(depth / 80, (centre - large - 0.35 * depth) / 2, (0.9 * depth - centre - large) / 2)
+    if outside_profile:
+        # The measured profiles have parallel lands at the pin.
+        pin_band = outer
+        margin = depth / 200
     start, stop = centre - large - margin, centre + large + margin
 
     def bore(x):
+        if inside_profile:
+            return inside_profile[-1][1]
         # The hidden taper is estimated. Its throat is five sixths of the mouth.
         return mouth * (1 - x / (6 * depth))
 
@@ -67,7 +90,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
                       for lo in (half, half + 2 * _QUARTER) for i in range(lo, lo + _QUARTER + 1)}
             rows = [ring(start, size(start)), middle, ring(stop, size(stop))]
             holes = []
-            for axis, hole in ((0, large), (2 * _QUARTER, small)):
+            for axis, nominal in ((0, large), (2 * _QUARTER, small)):
                 lo, hi = axis - half, axis + half
                 for a, b in zip(rows, rows[1:]):
                     for i in range(hi, hi + _QUARTER):
@@ -82,13 +105,18 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
                 window = [grid[x][i % _SIDES] for x, i in border]
                 # Subdivide in angle as well as x. A single flat span from
                 # the corners to the hole would cut deep into the cylinder.
+                targets = []
+                for i in range(len(window)):
+                    a = math.tau * (i - half) / len(window)
+                    hole = nominal
+                    if outside_profile:
+                        hole = _pin_radius(size(centre), a, outer, large, small, axis == 0)
+                    target = centre - hole * math.cos(a)
+                    targets.append((target, math.asin(hole * math.sin(a) / size(target))))
                 for step in range(1, half + 1):
                     t = step / half
                     rim = []
-                    for i, (x0, index) in enumerate(border):
-                        a = math.tau * (i - half) / len(window)
-                        target = centre - hole * math.cos(a)
-                        angle = math.asin(hole * math.sin(a) / size(target))
+                    for (x0, index), (target, angle) in zip(border, targets):
                         x = x0 + t * (target - x0)
                         theta = (1 - t) * index * _STEP + t * (axis * _STEP + angle)
                         rim.append(point(x, size(x), theta))
@@ -103,6 +131,23 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
         faces[cut:] = [face[::-1] for face in faces[cut:]]
         for entry, exit_rim in zip(entries, exits):
             bridge(entry, exit_rim)
+
+        if outside_profile:
+            # Walk the inner surface towards the face, across the rim and
+            # along the outside. The two pin windows interrupt both paths.
+            front = [(x, r) for x, r in reversed(inside_profile) if x < start]
+            front += [(x, r) for x, r in outside_profile if x < start]
+            rim, edge = profile(*front)
+            bridge(inner_start, rim)
+            bridge(edge, outer_start)
+            step, outside = profile(*[(x, r) for x, r in outside_profile if x > stop], (depth, radius))
+            bridge(outer_stop, step)
+            # Follow the bore through the insert to its back face. The
+            # buried shank and chord share one wall.
+            back = [(x, r) for x, r in reversed(inside_profile) if x > stop]
+            inside_edge, throat = profile((back[0][0], inside), *back)
+            bridge(throat, inner_stop)
+            return outside, inside_edge
 
         # From the bore across the end face, over the rim and into the band.
         lip, land = depth / 16, 5 * depth / 16

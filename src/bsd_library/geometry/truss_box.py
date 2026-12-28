@@ -54,7 +54,10 @@ def generate_straight(product: Product) -> Generated:
     frame_depth = series.end_frame_depth.value / 1000 if exposed else cross[0]
     frame_centre = thickness + frame_depth / 2
     frames = (frame_centre, length - frame_centre)
-    if receivers:
+    if series.frame_inset is not None:
+        offset = series.frame_inset.value / 1000
+        frames = (offset, length - offset)
+    elif receivers:
         # The end diagonals and all four perimeter tubes share a plane.
         frames = (product.section_braces[0] / 1000, product.section_braces[-1] / 1000)
     inset = frames[0] if series.brace_inset is None else series.brace_inset.value / 1000
@@ -127,17 +130,28 @@ def generate_straight(product: Product) -> Generated:
     if measured:
         run = product.panel_run / 1000
         estimated.append("panel_run")
-    opposed = diagonals == "all-opposed"
+    rotated = diagonals == "all-rotated"
+    opposed = diagonals == "all-opposed" or rotated
     top_has_diagonals = opposed or diagonals in ("all", "top-bottom")
     sides_have_diagonals = opposed or diagonals in ("all", "sides")
-    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run, measured)
-    bottom_start = y if opposed else -y
-    bottom = _face_braces(nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, run, measured)
     descending = product.first_diagonal == "down"
-    start = z if descending else -z
-    left_start = -start if opposed else start
-    left = _face_braces(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals, run, measured)
-    right = _face_braces(nodes, (y, start), (y, -start), sides_have_diagonals, run, measured)
+
+    if product.diagonal_spans:
+        estimated.append("diagonal_spans")
+
+    def face(low, high, has_diagonals):
+        return _face_braces(nodes, low, high, has_diagonals, run, measured, product.diagonal_spans)
+
+    # Rotating a rising diagonal on the -Y face through a quarter turn
+    # puts its low end on -Y on top. Reverse the other two faces.
+    top_start = y if rotated and descending else -y
+    bottom_start = -top_start if opposed else top_start
+    left_start = z if descending or diagonals == "all-opposed" else -z
+    right_start = -left_start if opposed else left_start
+    top = face((top_start, z), (-top_start, z), top_has_diagonals)
+    bottom = face((bottom_start, -z), (-bottom_start, -z), top_has_diagonals)
+    left = face((-y, left_start), (-y, -left_start), sides_have_diagonals)
+    right = face((y, right_start), (y, -right_start), sides_have_diagonals)
     if series.cross_tubes == "alternating":
         # Only the chord pair where the two side diagonals meet gets a cross tube.
         top = top[int(descending)::2]
@@ -239,7 +253,7 @@ def generate_straight(product: Product) -> Generated:
 
 def _face_braces(
     nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool,
-    run: float | None, measured: bool = False,
+    run: float | None, measured: bool = False, spans: tuple[tuple[float, float], ...] = (),
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
@@ -252,6 +266,10 @@ def _face_braces(
     if not diagonals:
         return _uprights(nodes, low, high)
     chords = (low, high)
+    if spans:
+        # Separate centre lines allow unequal pitches and gaps at the bends.
+        return [((x0 / 1000, *chords[i % 2]), (x1 / 1000, *chords[(i + 1) % 2]))
+                for i, (x0, x1) in enumerate(spans)]
     braces = []
     for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
         # A nanometre of floating-point noise, so that a panel as long as the run is filled from node to node.

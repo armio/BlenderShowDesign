@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | not started |  |  |  |
+| 3 | Global Truss | 1 | 0 | 0 | 1 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -53,6 +53,20 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+
+Published by the maker but not recorded:
+
+- none
+
+### Global Truss
+
+Draft products:
+
+- `global-truss.f34.sq-4109`: Verify the brace positions and the shared receiver profile against a current piece.
+
+Not published by the maker:
+
+- `global-truss.f34`: finishes, section_braces, first_section_brace
 
 Published by the maker but not recorded:
 

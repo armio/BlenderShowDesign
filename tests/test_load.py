@@ -95,17 +95,22 @@ def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutat
     line = 'diagonal_faces = "all"'
     sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
     lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
-    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines]
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines,
+              "receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]",
+              "receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]"]
     cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
     assert cat.problems == () and cat.raw_keys == {}
     for record in cat.series:
         if record.id == "test.box":
             assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            assert record.receiver_outer_profile == ((0.0, 23.0), (68.0, 23.0), (80.0, 21.5))
+            assert record.receiver_inner_profile == ((0.0, 18.0), (20.0, 14.0), (106.0, 14.0))
             for name, mm in sizes.items():
                 quantity = getattr(record, name)
                 assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
         else:
             assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+            assert record.receiver_outer_profile == record.receiver_inner_profile == ()
 
 
 def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
@@ -130,6 +135,26 @@ def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
 
 
 NAME_3M = 'name = "3 m straight"'
+
+
+def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutate, tmp_path):
+    faces = 'diagonal_faces = "all-rotated"'
+    inset = 'frame_inset = { mm = 117, estimated = true, basis = "side view" }'
+    cat = mutate(tmp_path, (BOX, 'diagonal_faces = "all"', f"{faces}\n{inset}"),
+                 (BOX, NAME_3M, f"{NAME_3M}\ndiagonal_spans = [[123, 1234.5], [1350, 2840]]"))
+    assert cat.problems == () and cat.raw_keys == {}
+    product = next(p for p in cat.products if p.id == "test.box.3000")
+    assert product.series.diagonal_faces == "all-rotated"
+    assert (product.series.frame_inset.value, product.series.frame_inset.unit) == (117, "mm")
+    assert product.diagonal_spans == ((123.0, 1234.5), (1350.0, 2840.0))
+    assert all(type(value) is float for span in product.diagonal_spans for value in span)
+    assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
+
+
+@pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
+def test_diagonal_spans_need_pairs_of_numbers(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ndiagonal_spans = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "diagonal_spans has the wrong type")]
 
 
 def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):

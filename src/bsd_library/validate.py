@@ -16,7 +16,8 @@ from bsd_library.geometry import TWO_BARS, bars_along, section_outside
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_SIZES, not_published_names
+from bsd_library.props import (CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES,
+                               not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -36,7 +37,7 @@ _MAX_REV = 2**31 - 1
 
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
 _REFERENCES = ("outside", "centres")
-_DIAGONAL_FACES = ("all", "all-opposed", "sides", "top-bottom")
+_DIAGONAL_FACES = ("all", "all-opposed", "all-rotated", "sides", "top-bottom")
 _PLATE_BARS = ("all", *TWO_BARS)
 # What a series may only record of a plate that it records.
 _OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole")
@@ -53,11 +54,12 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *_RECEIVER,
-                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
+                 *_CHAMFERED_END, *_RECEIVER, *RECEIVER_PROFILES,
+                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "weight", "power")
+                  "diagonal_spans", "first_diagonal", "section_braces", "first_section_brace", "section_directions",
+                  "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -230,6 +232,13 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
+    _check_quantity(subject, series, "frame_inset", series.frame_inset)
+    if series.frame_inset is not None and series.receiver_rings is None:
+        subject.error("frame_inset needs receivers")
+    if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
+        subject.error("receiver_outer_profile and receiver_inner_profile must be given together")
+    elif series.receiver_outer_profile and series.receiver_rings is None:
+        subject.error("receiver profiles need receivers")
     _check_section(subject, series)
     _check_plate(subject, series)
     if any(getattr(series, name) is not None for name in _RECEIVER):
@@ -325,8 +334,39 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
         subject.error("pin_hole exceeds half of receiver_bore")
     if series.pin_exit.value > hole + _SLACK:
         subject.error("pin_exit exceeds pin_hole")
-    if offset - hole / 2 <= 0.35 * length + _SLACK or offset + hole / 2 >= 0.9 * length - _SLACK:
+    if series.receiver_outer_profile and series.receiver_inner_profile:
+        _check_receiver_profiles(subject, series)
+    elif offset - hole / 2 <= 0.35 * length + _SLACK or offset + hole / 2 >= 0.9 * length - _SLACK:
         subject.error("pin_offset must keep the entire pin hole between 35% and 90% of receiver_length")
+
+
+def _check_receiver_profiles(subject: _Subject, series: Series) -> None:
+    """The two paths start at the joint face and have flat bands around both pin openings."""
+    length, offset, hole = series.receiver_length.value, series.pin_offset.value, series.pin_hole.value
+    chord, outer, bore = series.chord_od.value / 2, series.receiver_od.value / 2, series.receiver_bore.value / 2
+    clearance = hole / 2 + 0.01 * length
+    for name in RECEIVER_PROFILES:
+        profile = getattr(series, name)
+        if len(profile) < 2 or profile[0][0] != 0 or not all(
+                a < b and math.isfinite(b) for (a, _), (b, _) in pairwise(profile)):
+            subject.error(f"{name} needs at least two strictly increasing finite distances starting at zero")
+            continue
+        end, radius = profile[-1]
+        if name == "receiver_outer_profile":
+            if end != length or radius >= chord:
+                subject.error("receiver_outer_profile must end at receiver_length below the chord radius")
+            if not all(bore < r <= outer for _, r in profile):
+                subject.error("receiver_outer_profile radii must exceed half receiver_bore and fit within receiver_od")
+            band = outer
+        else:
+            if end <= length or radius >= chord - series.chord_wall.value:
+                subject.error("receiver_inner_profile must extend into the hollow chord and leave a shoulder")
+            if profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in profile):
+                subject.error("receiver_inner_profile radii must start at half receiver_bore and clear the pin")
+            band = radius
+        if not any(a <= offset - clearance + _SLACK and b >= offset + clearance - _SLACK and r == s == band
+                   for (a, r), (b, s) in pairwise(profile)):
+            subject.error(f"{name} needs a flat band covering the pin hole and 1% of receiver_length on each side")
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:
@@ -510,8 +550,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
 
     if product.kind == "straight":
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
-        if product.first_diagonal is not None and series.diagonal_faces != "sides":
-            subject.error('first_diagonal needs diagonal_faces = "sides"')
+        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all-rotated"):
+            subject.error('first_diagonal needs diagonal_faces = "sides" or "all-rotated"')
         if series.cross_tubes == "paired-every-third" and product.brace_panels and product.brace_panels % 2:
             subject.error("paired-every-third needs an even brace_panels count")
         inset = series.brace_inset
@@ -520,10 +560,11 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
         _check_section_braces(subject, product)
-        if series.receiver_rings is not None:
-            _check_receiver_frames(subject, product)
+        frames = _check_receiver_frames(subject, product) if series.receiver_rings is not None else None
         if product.panel_run is not None:
-            _check_panel_run(subject, product)
+            _check_panel_run(subject, product, frames)
+        if product.diagonal_spans:
+            _check_diagonal_spans(subject, product, frames)
 
     size = product.size or {}
     extent = product.extent or {}
@@ -570,28 +611,69 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 
 
-def _check_receiver_frames(subject: _Subject, product: Product) -> None:
-    """The first and last section braces locate the end frames behind the two receivers."""
+def _check_receiver_frames(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    """Return the frame positions given by the inset or by the outermost section braces."""
     series, places = product.series, product.section_braces
-    if len(places) < 2 or not all(a < b for a, b in pairwise(places)):
-        subject.error("section_braces needs at least two strictly increasing positions for receivers")
-        return
+    if not all(a < b for a, b in pairwise(places)):
+        subject.error("section_braces must be strictly increasing for receivers")
+        return None
     cross = series.cross_od or series.brace_od
     if not all(_usable(q) for q in (product.length, series.receiver_length, cross)):
-        return
-    start, end = places[0], places[-1]
+        return None
+    if series.receiver_inner_profile and series.receiver_inner_profile[-1][0] >= product.length.value / 2:
+        subject.error("receiver_inner_profile must end before half the product length")
+    if series.frame_inset is not None:
+        if not _usable(series.frame_inset):
+            return None
+        field = "frame_inset"
+        start, end = series.frame_inset.value, product.length.value - series.frame_inset.value
+        if any(x < start - _SLACK or x > end + _SLACK for x in places):
+            subject.error("section_braces must lie between the end frames")
+    else:
+        if len(places) < 2:
+            subject.error("section_braces needs at least two positions for receivers without frame_inset")
+            return None
+        field = "section_braces"
+        start, end = places[0], places[-1]
     inset = min(start, product.length.value - end)
     if inset < series.receiver_length.value + cross.value / 2 - _SLACK:
-        subject.error("section_braces must leave room for the receivers and half the frame tube diameter")
+        subject.error(f"{field} must leave room for the receivers and half the frame tube diameter")
     if end - start <= cross.value + _SLACK:
-        subject.error("section_braces must leave a gap between the end frames")
+        subject.error(f"{field} must leave a gap between the end frames")
     if _usable(series.brace_inset) and series.brace_inset.value < max(start, product.length.value - end) - _SLACK:
         subject.error("brace_inset must keep the panels between the end frames")
     if any(x < start - _SLACK or x > end + _SLACK for x in product.panel_nodes):
         subject.error("panel_nodes must lie between the end frames")
+    return start, end
 
 
-def _check_panel_run(subject: _Subject, product: Product) -> None:
+def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:
+    """Consecutive diagonals may overlap or leave a gap, but both ends advance along the truss."""
+    spans, series = product.diagonal_spans, product.series
+    if series.diagonal_faces != "all-rotated":
+        subject.error('diagonal_spans needs diagonal_faces = "all-rotated"')
+    if product.brace_panels is None:
+        subject.error("diagonal_spans needs brace_panels")
+    elif len(spans) != product.brace_panels:
+        subject.error("diagonal_spans must have as many pairs as brace_panels")
+    if not (product.notes or "").strip():
+        subject.error("diagonal_spans needs notes that say how the positions were estimated")
+    for name, value in (("panel_nodes", product.panel_nodes), ("diagonal_run", series.diagonal_run),
+                        ("brace_verticals", series.brace_verticals), ("brace_inset", series.brace_inset)):
+        if value:
+            subject.error(f"diagonal_spans cannot be used with {name}")
+    if not all(0 < a < b and math.isfinite(b) for a, b in spans):
+        subject.error("diagonal_spans needs finite positive positions with the start before the end")
+    elif not all(a < c and b < d for (a, b), (c, d) in pairwise(spans)):
+        subject.error("diagonal_spans must have strictly increasing starts and ends")
+    elif frames is not None:
+        if spans[0][0] < frames[0] - _SLACK or spans[-1][1] > frames[1] + _SLACK:
+            subject.error("diagonal_spans must lie between the end frames")
+    elif _usable(product.length) and spans[-1][1] >= product.length.value:
+        subject.error("diagonal_spans must lie inside the length")
+
+
+def _check_panel_run(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:
     """The centred diagonals may cross panel boundaries but must fit between the end frames."""
     run, nodes = product.panel_run, product.panel_nodes
     if product.series.diagonal_run is not None:
@@ -605,8 +687,8 @@ def _check_panel_run(subject: _Subject, product: Product) -> None:
         return
     # The first and last centres bound all the others as the nodes are ordered.
     start, end = (nodes[0] + nodes[1] - run) / 2, (nodes[-2] + nodes[-1] + run) / 2
-    if product.series.receiver_rings is not None and len(product.section_braces) >= 2:
-        if start < product.section_braces[0] - _SLACK or end > product.section_braces[-1] + _SLACK:
+    if frames is not None:
+        if start < frames[0] - _SLACK or end > frames[1] + _SLACK:
             subject.error("panel_run must lie between the end frames")
     elif _usable(product.length) and (start < -_SLACK or end > product.length.value + _SLACK):
         subject.error("panel_run extends past the end of the straight")

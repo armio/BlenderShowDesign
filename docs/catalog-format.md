@@ -157,7 +157,7 @@ round both.
 | `brace_wall` | wall of a brace | no | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
-| `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `sides` or `top-bottom` |
+| `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides` or `top-bottom` |
 | `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second` or `paired-every-third` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
@@ -169,6 +169,9 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the opening facing the centre of the truss | with receivers | quantity in `mm`, up to `pin_hole` |
+| `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
+| `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
+| `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
@@ -191,19 +194,36 @@ with the same radius as the chords. Each bar must be at least as wide as
 The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
 
-**Welded receivers.** Use the seven receiver and pin fields together
+**Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
 on a series of straights with open chords and radial pin holes at 45°.
 Give `chord_od`, `chord_wall` and `brace_od`. Leave out `end_plate`.
-The pin opening must fit entirely between 35% and 90% of the receiver
-length to clear the identification band and shoulder. The bore taper,
-band profiles and weld bevel are estimates. The loose connectors, pins
-and clips belong in `joint_hardware`.
+List loose connectors, pins and clips in `joint_hardware`. With the
+default bore taper and bands, the pin opening must fit entirely between
+35% and 90% of the receiver length.
 
-Give at least two `section_braces` positions in increasing order.
-The first and last locate the end frames. Each frame must clear its
-receiver by at least half the frame tube diameter, measured to the
-tube centre. Leave space between the two frames and keep the panel
-boundaries and measured runs between their centres.
+For measured profiles, give both lists of axial distances and radii.
+Start each at the end face (`x = 0`) and give at least two samples in
+strictly increasing x order. Treat both profiles as estimates.
+
+- End the outer profile at `receiver_length`, below the chord radius.
+  Keep every radius above `receiver_bore / 2` and at most `receiver_od / 2`.
+- Start the inner profile at radius `receiver_bore / 2`. Keep every radius
+  at or below that value and above `pin_hole / sqrt(2)`. End beyond
+  `receiver_length` but before half the shortest product length, at a
+  radius smaller than the inside radius of the chord.
+- For these profiles a flat band replaces the 35% to 90% rule. On each
+  profile, two consecutive samples must span `pin_hole` centred on
+  `pin_offset` plus at least 1% of `receiver_length` on each side. Use
+  radius `receiver_od / 2` for both outer samples and the final bore radius
+  for both inner samples.
+
+Use `frame_inset` to locate both end frames independently of any section
+braces. Otherwise give at least two `section_braces` positions. The first
+and last locate the frames. List positions in strictly increasing order.
+Allow at least half a frame tube diameter beyond each receiver to the
+frame centre and more than one diameter between centres. The diameter is
+`cross_od` or, if absent, `brace_od`. Keep section braces, panel boundaries
+and measured runs or spans within the two frame centres.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
 give the fields from `end_plate_inset` through `end_frame_alignment` together.
@@ -253,7 +273,8 @@ All of these are needed.
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
-| `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
+| `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional on an `all-rotated` straight with `brace_panels` and `notes` | one `[start, end]` pair in mm per panel |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides` or `all-rotated` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -265,16 +286,26 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | required with `not_recorded` or `panel_nodes`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes` or `diagonal_spans`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`, `section_braces`,
-`section_directions` or `first_section_brace`.
+`length`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
+`first_diagonal`, `section_braces`, `section_directions` or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side. The top starts at
 −y and the bottom at +y. From the side or above, each pair of opposite
 faces projects as an X. Count the diagonals on just one face.
+
+**Rotated faces.** With `diagonal_faces = "all-rotated"`, the zigzag on
+the −y face repeats in quarter turns around x. The first diagonal rises
+as x increases unless you give `first_diagonal = "down"`.
+
+For individual `diagonal_spans`, measure where each diagonal axis meets
+the chord axes on that face. Keep `0 < start < end < length` for every
+pair. Both starts and ends must increase strictly. Adjacent spans may
+overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
+`brace_inset` and `brace_verticals`. Explain the estimates in `notes`.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
@@ -344,8 +375,9 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`,
-`section_braces`, `section_directions`, `first_section_brace`, `weight` and `power`.
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
+`first_diagonal`, `section_braces`, `section_directions`, `first_section_brace`,
+`weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
@@ -356,7 +388,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_frame_alignment`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
-`pin_exit` and `load_document`.
+`pin_exit`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`
+and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and

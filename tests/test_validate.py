@@ -590,6 +590,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
+    (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
 ])
@@ -744,10 +745,10 @@ def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, 
 @pytest.mark.parametrize("faces", ['diagonal_faces = "all"', 'diagonal_faces = "all-opposed"',
                                    'diagonal_faces = "top-bottom"', ""])
 @pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD])
-def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces, layout):
+def test_cross_tubes_and_first_diagonal_reject_other_faces(mutate, tmp_path, faces, layout):
     catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
     assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
-                              ("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides"')]
+                              ("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides" or "all-rotated"')]
 
 
 @pytest.mark.parametrize("edit,ident,message", [
@@ -1264,6 +1265,63 @@ def _receivers(rings=1, **changes):
     return [f"receiver_rings = {rings}", *_figures(**(RECEIVER | changes))]
 
 
+# At 24 mm, a 9 mm pin hole with 1% of the 80 mm length on each side needs the band 18.7 to 29.3.
+OUTER_PROFILE = "receiver_outer_profile = [[0, 22], [18.7, 23], [29.3, 23], [80, 21]]"
+INNER_PROFILE = "receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [106, 14]]"
+
+
+def test_receiver_profiles_locate_the_pin_instead_of_the_default_bands(mutate, tmp_path):
+    lines = _receivers(pin_offset=24)
+    assert validate(mutate(tmp_path / "given", FRAMES, _added(*lines, OUTER_PROFILE, INNER_PROFILE))) == []
+    plain = mutate(tmp_path / "plain", FRAMES, _added(*lines))
+    assert any(message.startswith("pin_offset ") for _, message in _said(plain))
+
+
+def test_receiver_profiles_need_each_other_and_the_receivers(mutate, tmp_path):
+    bare = mutate(tmp_path / "bare", _added(OUTER_PROFILE, INNER_PROFILE))
+    assert _said(bare) == [("test.boxb", "receiver profiles need receivers")]
+    for line in (OUTER_PROFILE, INNER_PROFILE):
+        only = mutate(tmp_path / line.split()[0], FRAMES, _added(*_receivers(), line))
+        assert _said(only) == [
+            ("test.boxb", "receiver_outer_profile and receiver_inner_profile must be given together")]
+
+
+@pytest.mark.parametrize("name", ["receiver_outer_profile", "receiver_inner_profile"])
+@pytest.mark.parametrize("old,new", [
+    ("0,", "1,"), ("18.7", "0"), ("29.3", "18.6"), ("29.3", "inf"),
+    ("18.7", "18.71"), ("29.3", "29.29"), ("18.7,", "18.7, nan,"),
+])
+def test_receiver_profiles_start_at_zero_advance_and_cover_the_pin(mutate, tmp_path, name, old, new):
+    lines = [s.replace(old, new) if s.startswith(name) else s for s in (OUTER_PROFILE, INNER_PROFILE)]
+    cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), *lines))
+    assert any(message.startswith(name + " ") for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("outer,inner,changes,field", [
+    ("[[0, 23]]", None, {}, "receiver_outer_profile"),
+    ("[[0, nan], [10, 23], [80, 23]]", None, {}, "receiver_outer_profile"),
+    (None, "[[0, 18], [10, 0], [106, 0]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18]]", {}, "receiver_inner_profile"),
+    ("[[0, 23], [79, 23]]", None, {}, "receiver_outer_profile"),
+    ("[[0, 18], [5, 23], [80, 23]]", None, {}, "receiver_outer_profile"),
+    ("[[0, 24], [5, 23], [80, 23]]", None, {}, "receiver_outer_profile"),
+    ("[[0, 22], [80, 22]]", None, {}, "receiver_outer_profile"),
+    ("[[0, 25], [80, 25]]", None, {"receiver_od": 50}, "receiver_outer_profile"),
+    (None, "[[0, 17], [106, 17]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18], [10, 19], [106, 19]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18], [10, 6], [106, 6]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18], [80, 18]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18], [1000, 18]]", {}, "receiver_inner_profile"),
+    (None, "[[0, 18], [50, 18], [106, 13]]", {}, "receiver_inner_profile"),
+    ("[[0, 23], [80, 23]]", "[[0, 22], [106, 22]]", {"receiver_bore": 44}, "receiver_inner_profile"),
+])
+def test_receiver_profiles_fit_the_chord_and_clear_the_bore(mutate, tmp_path, outer, inner, changes, field):
+    outside = OUTER_PROFILE if outer is None else f"receiver_outer_profile = {outer}"
+    inside = INNER_PROFILE if inner is None else f"receiver_inner_profile = {inner}"
+    catalog = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24, **changes), outside, inside))
+    assert any(message.startswith(field + " ") for _, message in _said(catalog))
+
+
 def test_opposed_diagonals_and_receivers_can_be_recorded_separately_or_together(mutate, tmp_path):
     faces = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-opposed"')
     # The 50 mm chord has a 3 mm wall. A 25 mm frame tube can touch the receiver.
@@ -1351,6 +1409,70 @@ def test_receiver_facts_may_be_listed_unless_recorded(mutate, tmp_path):
 NODES = 'panel_nodes = [25, 760, 1974.5]'
 NODE_NOTES = 'notes = "Scaled the panel boundaries from the side view, ds p. 1"'
 NODE_FIELDS = f'{NAME_2M}\nbrace_panels = 2\n{NODES}\n{NODE_NOTES}'
+
+
+ROTATED = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-rotated"')
+SPANS = "diagonal_spans = [[110, 720], [705, 1300], [1400, 1890]]"
+SPAN_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{SPANS}\n{NODE_NOTES}"
+
+
+@pytest.mark.parametrize("first", ["up", "down"])
+def test_rotated_diagonal_spans_can_overlap_or_leave_gaps(mutate, tmp_path, first):
+    line = f'{SPAN_FIELDS}\nfirst_diagonal = "{first}"'
+    edits = [ROTATED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line)]
+    assert validate(mutate(tmp_path / "plain", *edits)) == []
+    assert validate(mutate(tmp_path / "ends", *edits, _added(*_receivers(frame_inset=110)))) == []
+
+
+@pytest.mark.parametrize("old,new", [
+    ("brace_panels = 3", ""), ("brace_panels = 3", "brace_panels = 2"), (NODE_NOTES, 'notes = " "'),
+    ("110", "0"), ("110", "nan"), ("720", "inf"), ("1890", "2001"),
+    ("720", "110"), ("720", "109"), ("705", "110"), ("705", "109"),
+    ("1300", "720"), ("1300", "710"), (SPANS, SPANS + "\npanel_nodes = [100, 700, 1350, 1900]"),
+])
+def test_diagonal_spans_record_one_ordered_interval_per_panel(mutate, tmp_path, old, new):
+    line = SPAN_FIELDS.replace(old, new)
+    catalog = mutate(tmp_path, ROTATED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert any(message.startswith("diagonal_spans ") for _, message in _said(catalog))
+
+
+@pytest.mark.parametrize("edit", [SIDES, _added(*_figures(diagonal_run=512)),
+                                  _added(*_figures(brace_inset=100)), _added("brace_verticals = true")])
+def test_diagonal_spans_require_rotated_faces_without_a_conflicting_layout(mutate, tmp_path, edit):
+    edits = [edit] if edit == SIDES else [ROTATED, edit]
+    catalog = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, SPAN_FIELDS))
+    assert any(message.startswith("diagonal_spans ") for _, message in _said(catalog))
+
+
+def test_frame_inset_requires_receivers_and_clearance_on_every_straight(mutate, tmp_path):
+    plain = mutate(tmp_path / "plain", _added(*_figures(frame_inset=125)))
+    assert _said(plain) == [("test.boxb", "frame_inset needs receivers")]
+    for value in ("nan", 0, 92.4, 987.5):
+        cat = mutate(tmp_path / str(value), _added(*_receivers(frame_inset=value)))
+        assert any(message.startswith("frame_inset ") for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("extra,field", [
+    ("section_braces = [650]", None), ("section_braces = [100, 1800]", "section_braces"),
+    ("section_braces = [500, 1900]", "section_braces"), (SPANS, None),
+    (SPANS.replace("110", "109"), "diagonal_spans"), (SPANS.replace("1890", "1891"), "diagonal_spans"),
+    ("panel_nodes = [110, 800, 1890]\npanel_run = 700", "panel_run"),
+])
+def test_frame_inset_locates_the_frames_independently_of_the_bracing(mutate, tmp_path, extra, field):
+    fields = SPAN_FIELDS if "diagonal_spans" in extra else NODE_FIELDS
+    line = fields.replace(SPANS if fields == SPAN_FIELDS else NODES, extra)
+    catalog = mutate(tmp_path, ROTATED, _added(*_receivers(frame_inset=110)),
+                     (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    if field:
+        assert any(message.startswith(field + " ") for _, message in _said(catalog))
+    else:
+        assert validate(catalog) == []
+
+
+def test_diagonal_spans_also_respect_frames_located_by_section_braces(mutate, tmp_path):
+    line = SPAN_FIELDS + "\nsection_braces = [120, 1900]"
+    cat = mutate(tmp_path, ROTATED, _added(*_receivers()), (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == [("test.boxb.2000", "diagonal_spans must lie between the end frames")]
 
 
 @pytest.mark.parametrize("first,last,run,field", [

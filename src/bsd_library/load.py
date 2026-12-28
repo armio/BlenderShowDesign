@@ -202,6 +202,15 @@ def _numbers(value):
     return None
 
 
+def _spans(value):
+    """A nonempty list of pairs of measurements."""
+    if isinstance(value, list) and value:
+        spans = tuple(map(_numbers, value))
+        if all(pair is not None and len(pair) == 2 for pair in spans):
+            return spans
+    return None
+
+
 def _table(value):
     return value if isinstance(value, dict) else None
 
@@ -313,11 +322,14 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         pin_offset=table.quantity("pin_offset", "mm"),
         pin_hole=table.quantity("pin_hole", "mm"),
         pin_exit=table.quantity("pin_exit", "mm"),
+        receiver_outer_profile=table.take("receiver_outer_profile", _spans) or (),
+        receiver_inner_profile=table.take("receiver_inner_profile", _spans) or (),
         bolt_centres=table.quantity("bolt_centres", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
+        frame_inset=table.quantity("frame_inset", "mm"),
     )
     table.close()
     return one_series
@@ -350,6 +362,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         brace_panels=table.take("brace_panels", _whole),
         panel_nodes=table.take("panel_nodes", _numbers) or (),
         panel_run=table.take("panel_run", _number),
+        diagonal_spans=table.take("diagonal_spans", _spans) or (),
         first_diagonal=table.take("first_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),
         first_section_brace=table.take("first_section_brace", _text),

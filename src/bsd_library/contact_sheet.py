@@ -10,7 +10,8 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names
+from .props import (CHAMFERED_END_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities, not_published_names,
+                    not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -47,6 +48,7 @@ _WORDS = {
     "brace_panels": "number of brace panels",
     "panel_nodes": "positions of the brace panel boundaries",
     "panel_run": "distance each panel diagonal runs along the truss",
+    "diagonal_spans": "start and end positions of the diagonals",
     "section_directions": "directions of the braces inside the truss",
     "brace_pitch": "brace panel spacing",
     "brace_wall": "brace wall",
@@ -68,6 +70,8 @@ _WORDS = {
     "end_frame_alignment": "alignment of the end frame",
     "receiver_rings": "number of identification rings on the receiver",
     "receiver_profile": "shape of the receiver and its identification rings",
+    "receiver_outer_profile": "outer profile of the receiver",
+    "receiver_inner_profile": "inner profile of the receiver",
     "receiver_length": "length of the receiver",
     "receiver_od": "outside diameter of the receiver",
     "receiver_bore": "diameter of the receiver opening",
@@ -79,6 +83,7 @@ _WORDS = {
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
+    "frame_inset": "distance from each end to the centre of the end frame",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -162,10 +167,15 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset"):
+                 *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", "frame_inset"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
+    for name in RECEIVER_PROFILES:
+        profile = getattr(series, name)
+        if profile:
+            points = ", ".join(f"({_number(x)}, {_number(r)})" for x, r in profile)
+            facts.append((f"{name}: {points} (distance from the end, radius) in mm, estimated", True))
     for name, value in (("diagonal_faces", series.diagonal_faces),
                         ("cross_tubes", series.cross_tubes),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
@@ -271,6 +281,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"panel_nodes: {places} from the start end", False))
     if product.panel_run is not None:
         lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
+    if product.diagonal_spans:
+        spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in product.diagonal_spans)
+        lines.append((f"diagonal_spans: {spans} from the start end", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:
