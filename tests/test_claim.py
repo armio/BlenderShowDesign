@@ -5,6 +5,7 @@ import importlib.util
 import json
 import re
 import socket
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -435,6 +436,22 @@ def test_main_names_a_request_to_an_address_that_refuses(run, capsys):
     output = capsys.readouterr()
     assert f"GET {ISSUE} failed: URLError" in output.err
     assert TOKEN not in output.out + output.err
+
+
+def test_the_program_ends_with_the_status(tmp_path):
+    event = {"comment": {"body": "/claim", "user": {"login": "ada-example", "type": "User"}}, "issue": {"number": 7}}
+    (tmp_path / "event.json").write_text(json.dumps(event), encoding="utf-8")
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        address = f"http://127.0.0.1:{free.getsockname()[1]}"
+    done = subprocess.run(
+        [sys.executable, ROOT / "tools" / "claim.py"], capture_output=True, text=True, timeout=60,
+        env={"GITHUB_EVENT_PATH": str(tmp_path / "event.json"), "GITHUB_API_URL": address,
+             "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": TOKEN},
+    )
+    assert done.returncode == 1
+    assert "GET /repos/acme-example/widgets/issues/7 failed" in done.stderr
+    assert TOKEN not in done.stdout + done.stderr
 
 
 @pytest.mark.parametrize("answer", [None, "cut off"])

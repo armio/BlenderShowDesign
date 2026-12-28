@@ -2,6 +2,8 @@
 
 ## What changes
 
+The task or issue this settles, if there is one (write `Closes #` and its number):
+
 ## For a record
 
 Sources used (title, edition, address, day read):
@@ -14,7 +16,7 @@ What I could not run (contact sheet, coverage page, everything because I work in
 the browser), and any warning that stays, with the reason:
 
 - [ ] I have looked at every figure in the source myself.
-- [ ] Every fact is one the maker publishes, with its source.
+- [ ] Every fact is one the maker publishes, with its source, or is marked estimated, with its basis.
 - [ ] Nothing of the maker's is copied: no wording, drawing, picture, logo or file.
 - [ ] No load figure, and nothing is called safe or approved for rigging.
 - [ ] No private stock, prices or client data.

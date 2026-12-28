@@ -6,6 +6,7 @@ Help is welcome from anyone who knows stage gear.
 
 | You want to | Do this | You need |
 |-------------|---------|----------|
+| take a task from the list | [Take a task](#take-a-task) | a GitHub account, and what the task needs |
 | report a wrong figure | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml) | a GitHub account |
 | ask for a product or series | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml) | a GitHub account |
 | add or correct a record | [Add a series](#add-a-series) or [Correct a record](#correct-a-record) | a GitHub account; to run the checks yourself, git and Python |
@@ -13,6 +14,37 @@ Help is welcome from anyone who knows stage gear.
 
 For a fault in the add-on or the tooling, use
 [this form](https://github.com/armio/BlenderShowDesign/issues/new?template=problem.yml).
+
+## Take a task
+
+The task list shows who is working on what, so that no work is done twice. Look
+there before you start.
+
+- [Free tasks](https://github.com/armio/BlenderShowDesign/issues?q=is%3Aissue+is%3Aopen+label%3Atask+no%3Aassignee)
+- [Tasks somebody is working on](https://github.com/armio/BlenderShowDesign/issues?q=is%3Aissue+is%3Aopen+label%3Atask+assignee%3A*)
+
+To take a free task, write a comment on it with `/claim` on a line of its own.
+The task is then assigned to you, and the list shows your name on it. If somebody
+has it already, the reply says who.
+
+- Take one or two tasks at a time.
+- Open a draft pull request early, and write `Closes #` and the number of the
+  task in it. Others can see how far you are, and the task closes when the pull
+  request is merged.
+- To give a task back, write a comment with `/release` on a line of its own. You
+  need no reason.
+- A claim does not end by itself. If nothing has been heard for 30 days, ask on
+  the task. A maintainer can then free it.
+
+If what you want to do is not on the list, open an issue for it: for a series
+with [the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml),
+for anything else with
+[an empty issue](https://github.com/armio/BlenderShowDesign/issues/new). Say that
+you want to do it yourself. When a maintainer has added the label `task`, you can
+claim it.
+
+For maintainers: an issue becomes a task with the label `task`. To free a task,
+remove its assignee.
 
 ## Rules on facts and sources
 
@@ -25,7 +57,7 @@ Check your record against this list.
   measure from a drawing or picture is marked estimated, with its basis.
 - Nothing of the maker's is copied into the repository: no sentence, drawing,
   picture, logo, CAD file or GDTF file. Facts are free to use. Files and wording
-  are not.
+  are not. The repository holds no photographs, your own included.
 - No allowable-load figure, ever. The record names the document that holds the
   load tables, and no more.
 - Nothing is called safe or approved for rigging.
@@ -45,20 +77,22 @@ Check your record against this list.
 
 Brands are worked through by popularity, one series at a time; the order is in
 [catalog/rankings.toml](catalog/rankings.toml). You may offer any series. Only
-box truss gets a model today, so for other gear, ask with the form first.
+box truss gets a model today, so for other gear, ask with
+[the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml)
+first.
 
 The example below adds an invented series, `example.sq333`. Use your own names.
 
 ### Before you start: see that nobody else is at it
 
-[docs/coverage.md](docs/coverage.md) shows what is entered. The
+[docs/coverage.md](docs/coverage.md) shows what is entered. Search the
 [open issues](https://github.com/armio/BlenderShowDesign/issues) and
-[pull requests](https://github.com/armio/BlenderShowDesign/pulls) show what is
-wanted and in work: search both for the brand and the series. If there is no
-issue, open one with
+[pull requests](https://github.com/armio/BlenderShowDesign/pulls) for the brand
+and the series. If the series is a task, [claim it](#take-a-task). If nobody has
+asked for it, open an issue with
 [the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml)
-and answer that you will enter it yourself. If there is one, write in it that you
-are working on it. If you stop, say so there.
+and answer that you will enter it yourself. You need not wait for the label
+before you start: the open issue already tells others.
 
 ### 1. Set up, once
 
@@ -82,6 +116,15 @@ The commands here are for Linux and macOS. On Windows, make the environment
 with `py -3.13 -m venv .venv`, and type `.venv\Scripts\python` where you see
 `.venv/bin/python`.
 
+For each later change, start a new branch from the newest state of the project.
+The first line is needed only once:
+
+```sh
+git remote add upstream https://github.com/armio/BlenderShowDesign.git
+git fetch upstream
+git checkout -b correct-example-sq333 upstream/main
+```
+
 ### 2. Find the maker's documents
 
 Use the maker's own data sheets, manuals and product pages. A document counts if
@@ -92,9 +135,10 @@ the day you read it. Do not save them into the repository.
 
 Not a source: a dealer's own figures, a forum, another library, or a piece you
 measured or weighed yourself. If only a dealer hosts a maker's document, ask
-with the form first. A printed catalogue that is not online cannot be entered,
-because every source needs an `https://` address that a second reader can open.
-Tell us about it with the form; do not invent an address.
+with [the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml)
+first. A printed catalogue that is not online cannot be entered, because every
+source needs an `https://` address that a second reader can open. Tell us about it
+with the same form; do not invent an address.
 
 ### 3. Write the file
 
@@ -152,12 +196,18 @@ git push -u origin add-example-sq333
 Leave out the last file of `git add` if you did not draw the sheet. Then open a
 pull request from your branch on GitHub and fill in the text it offers.
 
+If GitHub says that `docs/coverage.md` conflicts, leave it. A maintainer writes
+the page again.
+
 ### Without installing anything
 
 You can also write or edit a record in the browser on GitHub, and let the pull
 request run the checks. In your fork, make or open the file, commit to a new
-branch and open a pull request. You cannot draw the sheet or write the coverage
-page there. If the check says that `docs/coverage.md` differs from the generated
+branch and open a pull request. Then open its **Checks** tab and read the step
+`python -m bsd_library validate`, even when it is green: a warning does not make
+it fail. If the checks have not started, a maintainer has to start them.
+
+You cannot draw the sheet or write the coverage page there. If the check says that `docs/coverage.md` differs from the generated
 page, say in the pull request that you work in the browser. A maintainer writes
 the page.
 
@@ -166,7 +216,7 @@ the page.
 If you only want to report it, use
 [the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml).
 
-To fix it yourself, work as above: change the file, run `validate`, draw the
+To fix it yourself, work as above, on a new branch: change the file, run `validate`, draw the
 sheet, update the coverage page, open a pull request. Say which document shows
 the right figure.
 
@@ -196,7 +246,9 @@ If you raise `rev` and leave `approved`, `validate` says
 `approved but not recorded`. Set it to `draft`.
 
 A change to a fact of the series, or to a source, changes every product that
-rests on it, and `validate` names them all. If the right figure is in a newer
+rests on it. `validate` names those that are approved. It does not name those
+that are `checked`: set them back to `draft` yourself, with a `status_reason`. If
+the right figure is in a newer
 document, add it as a new `[[source]]` with its own `key` and leave the old one
 as it is. Then only the figures you move to it change.
 
@@ -205,7 +257,8 @@ approved product is never deleted, and its ID never changes.
 
 ## Change the code
 
-Open an issue first if the change is large.
+See the [task list](#take-a-task) first. If the change is large and not on it,
+open an issue before you start.
 
 You need git, [uv](https://docs.astral.sh/uv/) and bash, which runs the scripts
 in `tools/`. The scripts are for Linux and macOS; on Windows, use WSL. Each of
@@ -234,10 +287,13 @@ Every change goes through a pull request. Nobody pushes to main.
 1. The checks run: the tests on both Blender versions, `validate`, the coverage
    page and a trial build. If this is your first contribution, a maintainer may
    have to start them.
-2. A second reader holds every figure against the source. A maintainer sets a
-   product that passes to `checked`, and merges.
-3. The owner looks at the contact sheet.
-4. The owner approves the products that are right, and records them.
+2. A second reader holds every figure against the source. A product that passes
+   becomes `checked`.
+3. The owner looks at the contact sheet, approves the products that are right and
+   records them.
+4. The pull request is merged. A product that cannot be approved, for example
+   because the maker publishes no weight, stays in the file as a `draft` with its
+   reason.
 5. Approved products that have a model go into the next release.
 
 No time is promised for any of these steps.

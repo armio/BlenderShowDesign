@@ -48,6 +48,8 @@ tools/test.sh          # run the tests on both Blender versions
 
 You can report a wrong figure, ask for gear, add records or work on the code.
 [CONTRIBUTING.md](CONTRIBUTING.md) says how, and the rules on facts and sources.
+To see what needs doing, look at the
+[free tasks](https://github.com/armio/BlenderShowDesign/issues?q=is%3Aissue+is%3Aopen+label%3Atask+no%3Aassignee).
 
 ## Licences
 

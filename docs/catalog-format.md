@@ -108,9 +108,11 @@ chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds
 An estimated quantity has no `published` or `published_alt`.
 
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
-`"1,219 mm"`, `"20 1/2 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
+`"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
 `cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
-`lb`, `lbs` and `W`. Leave out words such as "approx".
+`lb`, `lbs` and `W`. Leave out words such as "approx". An
+inch mark inside the quotes needs a backslash before it: write `"17\""` where
+the maker prints 17". Without it `validate` says that it cannot read the file.
 
 **The SI value must agree with the text.** `published` may differ from the value
 by 0.05 mm, 0.005 kg or 0.5 W at most. Convert with 1 in = 25.4 mm,
@@ -132,7 +134,7 @@ round both.
 | Key | What it is | Needed | Value |
 |-----|------------|--------|-------|
 | `id` | the ID of the series | yes | `brand_id.series`, lowercase letters, digits, hyphens |
-| `brand` | the maker's name | yes | text without `/` or `:`; spelled as in [`rankings.toml`](../catalog/rankings.toml) if listed there |
+| `brand` | the maker's name | yes | text without `/` or `:`; spelled as in [`rankings.toml`](../catalog/rankings.toml) if listed there; a listed name with a `/` cannot be entered yet, so ask first |
 | `brand_id` | the brand in IDs and folder names | yes | lowercase letters, digits, hyphens; the file's folder |
 | `name` | the name of the series | yes | text without `/` or `:` |
 | `category` | the kind of gear | yes | the folder above `brand_id`; a table name of `rankings.toml` |
@@ -186,8 +188,8 @@ All of these are needed.
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
-| `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two) | warns, box straight | whole number, 1 or more |
-| `section_braces` | places of braces inside the truss, from the start end | no, straight only | list of numbers in mm, inside the length |
+| `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
+| `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
 | `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
@@ -196,7 +198,7 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | with `not_recorded` | text |
+| `notes` | what a reader should know, in your own words | with `not_recorded`; also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels` or `section_braces`.

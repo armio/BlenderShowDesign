@@ -6,6 +6,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from bsd_library import load
 from bsd_library.geometry import generate, size_errors
@@ -162,7 +163,7 @@ def test_relative_links_lead_to_files(page):
 
 @pytest.mark.parametrize("form", FORMS, ids=lambda form: form.name)
 def test_issue_form_uses_what_github_knows(form):
-    # Read as lines, so that this much is checked where no YAML parser is installed.
+    # Read as lines: a parser takes a key that stands twice without a word.
     text = form.read_text(encoding="utf-8")
     labels = json.loads(re.search(r"^labels: (\[.*\])$", text, re.MULTILINE)[1])
     assert labels and set(labels) <= _LABELS
@@ -174,11 +175,34 @@ def test_issue_form_uses_what_github_knows(form):
 
 @pytest.mark.parametrize("form", FORMS, ids=lambda form: form.name)
 def test_issue_form_parses(form):
-    # Not a dependency of the project: where it is missing, this is not checked.
-    yaml = pytest.importorskip("yaml")
     data = yaml.safe_load(form.read_text(encoding="utf-8"))
     assert data["name"] and data["description"] and data["body"]
     assert set(data["labels"]) <= _LABELS
     ids = [item["id"] for item in data["body"] if item["type"] != "markdown"]
     assert len(ids) == len(set(ids))
     assert all(item["attributes"]["label"] for item in data["body"] if item["type"] != "markdown")
+    for item in data["body"]:
+        if item["type"] == "dropdown":
+            options = item["attributes"]["options"]
+            assert options and all(isinstance(option, str) for option in options)
+
+
+def test_issue_form_chooser_parses():
+    data = yaml.safe_load((ROOT / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
+    assert data["blank_issues_enabled"] is True
+    assert data["contact_links"]
+    for link in data["contact_links"]:
+        assert set(link) == {"name", "url", "about"} and all(link.values())
+
+
+def test_the_task_list_is_the_one_the_claim_script_goes_by():
+    script = (ROOT / "tools/claim.py").read_text(encoding="utf-8")
+    query = re.search(r"/issues\?q=(\S+)\"$", script, re.MULTILINE)[1]
+    free = f"https://github.com/armio/BlenderShowDesign/issues?q={query}"
+    for page in ("CONTRIBUTING.md", "README.md", ".github/ISSUE_TEMPLATE/config.yml"):
+        assert free in (ROOT / page).read_text(encoding="utf-8")
+    guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert free.replace("no%3Aassignee", "assignee%3A*") in guide
+    for word in ("`/claim`", "`/release`", "`task`", "30 days"):
+        assert word in guide.split("## Take a task")[1].split("\n## ")[0]
+        assert word.strip("`") in script

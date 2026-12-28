@@ -28,7 +28,7 @@ body:
     id: documents
     attributes:
       label: Address of the maker's public documents
-      description: If you found none, write "not found".
+      description: If you found none, write "not found". If you have a printed catalogue, or only a dealer hosts the document, give its title and edition.
     validations:
       required: true
   - type: input
