@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 4 | 0 | 0 | 41 |
+| 3 | Global Truss | 5 | 0 | 0 | 42 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -69,6 +69,7 @@ Draft products:
 - `global-truss.dt-gp.dt-gp5`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
 - `global-truss.dt-gp.dt-gp6`: Verify the illustrated brace positions and the conflicting weights and plate details.
 - `global-truss.dt-gp.dt-gp8`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
+- `global-truss.dt34p.dt-4109p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt44p.dt-4161p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4162p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4163p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
@@ -107,6 +108,8 @@ Draft products:
 Not published by the maker:
 
 - `global-truss.dt-gp`: finishes
+- `global-truss.dt34p`: finishes, section_braces, first_section_brace
+- `global-truss.dt34p.dt-4109p`: brace_panels, first_diagonal
 - `global-truss.dt44p`: finishes, section_braces, first_section_brace
 - `global-truss.f24`: finishes, brace_wall, section_braces, first_section_brace, load_document
 - `global-truss.f34`: finishes, section_braces, first_section_brace
