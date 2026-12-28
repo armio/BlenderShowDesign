@@ -11,7 +11,7 @@
 | 5 | XSF | not started |  |  |  |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
-| 8 | Applied | not started |  |  |  |
+| 8 | Applied | 2 | 0 | 0 | 8 |
 | 9 | Prolyte | not started |  |  |  |
 | 10 | Trusst | not started |  |  |  |
 
@@ -53,6 +53,34 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+
+Published by the maker but not recorded:
+
+- none
+
+### Applied
+
+Draft products:
+
+- `applied.hd12-plated.9-12-030`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd12-plated.9-12-060`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd12-plated.9-12-096`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd12-plated.9-12-120`: Bar profile, plate thickness, end frame and cross tube sizes are scaled from the drawing. A second reader must verify them.
+- `applied.hd16-plated.9-16-030`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd16-plated.9-16-060`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd16-plated.9-16-096`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
+- `applied.hd16-plated.9-16-120`: Bar profile, plate thickness, end frame and cross tube sizes are scaled from the drawing. A second reader must verify them.
+
+Not published by the maker:
+
+- `applied.hd12-plated`: brace_wall, section_braces, first_section_brace
+- `applied.hd12-plated.9-12-030`: brace_panels, first_diagonal
+- `applied.hd12-plated.9-12-060`: brace_panels, first_diagonal
+- `applied.hd12-plated.9-12-096`: brace_panels, first_diagonal
+- `applied.hd16-plated`: brace_wall, section_braces, first_section_brace
+- `applied.hd16-plated.9-16-030`: brace_panels, first_diagonal
+- `applied.hd16-plated.9-16-060`: brace_panels, first_diagonal
+- `applied.hd16-plated.9-16-096`: brace_panels, first_diagonal
 
 Published by the maker but not recorded:
 

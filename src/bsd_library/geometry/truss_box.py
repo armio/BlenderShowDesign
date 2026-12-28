@@ -4,7 +4,7 @@ import math
 
 from ..model import Product
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
-from .inset import fitted_tube, inset_ends, open_chord
+from .inset import fitted_tube, fitted_upright, inset_ends, open_chord
 from .mesh import Vec3, box, merge, tube
 
 CHORD_SIDES = 12
@@ -51,7 +51,15 @@ def generate_straight(product: Product) -> Generated:
     frame_depth = series.end_frame_depth.value / 1000 if exposed else cross[0]
     frame_centre = thickness + frame_depth / 2
     inset = frame_centre if series.brace_inset is None else series.brace_inset.value / 1000
-    nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
+    if product.brace_panels is None and series.brace_verticals and series.brace_pitch and series.diagonal_run:
+        # A short straight may fit fewer complete runs than the nominal pitch suggests.
+        available = length - 2 * inset
+        panels = min(panels, max(1, math.floor((available + 1e-9) / (series.diagonal_run.value / 1000))))
+    if product.panel_nodes:
+        nodes = [mm / 1000 for mm in product.panel_nodes]
+        estimated.append("panel_nodes")
+    else:
+        nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
 
     def chords(sides, start):
         return [
@@ -113,8 +121,7 @@ def generate_straight(product: Product) -> Generated:
     # A face without diagonals is made of cross tubes.
     top_size = brace if top_has_diagonals else cross
     side_size = brace if sides_have_diagonals else cross
-    groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size),
-              (uprights, brace))
+    groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size))
 
     def member(p0, p1, size):
         if exposed:
@@ -122,6 +129,11 @@ def generate_straight(product: Product) -> Generated:
         return tube(p0, p1, *size)
 
     braces = [member(p0, p1, size) for members, size in groups for p0, p1 in members]
+    if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od:
+        # Each upright ends where a cross tube of the same diameter meets the chord.
+        braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
+    else:
+        braces.extend(member(p0, p1, brace) for p0, p1 in uprights)
 
     # Internal braces alternate across the section independently of the side diagonals.
     first_side = y if product.first_section_brace == "up" else -y
@@ -153,7 +165,8 @@ def generate_straight(product: Product) -> Generated:
                 plate_lines += [rectangle(x0, -edge, x1, bar - edge),
                                 rectangle(x0, edge - bar, x1, edge)]
             else:
-                plate_lines.append(rectangle(x0, -half_width, x1, half_width))
+                span = series.end_plate_height.value / 2000 if exposed else half_width
+                plate_lines.append(rectangle(x0, -span, x1, span))
 
     if exposed:
         wall = series.chord_wall.value / 1000

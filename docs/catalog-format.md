@@ -110,7 +110,8 @@ An estimated quantity has no `published` or `published_alt`.
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
 `cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
-`lb`, `lbs` and `W`. Leave out words such as "approx". An
+`lb`, `lbs` and `W`. The marks `′` and `’` also mean feet, and `″` and `”`
+mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 
@@ -161,10 +162,10 @@ round both.
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
 | `end_plate_recess` | how far the inner flat part of each side bar stops short of the top and bottom of the section | optional with `end_plate`, `end_plate_bars = "sides"` and `chord_od` | quantity in `mm`, above zero and below half of `chord_od` |
-| `end_plate_inset` | gap from each outside edge of the section to the side bar | with chamfered plates | quantity in `mm` |
-| `end_plate_height` | full height of each side bar, centred vertically | with chamfered plates | quantity in `mm`, up to the section height |
+| `end_plate_inset` | gap from the section boundary to the outer edge of each bar | with chamfered plates | quantity in `mm` |
+| `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | with chamfered plates | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
@@ -180,13 +181,18 @@ The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
-give all seven fields from `end_plate_inset` through `end_frame_alignment`
-together. They need `end_plate`, `end_plate_bars = "sides"`, `end_plate_bar`,
-`bolt_centres`, `bolt_hole`, `chord_od` and `chord_wall`. The wall must be
-thinner than the chord radius. Leave out `end_plate_recess`.
+give the fields from `end_plate_inset` through `end_frame_alignment` together.
+They need `end_plate`, `end_plate_bar`, `bolt_centres`, `bolt_hole`, `chord_od`
+and `chord_wall`. The wall must be thinner than the chord radius.
+Leave out `end_plate_recess`.
+
+- With `end_plate_bars = "sides"`, `end_plate_height` runs vertically.
+- With `end_plate_bars = "top-bottom"`, the same profile is turned a quarter
+  turn. Measure `end_plate_height` across the section and `end_plate_inset`
+  down from the top. Omit `end_plate_return` for flat bars without a flange.
 
 The bars must meet the frame and leave a gap between them. The 45° cuts
-must clear the chords and leave part of each edge intact. The inner return
+must clear the chords and leave part of each edge intact. An inner return
 is as thick as the plate and must fit behind it up to the frame.
 The whole of each bolt hole must clear the cut,
 the other edges, the return and the frame behind it. The plates, returns
@@ -220,6 +226,7 @@ All of these are needed.
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
+| `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
 | `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -231,10 +238,11 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | with `not_recorded`; also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded` or `panel_nodes`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `first_diagonal`, `section_braces` or `first_section_brace`.
+`length`, `brace_panels`, `panel_nodes`, `first_diagonal`, `section_braces` or
+`first_section_brace`.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
@@ -247,6 +255,17 @@ a cross tube. This requires `brace_verticals` to be false or absent and
 By default the panels run from the centre of one end frame to the centre of
 the other. Use `brace_inset` to move the panel boundaries without moving
 the end frames. The panels divide the remaining length equally.
+
+For an estimated panel count with `brace_verticals`, `brace_pitch` and
+`diagonal_run`, the model limits the count to the number of complete runs
+between the two outer boundaries, with at least one panel.
+
+For unequal panels, give `panel_nodes` on the product and leave out
+`brace_inset` on the series. Include the start of the first panel and the
+end of the last, even where no upright stands. For example, on a 2 m
+straight, `brace_panels = 2` and `panel_nodes = [25, 760, 1974.5]` put the
+shared boundary 760 mm from the start end. Say in `notes` how you estimated
+the positions.
 
 **Braces inside the truss.** Follow each brace from `-y` to `+y` across the
 section. The first runs from the upper chord to the lower chord unless you
@@ -270,8 +289,8 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `first_diagonal`, `section_braces`, `first_section_brace`,
-`weight` and `power`.
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `first_diagonal`, `section_braces`,
+`first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,

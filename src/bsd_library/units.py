@@ -54,6 +54,8 @@ def resolution(published: str) -> float:
 
 def _parse(published: str) -> tuple[float, float, str]:
     """Return value, step and SI unit."""
+    # Keep typographic foot and inch marks in the catalog alongside the SI value.
+    published = published.replace("’", "'").replace("”", '"')
     if match := _FEET_INCHES.fullmatch(published):
         feet, inches = match.groups()
         value, step = _number(inches, published)

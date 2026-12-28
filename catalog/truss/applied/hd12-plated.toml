@@ -1,0 +1,115 @@
+schema = 1
+
+[series]
+id = "applied.hd12-plated"
+brand = "Applied"
+brand_id = "applied"
+name = "12x12 HD Plated Box"
+category = "truss"
+profile = "box"
+connection_system = "hd-plated-12"
+connection_system_published = "HD Plated Box"
+joint_hardware = "94-800, four 5/8” Grade 8 bolts per set (web, Ordering Information)"
+finishes = ["polished aluminium", "powder coating"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12”', source = "web", page = "Ordering Information" }
+height = { mm = 304.8, published = '12”', source = "web", page = "Ordering Information" }
+chord_od = { mm = 48.26, published = "1.9”", source = "web", page = "Features" }
+chord_wall = { mm = 3.683, published = "0.145”", source = "web", page = "Features" }
+brace_od = { mm = 26.67, published = "1.05”", source = "web", page = "Features" }
+diagonal_faces = "sides"
+brace_verticals = true
+brace_pitch = { mm = 508.0, estimated = true, basis = "In the drawing the five uprights are at about 20, 40, 60, 80 and 100 in along the 120 in straight. Use their mean spacing of about 20 in to estimate shorter lengths." }
+diagonal_run = { mm = 256.54, estimated = true, basis = "The six side diagonals in the drawing are at 45 degrees. Each runs about 10.1 in between the chord axes, the 12 in section less the 1.9 in chord diameter." }
+cross_od = { mm = 48.26, estimated = true, basis = "The round cross tubes in the top view of the drawing span about 36 pixels at 18.75 pixels per inch, matching the 1.9 in chords. The 1.05 in bracing matches the side diagonals and uprights." }
+end_plate = { mm = 9.525, estimated = true, basis = "In the side view of the drawing the step from the end face to the first frame member spans about 7 pixels at 18.75 pixels per inch, about 3/8 in." }
+end_plate_bars = "top-bottom"
+end_plate_bar = { mm = 101.6, estimated = true, basis = "Each horizontal bar spans about 75 pixels vertically in the end view of the drawing, about 4 in at 18.75 pixels per inch." }
+end_plate_inset = { mm = 6.35, estimated = true, basis = "The outside edge of each bar sits about 1/4 in inside the section in the end view of the drawing. The gap between bars is about 3.5 in." }
+end_plate_height = { mm = 279.4, estimated = true, basis = "The horizontal span of each bar in the end view of the drawing measures about 206.25 pixels at 18.75 pixels per inch, leaving 1/2 in on each side." }
+end_plate_chamfer = { mm = 66.675, estimated = true, basis = "The two outside corners of each bar in the drawing are cut at 45 degrees. Each leg measures about 49 pixels at 18.75 pixels per inch, about 2 5/8 in." }
+end_frame_depth = { mm = 50.8, estimated = true, basis = "The rectangular members immediately behind the plates in the side and top views of the drawing are about 2 in deep relative to the 120 in length." }
+end_frame_width = { mm = 25.4, estimated = true, basis = "The end view and angled image on web show a flush rectangular frame. Its side members measure about 1 in across against the 1.9 in chords. No return is visible behind the inner edges of the plates." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.450, published = "6.75 in", source = "drawing", page = "End View, both axes" }
+bolt_hole = { mm = 19.050, published = "0.75 in", source = "drawing", page = "End View, diameter" }
+load_document = { source = "catalog", page = "5" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+[[source]]
+key = "web"
+url = "https://www.appliednn.com/products/12x12-hd-plated-box/"
+title = "12″ x 12″ HD Plated Box » Applied Electronics"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawing"
+url = "https://www.appliednn.com/wp-content/uploads/2018/02/12x12-HD-Plated-Box-Drawing.png"
+title = "12x12 HD Plated Box, end, side and top views"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.appliednn.com/wp-content/uploads/2018/10/2018-AE-Catalog-11-20-19.pdf"
+title = "Applied Truss and Electronics catalog"
+edition = "2018 catalog, file dated November 20, 2019"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "applied.hd12-plated.9-12-030"
+kind = "straight"
+name = "2.5 ft straight"
+part_numbers = ["9-12-030"]
+length = { mm = 762.00, published = "2.5’", source = "web", page = "Ordering Information" }
+weight = { kg = 10.886, published = "24 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 5. The model estimates the count and assumes the rising first diagonal, uprights and paired cross tubes of the 120 in drawing."
+
+[[product]]
+id = "applied.hd12-plated.9-12-060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["9-12-060"]
+length = { mm = 1524.0, published = "5’", source = "web", page = "Ordering Information" }
+weight = { kg = 17.690, published = "39 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 5. The model estimates the count and assumes the rising first diagonal, uprights and paired cross tubes of the 120 in drawing."
+
+[[product]]
+id = "applied.hd12-plated.9-12-096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["9-12-096"]
+length = { mm = 2438.4, published = "8’", source = "web", page = "Ordering Information" }
+weight = { kg = 24.948, published = "55 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 5. The model estimates the count and assumes the rising first diagonal, uprights and paired cross tubes of the 120 in drawing."
+
+[[product]]
+id = "applied.hd12-plated.9-12-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["9-12-120"]
+length = { mm = 3048.0, published = "10’", source = "web", page = "Ordering Information" }
+weight = { kg = 28.576, published = "63 lbs", source = "web", page = "Ordering Information" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [47.625, 508, 1016, 1524, 2032, 2540, 3000.375]
+status = "draft"
+status_reason = "Bar profile, plate thickness, end frame and cross tube sizes are scaled from the drawing. A second reader must verify them."
+rev = 1
+notes = "In the 120 in drawing and on catalog page 5, each side has six diagonals starting upwards and five uprights. The top shows five cross tubes. The angled view on web also shows lower cross tubes. The inner boundaries follow the uprights at 20 in intervals. The outer boundaries are estimated 1.875 in from each end so the first and last diagonals centre near 10.94 and 109.06 in as drawn."

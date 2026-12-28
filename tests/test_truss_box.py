@@ -836,3 +836,83 @@ def test_default_panel_boundaries_use_the_rectangular_frame_depth(fixture_catalo
     # 10 mm plate + half the 48 mm end member. The cross tube size is independent.
     g = generate_straight(_series(p, cross_od=_mm(p, 40)))
     assert [line[0][0] for line in g.symbol[3:5]] == pytest.approx([.034 + 2.932 * i / 3 for i in (1, 2)])
+
+
+def test_horizontal_chamfered_bars_follow_the_width_and_leave_the_bores_open(
+        fixture_catalog, assert_closed_and_outwards):
+    p = _sized(_inset_product(fixture_catalog), 330, 300)
+    p = _series(p, end_plate_bars="top-bottom", end_plate_height=_mm(p, 294), end_plate_return=None)
+    g = generate_straight(p)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert [c.turns for c in g.connections] == [2, 2]
+    assert g.simple == generate_straight(_sized(_product(fixture_catalog), 330, 300)).simple
+    assert not _box_shells(g.standard)  # No return behind either bar.
+    for x0, x1 in PLATE_ENDS:
+        assert rectangle(x0, -.147, x1, .147) in _rounded(g.symbol)
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            for x in (x0, x1):
+                face = {(round(y * sy, 6), round(z * sz, 6))
+                        for a, y, z in g.standard.vertices if abs(a - x) < 1e-9}
+                assert {(.147, .052), (.147, .076), (.091, .132), (0, .132)} <= face
+                assert (.147, .132) not in face and (.132, 0) not in face
+            assert len(_hole_vertices(g.standard, x0, x1, sy * .087, sz * .087)) >= 32
+            assert all(math.hypot(y - sy * .14, z - sz * .125) >= .022 - 1e-9
+                       for _, y, z in g.standard.vertices)
+
+
+def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(fixture_catalog):
+    p = _product(fixture_catalog)
+    p = _series(p, diagonal_faces="sides", brace_verticals=True, diagonal_run=_mm(p, 500))
+    p = dataclasses.replace(p, brace_panels=3, panel_nodes=(90, 790, 2210, 2910))
+    g = generate_straight(p)
+    lines, s = _brace_lines(g.standard), CHORD_YZ
+    assert "panel_nodes" in g.estimated and "brace_panels" not in g.estimated
+    for y in (-s, s):
+        assert _segment((.19, y, -s), (.69, y, s)) in lines
+        assert _segment((1.25, y, s), (1.75, y, -s)) in lines
+        assert _segment((2.31, y, -s), (2.81, y, s)) in lines
+        for x in (.79, 2.21):
+            assert _segment((x, y, -s), (x, y, s)) in lines
+            assert _segment((x, -s, y), (x, s, y)) in lines
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([.79, 2.21])
+
+
+def test_estimated_upright_spacing_leaves_room_for_the_diagonal_run(fixture_catalog):
+    p = _product(fixture_catalog)
+    p = _series(p, diagonal_faces="sides", brace_verticals=True, brace_pitch=_mm(p, 1600),
+                diagonal_run=_mm(p, 1480), brace_inset=_mm(p, 75))
+    # The pitch suggests two panels but only one complete run fits in the inner 2850 mm.
+    g = generate_straight(p)
+    assert len(g.symbol) == 3 and "brace_panels" in g.estimated
+    s = CHORD_YZ
+    assert _segment((.76, -s, -s), (2.24, -s, s)) in _brace_lines(g.standard)
+    explicit = generate_straight(dataclasses.replace(p, brace_panels=2))
+    assert len(explicit.symbol) == 4 and "brace_panels" not in explicit.estimated
+
+
+def test_uprights_clear_both_equal_tubes_at_the_joint(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    p = _series(p, cross_od=p.series.chord_od, brace_verticals=True, diagonal_run=_mm(p, 300))
+    g = generate_straight(dataclasses.replace(p, brace_panels=2))
+    assert_closed_and_outwards(g.standard)
+    # The two uprights at x=1.5 must meet the chords *and* the cross tubes,
+    # even between consecutive vertices of the cut.
+    uprights = [part for part in _parts(g.standard)
+                if all(abs(x - 1.5) < .013 and abs(y) > .11 for x, y, z in part)]
+    assert len(uprights) == 2
+    for part in uprights:
+        for end in (-1, 1):
+            rim = [(x - 1.5, abs(y) - .125, .125 - abs(z)) for x, y, z in part if end * z > 0]
+            assert len(rim) == 16
+            for x, y, z in rim:
+                if y >= -1e-9:  # The outside edge rests on the chord alone.
+                    assert math.hypot(y, z) == pytest.approx(.025)
+            assert min(z for _, y, z in rim if y < 0) < .025
+            for a, b in zip(rim, rim[1:] + rim[:1]):
+                if max(a[1], b[1]) > 1e-9:
+                    continue
+                for step in range(11):
+                    x, y, z = (u + (v - u) * step / 10 for u, v in zip(a, b))
+                    assert math.hypot(x, z) >= .025 - 1e-9
+                    assert math.hypot(y, z) >= .025 - 1e-9

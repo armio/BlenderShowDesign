@@ -88,6 +88,8 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
+    # All panel boundaries, including the first and last, in mm from the start end.
+    panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)

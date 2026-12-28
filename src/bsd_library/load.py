@@ -341,6 +341,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         extent=table.quantities("extent", "mm", _FACES),
         ways=table.take("ways", _texts, ()),
         brace_panels=table.take("brace_panels", _whole),
+        panel_nodes=table.take("panel_nodes", _numbers) or (),
         first_diagonal=table.take("first_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),
         first_section_brace=table.take("first_section_brace", _text),

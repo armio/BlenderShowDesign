@@ -42,6 +42,7 @@ _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they
 # The names of the marked line in plain words; a name without them is printed as it is.
 _WORDS = {
     "brace_panels": "number of brace panels",
+    "panel_nodes": "positions of the brace panel boundaries",
     "brace_pitch": "brace panel spacing",
     "brace_wall": "brace wall",
     "brace_od": "brace diameter",
@@ -74,6 +75,12 @@ _WORDS = {
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
 # The words for a plate that is two bars, whose shape is not simplified to a ring.
 _WORDS_TWO_BARS = _WORDS | {"end_plate": "connection plate thickness"}
+_WORDS_HORIZONTAL = _WORDS_TWO_BARS | {
+    "end_plate_inset": "inset of the horizontal bars",
+    "end_plate_height": "span of the horizontal bars",
+    "end_plate_chamfer": "cut at the outer corners of the horizontal bars",
+    "end_plate_return": "depth of the returns on the horizontal bars",
+}
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -244,6 +251,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
+    if product.panel_nodes:
+        places = ", ".join(f"{place:g} mm" for place in product.panel_nodes)
+        lines.append((f"panel_nodes: {places} from the start end", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:
@@ -298,6 +308,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
     estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
+    if product.series.end_plate_bars == "top-bottom":
+        estimated_words = _WORDS_HORIZONTAL
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),
