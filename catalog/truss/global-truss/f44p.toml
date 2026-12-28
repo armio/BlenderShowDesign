@@ -220,6 +220,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44300p"
+url = "https://globaltruss.de/detail/c260347357f240d5842dbba3fb5cd8d3/datasheet"
+title = "F44300P · F44 P 300cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44300p-b"
+url = "https://globaltruss.de/detail/e19b6a84465b4ae0a8bfd824ed44f638/datasheet"
+title = "F44300P-B · F44 P 300cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -347,3 +363,18 @@ status = "draft"
 status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
 rev = 1
 notes = "Counted 6 diagonals per face on report p. 29, F44250P, edition 2. Measured chord-axis intersections in Global Truss F44P-250 Straight.dwg after a -90 degree roll about X. The bottom and +Y spans shift up to 0.848 mm from the other faces. Kept each measured pair. The older drawing shows 47.2 degrees at the end. Followed the current DWG at 45.831 degrees. The title block gives 19.08 kg. Used the current product table. F44250P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44300p"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F44300P", "F44300P-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f44300p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 21.7, published = "21,70 kg", source = "f44300p", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "up"
+panel_nodes = [80, 462.48546, 877.49128, 1292.4971, 1707.50292, 2122.50874, 2537.51456, 2920]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 7 diagonals per face on report p. 30, F44300P, edition 1. Measured chord-axis intersections in Global Truss F44P-300 Straight.dwg after a -90 degree roll about X. The older drawing shows 43.6 degrees at the end. Followed the current DWG at 42.461 degrees. F44300P-B has the same model geometry and hardware weight."
