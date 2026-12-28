@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 1 | 0 | 0 | 14 |
+| 3 | Global Truss | 1 | 0 | 0 | 15 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -76,6 +76,7 @@ Draft products:
 - `global-truss.f34.sq-4112-275`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4113`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4114`: Verify the brace positions and the shared receiver profile against a current piece.
+- `global-truss.f34.sq-4115`: Verify the brace positions and the shared receiver profile against a current piece.
 
 Not published by the maker:
 
