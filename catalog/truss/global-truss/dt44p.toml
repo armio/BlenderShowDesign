@@ -160,6 +160,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-4167p"
+url = "https://www.globaltruss.com/dt-4167p"
+title = "DT-4167P, SKU DT440079"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad7"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12194/DT-4167P.dwg"
+title = "DT-4167P, individual DWG linked on the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt44p.dt-4161p"
 kind = "straight"
@@ -249,3 +265,18 @@ status = "draft"
 status_reason = "Verify the brace diameter and wall, the measured layout and the insert fit against a current part."
 rev = 1
 notes = "Counted diagonals on all four faces of DT-4166P in cad6. Estimated panel boundaries from the intersections of the brace and chord axes on the 350 mm grid. Used the 25 × 2.5 mm tubes measured in the solids because web, loads and the item page disagree."
+
+[[product]]
+id = "global-truss.dt44p.dt-4167p"
+kind = "straight"
+name = "3.5 m straight"
+part_numbers = ["DT-4167P", "DT440079"]
+length = { mm = 3500, published = "3.5 m", published_alt = "11.48 ft", source = "web", page = "DT-4167P" }
+weight = { kg = 31.78, published = "31.78 kg", published_alt = "70 lbs", source = "web", page = "DT-4167P" }
+brace_panels = 8
+first_diagonal = "down"
+panel_nodes = [80.0, 504.983, 919.988, 1334.994, 1750.0, 2165.006, 2580.012, 2995.017, 3420.0]
+status = "draft"
+status_reason = "Verify the brace diameter and wall, the measured layout and the insert fit against a current part."
+rev = 1
+notes = "Counted diagonals on all four faces of DT-4167P in cad7. Estimated panel boundaries from the intersections of the brace and chord axes on the 350 mm grid. Used the 25 × 2.5 mm tubes measured in the solids because web, loads and the item page disagree. S0.0 shows eight panels on both views. The plan starts the opposite way. Follow the item DWG for all four faces."
