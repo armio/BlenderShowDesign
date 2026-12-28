@@ -60,3 +60,26 @@ def test_resolution():
     assert resolution("62 lbs") == pytest.approx(0.45359237)
     assert resolution("1/8 in") == pytest.approx(3.175)
     assert resolution("10'-0\"") == pytest.approx(25.4)
+
+
+@pytest.mark.parametrize("text,value,step", [
+    (".125 in", 3.175, .0254),
+    ('12-1/8"', 307.975, 3.175),
+    ("10 ft 6 in", 3200.4, 25.4),
+    ("2 ft 7-1/2 in", 800.1, 12.7),
+    ('10\'-11 7/8"', 3349.625, 3.175),
+])
+def test_additional_printed_forms(text, value, step):
+    assert to_si(text) == (pytest.approx(value), "mm")
+    assert resolution(text) == pytest.approx(step)
+
+
+@pytest.mark.parametrize("text", [
+    '10\'-14"', "10 ft 12 in", '10\'-11 8/8"', '12-1/0"',
+    "-.125 in", ". in", "10 ft -6 in", "12--1/8 in",
+])
+def test_additional_invalid_forms(text):
+    with pytest.raises(UnitError):
+        to_si(text)
+    with pytest.raises(UnitError):
+        resolution(text)
