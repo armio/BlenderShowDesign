@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 6 | 0 | 0 | 56 |
+| 3 | Global Truss | 6 | 0 | 0 | 57 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -118,6 +118,7 @@ Draft products:
 - `global-truss.f34p.f34300p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34350p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34400p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
+- `global-truss.f34p.f34450p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 
 Not published by the maker:
 
