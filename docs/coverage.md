@@ -38,7 +38,7 @@ Draft products:
 
 Not published by the maker:
 
-- `tomcat.ld12-guardian.1212-030g`: brace_panels
+- `tomcat.ld12-guardian.1212-030g`: brace_panels, first_diagonal
 - `tomcat.ld12-guardian.1212-c2g`: size
 - `tomcat.ld12-guardian.1212-c3g`: size
 - `tomcat.ld12-guardian.1212-c5g`: size, ways

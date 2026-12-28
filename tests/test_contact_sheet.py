@@ -472,17 +472,20 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
         (box, 'diagonal_faces = "all"', 'diagonal_faces = "all"\nbrace_verticals = true\n'
+         'cross_tubes = "alternating"\n'
          'brace_wall = { mm = 2.0, estimated = true, basis = "walk" }\n'
          'brace_pitch = { mm = 500.0, estimated = true, basis = "walk" }\n'
          'end_plate = { mm = 12.0, estimated = true, basis = "walk" }\n'
          'end_plate_bars = "sides"\n'
          'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
+         'end_plate_recess = { mm = 9.0, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nsection_braces = [957]\n' + power
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+         'section_braces = [957]\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
     )
@@ -500,8 +503,10 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.chord_wall": "chord_wall: 3 mm", "Series.brace_od": "brace_od: 25 mm",
         "Series.brace_wall": "brace_wall: 2 mm", "Series.brace_pitch": "brace_pitch: 500 mm",
         "Series.brace_verticals": "brace_verticals: yes",
+        "Series.cross_tubes": "cross_tubes: alternating",
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
+        "Series.end_plate_recess": "end_plate_recess: 9 mm, estimated, basis: walk",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
@@ -511,6 +516,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.first_diagonal": "first_diagonal: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
@@ -561,8 +567,11 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_od": "chord diameter",
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
+        "first_diagonal": "direction of the first diagonal",
+        "cross_tubes": "arrangement of cross tubes",
         "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
         "end_plate_bar": "width of the connection plate's bars",
+        "end_plate_recess": "recess at the ends of the side bars",
         "bolt_centres": "distance between bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",

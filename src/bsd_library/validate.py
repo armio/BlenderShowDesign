@@ -38,7 +38,7 @@ _REFERENCES = ("outside", "centres")
 _DIAGONAL_FACES = ("all", "sides", "top-bottom")
 _PLATE_BARS = ("all", *TWO_BARS)
 # What a series may only record of a plate that it records.
-_OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "bolt_centres", "bolt_hole")
+_OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole")
 _KINDS = ("straight", "junction")
 _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
@@ -49,11 +49,11 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 # and a product in not_recorded.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
-                 "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                 "cross_od", "diagonal_run",
-                 "diagonal_faces", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "section_braces",
-                  "weight", "power")
+                 "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
+                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run",
+                 "diagonal_faces", "cross_tubes", "load_document")
+_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "first_diagonal",
+                  "section_braces", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -218,6 +218,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "brace_pitch", series.brace_pitch)
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
+    _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
@@ -271,10 +272,18 @@ def _usable(quantity: Quantity | None) -> bool:
 
 
 def _check_cross(subject: _Subject, series: Series) -> None:
-    """A cross tube is joined to the chords, so it is no thicker than they are."""
+    """The size and arrangement of cross tubes joining the chords."""
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
+    _check_choice(subject, "cross_tubes", series.cross_tubes, ("alternating",))
+    if series.cross_tubes == "alternating":
+        if series.diagonal_faces != "sides":
+            subject.error('cross_tubes needs diagonal_faces = "sides"')
+        if series.brace_verticals:
+            subject.error("cross_tubes cannot be used with brace_verticals")
+        if series.diagonal_run is not None:
+            subject.error("cross_tubes cannot be used with diagonal_run")
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:
@@ -286,7 +295,25 @@ def _check_plate(subject: _Subject, series: Series) -> None:
                 subject.error(f"{name} needs end_plate")
     if series.bolt_hole is not None and series.bolt_centres is None:
         subject.error("bolt_hole needs bolt_centres")
+    _check_plate_recess(subject, series)
     _check_plate_sizes(subject, series)
+
+
+def _check_plate_recess(subject: _Subject, series: Series) -> None:
+    """The rounded ends of a recessed side bar follow the outside of the chords."""
+    recess, chord, bar = series.end_plate_recess, series.chord_od, series.end_plate_bar
+    if recess is None:
+        return
+    if series.end_plate_bars != "sides":
+        subject.error('end_plate_recess needs end_plate_bars = "sides"')
+    if chord is None:
+        subject.error("end_plate_recess needs chord_od")
+    if not _usable(chord):
+        return
+    if _usable(recess) and recess.value >= chord.value / 2:
+        subject.error("end_plate_recess must be less than half of chord_od")
+    if _usable(bar) and bar.value < chord.value:
+        subject.error("end_plate_bar is narrower than chord_od for a recessed plate")
 
 
 def _check_plate_sizes(subject: _Subject, series: Series) -> None:
@@ -311,6 +338,9 @@ def _check_plate_sizes(subject: _Subject, series: Series) -> None:
     centres, hole = series.bolt_centres, series.bolt_hole
     if series.end_plate is None or not all(map(_usable, (bar, centres, hole))):
         return
+    if bars == "sides" and _usable(series.end_plate_recess) and _usable(series.chord_od):
+        # The holes must lie entirely between the two rounded ends, each one chord radius high.
+        height -= series.chord_od.value
     # A whole plate as on a straight, where up is the second direction across.
     rects = plate_bars(width, height, bar.value, bars_along(bars, 1))
     if not all(any(hole_fits(place, hole.value, rect) for rect in rects) for place in bolt_places(centres.value)):
@@ -373,6 +403,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error(f"unknown key {field!r} for a {product.kind}")
 
     if product.kind == "straight":
+        _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
+        if product.first_diagonal is not None and series.diagonal_faces != "sides":
+            subject.error('first_diagonal needs diagonal_faces = "sides"')
         _check_section_braces(subject, product)
 
     size = product.size or {}
