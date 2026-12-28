@@ -101,6 +101,14 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp4"
+url = "https://www.globaltruss.com/dt-gp4"
+title = "DT-GP4, SKU GP0092 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -136,3 +144,24 @@ status = "draft"
 status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
 rev = 1
 notes = "Counted braces in the DT-GP3 image. Estimated their centres by projecting the 12 in ends and 3 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 22 lb. The cross pair sits halfway along the middle panel. No section diagonal is clear in the image."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp4"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["DT-GP4", "GP0092"]
+length = { mm = 1219.2, published = "4 ft", source = "web", page = "DT-GP4" }
+weight = { kg = 13.62, published = "13.62 kg", published_alt = "30 lbs", source = "web", page = "DT-GP4" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [
+    [68.64, 330.52], [330.52, 592.41], [626.79, 888.68],
+    [888.68, 1150.56],
+]
+cross_positions = [609.6]
+section_braces = [609.6]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad4. Scaled axial positions to the nominal 4 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid is 1220 mm long. The central section diagonal shares its station with the cross pair. Trim it to both cylinders where the solid shows a small overlap."
