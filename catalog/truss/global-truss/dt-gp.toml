@@ -133,6 +133,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp8"
+url = "https://www.globaltruss.com/dt-gp8"
+title = "DT-GP8, SKU GP0014 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad8"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12677/DT-GP8.dwg"
+title = "DT-GP8 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -231,3 +247,24 @@ status = "draft"
 status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
 rev = 1
 notes = "Counted braces in the DT-GP6 image. Estimated their centres by projecting the 12 in ends and 6 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The product page gives 30 lb, the same as DT-GP4. The series table gives 37.5 lb. The two cross pairs lie near the second and fourth bends and a section diagonal appears near midspan."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp8"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["DT-GP8", "GP0014"]
+length = { mm = 2438.4, published = "8 ft", source = "web", page = "DT-GP8" }
+weight = { kg = 21.34, published = "21.34 kg", published_alt = "47 lbs", source = "web", page = "DT-GP8" }
+brace_panels = 6
+first_diagonal = "down"
+diagonal_spans = [
+    [88.15, 426.86], [472.98, 811.69], [856.65, 1195.36],
+    [1241.47, 1580.18], [1626.71, 1965.42], [2011.54, 2350.25],
+]
+cross_positions = [835.0, 1603.4]
+section_braces = [1219.16]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad8. Scaled axial positions to the nominal 8 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid measures 2440 mm. The two cross pairs are offset from the single section diagonal."
