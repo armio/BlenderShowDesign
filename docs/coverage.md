@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 8 | 0 | 0 | 73 |
+| 3 | Global Truss | 8 | 0 | 0 | 74 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -135,6 +135,7 @@ Draft products:
 - `global-truss.f44p.f44300p`: Verify the pin location and welded receiver profile on a physical F44P.
 - `global-truss.f44p.f44350p`: Verify the pin location and welded receiver profile on a physical F44P.
 - `global-truss.f44p.f44400p`: Verify the pin location and welded receiver profile on a physical F44P.
+- `global-truss.f44p.f44450p`: Verify the pin location and welded receiver profile on a physical F44P.
 
 Not published by the maker:
 
