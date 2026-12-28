@@ -200,3 +200,20 @@ status = "draft"
 status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
 rev = 1
 notes = "Counted and measured on the 339 mm chord grid in symbols 111050203.stp and drawings H40V-L200.dwg. All four faces have equal runs. Measured end frames at 60 and 1940 mm."
+
+[[product]]
+id = "prolyte.h40v.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["H40V-L250", "111050207"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "H40V-L250, item 111050207" }
+weight = { kg = 17.700, published = "17,70 kg", published_alt = "39.02 lbs", source = "web", page = "H40V-L250, item 111050207" }
+brace_panels = 7
+panel_nodes = [77.944, 412.817, 747.69, 1082.563, 1417.437, 1752.31, 2087.183, 2422.056]
+panel_run = 339.0
+section_braces = [60.0, 2440.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050207.stp and drawings H40V-L250.dwg. All four faces have equal runs. Measured end frames at 60 and 2440 mm."
