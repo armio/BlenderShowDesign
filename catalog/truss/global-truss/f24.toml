@@ -214,6 +214,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-300"
+url = "https://www.globaltruss.com/sq-f24-300"
+title = "SQ-F24-300, SKU F240118"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad300"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10884/SQ-F24-300.dwg"
+title = "SQ-F24-300, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -395,3 +411,19 @@ pin_hole = { mm = 6.78636, estimated = true, source = "cad275", basis = "Fitted 
 pin_exit = { mm = 5.93864, estimated = true, source = "cad275", basis = "Diameter of the fitted cone at the inward surface." }
 receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
 receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-300"
+kind = "straight"
+name = "3 m straight"
+part_numbers = ["SQ-F24-300", "F240118"]
+length = { mm = 3000, published = "3 m", source = "web", page = "SQ-F24-300" }
+weight = { kg = 11.8, published = "11.8 kg", published_alt = "26 lbs", source = "web", page = "SQ-F24-300" }
+brace_panels = 20
+first_diagonal = "up"
+panel_nodes = [64.148, 187.16, 332.929, 478.735, 624.542, 770.349, 916.155, 1061.962, 1207.768, 1353.575, 1499.382, 1645.188, 1790.995, 1936.801, 2082.608, 2228.415, 2374.221, 2520.028, 2665.216, 2810.375, 2935.809]
+bend_radius = { mm = 10, estimated = true, source = "cad300", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad300. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. Web omits the unit after 9.84. Used the metric length from the same row. The product page confirms feet. The drawing has a thinner chord wall than the US table."
