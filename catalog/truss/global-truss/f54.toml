@@ -181,6 +181,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54500"
+url = "https://globaltruss.de/detail/d1e89960883d4116aba6ee3e07e18c41/datasheet"
+title = "F54500 · F54 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -337,3 +345,21 @@ status = "draft"
 status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
 rev = 1
 notes = "Counted 9 diagonals per face and one 45 degree brace in each end frame on report p. 33. Measured all four webs and both frames in Global Truss F54-450 Straight__DWG.dwg. The first side run spans 120–598 mm. The top and bottom span 126–598 mm, then all four faces run 472 mm per panel. The entire web grid in the file is displaced by +0.625491 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 44.7 degrees. The DWG measures 44.517 and 44.878 degrees. The DWG Weight field gives 66.51 kg. Weight_Metric and Hardware agree on 66.50 kg."
+
+[[product]]
+id = "global-truss.f54.f54500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F54500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f54500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 76.8, published = "76,80 kg", source = "f54500", page = "1, Hardware" }
+brace_panels = 10
+first_diagonal = "up"
+panel_nodes = [120, 596, 1072, 1548, 2024, 2500, 2976, 3452, 3928, 4404, 4880]
+first_top_diagonal = "down"
+section_braces = [95, 4905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 10 diagonals per face and one 45 degree brace in each end frame on report p. 34. Measured all four webs and both frames in Global Truss F54-500 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom. The entire web grid in the file is displaced by +0.935162 mm in Y. Centred it on the chords, preserving the panel runs."
