@@ -142,6 +142,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-200"
+url = "https://www.globaltruss.com/sq-f24-200"
+title = "SQ-F24-200, SKU F240053"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad200"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10886/SQ-F24-200.dwg"
+title = "SQ-F24-200, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -234,3 +250,19 @@ status = "draft"
 status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
 rev = 1
 notes = "Counted the spans on all faces in cad150. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-200"
+kind = "straight"
+name = "2 m straight"
+part_numbers = ["SQ-F24-200", "F240053"]
+length = { mm = 2000, published = "2 m", published_alt = "6.56 ft", source = "web", page = "SQ-F24-200" }
+weight = { kg = 6.36, published = "6.36 kg", published_alt = "14 lbs", source = "web", page = "SQ-F24-200" }
+brace_panels = 13
+first_diagonal = "up"
+panel_nodes = [64.341, 198.05, 343.847, 489.654, 635.46, 781.267, 927.073, 1072.88, 1218.687, 1364.493, 1510.3, 1656.725, 1803.138, 1935.68]
+bend_radius = { mm = 10, estimated = true, source = "cad200", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad200. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
