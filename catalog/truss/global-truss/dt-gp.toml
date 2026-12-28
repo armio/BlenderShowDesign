@@ -125,6 +125,14 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp6"
+url = "https://www.globaltruss.com/dt-gp6"
+title = "DT-GP6, SKU GP0040 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -202,3 +210,24 @@ status = "draft"
 status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
 rev = 1
 notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad5. Scaled axial positions to the nominal 5 ft length and used the 12 in end drawing for the 305 mm section in the solid. The central section diagonal meets the cross pair. Trim it to both cylinders where the solid shows a small overlap."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp6"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["DT-GP6", "GP0040"]
+length = { mm = 1828.8, published = "6 ft", source = "web", page = "DT-GP6" }
+weight = { kg = 17.03, published = "17.03 kg", published_alt = "37.5 lbs", source = "web", page = "DT-GP6" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [
+    [70, 350], [350, 630], [630, 914.4],
+    [914.4, 1198.8], [1198.8, 1478.8], [1478.8, 1758.8],
+]
+cross_positions = [630, 1198.8]
+section_braces = [914.4]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP6 image. Estimated their centres by projecting the 12 in ends and 6 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The product page gives 30 lb, the same as DT-GP4. The series table gives 37.5 lb. The two cross pairs lie near the second and fourth bends and a section diagonal appears near midspan."
