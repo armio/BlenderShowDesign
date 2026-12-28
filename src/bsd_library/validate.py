@@ -457,7 +457,10 @@ def _check_receiver_profiles(subject: _Subject, series: Series, collar: bool) ->
         else:
             if end <= length or radius >= chord - series.chord_wall.value:
                 subject.error("receiver_inner_profile must extend into the hollow chord and leave a shoulder")
-            if profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in profile):
+            # A square step behind the pin can lead into a narrower passage.
+            # The pin intersects only the wider part of the bore.
+            entry = profile[:-2] if step else profile
+            if radius <= 0 or profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in entry):
                 subject.error("receiver_inner_profile radii must start at half receiver_bore and clear the pin")
             if collar and any(x > length and r >= chord for x, r in profile):
                 subject.error("receiver_inner_profile must stay inside the chord behind the collar")

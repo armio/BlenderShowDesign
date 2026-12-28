@@ -234,7 +234,8 @@ Treat both profiles as estimates.
   below the mouth radius after the pin band. The two profiles must stay
   strictly apart, including along the lines between samples.
 - Start the inner profile at radius `receiver_bore / 2`. Keep every radius
-  at or below that value and above `pin_hole / sqrt(2)`. Behind an enlarged
+  positive and at or below that value. Keep it above `pin_hole / sqrt(2)`
+  until the step below, or throughout if there is no step. Behind an enlarged
   collar the bore must also stay inside the chord. End beyond
   `receiver_length` but before half the shortest product length, at a
   radius smaller than the inside radius of the chord.

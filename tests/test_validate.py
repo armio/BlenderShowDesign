@@ -2052,8 +2052,9 @@ def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tm
     assert len(said) == 1 and "bolt holes" in said[0][1]
 
 
-def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path):
-    inner = "receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [29.3, 13], [106, 13]]"
+@pytest.mark.parametrize("radius", [13, 5])
+def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path, radius):
+    inner = f"receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [29.3, {radius}], [106, {radius}]]"
     cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), OUTER_PROFILE, inner))
     assert validate(cat) == []
 
@@ -2061,6 +2062,8 @@ def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path):
 @pytest.mark.parametrize("tail", [
     "[29.29, 14], [29.29, 13], [106, 13]",  # inside the pin clearance
     "[45, 13], [45, 12], [106, 12]",  # sloping wall at the pin
+    "[45, 14], [45, 0], [106, 0]",  # closed tail
+    "[45, 14], [45, -1], [106, -1]",  # negative radius
     "[45, 14], [45, 14], [106, 14]",  # duplicate point
     "[45, 14], [45, 15], [106, 15]",  # step outwards
     "[45, 14], [45, 13], [106, 12]",  # sloping tail
