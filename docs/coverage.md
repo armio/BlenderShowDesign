@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 5 | 0 | 0 | 55 |
+| 9 | Prolyte | 5 | 0 | 0 | 56 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -223,6 +223,7 @@ Draft products:
 - `prolyte.s36r.l240`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
 - `prolyte.s36r.l250`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
 - `prolyte.s36r.l300`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l320`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
 - `prolyte.s36v.l050`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l060`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l080`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
