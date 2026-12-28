@@ -333,12 +333,13 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 
 @pytest.mark.parametrize(("ident", "names"), [
-    ("test.box.3000", ["brace_panels", "length", "chord_wall", "weight", "power"]),
+    ("test.box.3000", ["brace_panels", "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
-    listed = ("brace_panels", "size", "extent", "ways", "length", "chord_wall", "weight")
+    listed = ("brace_panels", "size", "extent", "ways", "length", "chord_wall", "weight",
+              "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
     own = dataclasses.replace(product, series=series, not_published=("power", "weight"))
@@ -360,7 +361,8 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels", "section_braces")}
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
+                                 "junction": ("length", "brace_panels", "first_diagonal", "section_braces")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -380,11 +382,13 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
     cited = dataclasses.replace(product.series.brace_od, value=180.0, source="holes")
     for ident in ("test.box.3000", "test.box.c3"):
         record = _product(fixture_catalog, ident)
-        series = dataclasses.replace(record.series, end_plate_bar=guess, bolt_hole=guess, bolt_centres=cited,
+        series = dataclasses.replace(record.series, end_plate=guess, end_plate_bars="sides",
+                                     end_plate_bar=dataclasses.replace(guess, value=80.0), end_plate_recess=guess,
+                                     bolt_hole=guess, bolt_centres=cited,
                                      sources={**record.series.sources, "holes": other})
         record = dataclasses.replace(record, series=series)
         props = build_props(record, generate(record), "0.1.0")
-        assert {"end_plate_bar", "bolt_hole"} <= set(json.loads(props["bsd_estimated"]))
+        assert {"end_plate_bar", "end_plate_recess", "bolt_hole"} <= set(json.loads(props["bsd_estimated"]))
         assert "Hole sheet" in [source["title"] for source in json.loads(props["bsd_sources"])]
 
 

@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from ..model import Product, Series
-from .mesh import MeshData, Vec3, bounds, ring
+from .mesh import MeshData, Vec3, bounds, recessed_bars, ring
 
 # The kinds of `end_plate_bars` that make a plate two bars; else it is a ring.
 TWO_BARS = ("sides", "top-bottom")
@@ -94,6 +94,9 @@ def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo
     """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`."""
     centres, hole = series.bolt_centres, series.bolt_hole
     bolts = None if centres is None or hole is None else (centres.value / 1000, hole.value / 1000)
+    if series.end_plate_recess is not None:
+        return recessed_bars(axis, span, *section_outside(series), plate_bar(series), lo, hi, up, bolts,
+                             series.chord_od.value / 2000, series.end_plate_recess.value / 1000)
     return ring(axis, span, *section_outside(series), plate_bar(series), lo, hi,
                 bars_along(series.end_plate_bars, up), bolts)
 

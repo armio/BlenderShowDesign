@@ -54,25 +54,27 @@ arrives with Pack:
   member of a straight is drawn at the brace diameter of the record, and the
   frame of a corner block as twelve round tubes of the chord diameter, whatever
   the maker draws. Where the record gives a diameter for the cross tubes, the
-  cross tubes of the faces without diagonals and the end frames of a straight
-  are drawn at it instead, as round tubes whatever shape the maker's are. Every
+  cross tubes of the faces without diagonals and the round end frames of a
+  straight use that diameter. Every
   tube of a model is solid and has flat closed ends. A wall thickness in the
   record is not drawn, and a tube end that shows open on the maker's part shows
   closed on the model. The panels of a straight are spaced evenly between its
-  end frames, wherever the maker's uprights stand. The first diagonal of a face
-  leans the same way on every piece, whichever way the maker's first diagonal
-  leans. A diagonal runs from corner to corner of its panel unless the record
-  says how far it runs along the truss; then it is drawn that long, in the
-  middle of its panel. Braces inside the truss are drawn only where the record
+  end frames, wherever the maker's uprights stand. Side diagonals start by
+  rising unless the record gives a downward start. On a series with alternating
+  cross tubes, each tube joins the two peaks or the two valleys at that point.
+  The plan symbol shows only the top tubes. A diagonal runs from corner to
+  corner of its panel unless the record gives a shorter run, which is centred
+  in the panel. Braces inside the truss are drawn only where the record
   gives their places, and the bracing of a corner block is not drawn at all.
   Connection plates are drawn where the record gives a plate thickness, and the
-  frame stands behind them. Where the record also says on which two sides the
-  bars of the plate are, the plate is drawn as those two bars, plain and flat,
-  reaching to the edges of the section, with the bolt holes where the record
-  gives their centres and size. Otherwise it is a plain ring, whatever shape the
-  maker's plate has. A maker's bars may stop short of the edges of the section,
-  have cut corners or a leg turned back into the truss: none of that is drawn,
-  and neither are welds and bolts. The chords of a model stop behind a plate
+  frame stands behind them. The plate is a ring or two bars, with holes where
+  the record gives their centres and size. Where a recess is recorded, the
+  bars follow the round ends of the chords and step down towards the opening.
+  On these straights, flat returns along the sides and rectangular members
+  across the opening replace the round end frame. Their depth is estimated
+  from the cross tube diameter. The plan symbol keeps the bar footprints.
+  Other bars are rectangular. Welds and bolts are omitted.
+  The chords of a model stop behind a plate
   that covers their ends. A maker's chords may run on to the end of the truss,
   or to the face of a corner block, beside the bars and show there as open tube
   ends; the model does not show that. In a corner block every tube of the model
