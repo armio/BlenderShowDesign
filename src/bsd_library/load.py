@@ -32,7 +32,7 @@ def load_catalog(root: Path) -> Catalog:
     products: list[Product] = []
     problems: list[Problem] = []
     raw_keys: dict[str, tuple[tuple[str | None, str], ...]] = {}
-    files = {path.relative_to(root).as_posix(): path for path in root.glob("*/*/*.toml")}
+    files = {path.relative_to(root).as_posix(): path for path in root.glob("*/*/*.toml", case_sensitive=True)}
     misplaced = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*") if path.suffix.lower() == ".toml" and path.is_file()

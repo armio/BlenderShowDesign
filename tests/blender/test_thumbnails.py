@@ -147,7 +147,7 @@ def test_a_render_that_writes_nothing_is_an_error_and_no_old_picture_stays(bpy, 
     assert not png.exists()
 
 
-def test_the_render_is_cycles_on_the_cpu_with_one_sun(bpy, tmp_path):
+def test_the_render_is_cycles_on_the_cpu_with_one_sun(bpy, tmp_path, monkeypatch):
     obj = add_box(bpy, "piece")
     add_box(bpy, "other")
     lamp = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "SUN"))
@@ -164,9 +164,10 @@ def test_the_render_is_cycles_on_the_cpu_with_one_sun(bpy, tmp_path):
         seen["towards_camera"] = tuple(scene.camera.matrix_world.to_3x3().col[2])
         seen["world"], seen["filepath"] = scene.world, scene.render.filepath
 
+    monkeypatch.chdir(tmp_path)
     bpy.app.handlers.render_pre.append(look)
     try:
-        render_thumbnail(obj, Path(os.path.relpath(tmp_path / "a.png")))
+        render_thumbnail(obj, Path("a.png"))
     finally:
         bpy.app.handlers.render_pre.remove(look)
     assert seen["render"] == ("CYCLES", "CPU", 16, True)

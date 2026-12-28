@@ -73,7 +73,8 @@ To install the downloads and use the add-on, see
 
 ## Development
 
-Needs [uv](https://docs.astral.sh/uv/). Each environment takes about 1 GB.
+Needs [uv](https://docs.astral.sh/uv/). Each environment takes about 1 GB. On
+Windows, type the commands in Git Bash.
 
 ```sh
 tools/setup_venvs.sh   # create .venv-bl52 and .venv-bl53

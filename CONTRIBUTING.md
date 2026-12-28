@@ -321,8 +321,9 @@ See the [task list](#take-a-task) first. If the change is large and not on it,
 open an issue before you start.
 
 You need git, [uv](https://docs.astral.sh/uv/) and bash, which runs the scripts
-in `tools/`. The scripts are for Linux and macOS; on Windows, use WSL. Each of
-the two environments takes about 1 GB.
+in `tools/`. On Windows, type the commands in Git Bash, which comes with
+[Git for Windows](https://gitforwindows.org/). Each of the two environments
+takes about 1 GB.
 
 ```sh
 tools/setup_venvs.sh   # create .venv-bl52 and .venv-bl53
