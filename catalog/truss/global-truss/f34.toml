@@ -72,6 +72,14 @@ retrieved = "2026-12-28"
 access = "open"
 
 [[source]]
+key = "catalog"
+url = "https://www.globaltruss.com/pub/media/globaltrdownloads/downloads/g/t/gta_catalog_feb_2019_online-compressed.pdf"
+title = "Global Truss America catalog, F34 on printed page 37"
+edition = "February 2019"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
 key = "sq-4109-page"
 url = "https://www.globaltruss.com/sq-4109"
 title = "SQ-4109, SKU F340014"
@@ -211,6 +219,22 @@ access = "open"
 key = "sq-4112"
 url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11145/F34-SQ-4112.pdf"
 title = "F34-200, dimensioned drawing for SQ-4112"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4112-215-page"
+url = "https://www.globaltruss.com/sq-4112-215"
+title = "SQ-4112-215, SKU F340261"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4112-215"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10955/F34-SQ-4112-215.pdf"
+title = "F34 SQ-4112-215, dimensioned drawing"
 edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
@@ -374,3 +398,22 @@ status = "draft"
 status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
 rev = 1
 notes = "Counted the panels on SQ-4112 p. 1. Estimated the brace axes from the elevation using the 2000 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The drawing title is F34-200. SQ-4112 links to this drawing and has the same length."
+
+[[product]]
+id = "global-truss.f34.sq-4112-215"
+kind = "straight"
+name = "2.15 m straight"
+part_numbers = ["SQ-4112-215", "F340261"]
+length = { mm = 2150, published = "2150 mm", source = "sq-4112-215", page = "1, elevation" }
+weight = { kg = 13.62, published = "13.62 kg", published_alt = "30 lbs", source = "web", page = "SQ-4112-215" }
+brace_panels = 7
+first_diagonal = "up"
+diagonal_spans = [
+    [110.5, 409.0], [417.8, 671.2], [683.0, 936.2],
+    [948.5, 1201.6], [1213.7, 1466.8], [1479.2, 1732.3],
+    [1741.1, 2039.3],
+]
+status = "draft"
+status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
+rev = 1
+notes = "Counted the panels on SQ-4112-215 p. 1. Estimated the brace axes from the elevation using the 2150 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows seven panels where the DWG shows eight. Web and catalog p. 37 agree at 30 lb (13.62 kg). The item page gives 16 lb (7.26 kg)."
