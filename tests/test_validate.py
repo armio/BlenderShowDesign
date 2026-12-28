@@ -1802,6 +1802,15 @@ def test_panel_nodes_bound_each_panel_inside_the_length(mutate, tmp_path, old, n
     assert _said(catalog) == [("test.boxb.2000", message)]
 
 
+def test_estimated_nodes_need_an_explicitly_unpublished_count_and_two_boundaries(mutate, tmp_path):
+    line = NODE_FIELDS.replace("brace_panels = 2", PANELS)
+    cat = mutate(tmp_path / "estimated", (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == []
+    short = line.replace(NODES, "panel_nodes = [760]")
+    cat = mutate(tmp_path / "short", (BOXB, PANELS, ""), (BOXB, NAME_2M, short))
+    assert _said(cat) == [("test.boxb.2000", "panel_nodes needs at least two places to estimate a count")]
+
+
 def test_panel_nodes_can_give_unequal_panels_but_not_with_a_series_inset(mutate, tmp_path):
     product = (BOXB, NAME_2M, NODE_FIELDS)
     assert validate(mutate(tmp_path / "alone", (BOXB, PANELS, ""), product)) == []

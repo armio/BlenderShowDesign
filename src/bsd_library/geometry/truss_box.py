@@ -67,7 +67,9 @@ def generate_straight(product: Product) -> Generated:
     estimated = []
     panels = product.brace_panels
     if panels is None:
-        if series.cross_tubes in ("paired-every-second", "paired-every-third"):
+        if product.panel_nodes:
+            panels = len(product.panel_nodes) - 1
+        elif series.cross_tubes in ("paired-every-second", "paired-every-third"):
             pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
             panels = _paired_panels(span, pitch, 2 * z, chord_od, brace_od, cross[0])
         elif series.brace_pitch is None:
@@ -223,19 +225,32 @@ def generate_straight(product: Product) -> Generated:
         braces.extend(member(p0, p1, brace) for p0, p1 in uprights)
 
     # Internal braces alternate across the section independently of the side diagonals.
+    cross_radius = cross[0] / 2
+    pair = (cross_radius, cross_radius)
+    alternating = fitted and series.cross_tubes == "alternating"
+    top_stations = {start[0] for start, _ in top} if alternating else set()
+    bottom_stations = {start[0] for start, _ in bottom} if alternating else set()
     first_side = y if product.first_section_brace == "up" else -y
     for i, place in enumerate(product.section_braces):
         x, side = place / 1000, -first_side if i % 2 else first_side
         if product.section_directions:
             side = y if product.section_directions[i] == "up" else -y
         a, b = (x, side, z), (x, -side, -z)
-        if receivers and x in frames:
+        frame = receivers and x in frames
+        if frame or x in top_stations or x in bottom_stations:
+            # On an alternating layout the unsupported end stays seated
+            # against the chord. Only the other end needs a second cut.
+            radii = (cross_radius if frame or x in top_stations else 0.0,
+                     cross_radius if frame or x in bottom_stations else 0.0)
             # A wide section brace follows both frame tubes over a longer
             # arc. Sample its saddle more closely at the two creases.
-            sides = 64 if 2 * brace_od >= chord_od else brace[1]
-            braces.append(fitted_tube(a, b, brace_od, sides, chord_od / 2, cross[0] / 2, frame_radius=cross[0] / 2))
+            sides = brace[1]
+            if 2 * brace_od >= chord_od:
+                sides = 128 if y != z else 64
+            braces.append(fitted_tube(a, b, brace_od, sides, chord_od / 2, radii,
+                                      frame_radius=cross_radius if frame else 0.0))
         elif fitted and product.cross_positions and place in product.cross_positions:
-            braces.append(fitted_tube(a, b, *brace, chord_od / 2, cross[0] / 2))
+            braces.append(fitted_tube(a, b, *brace, chord_od / 2, pair))
         else:
             braces.append(member(a, b, brace))
     if product.section_braces:

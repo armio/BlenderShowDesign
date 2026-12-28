@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 4 | 0 | 0 | 44 |
+| 9 | Prolyte | 5 | 0 | 0 | 57 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -212,6 +212,19 @@ Draft products:
 - `prolyte.h40v.l250`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l300`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l400`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
+- `prolyte.s36r.l050`: No S36R-L050 drawing found. Verify the two estimated side panels and single bottom cross tube. Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l060`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l080`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l100`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l120`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l150`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l160`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size. Confirm the weight against L150.
+- `prolyte.s36r.l200`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l240`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l250`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l300`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l320`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
+- `prolyte.s36r.l400`: Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size.
 - `prolyte.s36v.l050`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l060`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s36v.l080`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
@@ -240,6 +253,8 @@ Not published by the maker:
 
 - `prolyte.h30v`: finishes
 - `prolyte.h40v`: finishes
+- `prolyte.s36r`: finishes
+- `prolyte.s36r.l050`: brace_panels
 - `prolyte.s36v`: finishes
 - `prolyte.x30v`: finishes
 
