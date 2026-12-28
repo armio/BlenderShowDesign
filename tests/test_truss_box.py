@@ -389,6 +389,38 @@ def test_cross_tubes_in_pairs_at_every_second_bend(fixture_catalog, first, panel
     assert "brace_panels" not in g.estimated
 
 
+@pytest.mark.parametrize("panels,bends", [
+    (2, [1]), (4, [2]), (6, [3]), (8, [1, 4, 7]), (10, [2, 5, 8]), (14, [1, 4, 7, 10, 13]),
+])
+def test_cross_pairs_every_third_bend_from_the_middle(fixture_catalog, panels, bends):
+    p = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes="paired-every-third")
+    g = generate_straight(dataclasses.replace(p, brace_panels=panels, first_diagonal="down"))
+    nodes, lines = _nodes(panels), _brace_lines(g.standard)
+    for i, x in enumerate(nodes[1:-1], 1):
+        for z in (-CHORD_YZ, CHORD_YZ):
+            assert (_segment((x, -CHORD_YZ, z), (x, CHORD_YZ, z)) in lines) == (i in bends)
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([nodes[i] for i in bends])
+    assert "brace_panels" not in g.estimated
+
+
+def test_centre_pairs_follow_inset_panels_with_short_diagonals(fixture_catalog, assert_closed_and_outwards):
+    # A 2600 mm span at 320 mm per panel gives eight panels, with the pair at 4 in the middle.
+    p = _product(fixture_catalog)
+    p = _series(p, diagonal_faces="sides", cross_tubes="paired-every-third",
+                brace_inset=_mm(p, 200), brace_pitch=_mm(p, 320), diagonal_run=_mm(p, 250))
+    g = generate_straight(p)
+    assert "brace_panels" in g.estimated
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([.525, 1.5, 2.475])
+    s = CHORD_YZ
+    axes = _brace_lines(g.standard)
+    for y in (-s, s):
+        for i in range(8):
+            middle = .2 + (i + .5) * .325
+            start = s if i % 2 else -s
+            assert _segment((middle - .125, y, start), (middle + .125, y, -start)) in axes
+    assert_closed_and_outwards(g.standard)
+
+
 @pytest.mark.parametrize("pitch,panels", [(450, 6), (500, 6), (600, 4), (5000, 2)])
 def test_estimate_complete_pairs_of_panels_between_insets(fixture_catalog, pitch, panels):
     # Between the two 250 mm insets there are 2500 mm. Five panels round up to six.

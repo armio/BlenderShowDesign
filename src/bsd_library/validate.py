@@ -282,13 +282,14 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    _check_choice(subject, "cross_tubes", series.cross_tubes, ("alternating", "paired-every-second"))
-    if series.cross_tubes in ("alternating", "paired-every-second"):
+    layouts = ("alternating", "paired-every-second", "paired-every-third")
+    _check_choice(subject, "cross_tubes", series.cross_tubes, layouts)
+    if series.cross_tubes in layouts:
         if series.diagonal_faces != "sides":
             subject.error('cross_tubes needs diagonal_faces = "sides"')
         if series.brace_verticals:
             subject.error("cross_tubes cannot be used with brace_verticals")
-        if series.diagonal_run is not None:
+        if series.diagonal_run is not None and series.cross_tubes != "paired-every-third":
             subject.error("cross_tubes cannot be used with diagonal_run")
 
 
@@ -475,6 +476,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
         if product.first_diagonal is not None and series.diagonal_faces != "sides":
             subject.error('first_diagonal needs diagonal_faces = "sides"')
+        if series.cross_tubes == "paired-every-third" and product.brace_panels and product.brace_panels % 2:
+            subject.error("paired-every-third needs an even brace_panels count")
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:
             subject.error("brace_inset must be less than half the length")

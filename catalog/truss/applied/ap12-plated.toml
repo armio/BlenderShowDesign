@@ -1,0 +1,116 @@
+schema = 1
+
+[series]
+id = "applied.ap12-plated"
+brand = "Applied"
+brand_id = "applied"
+name = "12x12 AP Plated Box"
+category = "truss"
+profile = "box"
+connection_system = "ap-plated-12"
+connection_system_published = "AP Plated Box"
+joint_hardware = "94-800, four 5/8” Grade 8 bolts per set (web, Ordering Information)"
+finishes = ["polished aluminium", "powder coating"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = "12”", source = "web", page = "Ordering Information" }
+height = { mm = 304.8, published = "12”", source = "web", page = "Ordering Information" }
+chord_od = { mm = 48.26, published = "1.9”", source = "web", page = "Features" }
+chord_wall = { mm = 3.683, published = "0.145”", source = "web", page = "Features" }
+brace_od = { mm = 26.67, published = "1.05”", source = "web", page = "Features" }
+diagonal_faces = "sides"
+cross_tubes = "paired-every-third"
+brace_pitch = { mm = 284.48, estimated = true, basis = "The ten side diagonals in drawing have centres about 210 pixels apart. The 120 in dimension spans 2250 pixels, giving a pitch of 11.2 in." }
+brace_inset = { mm = 101.6, estimated = true, basis = "Ten panels at the measured pitch cover 112 in. The first and last diagonal centres in drawing are about 9.6 in from their ends, leaving 4 in before and after the panels." }
+diagonal_run = { mm = 256.54, estimated = true, basis = "The side diagonals in drawing rise or fall at 45 degrees. The distance between chord axes is roughly 10.1 in, the 12 in section less the 1.9 in chord diameter." }
+cross_od = { mm = 48.26, estimated = true, basis = "Each round cross tube in the top view of drawing spans about 36 pixels at 18.75 pixels per inch, consistent with the 1.9 in chords. The 1.05 in bracing matches the side diagonals." }
+end_plate = { mm = 9.525, estimated = true, basis = "The step from the end face to the rectangular end frame in drawing is about 7 pixels at 18.75 pixels per inch, about 3/8 in." }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 101.6, estimated = true, basis = "The end view in drawing shows a central gap of about 66 pixels at 18.75 pixels per inch. With the outer edges 1/4 in inside the section, this gives two 4 in bars." }
+end_plate_inset = { mm = 6.35, estimated = true, basis = "In drawing the outer plate edge sits about 4 to 5 pixels inside the frame, about 1/4 in at 18.75 pixels per inch." }
+end_plate_height = { mm = 279.4, estimated = true, basis = "The end view in drawing shows a vertical span of about 206 pixels per bar at 18.75 pixels per inch, about 11 in." }
+end_plate_chamfer = { mm = 66.675, estimated = true, basis = "The upper and lower outer corners in drawing have 45 degree cuts measuring about 49 pixels per leg at 18.75 pixels per inch, about 2 5/8 in." }
+end_plate_return = { mm = 28.575, estimated = true, basis = "The angled view on web shows the inner edge of the near bar extending about 20 pixels behind its face. Scaling along the truss against the 120 in length gives roughly 1.5 in overall. Subtract 3/8 in for the face." }
+end_frame_depth = { mm = 50.8, estimated = true, basis = "The side and top views in drawing show the rectangular frame about 37 pixels deep at 18.75 pixels per inch, about 2 in." }
+end_frame_width = { mm = 25.4, estimated = true, basis = "The upper and lower members in the end view of drawing span about 18 to 19 pixels each, about 1 in. The angled view on web shows their outer edges flush with the chords." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = "6.75 in", source = "drawing", page = "End View, both axes" }
+bolt_hole = { mm = 19.05, published = "0.75 in", source = "catalog", page = "4, End View" }
+load_document = { source = "catalog", page = "4" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+[[source]]
+key = "web"
+url = "https://www.appliednn.com/products/12x12-ap-plated-box/"
+title = "12” x 12” AP Plated Box » Applied Electronics"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawing"
+url = "https://www.appliednn.com/wp-content/uploads/2018/02/12x12-AP-Plated-Box-Drawing.png"
+title = "12x12 AP Plated Box, end, side and top views"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.appliednn.com/wp-content/uploads/2018/10/2018-AE-Catalog-11-20-19.pdf"
+title = "Applied Truss and Electronics catalog"
+edition = "2018 catalog, file dated November 20, 2019"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "applied.ap12-plated.11-12-030"
+kind = "straight"
+name = "2.5 ft straight"
+part_numbers = ["11-12-030"]
+length = { mm = 762.0, published = "2.5’", source = "web", page = "Ordering Information" }
+weight = { kg = 10.886, published = "24 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the bracing on the 2.5 ft straight. The plate, return, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 4. The model estimates 2 panels per side from the 11.2 in pitch measured on the 120 in drawing, with one pair of cross tubes at bend 1. It assumes the same rising start and end profile as the 120 in drawing."
+
+[[product]]
+id = "applied.ap12-plated.11-12-060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["11-12-060"]
+length = { mm = 1524.0, published = "5’", source = "web", page = "Ordering Information" }
+weight = { kg = 16.783, published = "37 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the bracing on the 5 ft straight. The plate, return, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 4. The model estimates 4 panels per side from the 11.2 in pitch measured on the 120 in drawing, with one pair of cross tubes at bend 2. It assumes the same rising start and end profile as the 120 in drawing."
+
+[[product]]
+id = "applied.ap12-plated.11-12-096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["11-12-096"]
+length = { mm = 2438.4, published = "8’", source = "web", page = "Ordering Information" }
+weight = { kg = 23.587, published = "52 lbs", source = "web", page = "Ordering Information" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms the bracing on the 8 ft straight. The plate, return, frame and cross tube sizes are estimates."
+rev = 1
+notes = "The ordering table on web agrees with catalog page 4. The model estimates 8 panels per side from the 11.2 in pitch measured on the 120 in drawing, with pairs of cross tubes at bends 1, 4 and 7. It assumes the same rising start and end profile as the 120 in drawing."
+
+[[product]]
+id = "applied.ap12-plated.11-12-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["11-12-120"]
+length = { mm = 3048.0, published = "10’", source = "web", page = "Ordering Information" }
+weight = { kg = 27.216, published = "60 lbs", source = "web", page = "Ordering Information" }
+brace_panels = 10
+first_diagonal = "up"
+status = "draft"
+status_reason = "The bar profile, return, end frame, cross tube diameter and brace spacing are scaled from views. The hidden cuts need verification."
+rev = 1
+notes = "The 120 in side view in drawing and on catalog page 4 shows ten diagonals starting upwards and no uprights. The top has three cross tubes at bends 2, 5 and 8, about 26.4, 60 and 93.6 in from the start. The angled view on web also shows lower cross tubes. No internal diagonal is evident."
