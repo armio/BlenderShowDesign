@@ -189,6 +189,11 @@ def generate_straight(product: Product) -> Generated:
         opposite_nodes = [x + product.opposed_panel_offset / 1000 for x in nodes]
         estimated.append("opposed_panel_offset")
 
+    top_nodes, bottom_nodes = nodes, opposite_nodes
+    if product.top_panel_nodes:
+        top_nodes = bottom_nodes = [mm / 1000 for mm in product.top_panel_nodes]
+        estimated.append("top_panel_nodes")
+
     def face(grid, low, high, has_diagonals, spans=product.diagonal_spans):
         return _face_braces(grid, low, high, has_diagonals, run, measured, spans, product.diagonal_directions)
 
@@ -196,12 +201,13 @@ def generate_straight(product: Product) -> Generated:
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
-    top_start = y if descending and (rotated or diagonals == "all") else -y
+    top_descending = (product.first_top_diagonal or product.first_diagonal) == "down"
+    top_start = y if top_descending and (rotated or diagonals == "all") else -y
     bottom_start = -top_start if opposed else top_start
     left_start = z if descending or diagonals == "all-opposed" else -z
     right_start = -left_start if opposed else left_start
-    top = face(nodes, (top_start, z), (-top_start, z), top_has_diagonals)
-    bottom = face(opposite_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
+    top = face(top_nodes, (top_start, z), (-top_start, z), top_has_diagonals)
+    bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
     left = face(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals)
     right = face(opposite_nodes, (y, right_start), (y, -right_start), sides_have_diagonals, opposite)
     if product.cross_positions is not None:
@@ -242,7 +248,7 @@ def generate_straight(product: Product) -> Generated:
     # The opposite faces can start and end slightly inboard of the primary nodes.
     trim = set()
     if series.frame_inset and product.panel_nodes:
-        trim.update((*frames, nodes[0], nodes[-1]))
+        trim.update((*frames, nodes[0], nodes[-1], top_nodes[0], top_nodes[-1]))
         if product.opposite_spans:
             trim.update((product.opposite_spans[0][0] / 1000, product.opposite_spans[-1][1] / 1000))
 

@@ -47,6 +47,7 @@ _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they
 _WORDS = {
     "brace_panels": "number of brace panels",
     "panel_nodes": "positions of the brace panel boundaries",
+    "top_panel_nodes": "positions of the top and bottom panel boundaries",
     "panel_run": "distance each panel diagonal runs along the truss",
     "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
     "bend_radius": "bend radius of the diagonal braces",
@@ -63,6 +64,7 @@ _WORDS = {
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
     "first_diagonal": "direction of the first diagonal",
+    "first_top_diagonal": "direction of the first diagonal on top and underneath",
     "cross_tubes": "arrangement of cross tubes",
     "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
     "end_plate_bar": "width of the connection plate's bars",
@@ -302,9 +304,10 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
-    if product.panel_nodes:
-        places = ", ".join(f"{place:g} mm" for place in product.panel_nodes)
-        lines.append((f"panel_nodes: {places} from the start end", False))
+    for name, nodes in (("panel_nodes", product.panel_nodes), ("top_panel_nodes", product.top_panel_nodes)):
+        if nodes:
+            places = ", ".join(f"{place:g} mm" for place in nodes)
+            lines.append((f"{name}: {places} from the start end", False))
     if product.panel_run is not None:
         lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
     if product.opposed_panel_offset is not None:
@@ -330,6 +333,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
+    if product.first_top_diagonal:
+        lines.append((f"first_top_diagonal: {product.first_top_diagonal}", False))
     if product.section_braces:
         places = ", ".join(f"{place:g} mm" for place in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", False))

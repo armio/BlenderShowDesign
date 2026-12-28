@@ -589,6 +589,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
+    (BOX, NAME_C3, "top_panel_nodes = [10, 150]", "top_panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
     (BOX, NAME_C3, "opposed_panel_offset = 0", "opposed_panel_offset", "junction"),
     (BOX, NAME_C3, "opposite_spans = [[15, 60]]", "opposite_spans", "junction"),
@@ -597,6 +598,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
+    (BOX, NAME_C3, 'first_top_diagonal = "up"', "first_top_diagonal", "junction"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
     edits = [(file, anchor, f"{anchor}\n{line}")]
@@ -1706,6 +1708,54 @@ OPPOSITE_NODES = "panel_nodes = [130, 720, 1200, 1870]"
 OPPOSITE_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{OPPOSITE_NODES}\n{OPPOSITE}\n{NODE_NOTES}"
 
 
+TOP_NODES = "top_panel_nodes = [136, 720, 1200, 1870]"
+TOP_FIRST = 'first_top_diagonal = "down"'
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES, f"{TOP_FIRST}\n{TOP_NODES}"])
+def test_horizontal_faces_can_have_their_own_nodes_or_first_direction(mutate, tmp_path, top):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace(OPPOSITE, top))
+    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES])
+def test_horizontal_overrides_need_explicit_side_nodes(mutate, tmp_path, top):
+    fields = OPPOSITE_FIELDS.replace(OPPOSITE, top).replace(OPPOSITE_NODES, "")
+    problems = _said(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields)))
+    assert len(problems) == 1 and "needs panel_nodes" in problems[0][1]
+
+
+@pytest.mark.parametrize("old,new,why", [
+    (", 1200, 1870]", ", 1870]", "as many places"),
+    ("136", "129", "end frames"), ("1870", "1871", "end frames"), ("136", "0", "outside the length"),
+    ("720", "nan", "outside the length"), ("720", "136", "increasing"), ("720", "135", "increasing"),
+])
+def test_horizontal_boundaries_match_the_side_count_and_fit_the_frames(mutate, tmp_path, old, new, why):
+    fields = OPPOSITE_FIELDS.replace(OPPOSITE, TOP_NODES.replace(old, new))
+    problems = _said(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields)))
+    assert any(msg.startswith("top_panel_nodes ") and why in msg for _, msg in problems)
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES])
+@pytest.mark.parametrize("edits,extra,why", [
+    ([ROTATED], "", "diagonal_faces"), ([SIDES], "", "diagonal_faces"), ([], OPPOSITE, "opposite_spans"),
+    ([], "panel_run = 230", "panel_run"), ([], BEND, "bend_radius"),
+    ([_added(*_figures(diagonal_run=230))], "", "diagonal_run"),
+    ([_added("brace_verticals = true")], "", "brace_verticals"),
+])
+def test_separate_horizontal_panels_require_matching_opposite_faces(mutate, tmp_path, top, edits, extra, why):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace(OPPOSITE, f"{top}\n{extra}"))
+    problems = _said(mutate(tmp_path, MEASURED, *edits, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
+
+
+@pytest.mark.parametrize("value,why", [('"left"', "not one of"), ("1", "wrong type")])
+def test_first_top_diagonal_must_name_a_direction(mutate, tmp_path, value, why):
+    line = (BOXB, NAME_2M, f"{NODE_FIELDS}\nfirst_top_diagonal = {value}")
+    problems = _said(mutate(tmp_path, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
+
+
 @pytest.mark.parametrize("panels", [PANELS, "brace_panels = 3"])
 @pytest.mark.parametrize("edits", [(), (ROTATED,)])
 def test_opposite_spans_follow_each_panel_with_gaps_or_overlaps(mutate, tmp_path, panels, edits):
@@ -2052,8 +2102,9 @@ def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tm
     assert len(said) == 1 and "bolt holes" in said[0][1]
 
 
-def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path):
-    inner = "receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [29.3, 13], [106, 13]]"
+@pytest.mark.parametrize("radius", [13, 5])
+def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path, radius):
+    inner = f"receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [29.3, {radius}], [106, {radius}]]"
     cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), OUTER_PROFILE, inner))
     assert validate(cat) == []
 
@@ -2061,6 +2112,8 @@ def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path):
 @pytest.mark.parametrize("tail", [
     "[29.29, 14], [29.29, 13], [106, 13]",  # inside the pin clearance
     "[45, 13], [45, 12], [106, 12]",  # sloping wall at the pin
+    "[45, 14], [45, 0], [106, 0]",  # closed tail
+    "[45, 14], [45, -1], [106, -1]",  # negative radius
     "[45, 14], [45, 14], [106, 14]",  # duplicate point
     "[45, 14], [45, 15], [106, 15]",  # step outwards
     "[45, 14], [45, 13], [106, 12]",  # sloping tail

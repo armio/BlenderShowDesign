@@ -60,10 +60,10 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions", "cross_positions",
-                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "end_fitting",
-                  "bend_radius", "weight", "power")
+_PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
+                  "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans",
+                  "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "section_braces",
+                  "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -457,7 +457,10 @@ def _check_receiver_profiles(subject: _Subject, series: Series, collar: bool) ->
         else:
             if end <= length or radius >= chord - series.chord_wall.value:
                 subject.error("receiver_inner_profile must extend into the hollow chord and leave a shoulder")
-            if profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in profile):
+            # A square step behind the pin can lead into a narrower passage.
+            # The pin intersects only the wider part of the bore.
+            entry = profile[:-2] if step else profile
+            if radius <= 0 or profile[0][1] != bore or not all(hole / math.sqrt(2) < r <= bore for _, r in entry):
                 subject.error("receiver_inner_profile radii must start at half receiver_bore and clear the pin")
             if collar and any(x > length and r >= chord for x, r in profile):
                 subject.error("receiver_inner_profile must stay inside the chord behind the collar")
@@ -707,6 +710,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error("brace_inset must be less than half the length")
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
+        if product.top_panel_nodes or product.first_top_diagonal is not None:
+            _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
         if product.end_fitting is not None:
@@ -795,14 +800,32 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("brace_panels = 0 cannot be used with panel_nodes")
     elif len(nodes) != product.brace_panels + 1:
         subject.error("panel_nodes needs one more place than brace_panels")
-    if _usable(length) and not all(0 < place < length.value for place in nodes):
-        subject.error("panel_nodes holds a place outside the length")
-    elif not all(a < b for a, b in pairwise(nodes)):
-        subject.error("panel_nodes must be strictly increasing")
+    for field, places in (("panel_nodes", nodes), ("top_panel_nodes", product.top_panel_nodes)):
+        if _usable(length) and not all(0 < place < length.value for place in places):
+            subject.error(f"{field} holds a place outside the length")
+        elif not all(a < b for a, b in pairwise(places)):
+            subject.error(f"{field} must be strictly increasing")
     if product.series.brace_inset is not None:
         subject.error("panel_nodes cannot be used with brace_inset")
     if not (product.notes or "").strip():
         subject.error("panel_nodes needs notes that say how the positions were estimated")
+
+
+def _check_top_panels(subject: _Subject, product: Product, series: Series) -> None:
+    """A second zigzag describes both horizontal faces, with one diagonal per panel."""
+    _check_choice(subject, "first_top_diagonal", product.first_top_diagonal, ("up", "down"))
+    field = "top_panel_nodes" if product.top_panel_nodes else "first_top_diagonal"
+    if series.diagonal_faces != "all":
+        subject.error(f'{field} needs diagonal_faces = "all"')
+    if not product.panel_nodes:
+        subject.error(f"{field} needs panel_nodes")
+    elif product.top_panel_nodes and len(product.top_panel_nodes) != len(product.panel_nodes):
+        subject.error("top_panel_nodes needs as many places as panel_nodes")
+    for name, value in (("opposite_spans", product.opposite_spans), ("panel_run", product.panel_run),
+                        ("diagonal_run", series.diagonal_run), ("bend_radius", product.bend_radius),
+                        ("brace_verticals", series.brace_verticals)):
+        if value:
+            subject.error(f"{field} cannot be used with {name}")
 
 
 def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> None:
@@ -878,8 +901,9 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         subject.error(f"{field} must leave a gap between the end frames")
     if _usable(series.brace_inset) and series.brace_inset.value < max(start, product.length.value - end) - _SLACK:
         subject.error("brace_inset must keep the panels between the end frames")
-    if any(x < start - _SLACK or x > end + _SLACK for x in product.panel_nodes):
-        subject.error("panel_nodes must lie between the end frames")
+    for name, nodes in (("panel_nodes", product.panel_nodes), ("top_panel_nodes", product.top_panel_nodes)):
+        if any(x < start - _SLACK or x > end + _SLACK for x in nodes):
+            subject.error(f"{name} must lie between the end frames")
     return start, end
 
 

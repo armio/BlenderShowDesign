@@ -234,7 +234,8 @@ Treat both profiles as estimates.
   below the mouth radius after the pin band. The two profiles must stay
   strictly apart, including along the lines between samples.
 - Start the inner profile at radius `receiver_bore / 2`. Keep every radius
-  at or below that value and above `pin_hole / sqrt(2)`. Behind an enlarged
+  positive and at or below that value. Keep it above `pin_hole / sqrt(2)`
+  until the step below, or throughout if there is no step. Behind an enlarged
   collar the bore must also stay inside the chord. End beyond
   `receiver_length` but before half the shortest product length, at a
   radius smaller than the inside radius of the chord.
@@ -331,6 +332,7 @@ All of these are needed.
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | count the diagonals on one face from end to end (a V is two panels). Say in `notes` where you counted them | warns, box straight | whole number, 1 or more, or 0 for a receiver piece without lengthwise panels |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `notes` and a recorded or explicitly unpublished panel count | at least two numbers in mm, one more than the panel count, strictly increasing and strictly inside the length |
+| `top_panel_nodes` | estimated positions of the top and bottom panel boundaries along x | optional with `diagonal_faces = "all"` and `panel_nodes` | as many positions in mm as `panel_nodes`, with the same limits |
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
@@ -341,6 +343,7 @@ All of these are needed.
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
+| `first_top_diagonal` | direction of the first diagonal on top and underneath | optional with `diagonal_faces = "all"` and `panel_nodes` | `up` or `down`, defaults to the side direction |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -355,9 +358,9 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
+`length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+`cross_positions`, `first_diagonal`, `first_top_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
@@ -395,6 +398,16 @@ in projection. The first diagonal rises on both sides and runs from −y
 to +y on top and underneath. Set `first_diagonal = "down"` to reverse
 all four. With `frame_inset` and `panel_nodes`, the end diagonals are
 trimmed to both the chord and the frame.
+
+Where the two horizontal faces differ from the two sides, keep
+`panel_nodes` and `first_diagonal` for the sides. Give `top_panel_nodes`
+for different positions, `first_top_diagonal` for a different direction,
+or both. On top and underneath, `up` runs from −y to +y as x increases
+and `down` runs from +y to −y. The plan follows the top face.
+Keep the same panel count on all four faces and both sets of nodes
+between the end frame centres. Explain the measurements in `notes`.
+Omit `opposite_spans`, `panel_run`, `diagonal_run`, `brace_verticals`
+and `bend_radius` with these fields.
 
 If the bottom (−z) and +y diagonals start or end at different x positions,
 keep `panel_nodes` for the top and −y faces. Give `opposite_spans` for
@@ -519,9 +532,9 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`cross_positions`, `first_diagonal`, `first_top_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products

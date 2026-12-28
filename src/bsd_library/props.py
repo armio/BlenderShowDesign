@@ -18,9 +18,10 @@ INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
-                     "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
+                     "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions",
-                                  "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
+                                  "cross_positions", "first_diagonal", "first_top_diagonal",
+                                  "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
