@@ -165,6 +165,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44250"
+url = "https://globaltruss.de/detail/d917f69cba154f3096cd74a72113bfe3/datasheet"
+title = "F44250 · F44 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44.f44025"
 kind = "straight"
@@ -238,3 +246,18 @@ status = "draft"
 status_reason = "Verify the conflicting outer angles and the estimated pin location."
 rev = 1
 notes = "Counted 5 diagonals per face on report p. 28. Measured the axes and first direction on each face of Global Truss F44-200 Straight.dwg. The archived drawing gives 51.4 degrees at the end. The 2026 drawing measures 49.636 degrees. Followed the current axes."
+
+[[product]]
+id = "global-truss.f44.f44250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F44250"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f44250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 15.7, published = "15,70 kg", source = "f44250", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [80, 419.98837, 834.99419, 1250, 1665.00583, 2080.01165, 2420]
+status = "draft"
+status_reason = "Verify the conflicting outer angles and the estimated pin location."
+rev = 1
+notes = "Counted 6 diagonals per face on report p. 29. Measured the axes and first direction on each face of Global Truss F44-250 Straight.dwg. The archived drawing gives 47.2 degrees at the end. The 2026 drawing measures 45.831 degrees. Followed the current axes."
