@@ -70,8 +70,34 @@ Check your record against this list.
   `catalog/approved.json` and do not run the `approve` command, even where a
   message of `validate` names it. If you see `approved but not recorded`, set
   `status` back to `draft`.
-- You may use any tool to prepare a contribution. Before you open the pull
-  request, you have looked at every figure in the source yourself.
+- You may use any tool to prepare a contribution, [AI tools](#use-an-ai-tool)
+  included. Before you open the pull request, you have looked at every figure in
+  the source yourself.
+
+## Use an AI tool
+
+You are welcome to. The owner has had good results with GPT-6.3 Astra for
+entering series (December 2026). Any other tool is fine too.
+
+Ask it for the record, not for a 3D file. The project draws every model from the
+record, so a mesh that a tool made cannot be used. Give it this page, the
+[description of the format](docs/catalog-format.md) and the maker's documents.
+[Tomcat's Light Duty 12 in](catalog/truss/tomcat/ld12-plated.toml) shows what a
+full record looks like.
+
+What it writes is your contribution. That the tool has checked its own work does
+not count as your check. Before you open the pull request:
+
+- Hold every figure, code and weight against the maker's document.
+- Look for figures the maker does not publish. A tool may fill a gap with a
+  likely number. List the fact as not published, or mark it estimated and give
+  the basis.
+- Count again what was read from a drawing or picture: the brace panels, the
+  braces inside the truss, the sides that have a plate.
+- Open every address, and see that the page named says what the record says.
+- Look for sentences of the maker and for load figures. Neither may stay.
+- See that every new product is a `draft`, and that `catalog/approved.json` is
+  unchanged.
 
 ## Add a series
 
