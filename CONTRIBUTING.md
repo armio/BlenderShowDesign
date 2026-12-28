@@ -7,7 +7,7 @@ Help is welcome from anyone who knows stage gear.
 | You want to | Do this | You need |
 |-------------|---------|----------|
 | take a task from the list | [Take a task](#take-a-task) | a GitHub account, and what the task needs |
-| report a wrong figure | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml) | a GitHub account |
+| report a wrong figure or model shape | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml) | a GitHub account |
 | ask for a product or series | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml) | a GitHub account |
 | add or correct a record | [Add a series](#add-a-series) or [Correct a record](#correct-a-record) | a GitHub account; to run the checks yourself, git and Python |
 | change the add-on or the tooling | [Change the code](#change-the-code) | git, uv and bash |
@@ -65,13 +65,44 @@ Check your record against this list.
 - A product ID is `brand.series.model`, in lowercase. It is never renamed or
   reused.
 - A product you enter is a `draft`, with a reason. `checked` means that a second
-  reader has held every figure against the source. Only the owner sets
+  reader has verified the figures and [model accuracy](#model-accuracy).
+  Only the owner sets
   `approved`, after looking at the contact sheet. Do not edit
   `catalog/approved.json` and do not run the `approve` command, even where a
   message of `validate` names it. If you see `approved but not recorded`, set
   `status` back to `draft`.
 - You may use any tool to prepare a contribution. Before you open the pull
   request, you have looked at every figure in the source yourself.
+
+## Model accuracy
+
+The standard model must match the maker's dimensions and visible geometry
+for the exact part number, length and connection type. This applies to new
+records, corrections and changes to the generator. A correct bounding box
+can still hide a wrong plate or a missing brace.
+
+1. Check the outside dimensions, offsets, connection positions and directions
+   against the dimensioned drawing. Compare the standard model with the
+   maker's end, side, top and angled views. Open it in Blender and zoom in
+   where the contact sheet is too small to tell.
+2. Trace the outline of each connecting face. Check the corner radii, steps,
+   recesses, returns, openings and bolt pattern. Check the number, spacing and
+   direction of the braces on each face, including cross tubes and internal
+   braces. For example, a flat rectangle with four holes fails the check if
+   the drawing shows rounded shoulders and a recessed edge.
+3. Check each variant separately. Name the source pages or product views in
+   the pull request and include a close-up of your generated model for details
+   the sheet cannot show. Link to the maker's originals without copying them.
+   Identify every estimate and its basis. Never describe an estimate as exact.
+4. If a view is missing, sources disagree or the generator cannot reproduce
+   a feature, say which part and feature are affected. Keep that product
+   `draft` with a specific `status_reason` until the difference is resolved
+   and the model can be verified. A contributor without Blender can submit
+   the record as a draft and ask a maintainer to run the comparison.
+
+Check the simplified mesh and plan symbol for overall size and orientation.
+Their reduced detail is intentional. The standard model is the one to use
+for the shape comparison. A passing build alone cannot verify its shape.
 
 ## Add a series
 
@@ -171,8 +202,8 @@ starts with `skipped` names a piece that got no model, and why. On Linux the
 module may need system libraries; the list is in
 [ci.yml](.github/workflows/ci.yml).
 
-Open the file in a web browser. Compare each piece with the maker's document:
-the figures, the sides that connect, the bracing, and what is marked estimated.
+Open the file in a web browser. Follow the [model accuracy check](#model-accuracy)
+for every piece and draw the sheet again after any geometry change.
 
 If you cannot run this step, say so in the pull request. A maintainer draws the
 sheet.
@@ -218,7 +249,8 @@ If you only want to report it, use
 
 To fix it yourself, work as above, on a new branch: change the file, run `validate`, draw the
 sheet, update the coverage page, open a pull request. Say which document shows
-the right figure.
+the right figure or shape. For a shape correction, show the same view of
+the generated model before and after the change.
 
 A product that is `checked` goes back to `draft`, with a `status_reason`,
 because the new figure has had no second reader. Raise `rev` only for a product
@@ -287,10 +319,11 @@ Every change goes through a pull request. Nobody pushes to main.
 1. The checks run: the tests on both Blender versions, `validate`, the coverage
    page and a trial build. If this is your first contribution, a maintainer may
    have to start them.
-2. A second reader holds every figure against the source. A product that passes
-   becomes `checked`.
-3. The owner looks at the contact sheet, approves the products that are right and
-   records them.
+2. A second reader verifies the figures and repeats the
+   [model accuracy check](#model-accuracy) for each product with a model.
+   Only a product that passes becomes `checked`.
+3. The owner reviews the contact sheet and any close-ups. A product with
+   an unresolved shape difference cannot be approved.
 4. The pull request is merged. A product that cannot be approved, for example
    because the maker publishes no weight, stays in the file as a `draft` with its
    reason.
@@ -300,8 +333,8 @@ No time is promised for any of these steps.
 
 The owner is the owner of this repository on GitHub. The maintainers are the
 owner and those who may merge here. You can help as a second reader: hold the
-figures of someone else's pull request against its source, and write in it what
-you found.
+figures and model in someone else's pull request against the maker's sources
+and write in it which views you checked and what you found.
 
 ## Licences
 
