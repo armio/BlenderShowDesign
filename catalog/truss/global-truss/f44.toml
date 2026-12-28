@@ -173,6 +173,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44300"
+url = "https://globaltruss.de/detail/373565841d734dd9b0431577a3486eda/datasheet"
+title = "F44300 · F44 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44.f44025"
 kind = "straight"
@@ -261,3 +269,18 @@ status = "draft"
 status_reason = "Verify the conflicting outer angles and the estimated pin location."
 rev = 1
 notes = "Counted 6 diagonals per face on report p. 29. Measured the axes and first direction on each face of Global Truss F44-250 Straight.dwg. The archived drawing gives 47.2 degrees at the end. The 2026 drawing measures 45.831 degrees. Followed the current axes."
+
+[[product]]
+id = "global-truss.f44.f44300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F44300"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f44300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 17.9, published = "17,90 kg", source = "f44300", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "down"
+panel_nodes = [80, 462.48546, 877.49128, 1292.4971, 1707.50292, 2122.50874, 2537.51456, 2920]
+status = "draft"
+status_reason = "Verify the conflicting outer angles and the estimated pin location."
+rev = 1
+notes = "Counted 7 diagonals per face on report p. 30. Measured the axes and first direction on each face of Global Truss F44-300 Straight.dwg. The archived drawing gives 43.6 degrees at the end. The 2026 drawing measures 42.461 degrees. Followed the current axes. The DWG Weight attribute gives 17.91 kg. The Weight_Metric attribute and the Hardware table agree on 17.90 kg."
