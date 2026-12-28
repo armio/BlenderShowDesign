@@ -126,6 +126,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-150"
+url = "https://www.globaltruss.com/sq-f24-150"
+title = "SQ-F24-150, SKU F240040"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad150"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10887/SQ-F24-150.dwg"
+title = "SQ-F24-150, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -202,3 +218,19 @@ status = "draft"
 status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
 rev = 1
 notes = "Counted the spans on all faces in cad100. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-150"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["SQ-F24-150", "F240040"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web", page = "SQ-F24-150" }
+weight = { kg = 4.99, published = "4.99 kg", published_alt = "11 lbs", source = "web", page = "SQ-F24-150" }
+brace_panels = 9
+first_diagonal = "up"
+panel_nodes = [65.159, 239.728, 385.49, 531.297, 677.104, 822.91, 968.717, 1114.523, 1260.286, 1434.842]
+bend_radius = { mm = 10, estimated = true, source = "cad150", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad150. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
