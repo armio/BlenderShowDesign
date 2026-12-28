@@ -94,6 +94,8 @@ not count as your check. Before you open the pull request:
   the basis.
 - Count again what was read from a drawing or picture: the brace panels, the
   braces inside the truss, the sides that have a plate.
+- Compare the shape too, not only the figures: the outline of the plates, their
+  edges and holes. A plate can have the right size and still the wrong shape.
 - Open every address, and see that the page named says what the record says.
 - Look for sentences of the maker and for load figures. Neither may stay.
 - See that every new product is a `draft`, and that `catalog/approved.json` is
