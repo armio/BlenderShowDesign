@@ -110,8 +110,8 @@ An estimated quantity has no `published` or `published_alt`.
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
 `cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
-`lb`, `lbs` and `W`. The marks `′` and `’` also mean feet, and `″` and `”`
-mean inches. Leave out words such as "approx". An
+`lb`, `lbs` and `W`. The marks `′`, `‘` and `’` also mean feet.
+The marks `″`, `“` and `”` mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 

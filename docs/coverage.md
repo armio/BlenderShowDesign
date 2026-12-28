@@ -7,7 +7,7 @@
 | 1 | Tomcat | 2 | 11 | 0 | 16 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
-| 4 | James Thomas Engineering | not started |  |  |  |
+| 4 | James Thomas Engineering | 1 | 0 | 0 | 1 |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
@@ -71,6 +71,20 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+
+Published by the maker but not recorded:
+
+- none
+
+### James Thomas Engineering
+
+Draft products:
+
+- `jte.gp12.b0700`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+
+Not published by the maker:
+
+- `jte.gp12`: finishes
 
 Published by the maker but not recorded:
 
