@@ -87,6 +87,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4110-75-page"
+url = "https://www.globaltruss.com/sq-4110-75"
+title = "SQ-4110-75, SKU F340105"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4110-75"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10957/F34-SQ-4110-75.pdf"
+title = "F34 SQ-4110-75, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -103,3 +119,20 @@ status = "draft"
 status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
 rev = 1
 notes = "Counted the panels on SQ-4109 p. 1. Estimated the brace axes from the elevation using the 500 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows steeper diagonals than the older DWG (about 62 versus 60 degrees)."
+
+[[product]]
+id = "global-truss.f34.sq-4110-75"
+kind = "straight"
+name = "0.75 m straight"
+part_numbers = ["SQ-4110-75", "F340105"]
+length = { mm = 750, published = "750 mm", source = "sq-4110-75", page = "1, elevation" }
+weight = { kg = 6.36, published = "6.36 kg", published_alt = "14 lbs", source = "web", page = "SQ-4110-75" }
+brace_panels = 2
+first_diagonal = "up"
+diagonal_spans = [
+    [87.2, 385.0], [364.9, 663.2],
+]
+status = "draft"
+status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
+rev = 1
+notes = "Counted the panels on SQ-4110-75 p. 1. Estimated the brace axes from the elevation using the 750 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows two panels per face where the DWG shows three."
