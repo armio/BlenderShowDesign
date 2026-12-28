@@ -6,6 +6,7 @@ from ..model import Product
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
 from .inset import fitted_tube, fitted_upright, inset_ends, open_chord
 from .mesh import Vec3, box, merge, tube
+from .receiver import receiver_chord
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -39,8 +40,10 @@ def generate_straight(product: Product) -> Generated:
 
     # The diagonals and uprights, and the members straight across: the cross tubes and end frames.
     exposed = series.end_plate_inset is not None
-    brace = (brace_od, 16 if exposed else BRACE_SIDES)
-    cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if exposed else CHORD_SIDES)
+    receivers = series.receiver_rings is not None
+    fitted = exposed or receivers
+    brace = (brace_od, 16 if fitted else BRACE_SIDES)
+    cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
 
     # The panel grid usually starts at the middle of each frame, behind the end plate.
     y, z = (width - chord_od) / 2, (height - chord_od) / 2
@@ -50,14 +53,19 @@ def generate_straight(product: Product) -> Generated:
     chord_inset = thickness if covered else 0.0
     frame_depth = series.end_frame_depth.value / 1000 if exposed else cross[0]
     frame_centre = thickness + frame_depth / 2
-    inset = frame_centre if series.brace_inset is None else series.brace_inset.value / 1000
+    frames = (frame_centre, length - frame_centre)
+    if receivers:
+        # The end diagonals and all four perimeter tubes share a plane.
+        frames = (product.section_braces[0] / 1000, product.section_braces[-1] / 1000)
+    inset = frames[0] if series.brace_inset is None else series.brace_inset.value / 1000
+    span = frames[1] - inset if receivers and series.brace_inset is None else length - 2 * inset
 
     estimated = []
     panels = product.brace_panels
     if panels is None:
         if series.cross_tubes in ("paired-every-second", "paired-every-third"):
             pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
-            panels = _paired_panels(length - 2 * inset, pitch, 2 * z, chord_od, brace_od, cross[0])
+            panels = _paired_panels(span, pitch, 2 * z, chord_od, brace_od, cross[0])
         elif series.brace_pitch is None:
             panels = max(1, round(length / height))
         else:
@@ -65,8 +73,7 @@ def generate_straight(product: Product) -> Generated:
             panels = max(1, math.floor(product.length.value / series.brace_pitch.value + 0.5))
             if series.brace_verticals and series.diagonal_run:
                 # A short straight may fit fewer complete runs than the nominal pitch suggests.
-                available = length - 2 * inset
-                panels = min(panels, max(1, math.floor((available + 1e-9) / (series.diagonal_run.value / 1000))))
+                panels = min(panels, max(1, math.floor((span + 1e-9) / (series.diagonal_run.value / 1000))))
         estimated.append("brace_panels")
     diagonals = series.diagonal_faces
     if diagonals is None:
@@ -79,7 +86,7 @@ def generate_straight(product: Product) -> Generated:
         nodes = [mm / 1000 for mm in product.panel_nodes]
         estimated.append("panel_nodes")
     else:
-        nodes = [inset + i * (length - 2 * inset) / panels for i in range(panels + 1)]
+        nodes = [inset + i * span / panels for i in range(panels + 1)]
 
     def chords(sides, start):
         return [
@@ -91,7 +98,7 @@ def generate_straight(product: Product) -> Generated:
     if exposed:
         end_parts.extend(inset_ends(series, length, y, z))
     elif series.end_plate_recess is None:
-        for x in (frame_centre, length - frame_centre):
+        for x in frames:
             corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
             end_frames += zip(corners, corners[1:] + corners[:1])
     else:
@@ -116,14 +123,21 @@ def generate_straight(product: Product) -> Generated:
             ))
 
     run = None if series.diagonal_run is None else series.diagonal_run.value / 1000
-    top_has_diagonals = diagonals in ("all", "top-bottom")
-    sides_have_diagonals = diagonals in ("all", "sides")
-    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run)
-    bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals, run)
+    measured = product.panel_run is not None
+    if measured:
+        run = product.panel_run / 1000
+        estimated.append("panel_run")
+    opposed = diagonals == "all-opposed"
+    top_has_diagonals = opposed or diagonals in ("all", "top-bottom")
+    sides_have_diagonals = opposed or diagonals in ("all", "sides")
+    top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run, measured)
+    bottom_start = y if opposed else -y
+    bottom = _face_braces(nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, run, measured)
     descending = product.first_diagonal == "down"
     start = z if descending else -z
-    left = _face_braces(nodes, (-y, start), (-y, -start), sides_have_diagonals, run)
-    right = _face_braces(nodes, (y, start), (y, -start), sides_have_diagonals, run)
+    left_start = -start if opposed else start
+    left = _face_braces(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals, run, measured)
+    right = _face_braces(nodes, (y, start), (y, -start), sides_have_diagonals, run, measured)
     if series.cross_tubes == "alternating":
         # Only the chord pair where the two side diagonals meet gets a cross tube.
         top = top[int(descending)::2]
@@ -151,7 +165,7 @@ def generate_straight(product: Product) -> Generated:
     groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size))
 
     def member(p0, p1, size):
-        if exposed:
+        if fitted:
             return fitted_tube(p0, p1, *size, chord_od / 2)
         return tube(p0, p1, *size)
 
@@ -166,6 +180,8 @@ def generate_straight(product: Product) -> Generated:
     first_side = y if product.first_section_brace == "up" else -y
     for i, place in enumerate(product.section_braces):
         x, side = place / 1000, -first_side if i % 2 else first_side
+        if product.section_directions:
+            side = y if product.section_directions[i] == "up" else -y
         braces.append(member((x, side, z), (x, -side, -z), brace))
     if product.section_braces:
         estimated.append("section_braces")
@@ -195,7 +211,11 @@ def generate_straight(product: Product) -> Generated:
                 span = series.end_plate_height.value / 2000 if exposed else half_width
                 plate_lines.append(rectangle(x0, -span, x1, span))
 
-    if exposed:
+    if receivers:
+        main = [receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
+        estimated.append("receiver_profile")
+        top_lines.extend(((x, -y), (x, y)) for x in frames)
+    elif exposed:
         wall = series.chord_wall.value / 1000
         main = [open_chord(cy, cz, length, chord_od / 2, wall) for cy in (-y, y) for cz in (-z, z)]
     else:
@@ -218,14 +238,16 @@ def generate_straight(product: Product) -> Generated:
 
 
 def _face_braces(
-    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool, run: float | None
+    nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool,
+    run: float | None, measured: bool = False,
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
     With diagonals there is one per panel, alternating direction and starting at
     `low`. It runs from node to node; in a panel longer than `run`, it runs that far
     along the truss, in the middle of the panel. Without diagonals, there is one
-    straight member across at each inner node.
+    straight member across at each inner node. A measured centre-line run
+    may extend past the boundary because the chord cuts the brace back.
     """
     if not diagonals:
         return _uprights(nodes, low, high)
@@ -233,7 +255,7 @@ def _face_braces(
     braces = []
     for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
         # A nanometre of floating-point noise, so that a panel as long as the run is filled from node to node.
-        if run is not None and x1 - x0 > run + 1e-9:
+        if run is not None and (measured or x1 - x0 > run + 1e-9):
             middle = (x0 + x1) / 2
             x0, x1 = middle - run / 2, middle + run / 2
         braces.append(((x0, *chords[i % 2]), (x1, *chords[(i + 1) % 2])))

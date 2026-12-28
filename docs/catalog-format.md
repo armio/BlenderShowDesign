@@ -115,6 +115,10 @@ mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 
+Keep a decimal comma when the maker gives exactly two decimal places,
+as in `"0,25 m"` or `"2,70 kg"`. A comma before a group of three digits
+still separates thousands, so `"1,500 mm"` means 1500 mm.
+
 **The SI value must agree with the text.** `published` may differ from the value
 by 0.05 mm, 0.005 kg or 0.5 W at most. Convert with 1 in = 25.4 mm,
 1 ft = 304.8 mm and 1 lb = 0.45359237 kg, and write kilograms with three
@@ -153,11 +157,18 @@ round both.
 | `brace_wall` | wall of a brace | no | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
-| `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
+| `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `sides` or `top-bottom` |
 | `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second` or `paired-every-third` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
+| `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2 |
+| `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
+| `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` |
+| `receiver_bore` | clear diameter at the mouth | with receivers | quantity in `mm`, below `receiver_od` and at most the chord bore |
+| `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
+| `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
+| `pin_exit` | diameter of the opening facing the centre of the truss | with receivers | quantity in `mm`, up to `pin_hole` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
@@ -179,6 +190,20 @@ with the same radius as the chords. Each bar must be at least as wide as
 `chord_od`. If `end_plate_bar` is omitted, its width defaults to `chord_od`.
 The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
+
+**Welded receivers.** Use the seven receiver and pin fields together
+on a series of straights with open chords and radial pin holes at 45°.
+Give `chord_od`, `chord_wall` and `brace_od`. Leave out `end_plate`.
+The pin opening must fit entirely between 35% and 90% of the receiver
+length to clear the identification band and shoulder. The bore taper,
+band profiles and weld bevel are estimates. The loose connectors, pins
+and clips belong in `joint_hardware`.
+
+Give at least two `section_braces` positions in increasing order.
+The first and last locate the end frames. Each frame must clear its
+receiver by at least half the frame tube diameter, measured to the
+tube centre. Leave space between the two frames and keep the panel
+boundaries and measured runs between their centres.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
 give the fields from `end_plate_inset` through `end_frame_alignment` together.
@@ -227,8 +252,10 @@ All of these are needed.
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
+| `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
+| `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
@@ -241,8 +268,13 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded` or `panel_nodes`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `first_diagonal`, `section_braces` or
-`first_section_brace`.
+`length`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`, `section_braces`,
+`section_directions` or `first_section_brace`.
+
+**Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
+diagonal falls on the −y side and rises on the +y side. The top starts at
+−y and the bottom at +y. From the side or above, each pair of opposite
+faces projects as an X. Count the diagonals on just one face.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
@@ -283,10 +315,17 @@ straight, `brace_panels = 2` and `panel_nodes = [25, 760, 1974.5]` put the
 shared boundary 760 mm from the start end. Say in `notes` how you estimated
 the positions.
 
+If the drawing gives separate brace axes, take their midpoints along x
+as the centres of the panels. Use `panel_nodes` for the boundaries and
+`panel_run` for the distance along x that each brace spans between chord
+axes. This may exceed a panel width because the saddle cut shortens the
+visible tube. Explain the measurement in `notes`.
+
 **Braces inside the truss.** Follow each brace from `-y` to `+y` across the
 section. The first runs from the upper chord to the lower chord unless you
 give `first_section_brace = "up"`. Subsequent braces alternate direction in
-the order listed in `section_braces`.
+the order listed in `section_braces`. Where this order does not alternate,
+use `section_directions` to give every direction explicitly.
 
 **The axes of a corner block.** Look at the block from above as the maker draws
 it: `+x` is right, `+y` is up the page, `+z` is towards you. Say in `notes`
@@ -305,8 +344,8 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `first_diagonal`, `section_braces`,
-`first_section_brace`, `weight` and `power`.
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`,
+`section_braces`, `section_directions`, `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
@@ -315,7 +354,9 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
-`brace_inset`, `diagonal_faces`, `cross_tubes` and `load_document`.
+`brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
+`receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
+`pin_exit` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and

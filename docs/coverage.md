@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | not started |  |  |  |
+| 9 | Prolyte | 2 | 0 | 0 | 22 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -143,6 +143,42 @@ Not published by the maker:
 - `applied.hd16-plated.9-16-030`: brace_panels, first_diagonal
 - `applied.hd16-plated.9-16-060`: brace_panels, first_diagonal
 - `applied.hd16-plated.9-16-096`: brace_panels, first_diagonal
+
+Published by the maker but not recorded:
+
+- none
+
+### Prolyte
+
+Draft products:
+
+- `prolyte.h30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l071`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l075`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l100`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l150`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l200`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l250`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l300`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h30v.l400`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l071`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l075`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l100`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l150`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l200`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l250`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l300`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+- `prolyte.x30v.l400`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
+
+Not published by the maker:
+
+- `prolyte.h30v`: finishes
+- `prolyte.x30v`: finishes
 
 Published by the maker but not recorded:
 

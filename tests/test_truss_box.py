@@ -992,3 +992,65 @@ def test_uprights_clear_both_equal_tubes_at_the_joint(fixture_catalog, assert_cl
                     x, y, z = (u + (v - u) * step / 10 for u, v in zip(a, b))
                     assert math.hypot(x, z) >= .025 - 1e-9
                     assert math.hypot(y, z) >= .025 - 1e-9
+
+
+def test_opposed_faces_and_measured_runs(fixture_catalog, assert_closed_and_outwards):
+    p = _series(_product(fixture_catalog), diagonal_faces="all-opposed")
+    p = dataclasses.replace(p, brace_panels=2, panel_nodes=(200, 1500, 2800), panel_run=1350,
+                            section_braces=(100, 1400, 1600, 2900),
+                            section_directions=("up", "down", "down", "up"))
+    g = generate_straight(p)
+    s, lines = CHORD_YZ, _brace_lines(g.standard)
+    # A centre line can cross the bend by half the excess run.
+    for i, (x0, x1) in enumerate(((.175, 1.525), (1.475, 2.825))):
+        a = -s if i == 0 else s
+        for b, side in ((a, s), (-a, -s)):
+            assert _segment((x0, b, side), (x1, -b, side)) in lines
+            assert _segment((x0, side, b), (x1, side, -b)) in lines
+        assert [x for x, _ in g.symbol[3 + i]] == pytest.approx([x0, x1])
+    for x, start in ((.1, -s), (1.4, s), (1.6, s), (2.9, -s)):
+        assert _segment((x, -s, start), (x, s, -start)) in lines
+    assert {"panel_nodes", "panel_run", "section_braces"} <= set(g.estimated)
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize("rings,od", [(1, 48), (2, 50)])
+def test_receivers_have_open_mouths_and_radial_pin_holes(
+        fixture_catalog, assert_closed_and_outwards, rings, od):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=rings, receiver_length=_mm(p, 44), receiver_od=_mm(p, od),
+                receiver_bore=_mm(p, 34), pin_hole=_mm(p, 12), pin_exit=_mm(p, 10),
+                pin_offset=_mm(p, 27), brace_od=_mm(p, 16))
+    p = dataclasses.replace(p, section_braces=(60, 2930))
+    g = generate_straight(p)
+    assert size_errors(g) == []
+    assert "receiver_profile" in g.estimated
+    assert_closed_and_outwards(g.standard)
+    assert [line[0][0] for line in g.symbol[-2:]] == pytest.approx([.06, 2.93])
+    assert all(len(part) > 1 for part in _parts(g.standard))
+    # Isolate each continuous hollow chord. Every pin opening adds a handle
+    # to the surface (two at each end, in addition to the through bore).
+    chords = [part for part in _parts(g.standard) if any(v[0] == 0 for v in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        cy, cz = (math.copysign(CHORD_YZ, a) for a in chord[0][1:])
+        for end in (0, 3):
+            rim = {round(math.hypot(y - cy, z - cz), 6) for x, y, z in chord if x == end}
+            assert rim == {.017, od / 2000}
+            radial = []
+            for x, y, z in chord:
+                dx, dy, dz = abs(x - end), y - cy, z - cz
+                if abs(dx - .027) < 1e-9:
+                    # Pin edges lie on two circular cylinders around the diagonal axis.
+                    along = (dy * cy + dz * cz) / (CHORD_YZ * math.sqrt(2))
+                    across = (dy * cz - dz * cy) / (CHORD_YZ * math.sqrt(2))
+                    radial.append((along, abs(across)))
+            for sign, hole in ((1, .006), (-1, .005)):
+                offsets = [distance for along, distance in radial if sign * along > 1e-9]
+                assert min(offsets) == pytest.approx(hole)
+            # Outside the openings a second recessed band changes the radius.
+            band = max(math.hypot(y - cy, z - cz) for x, y, z in chord if abs(abs(x - end) - .027) < 1e-9)
+            assert (band < od / 2000 - 1e-6) == (rings == 2)
+    edges = {tuple(sorted((a, b))) for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])}
+    parts = _parts(g.standard)
+    assert len(g.standard.vertices) - len(edges) + len(g.standard.faces) == 2 * len(parts) - 2 * 5 * 4

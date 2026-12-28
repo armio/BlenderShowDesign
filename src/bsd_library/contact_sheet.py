@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import CHAMFERED_END_SIZES, estimated_quantities, not_published_names, not_recorded_names
+from .props import CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -31,6 +31,9 @@ _KEY = ("Key: a straight's plan symbol, seen from above, shows its outline, the 
         "axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z points out of the page, "
         "towards you. A line from the centre to an edge marks a connection on that side. A diamond at the centre marks "
         "a connection on +z or -z.")
+_KEY_RECEIVERS = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
+                  "The lines across the ends mark the top tubes of the end frames. "
+                  "The inner diagonals and receiver details appear only in the standard model.")
 # Added for a series that records a plate thickness: without one no plate is drawn.
 _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate on that side. A plate on +z or -z "
                "is drawn as the outline of the section around the centre, which can fall on edges of the block and "
@@ -43,6 +46,8 @@ _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they
 _WORDS = {
     "brace_panels": "number of brace panels",
     "panel_nodes": "positions of the brace panel boundaries",
+    "panel_run": "distance each panel diagonal runs along the truss",
+    "section_directions": "directions of the braces inside the truss",
     "brace_pitch": "brace panel spacing",
     "brace_wall": "brace wall",
     "brace_od": "brace diameter",
@@ -61,6 +66,14 @@ _WORDS = {
     "end_frame_depth": "depth of the end frame",
     "end_frame_width": "width of an end frame member",
     "end_frame_alignment": "alignment of the end frame",
+    "receiver_rings": "number of identification rings on the receiver",
+    "receiver_profile": "shape of the receiver and its identification rings",
+    "receiver_length": "length of the receiver",
+    "receiver_od": "outside diameter of the receiver",
+    "receiver_bore": "diameter of the receiver opening",
+    "pin_offset": "distance from the end to the pin centre",
+    "pin_hole": "diameter of the pin hole at the entrance",
+    "pin_exit": "diameter of the pin hole at the exit",
     "bolt_centres": "distance between bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
@@ -138,7 +151,8 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
     if series.end_plate is None:
         plates = ""
-    return lines + [(_SIMPLIFIED, 12, False), (_KEY + plates, 12, False)]
+    key = _KEY_RECEIVERS if series.receiver_rings else _KEY + plates
+    return lines + [(_SIMPLIFIED, 12, False), (key, 12, False)]
 
 
 def _series_facts(series: Series) -> list[tuple[str, bool]]:
@@ -148,7 +162,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 "cross_od", "diagonal_run", "brace_inset"):
+                 *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
@@ -157,6 +171,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
                         ("end_plate_bars", series.end_plate_bars),
                         ("end_frame_alignment", series.end_frame_alignment),
+                        ("receiver_rings", series.receiver_rings),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
         if value:
@@ -254,6 +269,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.panel_nodes:
         places = ", ".join(f"{place:g} mm" for place in product.panel_nodes)
         lines.append((f"panel_nodes: {places} from the start end", False))
+    if product.panel_run is not None:
+        lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:
@@ -261,6 +278,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"section_braces: {places} from the start end", False))
     if product.first_section_brace:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
+    if product.section_directions:
+        lines.append((f"section_directions: {', '.join(product.section_directions)}", False))
 
     lines.append(_line("weight", product.weight, _missing(product, "weight")))
     if product.power is not None:

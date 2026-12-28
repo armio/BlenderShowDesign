@@ -37,8 +37,18 @@ def test_common_printed_forms(text, value, unit):
     assert u == unit and v == pytest.approx(value, abs=1e-6)
 
 
+@pytest.mark.parametrize("text,plain", [
+    ("0,37 m", "0.37 m"), ("6,00 m", "6.00 m"), ("1,50 kg", "1.50 kg"),
+    ("8,40 kg", "8.40 kg"), ("3,67 ft", "3.67 ft"), ("5,20 lbs", "5.20 lbs"),
+])
+def test_decimal_comma_with_two_places_keeps_the_printed_precision(text, plain):
+    assert to_si(text) == to_si(plain)
+    assert resolution(text) == resolution(plain)
+
+
 @pytest.mark.parametrize("text", [
-    "1,5 kg", "1,50 kg", "1,2190 mm", "1234,567 mm", "0,500 kg", ",500 kg", "1,219, mm", "1.219,5 mm",
+    "1,5 kg", "1,2190 mm", "1234,567 mm", "0,500 kg", ",500 kg", "1,219, mm", "1.219,5 mm",
+    ",50 kg", "1,50.5 kg", "1,219,50 mm", "1.219,50 mm", "1,50,000 mm",
     "5' 6", "5 6\"", "'", '"', "10 ft.", "62 kg.", "",
 ])
 def test_what_is_still_refused(text):

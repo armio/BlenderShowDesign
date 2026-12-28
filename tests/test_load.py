@@ -91,6 +91,35 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
                 series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
 
 
+def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
+    lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines]
+    cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
+    assert cat.problems == () and cat.raw_keys == {}
+    for record in cat.series:
+        if record.id == "test.box":
+            assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            for name, mm in sizes.items():
+                quantity = getattr(record, name)
+                assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
+        else:
+            assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+
+
+def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
+    line = 'name = "3 m straight"'
+    cat = mutate(tmp_path, (BOX, line, line + '\npanel_run = 450\nsection_directions = ["down", "down"]'))
+    assert cat.problems == () and cat.raw_keys == {}
+    for p in cat.products:
+        if p.id == "test.box.3000":
+            assert p.panel_run == 450.0 and type(p.panel_run) is float
+            assert p.section_directions == ("down", "down")
+        else:
+            assert p.panel_run is None and p.section_directions == ()
+
+
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
     line = 'diagonal_faces = "all"'
     run = 'diagonal_run = { mm = 250.0, published = "250 mm", source = "ds", page = "1" }'
