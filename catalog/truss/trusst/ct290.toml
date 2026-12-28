@@ -62,6 +62,22 @@ edition = "2025-03-19 (ZIP member date)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "web405"
+url = "https://www.chauvetdj.com/products/straight-truss-0-5m/"
+title = "TRUSST CT290-405S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad405"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290405S.dwg_.zip"
+title = "TRUSST CT290-405S, CT290-405S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "trusst.ct290.ct290-402s"
 kind = "straight"
@@ -74,3 +90,20 @@ status = "draft"
 status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
 rev = 1
 notes = "Counted the tubes in cad402. The two perimeter frames are the only tubes across the chords. Neither the drawing nor the product view shows a diagonal."
+
+[[product]]
+id = "trusst.ct290.ct290-405s"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["CT290-405S"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web405", page = "Length" }
+weight = { kg = 5, published = "5 kg", published_alt = "11 lbs", source = "web405", page = "Weight" }
+brace_panels = 1
+first_diagonal = "up"
+diagonal_spans = [
+    [129.64, 368.64],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 1 diagonals per face in cad405. Estimated each span from the intersections of the brace and chord axes. The single run starts at 129.64 mm and ends at 368.64 mm. The product image appears to have two panels."
