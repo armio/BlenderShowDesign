@@ -991,17 +991,24 @@ def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(f
 
 
 @pytest.mark.parametrize("nodes,cross_od", [((90, 350, 680, 980), None), ((90, 420, 700, 985, 1250), 30)])
+@pytest.mark.parametrize("shifted", [False, True])
 @pytest.mark.parametrize("first,start", [("down", .155), ("up", -.155)])
 def test_measured_diagonals_follow_all_four_faces_and_clear_both_frames(
-        fixture_catalog, assert_closed_and_outwards, nodes, cross_od, first, start):
+        fixture_catalog, assert_closed_and_outwards, nodes, cross_od, first, start, shifted):
     p = _sized(_product(fixture_catalog), 360, 360)
     p = _series(p, diagonal_faces="all", frame_inset=_mm(p, 90), receiver_rings=1,
                 cross_od=_mm(p, cross_od) if cross_od else None,
                 receiver_length=_mm(p, 44), receiver_od=_mm(p, 48), receiver_bore=_mm(p, 34),
                 pin_hole=_mm(p, 12), pin_exit=_mm(p, 10), pin_offset=_mm(p, 27))
-    p = dataclasses.replace(p, length=_mm(p, nodes[-1] + 90), first_diagonal=first,
+    # Alternate overlaps and gaps. Neither outer span ends on a frame axis.
+    spans = ()
+    if shifted:
+        spans = tuple((a + .6, b + .7 if i % 2 == 0 and b != nodes[-1] else b - .8)
+                      for i, (a, b) in enumerate(zip(nodes, nodes[1:])))
+    p = dataclasses.replace(p, opposite_spans=spans, length=_mm(p, nodes[-1] + 90), first_diagonal=first,
                             brace_panels=len(nodes) - 1, panel_nodes=nodes)
     g = generate_straight(p)
+    assert ("opposite_spans" in g.estimated) is shifted
     assert size_errors(g) == []
     assert_closed_and_outwards(g.standard)
     xs = [x / 1000 for x in nodes]
@@ -1016,6 +1023,14 @@ def test_measured_diagonals_follow_all_four_faces_and_clear_both_frames(
         # On top and bottom the changing coordinate is Y, on both sides it is Z.
         for (across, fixed), centre in itertools.product(((1, 2), (2, 1)), (-.155, .155)):
             brace, = [part for part in diagonals if all(abs(v[fixed] - centre) < .013 for v in part)]
+            # Check the tube axis on every face, including the unequal opposite pair.
+            x0, x1 = a, b
+            if shifted and ((fixed == 2 and centre < 0) or (fixed == 1 and centre > 0)):
+                x0, x1 = (x / 1000 for x in spans[i])
+            dx, dy = x1 - x0, ends[i + 1] - ends[i]
+            for v in brace:
+                across_axis = ((v[0] - x0) * dy - (v[across] - ends[i]) * dx) / math.hypot(dx, dy)
+                assert math.hypot(across_axis, v[fixed] - centre) == pytest.approx(.0125)
             for j in (i, i + 1):
                 rim = [v for v in brace if abs(v[0] - xs[j]) < (b - a) / 2]
                 assert rim

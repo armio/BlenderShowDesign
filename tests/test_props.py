@@ -341,16 +341,16 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
-                       "opposed_panel_offset", "section_directions", "receiver_outer_profile", "receiver_inner_profile",
-                       "pin_layout", "end_fitting", "bend_radius", "end_bend",
+                       "opposed_panel_offset", "opposite_spans", "section_directions", "receiver_outer_profile",
+                       "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
     listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions", "section_directions",
-              "opposed_panel_offset", "receiver_outer_profile", "receiver_inner_profile", "pin_layout", "end_fitting",
-              "bend_radius", "end_bend",
+              "opposed_panel_offset", "opposite_spans", "receiver_outer_profile", "receiver_inner_profile",
+              "pin_layout", "end_fitting", "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
@@ -375,10 +375,10 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
-                                              "opposed_panel_offset", "diagonal_spans", "diagonal_directions",
-                                              "cross_positions", "first_diagonal", "section_braces",
-                                              "first_section_brace", "section_directions", "end_fitting",
-                                              "bend_radius", "end_bend")}
+                                              "opposed_panel_offset", "opposite_spans", "diagonal_spans",
+                                              "diagonal_directions", "cross_positions", "first_diagonal",
+                                              "section_braces", "first_section_brace", "section_directions",
+                                              "end_fitting", "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])

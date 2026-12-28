@@ -333,6 +333,7 @@ All of these are needed.
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
+| `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with `diagonal_faces = "all"`, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
@@ -348,11 +349,12 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
+`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
@@ -390,6 +392,14 @@ in projection. The first diagonal rises on both sides and runs from −y
 to +y on top and underneath. Set `first_diagonal = "down"` to reverse
 all four. With `frame_inset` and `panel_nodes`, the end diagonals are
 trimmed to both the chord and the frame.
+
+If the bottom (−z) and +y diagonals start or end at different x positions,
+keep `panel_nodes` for the top and −y faces. Give `opposite_spans` for
+the other two, measuring each axis from chord centre to chord centre
+along x from the start end. Keep each start before its end and both
+between the frame centres. Starts and ends must each increase strictly.
+Gaps and overlaps are allowed. Explain the measurements in `notes`.
+Omit `panel_run`, `diagonal_run`, `brace_verticals` and `bend_radius`.
 
 **Rotated faces.** With `diagonal_faces = "all-rotated"`, the zigzag on
 the −y face repeats in quarter turns around x. The first diagonal rises
@@ -441,7 +451,7 @@ the end frames. The panels divide the remaining length equally.
 
 Use `brace_panels = 0` only when the drawing shows a straight with receivers,
 four chords and just the two perimeter frames. Give `frame_inset` and cite
-the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `diagonal_spans`
+the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `opposite_spans`, `diagonal_spans`
 and `section_braces`. There are no cross tubes between the frames.
 
 For an estimated panel count with `brace_verticals`, `brace_pitch` and
@@ -491,7 +501,8 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
+`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products

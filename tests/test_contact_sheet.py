@@ -522,6 +522,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'opposed_panel_offset = -8.5\n'
+         'opposite_spans = [[152.5, 490], [482, 813]]\n'
          'diagonal_directions = ["down", "down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
          'cross_positions = [313, 2050.5]\n'
@@ -593,6 +594,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.first_diagonal": "first_diagonal: down",
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.opposed_panel_offset": "opposed_panel_offset: -8.5 mm",
+        "Product.opposite_spans": "opposite_spans: 152.5–490 mm, 482–813 mm from the start end",
         "Product.diagonal_directions": "diagonal_directions: down, down",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
@@ -657,6 +659,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "panel_nodes": "positions of the brace panel boundaries",
         "panel_run": "distance each panel diagonal runs along the truss",
         "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
+        "opposite_spans": "start and end positions of the bottom and +y face diagonals",
         "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
         "cross_positions": "positions of the cross tube pairs",

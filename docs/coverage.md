@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 7 | 0 | 0 | 62 |
+| 3 | Global Truss | 8 | 0 | 0 | 63 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -124,6 +124,7 @@ Draft products:
 - `global-truss.f34p.f34400p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34450p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34500p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
+- `global-truss.f44p.f44025p`: Check the unbraced frame and the socket against a current part. Verify both finish weights.
 
 Not published by the maker:
 
@@ -140,6 +141,7 @@ Not published by the maker:
 - `global-truss.f34`: finishes, section_braces, first_section_brace
 - `global-truss.f34p`: section_braces, first_section_brace
 - `global-truss.f34p-short`: section_braces, first_section_brace, load_document
+- `global-truss.f44p`: section_braces, first_section_brace
 
 Published by the maker but not recorded:
 

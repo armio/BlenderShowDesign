@@ -168,6 +168,8 @@ def generate_straight(product: Product) -> Generated:
 
     if product.diagonal_spans:
         estimated.append("diagonal_spans")
+    if product.opposite_spans:
+        estimated.append("opposite_spans")
 
     # Some opposed patterns are staggered along the length. Keep both
     # section frames and the top face used for the plan on the original grid.
@@ -176,9 +178,10 @@ def generate_straight(product: Product) -> Generated:
         opposite_nodes = [x + product.opposed_panel_offset / 1000 for x in nodes]
         estimated.append("opposed_panel_offset")
 
-    def face(grid, low, high, has_diagonals):
-        return _face_braces(grid, low, high, has_diagonals, run, measured, product.diagonal_spans,
-                            product.diagonal_directions)
+    def face(grid, low, high, has_diagonals, spans=product.diagonal_spans):
+        return _face_braces(grid, low, high, has_diagonals, run, measured, spans, product.diagonal_directions)
+
+    opposite = product.opposite_spans or product.diagonal_spans
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
@@ -187,9 +190,9 @@ def generate_straight(product: Product) -> Generated:
     left_start = z if descending or diagonals == "all-opposed" else -z
     right_start = -left_start if opposed else left_start
     top = face(nodes, (top_start, z), (-top_start, z), top_has_diagonals)
-    bottom = face(opposite_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals)
+    bottom = face(opposite_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
     left = face(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals)
-    right = face(opposite_nodes, (y, right_start), (y, -right_start), sides_have_diagonals)
+    right = face(opposite_nodes, (y, right_start), (y, -right_start), sides_have_diagonals, opposite)
     if product.cross_positions is not None:
         # A paired cross tube need not sit at a bend of the side zigzag.
         estimated.append("cross_positions")
@@ -225,13 +228,18 @@ def generate_straight(product: Product) -> Generated:
     groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size))
 
     # On a measured face, panel boundaries can coincide with frame axes.
-    trim = frames if series.frame_inset and product.panel_nodes else None
+    # The opposite faces can start and end slightly inboard of the primary nodes.
+    trim = set()
+    if series.frame_inset and product.panel_nodes:
+        trim.update((*frames, nodes[0], nodes[-1]))
+        if product.opposite_spans:
+            trim.update((product.opposite_spans[0][0] / 1000, product.opposite_spans[-1][1] / 1000))
 
     def member(p0, p1, size):
         if fitted:
             # Sample the crease where the end saddle changes from chord to frame.
-            if trim and (p0[0] in frames or p0[0] == nodes[0] or p1[0] == nodes[-1]):
-                return fitted_tube(p0, p1, size[0], 64, chord_od / 2, frames=trim, frame_radius=cross[0] / 2)
+            if p0[0] in trim or p1[0] in trim:
+                return fitted_tube(p0, p1, size[0], 64, chord_od / 2, frames=frames, frame_radius=cross[0] / 2)
             return fitted_tube(p0, p1, *size, chord_od / 2)
         return tube(p0, p1, *size)
 
