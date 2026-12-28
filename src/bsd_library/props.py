@@ -67,11 +67,11 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
     connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up, "turns": c.turns}
                    for c in gen.connections]
-    cited = cited_sources(product)
-    # By key, so that the order of the sources in the file does not show.
+    # Every source of the series, because a fact without a figure names none. By key, so that their order in the
+    # file does not show.
     sources = [
         {"title": s.title, "edition": s.edition, "url": s.url, "access": s.access, "retrieved": s.retrieved}
-        for key, s in sorted(series.sources.items()) if key in cited
+        for _, s in sorted(series.sources.items())
     ]
     load_document = None
     if series.load_source is not None:

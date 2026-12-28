@@ -944,8 +944,10 @@ def test_the_lines_and_words_of_a_plate_of_corner_parts(fixture_catalog, tmp_pat
 
 
 KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a block "
-                     "and at the end of a straight they are drawn as seen from above: a short mark near each end of "
-                     "that edge. A plate on +z or -z is drawn as its four parts, seen face on.")
+                     "and at the end of a straight they are drawn as seen from above: two marks along that edge, one for "
+                     "each corner seen there, each as long as a whole part is along the edge. The outline of a small "
+                     "block can cut a mark short or leave it out. A plate on +z or -z is drawn as its four parts, seen "
+                     "face on.")
 
 
 def test_the_key_tells_of_corner_parts(fixture_catalog, tmp_path):

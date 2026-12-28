@@ -41,8 +41,10 @@ _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they
                    "lie across. A plate on +z or -z is drawn as its two bars, seen face on.")
 # In its place for a series whose plate is four corner parts.
 _KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a "
-                      "block and at the end of a straight they are drawn as seen from above: a short mark near each "
-                      "end of that edge. A plate on +z or -z is drawn as its four parts, seen face on.")
+                      "block and at the end of a straight they are drawn as seen from above: two marks along that "
+                      "edge, one for each corner seen there, each as long as a whole part is along the edge. The "
+                      "outline of a small block can cut a mark short or leave it out. A plate on +z or -z is drawn as "
+                      "its four parts, seen face on.")
 # The names of the marked line in plain words; a name without them is printed as it is.
 _WORDS = {
     "brace_panels": "number of brace panels",

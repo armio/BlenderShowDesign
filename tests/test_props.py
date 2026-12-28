@@ -101,21 +101,21 @@ def _titles(catalog, ident):
     return [s["title"] for s in json.loads(build_props(product, generate(product), "0.1.0")["bsd_sources"])]
 
 
-def test_a_source_that_nothing_cites_is_not_carried(mutate, tmp_path):
+def test_a_source_that_nothing_cites_is_carried(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOX, DS_START, f"{WEB}\n{DS_START}"))
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]  # by key: ds, web
 
 
-def test_a_source_that_only_another_product_cites_is_not_carried(mutate, tmp_path):
+def test_a_source_that_only_another_product_cites_is_carried(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), CITE_WEB)
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
-    assert _titles(catalog, "test.box.1000") == ["Test Box 300 data sheet", "Page"]  # by key: ds, web
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]
+    assert _titles(catalog, "test.box.1000") == ["Test Box 300 data sheet", "Page"]
 
 
-def test_the_source_of_the_load_document_is_carried(mutate, tmp_path):
+def test_the_source_of_the_load_document_is_cited(mutate, tmp_path):
     cite = (BOX, 'load_document = { source = "ds"', 'load_document = { source = "web"')
     catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), cite)
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]
+    assert "web" in cited_sources(_product(catalog, "test.box.3000"))
 
 
 def test_the_order_of_the_sources_in_the_file_does_not_change_the_asset(mutate, tmp_path):
@@ -386,7 +386,7 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
         record = dataclasses.replace(record, series=series)
         props = build_props(record, generate(record), "0.1.0")
         assert {"end_plate_bar", "bolt_hole"} <= set(json.loads(props["bsd_estimated"]))
-        assert "Hole sheet" in [source["title"] for source in json.loads(props["bsd_sources"])]
+        assert "holes" in cited_sources(record)
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
