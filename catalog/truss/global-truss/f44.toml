@@ -149,6 +149,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44150"
+url = "https://globaltruss.de/detail/3d9fd32282d54dc0b895930f21da3934/datasheet"
+title = "F44150 · F44 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44.f44025"
 kind = "straight"
@@ -192,3 +200,18 @@ status = "draft"
 status_reason = "Check the two shifted brace pairs and confirm the welded socket and pin location."
 rev = 1
 notes = "Counted 2 diagonals per face on report p. 26. Measured the axes and first direction on each face of Global Truss F44-100 Straight.dwg. Rolled the drawing by -90 degrees around X. On the bottom and +Y faces the axes meet the chords about 8.059 mm nearer the middle at the ends. At the middle chord their extensions cross at different positions."
+
+[[product]]
+id = "global-truss.f44.f44150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F44150"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f44150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 10.9, published = "10,90 kg", source = "f44150", page = "1, Hardware" }
+brace_panels = 3
+first_diagonal = "down"
+panel_nodes = [80, 542.4971, 957.50292, 1420]
+status = "draft"
+status_reason = "Confirm the welded socket, groove section and pin location against current F44 hardware."
+rev = 1
+notes = "Counted 3 diagonals per face on report p. 27. Measured the axes and first direction on each face of Global Truss F44-150 Straight.dwg."
