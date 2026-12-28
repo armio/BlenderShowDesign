@@ -203,6 +203,14 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-4112-275p"
+url = "https://www.globaltruss.com/dt-4114p-1"
+title = "DT-4112-275P, SKU DT34P0040"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt34p.dt-4109p"
 kind = "straight"
@@ -273,3 +281,18 @@ status = "draft"
 status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
 rev = 1
 notes = "No individual DT34P drawing. Estimated 9 panels per face from SQ-4113.dwg in reference and Global Truss F34P-250 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4112-275p"
+kind = "straight"
+name = "2.75 m straight"
+part_numbers = ["DT-4112-275P", "DT34P0040"]
+length = { mm = 2750, published = "2.75 m", published_alt = "9.02 ft", source = "web", page = "DT-4112-275P" }
+weight = { kg = 22.7, published = "22.7 kg", published_alt = "50 lbs", source = "web", page = "DT-4112-275P" }
+brace_panels = 10
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2670]
+status = "draft"
+status_reason = "Check the layout against the current 2.75 m part and confirm the receiver profile inferred from the spacers."
+rev = 1
+notes = "Counted ten panels per face in side and plan on S1.0. With 240 mm between chord axes, the 295 mm end runs and 250 mm inner runs match SQ-4112-275.dwg in reference. The first uninterrupted lines rise on both visible faces. The table lists both 2.75 m and 3 m at 22.7 kg."

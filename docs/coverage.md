@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 5 | 0 | 0 | 46 |
+| 3 | Global Truss | 5 | 0 | 0 | 47 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -72,6 +72,7 @@ Draft products:
 - `global-truss.dt34p.dt-4109p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt34p.dt-4110p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt34p.dt-4111p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
+- `global-truss.dt34p.dt-4112-275p`: Check the layout against the current 2.75 m part and confirm the receiver profile inferred from the spacers.
 - `global-truss.dt34p.dt-4112p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt34p.dt-4113p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt44p.dt-4161p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
