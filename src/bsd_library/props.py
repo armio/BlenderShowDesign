@@ -17,9 +17,11 @@ if TYPE_CHECKING:
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
-OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"), "junction": ("length", "brace_panels", "section_braces")}
+OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
+                     "junction": ("length", "brace_panels", "first_diagonal", "section_braces")}
 # The series quantities that only one kind of product uses, and that kind.
 ONE_KIND_QUANTITIES = {"brace_pitch": "straight", "cross_od": "straight", "diagonal_run": "straight"}
+ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight"}
 # The properties a user may change on a placed object.
 USER_KEYS = ("bsd_finish", "bsd_detail")
 KEYS = (
@@ -116,7 +118,7 @@ def not_published_names(product: "Product") -> list[str]:
     """What is not published of `product`: the series' names that its kind can hold, then its own."""
     other = OTHER_KIND_FIELDS.get(product.kind, ())
     of_series = [name for name in product.series.not_published or ()
-                 if name not in other and ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
+                 if name not in other and ONE_KIND_SERIES_FIELDS.get(name, product.kind) == product.kind]
     return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
 
 
@@ -129,7 +131,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od",
+             "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole", "cross_od",
              "diagonal_run")
     quantities = [(name, getattr(series, name)) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]

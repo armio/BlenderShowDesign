@@ -4,7 +4,7 @@ import math
 
 from ..model import Product
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
-from .mesh import Vec3, merge, tube
+from .mesh import Vec3, box, merge, tube
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -56,18 +56,45 @@ def generate_straight(product: Product) -> Generated:
             for cy, cz in ((-y, -z), (y, -z), (y, z), (-y, z))
         ]
 
-    end_frames = []
-    for x in (inset, length - inset):
-        corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
-        end_frames += zip(corners, corners[1:] + corners[:1])
+    end_frames, returns = [], []
+    if series.end_plate_recess is None:
+        for x in (inset, length - inset):
+            corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
+            end_frames += zip(corners, corners[1:] + corners[:1])
+    else:
+        # The flat returns stand behind the plate, between the chords. The top
+        # and bottom members bridge the opening behind the recessed ledges.
+        depth = min(cross[0], length / 2 - thickness)
+        half, rise = width / 2, height / 2
+        inner = half - plate_bar(series)
+        wall = min(thickness, chord_od / 2)
+        if series.bolt_centres is not None and series.bolt_hole is not None:
+            centre = series.bolt_centres.value / 2000
+            radius = series.bolt_hole.value / 2000
+            wall = min(wall, half - centre - radius, centre - radius - inner)
+        for x0, x1 in ((thickness, thickness + depth), (length - thickness - depth, length - thickness)):
+            returns.extend((
+                box((x0, -half, -z), (x1, wall - half, z)),
+                box((x0, half - wall, -z), (x1, half, z)),
+                box((x0, -inner - wall, -z), (x1, -inner, z)),
+                box((x0, inner, -z), (x1, inner + wall, z)),
+                box((x0, -y, z), (x1, y, rise)),
+                box((x0, -y, -rise), (x1, y, -z)),
+            ))
 
     run = None if series.diagonal_run is None else series.diagonal_run.value / 1000
     top_has_diagonals = diagonals in ("all", "top-bottom")
     sides_have_diagonals = diagonals in ("all", "sides")
     top = _face_braces(nodes, (-y, z), (y, z), top_has_diagonals, run)
     bottom = _face_braces(nodes, (-y, -z), (y, -z), top_has_diagonals, run)
-    left = _face_braces(nodes, (-y, -z), (-y, z), sides_have_diagonals, run)
-    right = _face_braces(nodes, (y, -z), (y, z), sides_have_diagonals, run)
+    descending = product.first_diagonal == "down"
+    start = z if descending else -z
+    left = _face_braces(nodes, (-y, start), (-y, -start), sides_have_diagonals, run)
+    right = _face_braces(nodes, (y, start), (y, -start), sides_have_diagonals, run)
+    if series.cross_tubes == "alternating":
+        # Only the chord pair where the two side diagonals meet gets a cross tube.
+        top = top[int(descending)::2]
+        bottom = bottom[int(not descending)::2]
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []
@@ -118,7 +145,7 @@ def generate_straight(product: Product) -> Generated:
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)
     return Generated(
-        standard=merge(chords(CHORD_SIDES, chord_inset) + braces + plates),
+        standard=merge(chords(24 if returns else CHORD_SIDES, chord_inset) + braces + plates + returns),
         simple=merge(chords(SIMPLE_CHORD_SIDES, 0.0)),
         symbol=(outline, *inner_edges, *top_lines, *((start[:2], end[:2]) for start, end in top_uprights),
                 *plate_lines),

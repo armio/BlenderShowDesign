@@ -33,6 +33,28 @@ def _with_extents(product, **mm):
     return dataclasses.replace(product, extent=extent)
 
 
+@pytest.mark.parametrize("axis", range(3))
+def test_recessed_plates_follow_the_way_up_and_clip_to_the_block(axis, assert_closed_and_outwards, fixture_catalog):
+    corner = _corner(fixture_catalog)
+    quantity = corner.series.chord_od
+    series = dataclasses.replace(corner.series, end_plate=dataclasses.replace(quantity, value=10.0),
+                                 end_plate_bars="sides", end_plate_bar=dataclasses.replace(quantity, value=80.0),
+                                 end_plate_recess=dataclasses.replace(quantity, value=15.0))
+    way = "+" + "xyz"[axis]
+    block = dataclasses.replace(corner, series=series, ways=(way,))
+    g = generate_junction(block)
+    assert_closed_and_outwards(g.standard)
+    up = 0 if axis == 2 else 2
+    across = 3 - axis - up
+    face = [v for v in g.standard.vertices if v[axis] == g.expected_hi[axis]]
+    assert any(abs(p[across]) == pytest.approx(0.07) and abs(p[up]) == pytest.approx(0.135) for p in face)
+    assert not any(abs(p[across]) > 0.149 and abs(p[up]) > 0.149 for p in face)
+    clipped = _with_extents(block, **{"p" + "xyz"[up]: 140.0, "m" + "xyz"[across]: 143.0})
+    g = generate_junction(clipped)
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+
+
 def test_junction_matches_record(fixture_catalog):
     corner = _corner(fixture_catalog)
     g = generate_junction(corner)

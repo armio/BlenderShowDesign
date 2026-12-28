@@ -153,15 +153,24 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
+| `end_plate_recess` | how far the inner flat part of each side bar stops short of the top and bottom of the section | optional with `end_plate`, `end_plate_bars = "sides"` and `chord_od` | quantity in `mm`, above zero and below half of `chord_od` |
 | `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
+
+With `end_plate_recess`, the outer ends of each bar curve around the chords
+with the same radius as the chords. Each bar must be at least as wide as
+`chord_od`. If `end_plate_bar` is omitted, its width defaults to `chord_od`.
+The whole of each bolt hole must fit strictly between the rounded ends,
+more than one chord radius from the top and bottom of the section.
+Leave out `end_plate_recess` for rectangular bars.
 
 ## `[[source]]`
 
@@ -189,6 +198,7 @@ All of these are needed.
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
+| `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
@@ -201,7 +211,15 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | with `not_recorded`; also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels` or `section_braces`.
+`length`, `brace_panels`, `first_diagonal` or `section_braces`.
+
+**Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
+The first diagonal rises from the lower chord unless you give
+`first_diagonal = "down"`. Between the end frames, each bend of the zigzag
+normally has a pair of cross tubes, one on top and one underneath. With
+`cross_tubes = "alternating"`, only the face where the diagonals meet gets
+a cross tube. This requires `brace_verticals` to be false or absent and
+`diagonal_run` to be absent.
 
 **The axes of a corner block.** Look at the block from above as the maker draws
 it: `+x` is right, `+y` is up the page, `+z` is towards you. Say in `notes`
@@ -220,14 +238,14 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `section_braces`, `weight` and `power`.
+`extent`, `ways`, `brace_panels`, `first_diagonal`, `section_braces`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
 `joint_hardware`, `finishes`, `cross_section_reference`, `width`, `height`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
-`end_plate_bar`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
-`diagonal_faces` and `load_document`.
+`end_plate_bar`, `end_plate_recess`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`diagonal_faces`, `cross_tubes` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and

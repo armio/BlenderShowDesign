@@ -57,6 +57,7 @@ class Series:
     brace_wall: Quantity | None = None
     brace_pitch: Quantity | None = None
     brace_verticals: bool = False
+    cross_tubes: str | None = field(default=None, kw_only=True)
     end_plate: Quantity | None = None
     end_plate_bars: str | None = None
     end_plate_bar: Quantity | None = None
@@ -64,6 +65,7 @@ class Series:
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
     diagonal_run: Quantity | None = None
+    end_plate_recess: Quantity | None = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,7 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
+    first_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)
     weight: Quantity | None
