@@ -239,6 +239,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4112-225-page"
+url = "https://www.globaltruss.com/sq-4112-225"
+title = "SQ-4112-225, SKU F340287"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4112-225"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13001/F34-SQ-4112-225.pdf"
+title = "F34 SQ-4112-225, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -417,3 +433,22 @@ status = "draft"
 status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
 rev = 1
 notes = "Counted the panels on SQ-4112-215 p. 1. Estimated the brace axes from the elevation using the 2150 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The PDF shows seven panels where the DWG shows eight. Web and catalog p. 37 agree at 30 lb (13.62 kg). The item page gives 16 lb (7.26 kg)."
+
+[[product]]
+id = "global-truss.f34.sq-4112-225"
+kind = "straight"
+name = "2.25 m straight"
+part_numbers = ["SQ-4112-225", "F340287"]
+length = { mm = 2250, published = "2250 mm", source = "sq-4112-225", page = "1, elevation" }
+weight = { kg = 13.62, published = "13.62 kg", published_alt = "30 lbs", source = "web", page = "SQ-4112-225" }
+brace_panels = 8
+first_diagonal = "up"
+diagonal_spans = [
+    [92.1, 390.6], [380.9, 634.4], [627.7, 881.2],
+    [874.8, 1128.2], [1121.8, 1375.0], [1368.9, 1622.0],
+    [1615.6, 1869.1], [1859.4, 2157.9],
+]
+status = "draft"
+status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
+rev = 1
+notes = "Counted the panels on SQ-4112-225 p. 1. Estimated the brace axes from the elevation using the 2250 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The item page gives 13.60 kg for the same 30 lb. The DWG places the frame axes at 66 mm."
