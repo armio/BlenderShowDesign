@@ -28,12 +28,15 @@ _UNITS = {
 
 # Digits, or digits in threes with a comma before each three ("1,219").
 _WHOLE = r"(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)"
-# A decimal ("20.5"), a fraction ("1/8") or a mixed number ("20 1/2").
-_NUMBER = rf"(?:(?:{_WHOLE} +)?\d+/\d+|{_WHOLE}(?:\.\d+)?)"
+# A decimal, a fraction or a mixed number (with a space or hyphen).
+_NUMBER = rf"(?:(?:{_WHOLE}(?: +|-))?\d+/\d+|{_WHOLE}(?:\.\d+)?|\.\d+)"
 # Pounds are printed in any letter case, with or without a full stop.
 _UNIT = "|".join([r"(?i:lbs?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
 _SIMPLE = re.compile(rf"({_NUMBER}) *({_UNIT})", re.ASCII)
-_FEET_INCHES = re.compile(rf"""({_WHOLE}) *['\u2032] *(?:- *)?({_NUMBER}) *["\u2033]""", re.ASCII)
+_FEET_INCHES = re.compile(
+    rf"""({_WHOLE}) *(?:['\u2032] *(?:- *)?|(?:ft|foot|feet) +)({_NUMBER}) *(?:["\u2033]|in|inch|inches)""",
+    re.ASCII,
+)
 
 
 class UnitError(ValueError):
@@ -59,6 +62,8 @@ def _parse(published: str) -> tuple[float, float, str]:
     if match := _FEET_INCHES.fullmatch(published):
         feet, inches = match.groups()
         value, step = _number(inches, published)
+        if value >= 12:
+            raise UnitError(f"cannot read figure: {published!r}")
         return int(feet.replace(",", "")) * MM_PER_FT + value * MM_PER_IN, step * MM_PER_IN, "mm"
     # A single comma with two decimal places cannot be a thousands separator.
     # Keep both digits for resolution(), including a trailing zero.
@@ -78,7 +83,7 @@ def _number(text: str, published: str) -> tuple[float, float]:
     """Return the value of a matched number and the step it is printed to."""
     text = text.replace(",", "")
     if "/" in text:
-        *whole, fraction = text.split()
+        *whole, fraction = text.replace("-", " ").split()
         numerator, denominator = map(int, fraction.split("/"))
         if denominator == 0:
             raise UnitError(f"cannot read figure: {published!r}")
