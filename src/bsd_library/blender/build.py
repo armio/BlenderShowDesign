@@ -60,6 +60,8 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
     With `thumb_dir`, each product built is rendered to `<thumb_dir>/<id>.png`,
     which becomes the preview of its asset.
 
+    An existing .blend file is replaced only if the previous index lists it.
+
     This replaces the open Blender scene and resets the preferences.
     If it raises while it writes, `out_dir` is left as it was: the new files take
     the place of the previous ones only when all of them are written. A failure
@@ -95,9 +97,8 @@ def build_library(catalog: Catalog, out_dir: Path, *, release: bool, library_ver
         models.append((product, gen))
     if errors:
         raise BuildError(errors)
-    if previous is None:
-        blends = sorted({_blend_name(product) for product, _ in models})
-        _refuse_to_overwrite(out_dir, [*blends, CATALOG_FILENAME, INDEX_FILENAME])
+    blends = sorted({_blend_name(product) for product, _ in models})
+    _refuse_to_overwrite(out_dir, blends, previous)
 
     created = not out_dir.exists()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -230,13 +231,19 @@ def _previous_blends(out_dir: Path) -> list[Path] | None:
         raise BuildError([Problem("error", str(index), None, message)]) from error
 
 
-def _refuse_to_overwrite(out_dir: Path, names: list[str]) -> None:
-    """Raise BuildError if one of the files to write is in a folder that this tool did not fill."""
+def _refuse_to_overwrite(out_dir: Path, blends: list[str], previous: list[Path] | None) -> None:
+    """Refuse to replace a file that did not belong to the previous build."""
+    if previous is None:
+        names = [*blends, CATALOG_FILENAME, INDEX_FILENAME]
+        reason = "this folder holds no library built by this tool"
+    else:
+        indexed = set(previous)
+        names = [name for name in blends if out_dir / name not in indexed]
+        reason = f"the existing {INDEX_FILENAME} does not list it"
     for name in names:
         path = out_dir / name
         if os.path.lexists(path):
-            message = (f"{path} exists, and this folder holds no library built by this tool: "
-                       "choose an empty folder")
+            message = f"{path} exists, and {reason}: choose an empty folder"
             raise BuildError([Problem("error", str(out_dir), None, message)])
 
 
