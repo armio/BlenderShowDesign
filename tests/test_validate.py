@@ -589,6 +589,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
+    (BOX, NAME_C3, "top_panel_nodes = [10, 150]", "top_panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
     (BOX, NAME_C3, "opposed_panel_offset = 0", "opposed_panel_offset", "junction"),
     (BOX, NAME_C3, "opposite_spans = [[15, 60]]", "opposite_spans", "junction"),
@@ -597,6 +598,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
+    (BOX, NAME_C3, 'first_top_diagonal = "up"', "first_top_diagonal", "junction"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
     edits = [(file, anchor, f"{anchor}\n{line}")]
@@ -1704,6 +1706,54 @@ def test_diagonal_spans_reject_conflicting_layouts_and_sides_without_cross_posit
 OPPOSITE = "opposite_spans = [[131, 721], [712, 1200], [1203, 1869]]"
 OPPOSITE_NODES = "panel_nodes = [130, 720, 1200, 1870]"
 OPPOSITE_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{OPPOSITE_NODES}\n{OPPOSITE}\n{NODE_NOTES}"
+
+
+TOP_NODES = "top_panel_nodes = [136, 720, 1200, 1870]"
+TOP_FIRST = 'first_top_diagonal = "down"'
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES, f"{TOP_FIRST}\n{TOP_NODES}"])
+def test_horizontal_faces_can_have_their_own_nodes_or_first_direction(mutate, tmp_path, top):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace(OPPOSITE, top))
+    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES])
+def test_horizontal_overrides_need_explicit_side_nodes(mutate, tmp_path, top):
+    fields = OPPOSITE_FIELDS.replace(OPPOSITE, top).replace(OPPOSITE_NODES, "")
+    problems = _said(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields)))
+    assert len(problems) == 1 and "needs panel_nodes" in problems[0][1]
+
+
+@pytest.mark.parametrize("old,new,why", [
+    (", 1200, 1870]", ", 1870]", "as many places"),
+    ("136", "129", "end frames"), ("1870", "1871", "end frames"), ("136", "0", "outside the length"),
+    ("720", "nan", "outside the length"), ("720", "136", "increasing"), ("720", "135", "increasing"),
+])
+def test_horizontal_boundaries_match_the_side_count_and_fit_the_frames(mutate, tmp_path, old, new, why):
+    fields = OPPOSITE_FIELDS.replace(OPPOSITE, TOP_NODES.replace(old, new))
+    problems = _said(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields)))
+    assert any(msg.startswith("top_panel_nodes ") and why in msg for _, msg in problems)
+
+
+@pytest.mark.parametrize("top", [TOP_FIRST, TOP_NODES])
+@pytest.mark.parametrize("edits,extra,why", [
+    ([ROTATED], "", "diagonal_faces"), ([SIDES], "", "diagonal_faces"), ([], OPPOSITE, "opposite_spans"),
+    ([], "panel_run = 230", "panel_run"), ([], BEND, "bend_radius"),
+    ([_added(*_figures(diagonal_run=230))], "", "diagonal_run"),
+    ([_added("brace_verticals = true")], "", "brace_verticals"),
+])
+def test_separate_horizontal_panels_require_matching_opposite_faces(mutate, tmp_path, top, edits, extra, why):
+    line = (BOXB, NAME_2M, OPPOSITE_FIELDS.replace(OPPOSITE, f"{top}\n{extra}"))
+    problems = _said(mutate(tmp_path, MEASURED, *edits, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
+
+
+@pytest.mark.parametrize("value,why", [('"left"', "not one of"), ("1", "wrong type")])
+def test_first_top_diagonal_must_name_a_direction(mutate, tmp_path, value, why):
+    line = (BOXB, NAME_2M, f"{NODE_FIELDS}\nfirst_top_diagonal = {value}")
+    problems = _said(mutate(tmp_path, (BOXB, PANELS, ""), line))
+    assert len(problems) == 1 and why in problems[0][1]
 
 
 @pytest.mark.parametrize("panels", [PANELS, "brace_panels = 3"])

@@ -141,6 +141,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54250"
+url = "https://globaltruss.de/detail/41757e80d5d5459695b5209ae365436b/datasheet"
+title = "F54250 · F54 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -208,3 +216,21 @@ status = "draft"
 status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
 rev = 1
 notes = "Counted 4 diagonals per face and one 45 degree brace in each end frame on report p. 28. Measured all four webs and both frames in Global Truss F54-200 Straight__DWG.dwg."
+
+[[product]]
+id = "global-truss.f54.f54250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F54250"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f54250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 37.6, published = "37,60 kg", source = "f54250", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [117.1, 570.26, 1023.42, 1476.58, 1929.74, 2382.9]
+first_top_diagonal = "down"
+section_braces = [95, 2405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 5 diagonals per face and one 45 degree brace in each end frame on report p. 29. Measured all four webs and both frames in Global Truss F54-250 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom."

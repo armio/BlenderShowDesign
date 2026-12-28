@@ -990,6 +990,26 @@ def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(f
     assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([.79, 2.21])
 
 
+@pytest.mark.parametrize("first,top_first,start", [
+    ("up", "down", CHORD_YZ), ("down", "up", -CHORD_YZ), ("down", None, CHORD_YZ),
+])
+@pytest.mark.parametrize("top_nodes", [(), (115, 914, 2860)])
+def test_horizontal_panels_control_both_faces_and_the_plan(fixture_catalog, first, top_first, start, top_nodes):
+    p = dataclasses.replace(_product(fixture_catalog), brace_panels=2, panel_nodes=(90, 790, 2910),
+                            first_diagonal=first, first_top_diagonal=top_first, top_panel_nodes=top_nodes)
+    g = generate_straight(p)
+    assert ("top_panel_nodes" in g.estimated) is bool(top_nodes)
+    lines = _brace_lines(g.standard)
+    a, b, c = (.115, .914, 2.86) if top_nodes else (.09, .79, 2.91)
+    side = CHORD_YZ if first == "down" else -CHORD_YZ
+    for centre in (-CHORD_YZ, CHORD_YZ):
+        assert _segment((.09, centre, side), (.79, centre, -side)) in lines
+        assert _segment((.79, centre, -side), (2.91, centre, side)) in lines
+        assert _segment((a, start, centre), (b, -start, centre)) in lines
+        assert _segment((b, -start, centre), (c, start, centre)) in lines
+    assert g.symbol[3] == ((a, start), (b, -start), (c, start))
+
+
 @pytest.mark.parametrize("nodes,cross_od", [((90, 350, 680, 980), None), ((90, 420, 700, 985, 1250), 30)])
 @pytest.mark.parametrize("shifted", [False, True])
 @pytest.mark.parametrize("first,start", [("down", .155), ("up", -.155)])
@@ -1494,6 +1514,19 @@ def _smooth_receivers(catalog):
                    pin_exit=_mm(p, 9), frame_inset=_mm(p, 81), brace_od=_mm(p, 12),
                    receiver_outer_profile=((0, 22), (3, 23), (54, 23), (57, 21)),
                    receiver_inner_profile=((0, 16), (16, 13), (84, 13)), diagonal_faces="all-rotated")
+
+
+def test_horizontal_panels_cut_back_to_both_frame_tubes(fixture_catalog):
+    p = _series(_smooth_receivers(fixture_catalog), diagonal_faces="all")
+    p = dataclasses.replace(p, length=_mm(p, 280), brace_panels=1, panel_nodes=(81, 199), top_panel_nodes=(82, 198))
+    g = generate_straight(p)
+    # Each horizontal diagonal starts and ends 1 mm inboard of the side nodes.
+    braces = [part for part in _parts(g.standard) if all(.081 < x < .199 and abs(z) > .11 for x, y, z in part)]
+    assert len(braces) == 2
+    for part in braces:
+        for frame in (.081, .199):
+            closest = min(math.hypot(x - frame, abs(z) - CHORD_YZ) for x, _, z in part)
+            assert closest == pytest.approx(.006)
 
 
 def test_section_diagonals_on_a_spacer_do_not_add_panels(fixture_catalog, assert_closed_and_outwards):
