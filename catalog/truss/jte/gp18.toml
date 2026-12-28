@@ -114,3 +114,16 @@ status = "draft"
 status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "No dedicated drawing. The pitch on B0600 suggests four panels on each side. A four-panel centre gap puts the pairs at the end frames, leaving no intermediate tubes. The start direction uses the default. Turning the section half a turn about its length gives the descending start of B0600. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp18.b0603"
+kind = "straight"
+name = "2 ft 6 in straight"
+part_numbers = ["B0603"]
+length = { mm = 762, published = "2‘ 6“", source = "sheet", page = "11, standard lengths and weights" }
+weight = { kg = 10.886, published = "24 lbs", source = "sheet", page = "11, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No dedicated drawing. Estimate two panels per side from B0600. The four-panel spacing would leave no intermediate cross tubes. The start direction uses the default. Turning the section half a turn about its length gives the descending start of B0600. Tube sizes agree with web. Omit welds, markings and loose hardware."
