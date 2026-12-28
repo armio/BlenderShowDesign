@@ -157,6 +157,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44200"
+url = "https://globaltruss.de/detail/c569a713e7604014825f0e64277ac68c/datasheet"
+title = "F44200 · F44 200cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44.f44025"
 kind = "straight"
@@ -215,3 +223,18 @@ status = "draft"
 status_reason = "Confirm the welded socket, groove section and pin location against current F44 hardware."
 rev = 1
 notes = "Counted 3 diagonals per face on report p. 27. Measured the axes and first direction on each face of Global Truss F44-150 Straight.dwg."
+
+[[product]]
+id = "global-truss.f44.f44200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F44200"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f44200", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 13.4, published = "13,40 kg", source = "f44200", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [80, 377.49128, 792.4971, 1207.50292, 1622.50874, 1920]
+status = "draft"
+status_reason = "Verify the conflicting outer angles and the estimated pin location."
+rev = 1
+notes = "Counted 5 diagonals per face on report p. 28. Measured the axes and first direction on each face of Global Truss F44-200 Straight.dwg. The archived drawing gives 51.4 degrees at the end. The 2026 drawing measures 49.636 degrees. Followed the current axes."
