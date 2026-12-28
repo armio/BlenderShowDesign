@@ -47,7 +47,9 @@ arrives with Pack:
 - **Inspector** shows what is recorded about the active piece. It also has one
   button for each finish that piece is offered in. A button sets that finish on
   the selected pieces that are offered in it. The finish is recorded on the
-  piece; it does not change how the piece looks.
+  piece; it does not change how the piece looks. The **Source** rows name every
+  document that the record of the piece's series lists as a source; a figure of
+  the piece need not come from each of them.
 
   Every model is simplified. The layout and the member sizes of frame and
   bracing are listed as estimated on every piece: every brace, upright and cross
@@ -106,9 +108,16 @@ arrives with Pack:
   truss that joins it, the tubes across on that side stand in line with the
   chords of that truss, and the tubes along that direction run on to the face.
   What a piece lists as estimated is not the maker's figure, and its record says
-  what the figure rests on. Every other size and weight of the record is one the
-  maker printed. A number of brace panels may have been counted on the maker's
-  drawing or picture; the notes of the piece then say so.
+  what the figure rests on. Every other size and weight of the record rests on
+  one the maker printed. The record keeps sizes in millimetres and weights in
+  kilograms. Where the figure it gives as published is in other units, they are
+  worked out from that figure, so kilograms worked out from pounds need not be a
+  figure the maker printed. Where the record also gives a second figure that the
+  maker prints beside it, the contact sheet of the series (in
+  `docs/contact-sheets` of the project) shows both. That second figure can be
+  rounded, so it need not agree with the one the record keeps. A number of brace
+  panels may have been counted on the maker's drawing or picture; the notes of
+  the piece then say so.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
@@ -118,20 +127,25 @@ arrives with Pack:
   Turn a piece roughly the way it should sit before you connect it. A joint has
   two positions for truss that is not square, and for truss whose connection
   plates have bars on two sides only, which meet bar on bar. Other square truss
-  has four. Of those positions, Connect takes the one that tips the piece least
-  from the way you placed it: a piece placed upright stays as upright as the
-  joint allows, and a piece with four positions placed on its side stays on its
-  side. A piece with two positions can only sit the way up of the end it goes
-  to, or the other way up. Where the end of the piece, or the end it goes to,
-  stands within 20° of the vertical, no side is up, and Connect takes the
-  position that turns the piece least. A piece with four positions copied from
-  the other slope of a roof leans the wrong way for the new slope: turn it to
-  the new slope before you connect it, or it can end a quarter turn out. Connect
-  does not know which positions the maker allows.
-- **Standard** and **Simple** switch between the full and the simple model. In
-  Simple a straight is its chords alone and a corner block is a plain box, so
-  corner blocks with different connections look alike. The inspector's
-  **Connections** row tells them apart.
+  has four. Where each row of its plates has a second, inner pair of bolt holes,
+  the inner holes of the two plates meet in two of the four positions only: the
+  same way up as the end the piece goes to, and the other way up. The outer ones
+  meet in all four. Of those positions, Connect takes the one that tips the
+  piece least from the way you placed it: a piece placed upright stays as
+  upright as the joint allows, and a piece with four positions placed on its
+  side stays on its side. A piece with two positions can only sit the way up of
+  the end it goes to, or the other way up. Where the end of the piece, or the
+  end it goes to, stands within 20° of the vertical, no side is up, and Connect
+  takes the position that turns the piece least. A piece with four positions
+  copied from the other slope of a roof leans the wrong way for the new slope:
+  turn it to the new slope before you connect it, or it can end a quarter turn
+  out. Connect does not know which positions the maker allows. - **Standard**
+  and **Simple** switch between the full and the simple model. In Simple a
+  straight is its chords alone, drawn as square bars set on edge. Seen from its
+  end, a bar is as thick from corner to corner as the round tube of the full
+  model and stands nowhere outside it, so a chord can look thinner. A corner
+  block is a plain box, so corner blocks with different connections look alike.
+  The inspector's **Connections** row tells them apart.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
 
