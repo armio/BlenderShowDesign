@@ -36,6 +36,9 @@ def fingerprint(product: Product) -> str:
                           else (*_NOT_SERIES_FACTS, "brace_verticals")),
         "sources": {key: source for key, source in series.sources.items() if key in cited},
     })
+    # The empty list rules out cross tubes that the default pattern would add.
+    if product.cross_positions == ():
+        facts["product"]["cross_positions"] = []
     text = json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

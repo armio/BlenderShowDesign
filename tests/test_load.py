@@ -89,6 +89,8 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
                 series.bolt_hole, series.cross_od) == (None,) * 6
         assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
                 series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
+        assert (series.end_insert_bore, series.end_insert_depth, series.end_insert_lip,
+                series.end_insert_clearance) == (None,) * 4
 
 
 def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutate, tmp_path):
@@ -155,6 +157,22 @@ def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutat
 def test_diagonal_spans_need_pairs_of_numbers(mutate, tmp_path, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ndiagonal_spans = {value}"))
     assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "diagonal_spans has the wrong type")]
+
+
+@pytest.mark.parametrize("value,expected", [("[]", ()), ("[312, 950.5]", (312.0, 950.5))])
+def test_empty_cross_positions_are_distinct_from_the_default_layout(mutate, tmp_path, value, expected):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncross_positions = {value}"))
+    assert cat.problems == () and cat.raw_keys == {}
+    positions = {p.id: p.cross_positions for p in cat.products}
+    given = positions.pop("test.box.3000")
+    assert given == expected and all(type(x) is float for x in given)
+    assert set(positions.values()) == {None}
+
+
+@pytest.mark.parametrize("value", ["0", "[false]", '["32"]', "[[12, 80]]"])
+def test_cross_positions_need_a_list_of_numbers(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncross_positions = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "cross_positions has the wrong type")]
 
 
 def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):

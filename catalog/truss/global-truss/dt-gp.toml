@@ -1,0 +1,112 @@
+schema = 1
+
+[series]
+id = "global-truss.dt-gp"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT-GP Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt-gp"
+connection_system_published = "DT-GP"
+joint_hardware = "Four 5/8 in Grade 8 bolts per joint (loads, S0.0, connection detail)"
+cross_section_reference = "outside"
+width = { mm = 304.8, published = "12 in", source = "end", page = "Overall width" }
+height = { mm = 304.8, published = "12 in", source = "end", page = "Overall height" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 3, published = "3 mm", source = "web", page = "Tubes" }
+brace_od = { mm = 25, published = "25 mm", source = "web", page = "Braces" }
+brace_wall = { mm = 2, published = "2 mm", source = "web", page = "Braces" }
+diagonal_faces = "sides"
+cross_od = { mm = 50, published = "50 mm", source = "loads", page = "S0.0, top view" }
+end_plate = { mm = 10, published = "10 mm", source = "loads", page = "S0.0, angle" }
+end_plate_bars = "top-bottom"
+end_plate_bar = { mm = 90, published = "90 mm", source = "loads", page = "S0.0, angle" }
+end_plate_height = { mm = 279.908, published = "11.02 in", source = "end", page = "Width of each bar" }
+end_plate_inset = { mm = 12.446, estimated = true, source = "end", basis = "The top and bottom edges line up with the ends of the horizontal bars. Half the difference between 12 and 11.02 inches gives the inset." }
+end_plate_chamfer = { mm = 62.5, estimated = true, source = "cad4", basis = "The 45 degree corner cuts measure 62.5 mm per leg in the DWG. The end view scales to about 60 mm. Use the solid measurement to clear the chord rims." }
+end_plate_return = { mm = 25, estimated = true, source = "loads", basis = "The 35 mm leg of the angle on S0.0 includes the 10 mm face. The remaining 25 mm extends behind the plate at its inner edge." }
+end_frame_depth = { mm = 50, estimated = true, source = "cad4", basis = "The four rectangular members extend from the rear of the angle to 60 mm behind the face." }
+end_frame_width = { mm = 25, estimated = true, source = "cad4", basis = "Measured the narrow side of the frame tubes on the end elevation. Their outer faces align with the outsides of the chords." }
+end_frame_alignment = "outside"
+end_insert_bore = { mm = 29.4, estimated = true, source = "cad4", basis = "The cylindrical bore measures 14.7 mm in radius. A 1 mm bevel opens it up at the face. The outer rim and back of the shank have similar bevels." }
+end_insert_depth = { mm = 20, estimated = true, source = "cad4", basis = "Measured the ring from the flat on the front to the rear opening. Treat the insert and plate faces as flush, omitting a 0.16 mm offset." }
+end_insert_lip = { mm = 6, estimated = true, source = "cad4", basis = "The full diameter lip measures 6 mm along the axis, including its bevel. The chord starts behind the lip." }
+end_insert_clearance = { mm = 1.05, estimated = true, source = "cad4", basis = "The shank radius measures 20.95 mm inside the 22 mm chord bore." }
+bolt_centres = { mm = 169.926, published = "6.69 in", source = "end", page = "Horizontal and vertical centre distances" }
+bolt_hole = { mm = 18, published = "18 mm", source = "end", page = "Four holes, diameter callout" }
+load_document = { source = "loads", page = "S0.0" }
+not_published = ["finishes"]
+
+# On S0.0 the dimensions are rounded and the elevation calls out 10/16 in,
+# also the nominal bolt size. The end drawing linked from every product
+# gives 18 mm holes. The older drawing (S1.0) gives 11/16 in. The four
+# available solids measure 20 mm with a 100 mm leg on the angle, versus
+# 90 mm in both load sheets. Use the dimensioned end and current sheet.
+# The rectangular frame tubes are shown solid. Omit welds and loose bolts.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt-gp-square-truss/straight-segments-2"
+title = "DT-GP Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://www.globaltruss.com/pub/media/catalog/product/e/n/end-plate-dimensions-50248.jpg"
+title = "DT-GP end plate dimensions, linked from DT-GP4"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt-gpload_span_tables_global_truss_-_2024.pdf"
+title = "DT-GP Load Span Tables, project 24.149.02A"
+edition = "20 June 2024"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "earlier"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12678/2022-04-21%20DT-GP%20Load%20Span%20Tables%20CA-OH%20Stamps.pdf"
+title = "DT-GP Load Span Tables, linked from DT-GP10"
+edition = "S1.0 dated 24 February 2021"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad4"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12675/DT-GP4.dwg"
+title = "DT-GP4 drawing, solid model and end details"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp2"
+url = "https://www.globaltruss.com/dt-gp2"
+title = "DT-GP2, SKU GP0222 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp2"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["DT-GP2", "GP0222"]
+length = { mm = 609.6, published = "2 ft", source = "web", page = "DT-GP2" }
+weight = { kg = 9.08, published = "9.08 kg", published_alt = "20 lbs", source = "web", page = "DT-GP2" }
+brace_panels = 2
+first_diagonal = "down"
+diagonal_spans = [
+    [70, 304.8], [304.8, 539.6],
+]
+cross_positions = []
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP2 image. Estimated their centres by projecting the 12 in ends and 2 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 20 lb. The two side diagonals meet near midspan. No internal cross pair or section diagonal is visible."

@@ -864,6 +864,33 @@ def test_inset_plates_leave_hollow_chords_at_full_length(fixture_catalog):
         assert all(math.hypot(y - cy, z - cz) >= .022 - 1e-9 for _, y, z in g.standard.vertices)
 
 
+def test_hollow_end_inserts_set_back_the_chords_and_clear_the_bore(fixture_catalog, assert_closed_and_outwards):
+    p = _series(_inset_product(fixture_catalog), end_plate_bars="top-bottom")
+    plain = generate_straight(p)
+    g = generate_straight(_series(p, end_insert_bore=_mm(p, 32), end_insert_depth=_mm(p, 39),
+                                  end_insert_lip=_mm(p, 8), end_insert_clearance=_mm(p, 2.75)))
+    assert (g.simple, g.symbol, g.connections) == (plain.simple, plain.symbol, plain.connections)
+    assert "end_insert_profile" in g.estimated and "end_insert_profile" not in plain.estimated
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    parts = _parts(g.standard)
+    assert len(parts) == len(_parts(plain.standard)) + 8
+    for cy, cz in itertools.product((-CHORD_YZ, CHORD_YZ), repeat=2):
+        # The chord starts at the shoulder. The shank has 2.75 mm of radial clearance.
+        corner = [part for part in parts if all(math.hypot(y - cy, z - cz) <= .025 + 1e-9 for _, y, z in part)]
+        assert len(corner) == 3
+        chord, = [part for part in corner if max(x for x, _, _ in part) - min(x for x, _, _ in part) > 2]
+        assert {(round(x, 6), round(math.hypot(y - cy, z - cz), 6)) for x, y, z in chord} == {
+            (.008, .022), (.008, .025), (2.992, .022), (2.992, .025)}
+        for end in (0, 3):
+            insert, = [part for part in corner if any(x == end for x, _, _ in part)]
+            # Axial distance from the face and radius in mm, including all three bevels.
+            profile = {(round(abs(x - end) * 1000, 6), round(math.hypot(y - cy, z - cz) * 1000, 6))
+                       for x, y, z in insert}
+            assert profile == {(0, 17), (0, 24), (1, 25), (8, 25), (8, 19.25),
+                               (38, 19.25), (39, 18.25), (39, 16), (1, 16)}
+
+
 @pytest.mark.parametrize(("alignment", "outer"), [("outside", .15), ("centres", .137)])
 def test_frame_depth_alignment_and_return_behind_each_inset_plate(fixture_catalog, alignment, outer):
     g = generate_straight(_inset_product(fixture_catalog, alignment))
@@ -952,6 +979,62 @@ def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(f
             assert _segment((x, y, -s), (x, y, s)) in lines
             assert _segment((x, -s, y), (x, s, y)) in lines
     assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([.79, 2.21])
+
+
+@pytest.mark.parametrize("positions", [(), (640, 2330)])
+def test_side_spans_are_independent_of_the_recorded_cross_pairs(fixture_catalog, positions):
+    p = _series(_product(fixture_catalog), diagonal_faces="sides")
+    p = dataclasses.replace(p, brace_panels=3, first_diagonal="down", cross_positions=positions,
+                            diagonal_spans=((170, 840), (930, 1970), (1950, 2810)))
+    g = generate_straight(p)
+    assert {"diagonal_spans", "cross_positions"} <= set(g.estimated)
+    s = CHORD_YZ
+    expected = []
+    for side in (-s, s):
+        expected.extend([_segment((.17, side, s), (.84, side, -s)),
+                         _segment((.93, side, -s), (1.97, side, s)),
+                         _segment((1.95, side, s), (2.81, side, -s))])
+        for x in (NODE_START, NODE_END):
+            expected.append(_segment((x, side, -s), (x, side, s)))
+            expected.append(_segment((x, -s, side), (x, s, side)))
+        for x in positions:
+            expected.append(_segment((x / 1000, -s, side), (x / 1000, s, side)))
+    assert _brace_lines(g.standard) == collections.Counter(expected)
+    assert list(g.symbol[3:]) == [((x / 1000, -s), (x / 1000, s)) for x in positions]
+
+
+@pytest.mark.parametrize("cross", [40, 50])
+def test_section_diagonals_clear_coincident_cross_pairs(fixture_catalog, assert_closed_and_outwards, cross):
+    p = _inset_product(fixture_catalog)
+    p = _series(p, cross_od=_mm(p, cross))
+    p = dataclasses.replace(p, cross_positions=(860, 2190), section_braces=(860, 1620, 2190),
+                            section_directions=("up", "down", "down"))
+    mesh = generate_straight(p).standard
+    assert_closed_and_outwards(mesh)
+    parts = _parts(mesh)
+    for station, sign in ((.86, 1), (1.62, -1), (2.19, -1)):
+        # The middle section brace meets the chords alone.
+        brace, = [part for part in parts if all(abs(x - station) < .013 for x, _, _ in part)
+                  and min(z for _, _, z in part) < 0 < max(z for _, _, z in part)]
+        for end in (-1, 1):
+            rim = {v for v in brace if v[2] * end > 0}
+            assert len(rim) >= 16
+            for x, y, z in rim:
+                chord_gap = math.hypot(y - sign * end * CHORD_YZ, z - end * CHORD_YZ) - .025
+                if station == 1.62:
+                    assert chord_gap == pytest.approx(0, abs=1e-9)
+                else:
+                    cross_gap = math.hypot(x - station, z - end * CHORD_YZ) - cross / 2000
+                    assert min(chord_gap, cross_gap) == pytest.approx(0, abs=1e-9)
+            if station == 1.62:
+                continue
+            # A strip across the wrong diameter can reach inside the cross tube
+            # even if every rim vertex lies on its surface. Allow for faceting.
+            caps = [face for face in mesh.faces if all(mesh.vertices[i] in rim for i in face)]
+            assert caps
+            for face in caps:
+                x, _, z = (sum(axis) / len(face) for axis in zip(*(mesh.vertices[i] for i in face)))
+                assert math.hypot(x - station, z - end * CHORD_YZ) >= cross / 2000 - .0002
 
 
 def test_estimated_upright_spacing_leaves_room_for_the_diagonal_run(fixture_catalog):

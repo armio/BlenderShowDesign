@@ -4,7 +4,7 @@ import math
 
 from ..model import Product
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
-from .inset import fitted_tube, fitted_upright, inset_ends, open_chord
+from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, open_chord
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord
 
@@ -152,7 +152,12 @@ def generate_straight(product: Product) -> Generated:
     bottom = face((bottom_start, -z), (-bottom_start, -z), top_has_diagonals)
     left = face((-y, left_start), (-y, -left_start), sides_have_diagonals)
     right = face((y, right_start), (y, -right_start), sides_have_diagonals)
-    if series.cross_tubes == "alternating":
+    if product.cross_positions is not None:
+        # A paired cross tube need not sit at a bend of the side zigzag.
+        estimated.append("cross_positions")
+        top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
+        bottom = [((x / 1000, -y, -z), (x / 1000, y, -z)) for x in product.cross_positions]
+    elif series.cross_tubes == "alternating":
         # Only the chord pair where the two side diagonals meet gets a cross tube.
         top = top[int(descending)::2]
         bottom = bottom[int(not descending)::2]
@@ -196,7 +201,11 @@ def generate_straight(product: Product) -> Generated:
         x, side = place / 1000, -first_side if i % 2 else first_side
         if product.section_directions:
             side = y if product.section_directions[i] == "up" else -y
-        braces.append(member((x, side, z), (x, -side, -z), brace))
+        a, b = (x, side, z), (x, -side, -z)
+        if fitted and product.cross_positions and place in product.cross_positions:
+            braces.append(fitted_tube(a, b, *brace, chord_od / 2, cross[0] / 2))
+        else:
+            braces.append(member(a, b, brace))
     if product.section_braces:
         estimated.append("section_braces")
 
@@ -231,7 +240,12 @@ def generate_straight(product: Product) -> Generated:
         top_lines.extend(((x, -y), (x, y)) for x in frames)
     elif exposed:
         wall = series.chord_wall.value / 1000
-        main = [open_chord(cy, cz, length, chord_od / 2, wall) for cy in (-y, y) for cz in (-z, z)]
+        setback = series.end_insert_lip.value / 1000 if series.end_insert_lip else 0.0
+        main = [open_chord(cy, cz, length, chord_od / 2, wall, setback) for cy in (-y, y) for cz in (-z, z)]
+        if setback:
+            estimated.append("end_insert_profile")
+            main.extend(end_insert(series, cy, cz, length, far)
+                        for cy in (-y, y) for cz in (-z, z) for far in (False, True))
     else:
         main = chords(24 if end_parts else CHORD_SIDES, chord_inset)
     up = (0.0, 0.0, 1.0)

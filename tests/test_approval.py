@@ -66,6 +66,7 @@ def _box(cat):
 
 
 FACTS = [  # one edit of box.toml that must change the fingerprint of test.box.3000
+    ('name = "3 m straight"', 'name = "3 m straight"\ncross_positions = []'),  # explicitly no cross tubes
     ('part_numbers = ["TB-3000"]', 'part_numbers = ["TB-3001"]'),                      # a product fact
     ('joint_hardware = "4 bolt sets per joint"', 'joint_hardware = "pins"'),           # a series fact
     ('published = "20 kg"', 'published = "20.0 kg"'),                                  # a published figure

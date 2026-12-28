@@ -591,6 +591,8 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
     (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
+    (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
+    (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
 ])
@@ -1145,11 +1147,52 @@ def test_chamfered_plates_are_for_straights_alone(mutate, tmp_path):
     assert _said(catalog) == [("test.box.c3", "chamfered end plates are only for straights")]
 
 
+INSERT = dict(end_insert_bore=31, end_insert_depth=73, end_insert_lip=5, end_insert_clearance=2.5)
+
+
+def test_chamfered_plates_can_have_inserts_inside_the_open_chords(mutate, tmp_path):
+    catalog = mutate(tmp_path, _added(*_chamfered(**INSERT)))
+    assert validate(catalog) == []
+    for name, mm in INSERT.items():
+        figure = getattr(_series_b(catalog), name)
+        assert (figure.value, figure.unit, figure.estimated) == (mm, "mm", True)
+
+
+def test_end_inserts_need_chamfered_plates(mutate, tmp_path):
+    assert _plate_said(mutate, tmp_path, *_figures(**INSERT)) == [
+        ("test.boxb", "end inserts need chamfered end plates")]
+
+
+@pytest.mark.parametrize("name", INSERT)
+@pytest.mark.parametrize("value", [None, 0, "inf"])
+def test_end_insert_sizes_are_required_together_and_positive(mutate, tmp_path, name, value):
+    sizes = INSERT | {name: value}
+    said = _plate_said(mutate, tmp_path, *_chamfered(**sizes))
+    assert len(said) == 1 and name in said[0][1]
+
+
+@pytest.mark.parametrize("name,value", [("end_insert_bore", 44), ("end_insert_bore", 45),
+                                         ("end_insert_clearance", 6.5), ("end_insert_clearance", 7),
+                                         ("end_insert_depth", 1000), ("end_insert_depth", 1001),
+                                         ("end_insert_lip", 73), ("end_insert_lip", 74)])
+def test_end_insert_fits_the_bore_and_leaves_space_between_ends(mutate, tmp_path, name, value):
+    sizes = INSERT | {name: value}
+    said = _plate_said(mutate, tmp_path, *_chamfered(**sizes))
+    assert len(said) == 1 and said[0][1].startswith(name)
+
+
+def test_roundoff_cannot_leave_an_insert_with_zero_wall(mutate, tmp_path):
+    # The 44 mm inside diameter equals the bore plus twice the gap.
+    sizes = INSERT | dict(end_insert_bore=32.9, end_insert_clearance=5.55)
+    assert _plate_said(mutate, tmp_path, *_chamfered(**sizes)) == [
+        ("test.boxb", "end_insert_clearance must leave a wall around the insert bore")]
+
+
 def test_chamfered_end_facts_may_be_listed_unless_recorded(mutate, tmp_path):
-    names = [*END_SIZES, "end_frame_alignment"]
+    names = [*END_SIZES, "end_frame_alignment", *INSERT]
     listed = (BOXB, PANELS, "not_published = " + json.dumps(["brace_panels", *names]))
     assert _said(mutate(tmp_path / "listed", listed)) == []
-    assert _said(mutate(tmp_path / "both", listed, _added(*_chamfered()))) == [
+    assert _said(mutate(tmp_path / "both", listed, _added(*_chamfered(**INSERT)))) == [
         ("test.boxb", f"{name} is recorded and also listed in not_published") for name in names]
 
 
@@ -1438,10 +1481,46 @@ def test_diagonal_spans_record_one_ordered_interval_per_panel(mutate, tmp_path, 
 
 @pytest.mark.parametrize("edit", [SIDES, _added(*_figures(diagonal_run=512)),
                                   _added(*_figures(brace_inset=100)), _added("brace_verticals = true")])
-def test_diagonal_spans_require_rotated_faces_without_a_conflicting_layout(mutate, tmp_path, edit):
+def test_diagonal_spans_reject_conflicting_layouts_and_sides_without_cross_positions(mutate, tmp_path, edit):
     edits = [edit] if edit == SIDES else [ROTATED, edit]
     catalog = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, SPAN_FIELDS))
     assert any(message.startswith("diagonal_spans ") for _, message in _said(catalog))
+
+
+@pytest.mark.parametrize("positions", ["[]", "[296, 911.5, 1731]"])
+def test_cross_positions_can_be_independent_of_the_side_diagonals(mutate, tmp_path, positions):
+    line = f"cross_positions = {positions}"
+    spans = (BOXB, NAME_2M, f"{SPAN_FIELDS}\n{line}")
+    assert validate(mutate(tmp_path / "spans", SIDES, (BOXB, PANELS, ""), spans)) == []
+    plain = (BOXB, NAME_2M, f"{NAME_2M}\n{NODE_NOTES}\n{line}")
+    assert validate(mutate(tmp_path / "plain", SIDES, plain)) == []
+
+
+@pytest.mark.parametrize("positions", ["[-1]", "[0]", "[2000]", "[2001]", "[nan]", "[inf]", "[89, 89]", "[89, 88]"])
+def test_cross_positions_are_strictly_increasing_inside_the_length(mutate, tmp_path, positions):
+    line = (BOXB, NAME_2M, f"{NAME_2M}\n{NODE_NOTES}\ncross_positions = {positions}")
+    said = _said(mutate(tmp_path, SIDES, line))
+    assert len(said) == 1 and said[0][1].startswith("cross_positions ")
+
+
+@pytest.mark.parametrize("positions", ["[]", "[111]"])
+@pytest.mark.parametrize("edits,reason", [([ROTATED], "diagonal_faces"), ([SIDES, _added(ALTERNATING)], "cross_tubes"),
+                                          ([SIDES, _added("brace_verticals = true")], "brace_verticals"),
+                                          ([SIDES], "notes")])
+def test_cross_positions_need_notes_and_a_compatible_layout(mutate, tmp_path, positions, edits, reason):
+    note = NODE_NOTES if reason != "notes" else 'notes = " "'
+    line = (BOXB, NAME_2M, f"{NAME_2M}\n{note}\ncross_positions = {positions}")
+    said = _said(mutate(tmp_path, *edits, line))
+    assert len(said) == 1 and said[0][1].startswith("cross_positions ") and reason in said[0][1]
+
+
+@pytest.mark.parametrize("key", ["not_recorded", "not_published"])
+def test_empty_cross_positions_are_a_recorded_fact(mutate, tmp_path, key):
+    fields = f'{NAME_2M}\n{NODE_NOTES}\n{key} = ["cross_positions"]'
+    assert _said(mutate(tmp_path / "listed", SIDES, (BOXB, NAME_2M, fields))) == []
+    both = (BOXB, NAME_2M, f"{fields}\ncross_positions = []")
+    assert _said(mutate(tmp_path / "both", SIDES, both)) == [
+        ("test.boxb.2000", f"cross_positions is recorded and also listed in {key}")]
 
 
 def test_frame_inset_requires_receivers_and_clearance_on_every_straight(mutate, tmp_path):

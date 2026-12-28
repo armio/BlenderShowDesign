@@ -19,14 +19,16 @@ INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "diagonal_spans",
-                                  "first_diagonal", "section_braces", "first_section_brace", "section_directions")}
+                                  "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
+                                  "section_directions")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
+END_INSERT_SIZES = ("end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
 RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
-                                     *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight")
+                                     *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", **dict.fromkeys(RECEIVER_PROFILES, "straight")}
 # The properties a user may change on a placed object.
@@ -139,7 +141,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run", "brace_inset", "frame_inset", *RECEIVER_SIZES)
+             "diagonal_run", "brace_inset", "frame_inset", *END_INSERT_SIZES, *RECEIVER_SIZES)
     quantities = [(name, getattr(series, name)) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
