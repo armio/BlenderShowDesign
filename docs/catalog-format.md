@@ -183,6 +183,10 @@ round both.
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
+| `end_insert_bore` | inside diameter of the hollow chord insert | with end inserts | quantity in `mm`, smaller than the inside diameter of the chord |
+| `end_insert_depth` | total depth from the end face to the back of the insert | with end inserts | quantity in `mm`, below half the length of every straight |
+| `end_insert_lip` | exposed length of the insert | with end inserts | quantity in `mm`, below `end_insert_depth` |
+| `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
 | `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
@@ -245,6 +249,12 @@ and frames at opposite ends must leave space between them.
 
 For rectangular bars, omit both `end_plate_recess` and the seven fields above.
 
+**End inserts.** On straights with chamfered plates and thickened chord
+ends, give all four fields from `end_insert_bore` to `end_insert_clearance`
+together. Include the exposed lip in the depth. To allow room for the
+insert wall, the bore plus twice the radial clearance must be less than
+`chord_od - 2 * chord_wall`.
+
 ## `[[source]]`
 
 All of these are needed.
@@ -273,7 +283,8 @@ All of these are needed.
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
-| `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional on an `all-rotated` straight with `brace_panels` and `notes` | one `[start, end]` pair in mm per panel |
+| `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
+| `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides` or `all-rotated` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
@@ -286,11 +297,12 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes` or `diagonal_spans`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
-`first_diagonal`, `section_braces`, `section_directions` or `first_section_brace`.
+`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side. The top starts at
@@ -301,8 +313,9 @@ faces projects as an X. Count the diagonals on just one face.
 the −y face repeats in quarter turns around x. The first diagonal rises
 as x increases unless you give `first_diagonal = "down"`.
 
-For individual `diagonal_spans`, measure where each diagonal axis meets
-the chord axes on that face. Keep `0 < start < end < length` for every
+**Individual diagonals.** Use `diagonal_spans` on rotated faces or on
+side-braced straights with `cross_positions`. Measure where each diagonal
+axis meets the chord axes on the −y face. Keep `0 < start < end < length` for every
 pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
 `brace_inset` and `brace_verticals`. Explain the estimates in `notes`.
@@ -323,6 +336,10 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   of panels. Ten panels give pairs at bends 2, 5 and 8. Eight panels give
   pairs at 1, 4 and 7. You can use `diagonal_run` here to centre a shorter
   diagonal in each panel. Omit it with the first two settings.
+- For pairs placed independently of the bends, omit `cross_tubes` and
+  give `cross_positions` on the product. Each position gives one top and
+  one bottom tube. Use `cross_positions = []` when there are no pairs
+  between the end frames. Explain the layout in `notes` in either case.
 
 For either paired pattern without a recorded `brace_panels`, the model
 estimates the nearest whole number of panel pairs, at least one, rounding
@@ -376,8 +393,8 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
-`first_diagonal`, `section_braces`, `section_directions`, `first_section_brace`,
-`weight` and `power`.
+`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
@@ -385,7 +402,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
-`end_frame_alignment`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`end_frame_alignment`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
+`end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`

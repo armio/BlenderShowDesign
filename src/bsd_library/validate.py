@@ -16,8 +16,8 @@ from bsd_library.geometry import TWO_BARS, bars_along, section_outside
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import (CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES,
-                               not_published_names)
+from bsd_library.props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES,
+                               RECEIVER_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -54,12 +54,12 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *_RECEIVER, *RECEIVER_PROFILES,
+                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "diagonal_spans", "first_diagonal", "section_braces", "first_section_brace", "section_directions",
-                  "weight", "power")
+                  "diagonal_spans", "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
+                  "section_directions", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -225,7 +225,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *RECEIVER_SIZES):
+    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -241,6 +241,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
         subject.error("receiver profiles need receivers")
     _check_section(subject, series)
     _check_plate(subject, series)
+    if any(getattr(series, name) is not None for name in END_INSERT_SIZES):
+        _check_end_insert(subject, series)
     if any(getattr(series, name) is not None for name in _RECEIVER):
         _check_receivers(subject, series)
     _check_cross(subject, series)
@@ -402,6 +404,25 @@ def _check_plate_recess(subject: _Subject, series: Series) -> None:
         subject.error("end_plate_bar is narrower than chord_od for a recessed plate")
 
 
+def _check_end_insert(subject: _Subject, series: Series) -> None:
+    """A hollow insert leaves a radial gap inside the open chord and a lip at the end."""
+    if series.end_plate_chamfer is None:
+        subject.error("end inserts need chamfered end plates")
+    for name in END_INSERT_SIZES:
+        if getattr(series, name) is None:
+            subject.error(f"end inserts need {name}")
+    if not all(_usable(getattr(series, name)) for name in (*END_INSERT_SIZES, "chord_od", "chord_wall")):
+        return
+    inside = series.chord_od.value - 2 * series.chord_wall.value
+    bore = series.end_insert_bore.value
+    if bore >= inside - _SLACK:
+        subject.error("end_insert_bore must be smaller than the inside diameter of the chord")
+    elif 2 * series.end_insert_clearance.value >= inside - bore - _SLACK:
+        subject.error("end_insert_clearance must leave a wall around the insert bore")
+    if series.end_insert_lip.value >= series.end_insert_depth.value:
+        subject.error("end_insert_lip must be less than end_insert_depth")
+
+
 def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     """Check the end in the same bar-local coordinates as the generator."""
     horizontal = series.end_plate_bars == "top-bottom"
@@ -545,7 +566,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         subject.error("brace_panels is below 1")
 
     for field in OTHER_KIND_FIELDS.get(product.kind, ()):
-        if getattr(product, field) not in (None, (), {}):
+        value = getattr(product, field)
+        if value is not None and (field == "cross_positions" or value not in ((), {})):
             subject.error(f"unknown key {field!r} for a {product.kind}")
 
     if product.kind == "straight":
@@ -565,6 +587,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_panel_run(subject, product, frames)
         if product.diagonal_spans:
             _check_diagonal_spans(subject, product, frames)
+        if product.cross_positions is not None:
+            _check_cross_positions(subject, product)
 
     size = product.size or {}
     extent = product.extent or {}
@@ -647,11 +671,30 @@ def _check_receiver_frames(subject: _Subject, product: Product) -> tuple[float, 
     return start, end
 
 
+def _check_cross_positions(subject: _Subject, product: Product) -> None:
+    """Explicit pairs replace all cross tubes between the end frames, even if the list is empty."""
+    series, places = product.series, product.cross_positions
+    if series.diagonal_faces != "sides":
+        subject.error('cross_positions needs diagonal_faces = "sides"')
+    if series.cross_tubes is not None:
+        subject.error("cross_positions cannot be used with cross_tubes")
+    if series.brace_verticals:
+        subject.error("cross_positions cannot be used with brace_verticals")
+    if not (product.notes or "").strip():
+        subject.error("cross_positions needs notes that say how the layout was estimated")
+    length = product.length.value if _usable(product.length) else math.inf
+    if not all(0 < x < length for x in places):
+        subject.error("cross_positions holds a place outside the length")
+    if not all(a < b for a, b in pairwise(places)):
+        subject.error("cross_positions must be strictly increasing")
+
+
 def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:
     """Consecutive diagonals may overlap or leave a gap, but both ends advance along the truss."""
     spans, series = product.diagonal_spans, product.series
-    if series.diagonal_faces != "all-rotated":
-        subject.error('diagonal_spans needs diagonal_faces = "all-rotated"')
+    paired = series.diagonal_faces == "sides" and product.cross_positions is not None
+    if series.diagonal_faces != "all-rotated" and not paired:
+        subject.error('diagonal_spans needs diagonal_faces = "all-rotated" or "sides" with cross_positions')
     if product.brace_panels is None:
         subject.error("diagonal_spans needs brace_panels")
     elif len(spans) != product.brace_panels:
@@ -731,6 +774,9 @@ def _check_plates_fit(subject: _Subject, product: Product) -> None:
         return
     if product.kind == "straight":
         lengths = [product.length]
+        insert = product.series.end_insert_depth
+        if _usable(insert) and _usable(product.length) and 2 * insert.value >= product.length.value:
+            subject.error("end_insert_depth must be less than half the length")
         for name in ("end_frame_depth", "end_plate_return"):
             depth = getattr(product.series, name)
             if _usable(depth) and _usable(product.length) and 2 * (plate.value + depth.value) >= product.length.value:
@@ -851,6 +897,8 @@ def _records(owner: Series | Product, fact: str) -> bool:
     if fact == "load_document":
         return owner.load_source is not None or owner.load_page is not None
     value = getattr(owner, fact)
+    if fact == "cross_positions":
+        return value is not None
     if fact == "size":
         return len(value or {}) == len(_AXES)
     return value not in (None, "", (), {})

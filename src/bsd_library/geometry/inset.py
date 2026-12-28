@@ -7,15 +7,40 @@ from ..model import Series
 from .mesh import MeshData, Span, Vec3, box, sleeve
 
 
-def open_chord(y: float, z: float, length: float, radius: float, wall: float) -> MeshData:
-    """The wall runs all the way through the chord, including the two exposed rims."""
+def open_chord(y: float, z: float, length: float, radius: float, wall: float, setback: float = 0.0) -> MeshData:
+    """A full tube wall with open rims, shortened at each end when an insert is fitted."""
     def circle(r):
         return [(y + r * math.cos(i * math.tau / 40), z + r * math.sin(i * math.tau / 40)) for i in range(40)]
 
-    return sleeve(0, (0.0, length), circle(radius), circle(radius - wall))
+    return sleeve(0, (setback, length - setback), circle(radius), circle(radius - wall))
 
 
-def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) -> MeshData:
+def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> MeshData:
+    """Revolve a hollow insert with a stepped shank, leaving the clearance inside the chord."""
+    outer = series.chord_od.value / 2000
+    bore = series.end_insert_bore.value / 2000
+    lip = series.end_insert_lip.value / 1000
+    depth = series.end_insert_depth.value / 1000
+    shank = outer - (series.chord_wall.value + series.end_insert_clearance.value) / 1000
+    # A nominal 1 mm bevel at the two mouth edges and the back of the shank.
+    bevel = min(0.001, (shank - bore) / 2, lip / 2, (depth - lip) / 2)
+    profile = ((0, bore + bevel), (0, outer - bevel), (bevel, outer), (lip, outer),
+               (lip, shank), (depth - bevel, shank), (depth, shank - bevel), (depth, bore), (bevel, bore))
+    sides = 40
+    vertices, faces = [], []
+    for j, (x, r) in enumerate(profile):
+        a, b = j * sides, (j + 1) % len(profile) * sides
+        for i in range(sides):
+            ang = math.tau * i / sides
+            vertices.append((length - x if far else x, y + r * math.cos(ang), z + r * math.sin(ang)))
+            k = (i + 1) % sides
+            face = (a + i, a + k, b + k, b + i)
+            faces.append(face[::-1] if far else face)
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
+                cross_radius: float = 0.0) -> MeshData:
     """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
@@ -28,6 +53,13 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) 
             angle = math.tau * i / sides
             across = diameter / 2 * math.cos(angle)
             along = sign * math.sqrt(max(0.0, radius**2 - across**2))
+            if cross_radius:
+                # A section diagonal at a cross pair meets two cylinders.
+                # Follow the brace until it clears both the chord and the
+                # tube running along Y. Here dx = 0 and v is negative.
+                offset = diameter / 2 * math.sin(angle)
+                rim = math.sqrt(max(0.0, cross_radius**2 - offset**2))
+                along = sign * max(sign * along, (rim - sign * across * u) / -v)
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 
@@ -35,11 +67,13 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) 
     for i in range(sides):
         j = (i + 1) % sides
         faces.append((i, j, j + sides, i + sides))
-    # Opposite samples with the same 'across' lie on one line parallel to X.
-    # Close the saddle with strips along those lines, not a flat cap across the bore.
+    # Close the saddle with strips parallel to the cylinder it rests on.
+    # Opposite samples share the same transverse coordinate. When the
+    # cross tube sets the centre of the saddle, turn the strips from X to Y.
+    rotate = sides // 4 if cross_radius >= radius * abs(v) and cross_radius else 0
     for i in range(sides // 2):
         indices = (i, i + 1, sides - i - 1, -i % sides)
-        strip = tuple(dict.fromkeys(indices))
+        strip = tuple((k + rotate) % sides for k in dict.fromkeys(indices))
         faces.extend((strip[::-1], tuple(k + sides for k in strip)))
     return MeshData(tuple(vertices), tuple(faces))
 

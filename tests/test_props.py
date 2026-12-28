@@ -333,14 +333,14 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 
 @pytest.mark.parametrize(("ident", "names"), [
-    ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "section_directions",
-                       "receiver_outer_profile", "receiver_inner_profile",
+    ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
+                       "section_directions", "receiver_outer_profile", "receiver_inner_profile",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
-    listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "section_directions",
+    listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions", "section_directions",
               "receiver_outer_profile", "receiver_inner_profile",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
@@ -366,8 +366,8 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "diagonal_spans",
-                                              "first_diagonal", "section_braces", "first_section_brace",
-                                              "section_directions")}
+                                              "cross_positions", "first_diagonal", "section_braces",
+                                              "first_section_brace", "section_directions")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -400,7 +400,8 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
     ({"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
-      "end_frame_depth", "end_frame_width"}, "end_frame_alignment"),
+      "end_frame_depth", "end_frame_width", "end_insert_bore", "end_insert_depth", "end_insert_lip",
+      "end_insert_clearance"}, "end_frame_alignment"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
 ])
 def test_end_facts_apply_to_straights_only(fixture_catalog, ident, sizes, setting):

@@ -75,6 +75,10 @@ class Series:
     end_frame_depth: Quantity | None = None
     end_frame_width: Quantity | None = None
     end_frame_alignment: str | None = None
+    end_insert_bore: Quantity | None = field(default=None, kw_only=True)
+    end_insert_depth: Quantity | None = field(default=None, kw_only=True)
+    end_insert_lip: Quantity | None = field(default=None, kw_only=True)
+    end_insert_clearance: Quantity | None = field(default=None, kw_only=True)
     receiver_rings: int | None = None
     receiver_length: Quantity | None = None
     receiver_od: Quantity | None = None
@@ -103,6 +107,8 @@ class Product:
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     panel_run: float | None = field(default=None, kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # Paired cross tubes, in mm from the start end. None follows the pattern, () gives no pairs.
+    cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)

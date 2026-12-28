@@ -61,6 +61,10 @@ arrives with Pack:
   also fit around cross tubes of the same diameter as the chords. Plates
   may stand vertically or run across the top and bottom. Where present,
   rear flanges follow their inner edges. Small edge radii are omitted.
+  Where the record gives hollow inserts, the standard mesh shows their
+  exposed lips and the gap between each insert and the chord wall.
+  The bevels at the mouth and back of the insert are estimated at 1 mm
+  or smaller where space is limited.
 
   The standard mesh of a straight with welded receivers also has open
   chords. Each receiver has a tapered bore, one or two recessed bands and
@@ -87,7 +91,9 @@ arrives with Pack:
   a downward start. Alternating cross tubes join the two peaks or the
   two valleys at each bend. Pairs of cross tubes can occur at every bend,
   every second bend from the start, or every third bend counting outwards
-  from a pair in the middle. The plan symbol shows only the top tubes.
+  from a pair in the middle. A record can also place pairs independently
+  of the bends or specify no pairs between the end frames. The plan
+  symbol shows only the top tubes.
   Without individual spans a diagonal runs from corner to corner of its
   panel unless the record gives a centred run. A measured run can extend into
   the next panel at the chord axis. Braces inside the truss are drawn only

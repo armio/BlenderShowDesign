@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 1 | 0 | 0 | 16 |
+| 3 | Global Truss | 2 | 0 | 0 | 23 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -62,6 +62,13 @@ Published by the maker but not recorded:
 
 Draft products:
 
+- `global-truss.dt-gp.dt-gp10`: Check the conflicting brace counts on the drawing and product image, and the end plate details.
+- `global-truss.dt-gp.dt-gp2`: Verify the illustrated brace positions and the conflicting weights and plate details.
+- `global-truss.dt-gp.dt-gp3`: Verify the illustrated brace positions and the conflicting weights and plate details.
+- `global-truss.dt-gp.dt-gp4`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
+- `global-truss.dt-gp.dt-gp5`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
+- `global-truss.dt-gp.dt-gp6`: Verify the illustrated brace positions and the conflicting weights and plate details.
+- `global-truss.dt-gp.dt-gp8`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
 - `global-truss.f34.sq-4109`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4110`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4110-75`: Verify the brace positions and the shared receiver profile against a current piece.
@@ -81,6 +88,7 @@ Draft products:
 
 Not published by the maker:
 
+- `global-truss.dt-gp`: finishes
 - `global-truss.f34`: finishes, section_braces, first_section_brace
 
 Published by the maker but not recorded:

@@ -434,6 +434,14 @@ def test_a_long_note_wraps_and_the_cell_grows(fixture_catalog, tmp_path):
     assert all(float(t.get("y")) < height(long) for t in long.findall(f"{SVG}text"))
 
 
+def test_an_empty_list_of_cross_positions_shows_no_pairs(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    straight = one(products, "test.box.3000")
+    record = dataclasses.replace(straight, cross_positions=())
+    assert "cross_positions: none" in texts(render_contact_sheet(series, [record], {}, {}))
+    assert "cross_positions: none" not in texts(render_contact_sheet(series, [straight], {}, {}))
+
+
 def test_extent_power_and_brace_panels_are_shown(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     corner, straight = one(products, "test.box.c3"), one(products, "test.box.3000")
@@ -486,6 +494,10 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
+         'end_insert_bore = { mm = 31.0, estimated = true, basis = "walk" }\n'
+         'end_insert_depth = { mm = 73.0, estimated = true, basis = "walk" }\n'
+         'end_insert_lip = { mm = 5.0, estimated = true, basis = "walk" }\n'
+         'end_insert_clearance = { mm = 2.5, estimated = true, basis = "walk" }\n'
          'receiver_rings = 2\n'
          'receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]\n'
          'receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]\n'
@@ -506,6 +518,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
+         'cross_positions = [313, 2050.5]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -535,6 +548,10 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
+        "Series.end_insert_bore": "end_insert_bore: 31 mm, estimated, basis: walk",
+        "Series.end_insert_depth": "end_insert_depth: 73 mm, estimated, basis: walk",
+        "Series.end_insert_lip": "end_insert_lip: 5 mm, estimated, basis: walk",
+        "Series.end_insert_clearance": "end_insert_clearance: 2.5 mm, estimated, basis: walk",
         "Series.receiver_rings": "receiver_rings: 2",
         "Series.receiver_outer_profile": "receiver_outer_profile: (0, 23), (68, 23), (80, 21.5)",
         "Series.receiver_inner_profile": "receiver_inner_profile: (0, 18), (20, 14), (106, 14)",
@@ -560,6 +577,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.first_diagonal": "first_diagonal: down",
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
+        "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
@@ -612,6 +630,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "panel_nodes": "positions of the brace panel boundaries",
         "panel_run": "distance each panel diagonal runs along the truss",
         "diagonal_spans": "start and end positions of the diagonals",
+        "cross_positions": "positions of the cross tube pairs",
         "frame_inset": "distance from each end to the centre of the end frame",
         "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
@@ -632,6 +651,11 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
         "end_frame_alignment": "alignment of the end frame",
+        "end_insert_bore": "inside diameter of the chord insert",
+        "end_insert_depth": "depth of the chord insert",
+        "end_insert_lip": "exposed length of the chord insert",
+        "end_insert_clearance": "radial gap between the insert and the chord",
+        "end_insert_profile": "shape of the chord insert and its bevels",
         "receiver_rings": "number of identification rings on the receiver",
         "receiver_profile": "shape of the receiver and its identification rings",
         "receiver_outer_profile": "outer profile of the receiver",
