@@ -76,6 +76,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-2922p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13035/SQ-2922P.dwg"
+title = "DT34P SQ-2922P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item22"
+url = "https://www.globaltruss.com/sq-2922p"
+title = "SQ-2922P, SKU F341548"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt34p-spacers.sq-2921p"
 kind = "straight"
@@ -90,3 +106,18 @@ status = "draft"
 status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
 rev = 1
 notes = "SQ-2921P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2922p"
+kind = "straight"
+name = "220 mm spacer"
+part_numbers = ["SQ-2922P", "F341548"]
+length = { mm = 220, published = "220mm", published_alt = "0.72ft", source = "web", page = "SQ-2922P" }
+weight = { kg = 4.94, published = "4.94kg", published_alt = "10.89lbs", source = "web", page = "SQ-2922P" }
+brace_panels = 0
+section_braces = [67.5, 152.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
+rev = 1
+notes = "SQ-2922P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."
