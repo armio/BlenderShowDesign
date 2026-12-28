@@ -87,6 +87,8 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
     for series in fixture_catalog.series:
         assert (series.end_plate_bars, series.end_plate_bar, series.end_plate_recess, series.bolt_centres,
                 series.bolt_hole, series.cross_od) == (None,) * 6
+        assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
+                series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
@@ -109,6 +111,18 @@ def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mut
         "other.box": None, "test.box": "alternating", "test.boxb": None}
     first = {p.id: p.first_diagonal for p in cat.products}
     assert first.pop("test.box.3000") == "down" and set(first.values()) == {None}
+
+
+def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    inset = 'brace_inset = { mm = 41.0, estimated = true, basis = "scaled" }'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\n{inset}"),
+                 (BOX, NAME_3M, f'{NAME_3M}\nsection_braces = [900]\nfirst_section_brace = "up"'))
+    assert cat.problems == () and cat.raw_keys == {}
+    assert {s.id: s.brace_inset and s.brace_inset.value for s in cat.series} == {
+        "other.box": None, "test.box": 41.0, "test.boxb": None}
+    first = {p.id: p.first_section_brace for p in cat.products}
+    assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
 
 
 def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):

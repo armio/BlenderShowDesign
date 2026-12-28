@@ -760,3 +760,79 @@ def test_section_braces_cross_the_inside_of_the_truss(assert_closed_and_outwards
     assert _tubes(turned.standard) - _tubes(plain.standard) == collections.Counter([
         (_segment((2.0, -s, s), (2.0, s, -s)), BRACE_SIDES, 0.025),
         (_segment((1.0, s, s), (1.0, -s, -s)), BRACE_SIDES, 0.025)])
+
+# Inset side plates with chamfered outer corners and exposed chord ends.
+
+def _inset_product(catalog, alignment="outside"):
+    product = _product(catalog)
+    sizes = dict(end_plate_inset=18, end_plate_height=264, end_plate_chamfer=56,
+                 end_plate_return=24, end_frame_depth=48, end_frame_width=24)
+    return _plated(product, bar=80, centres=174, hole=16, end_plate_bars="sides",
+                   end_frame_alignment=alignment, diagonal_faces="sides",
+                   **{name: _mm(product, mm) for name, mm in sizes.items()})
+
+
+@pytest.mark.parametrize("alignment", ["outside", "centres"])
+def test_inset_bars_have_four_chamfers_and_clear_holes_on_each_end(
+    fixture_catalog, assert_closed_and_outwards, alignment,
+):
+    product = _inset_product(fixture_catalog, alignment)
+    g = generate_straight(product)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == generate_straight(_product(fixture_catalog)).simple
+    assert [c.turns for c in g.connections] == [2, 2]
+    for x0, x1 in PLATE_ENDS:
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            for x in (x0, x1):
+                profile = {(round(y * sy, 6), round(z * sz, 6))
+                           for a, y, z in g.standard.vertices if abs(a - x) < 1e-9}
+                assert {(.052, .132), (.076, .132), (.132, .076)} <= profile
+                assert (.132, .132) not in profile
+            rim = _hole_vertices(g.standard, x0, x1, sy * .087, sz * .087)
+            assert len(rim) >= 32
+            assert sum(abs(x - x0) < 1e-9 for x, _, _ in rim) == len(rim) // 2
+        assert rectangle(x0, .052, x1, .132) in _rounded(g.symbol)
+
+
+def test_inset_plates_leave_hollow_chords_at_full_length(fixture_catalog):
+    g = generate_straight(_inset_product(fixture_catalog))
+    for cy, cz in itertools.product((-.125, .125), repeat=2):
+        for x in (0, 3):
+            for r in (.025, .022):
+                assert len(_hole_vertices(g.standard, x, x, cy, cz, r)) >= 24
+        # Neither the frame nor the braces can stick into a chord bore.
+        assert all(math.hypot(y - cy, z - cz) >= .022 - 1e-9 for _, y, z in g.standard.vertices)
+
+
+@pytest.mark.parametrize(("alignment", "outer"), [("outside", .15), ("centres", .137)])
+def test_frame_depth_alignment_and_return_behind_each_inset_plate(fixture_catalog, alignment, outer):
+    g = generate_straight(_inset_product(fixture_catalog, alignment))
+    parts = _rounded(bounds(MeshData(part, ())) for part in _parts(g.standard))
+    for x0, x1, a, b in ((.01, .058, .01, .034), (2.942, 2.99, 2.966, 2.99)):
+        h = round(outer - .024, 6)
+        assert ((a, .052, -h), (b, .062, h)) in parts
+        assert ((a, -.062, -h), (b, -.052, h)) in parts
+        assert sum(lo[0] == x0 and hi[0] == x1 for lo, hi in parts) == 4
+        assert any(lo[0] == x0 and lo[2] == h and hi[2] == outer for lo, hi in parts)
+
+
+def test_panel_inset_is_independent_of_end_frames_and_internal_brace_direction(fixture_catalog):
+    p = _product(fixture_catalog)
+    p = _series(p, diagonal_faces="sides", brace_inset=_mm(p, 60))
+    p = dataclasses.replace(p, brace_panels=3, first_diagonal="down",
+                            section_braces=(820, 2180), first_section_brace="up")
+    g = generate_straight(p)
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([1.02, 1.98])
+    axes, s = _brace_lines(g.standard), CHORD_YZ
+    assert _segment((.06, -s, s), (1.02, -s, -s)) in axes
+    assert _segment((.82, -s, -s), (.82, s, s)) in axes
+    assert _segment((2.18, -s, s), (2.18, s, -s)) in axes
+    assert _segment((.0125, -s, s), (.0125, s, s)) in axes
+
+
+def test_default_panel_boundaries_use_the_rectangular_frame_depth(fixture_catalog):
+    p = dataclasses.replace(_inset_product(fixture_catalog), brace_panels=3)
+    # 10 mm plate + half the 48 mm end member. The cross tube size is independent.
+    g = generate_straight(_series(p, cross_od=_mm(p, 40)))
+    assert [line[0][0] for line in g.symbol[3:5]] == pytest.approx([.034 + 2.932 * i / 3 for i in (1, 2)])

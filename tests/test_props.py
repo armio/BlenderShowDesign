@@ -362,7 +362,8 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
-                                 "junction": ("length", "brace_panels", "first_diagonal", "section_braces")}
+                                 "junction": ("length", "brace_panels", "first_diagonal", "section_braces",
+                                              "first_section_brace")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -392,6 +393,20 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
         assert "Hole sheet" in [source["title"] for source in json.loads(props["bsd_sources"])]
 
 
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_chamfered_end_facts_apply_to_straights_only(fixture_catalog, ident):
+    product = _product(fixture_catalog, ident)
+    sizes = {"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
+             "end_frame_depth", "end_frame_width"}
+    names = sizes | {"end_frame_alignment"}
+    guessed = dataclasses.replace(product.series, **dict.fromkeys(sizes, product.series.chord_wall))
+    listed = dataclasses.replace(product.series, not_published=tuple(names))
+    props = build_props(dataclasses.replace(product, series=guessed), generate(product), "0.1.0")
+    assert sizes.intersection(json.loads(props["bsd_estimated"])) == (sizes if product.kind == "straight" else set())
+    assert set(not_published_names(dataclasses.replace(product, series=listed))) == (
+        names if product.kind == "straight" else set())
+
+
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
 def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
     product = _product(fixture_catalog, ident)
@@ -404,14 +419,15 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
-def test_diagonal_run_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
+@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset"])
+def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)
-    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, diagonal_run=guess))
+    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: guess}))
     written = json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
-    assert ("diagonal_run" in written) is named
-    listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=("diagonal_run",)))
-    assert ("diagonal_run" in not_published_names(listed)) is named
+    assert (name in written) is named
+    listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=(name,)))
+    assert (name in not_published_names(listed)) is named
 
 
 def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):

@@ -299,10 +299,18 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         end_plate_bars=table.take("end_plate_bars", _text),
         end_plate_bar=table.quantity("end_plate_bar", "mm"),
         end_plate_recess=table.quantity("end_plate_recess", "mm"),
+        end_plate_inset=table.quantity("end_plate_inset", "mm"),
+        end_plate_height=table.quantity("end_plate_height", "mm"),
+        end_plate_chamfer=table.quantity("end_plate_chamfer", "mm"),
+        end_plate_return=table.quantity("end_plate_return", "mm"),
+        end_frame_depth=table.quantity("end_frame_depth", "mm"),
+        end_frame_width=table.quantity("end_frame_width", "mm"),
+        end_frame_alignment=table.take("end_frame_alignment", _text),
         bolt_centres=table.quantity("bolt_centres", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
+        brace_inset=table.quantity("brace_inset", "mm"),
     )
     table.close()
     return one_series
@@ -335,6 +343,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         brace_panels=table.take("brace_panels", _whole),
         first_diagonal=table.take("first_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),
+        first_section_brace=table.take("first_section_brace", _text),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),

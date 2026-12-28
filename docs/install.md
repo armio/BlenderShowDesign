@@ -93,17 +93,22 @@ arrives with Pack:
   - `cross_od` — the diameter of the cross tubes and end frames.
   - `diagonal_run` — the distance that a diagonal runs along the truss.
 
-  Every model is simplified. The layout and the member sizes of frame and
-  bracing are listed as estimated on every piece: every brace, upright and cross
-  member of a straight is drawn at the brace diameter of the record, and the
-  frame of a corner block as twelve round tubes of the chord diameter, whatever
-  the maker draws. Where the record gives a diameter for the cross tubes, the
-  cross tubes of the faces without diagonals and the round end frames of a
-  straight use that diameter. Every
-  tube of a model is solid and has flat closed ends. A wall thickness in the
-  record is not drawn, and a tube end that shows open on the maker's part shows
-  closed on the model. The panels of a straight are spaced evenly between its
-  end frames, wherever the maker's uprights stand. Side diagonals start by
+  Every model is simplified. Frame and brace layouts are marked as estimates.
+  Braces and uprights use the recorded brace diameter. A corner block has
+  a frame drawn as twelve round tubes of the chord diameter. Where the record
+  gives a cross tube diameter, the cross tubes on faces without diagonals and
+  the round end frames of a straight use it.
+
+  On straights with inset, chamfered plates the four chords are open at both
+  ends. The standard mesh uses the recorded chord wall thickness. The braces
+  and rectangular end members fit around the chord openings. The rear flanges
+  follow the inner edges of the plates. Small edge radii are omitted.
+  All other tubes are solid with closed ends. The simple mesh always uses
+  solid chords.
+
+  The panel boundaries can start further in than the end frames when the
+  record gives a brace inset. Otherwise they start at the frame centres.
+  The panels are evenly spaced. Side diagonals start by
   rising unless the record gives a downward start. On a series with alternating
   cross tubes, each tube joins the two peaks or the two valleys at that point.
   The plan symbol shows only the top tubes. A diagonal runs from corner to
@@ -117,11 +122,9 @@ arrives with Pack:
   On these straights, flat returns along the sides and rectangular members
   across the opening replace the round end frame. Their depth is estimated
   from the cross tube diameter. The plan symbol keeps the bar footprints.
-  Other bars are rectangular. Welds and bolts are omitted.
+  Bars without a recess or chamfer are rectangular. Welds and bolts are omitted.
   The chords of a model stop behind a plate
-  that covers their ends. A maker's chords may run on to the end of the truss,
-  or to the face of a corner block, beside the bars and show there as open tube
-  ends; the model does not show that. In a corner block every tube of the model
+  that covers their ends. In a corner block every tube of the model
   runs to a face of the block or stops behind a plate, so tube ends show on the
   sides without a plate. Which tubes of a maker's block run through, and which
   stop between them, is not drawn. Where plates are drawn and a block is larger

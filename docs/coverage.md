@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 2 | 11 | 0 | 16 |
-| 2 | Tyler Truss | not started |  |  |  |
+| 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | not started |  |  |  |
@@ -49,6 +49,32 @@ Published by the maker but not recorded:
 
 - `tomcat.ld12-plated.1212-c5b`: size
 - `tomcat.ld12-plated.1212-c6b`: size
+
+### Tyler Truss
+
+Draft products:
+
+- `tyler.standard12-bolt.820024p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820036p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820048p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820060p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners.
+- `tyler.standard12-bolt.820072p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
+- `tyler.standard12-bolt.820096p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners. The internal braces differ by about 20 mm between drawings.
+- `tyler.standard12-bolt.820120p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners.
+- `tyler.standard16-bolt.826060p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The CAD side diagonals are offset by 2.7 mm in y. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826096p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog omits the weight unit.
+- `tyler.standard16-bolt.826120p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb.
+
+Not published by the maker:
+
+- `tyler.standard12-bolt.820024p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+
+Published by the maker but not recorded:
+
+- none
 
 ## Hoists and rigging control
 

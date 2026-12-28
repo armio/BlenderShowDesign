@@ -2,7 +2,7 @@
 
 import hashlib
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 Vec3 = tuple[float, float, float]
@@ -207,6 +207,12 @@ def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diamet
     n = len(outer)
     angles = [2 * math.pi * i / n for i in range(n)]
     inner = [(cu + radius * math.cos(a), cv + radius * math.sin(a)) for a in angles]
+    return sleeve(axis, span, outer, inner)
+
+
+def sleeve(axis: int, span: Span, outer: Sequence[Span], inner: Sequence[Span]) -> MeshData:
+    """Extrude paired outer and inner loops, both counterclockwise, leaving the centre open."""
+    n = len(outer)
     first, second = (k for k in range(3) if k != axis)
     vertices = []
     for place in span:
