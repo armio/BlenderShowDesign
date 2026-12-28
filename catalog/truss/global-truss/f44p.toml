@@ -140,6 +140,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44050p"
+url = "https://globaltruss.de/detail/413de6b6ed8341e8a79ba88cf5e74880/datasheet"
+title = "F44050P · F44 P 50cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44050p-b"
+url = "https://globaltruss.de/detail/919e41b4165f48cd8c068f946014733a/datasheet"
+title = "F44050P-B · F44 P 50cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -167,3 +183,18 @@ status = "draft"
 status_reason = "Check the unbraced frame and the socket against a current part. Verify both finish weights."
 rev = 1
 notes = "Counted two perimeter frames and no diagonals in Global Truss F44P-025-B Straight__DWG.dwg. The report starts at 50 cm. Assumed the same connection hardware. Recorded F44025P separately. Its hardware table gives 5,73 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44050p"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F44050P", "F44050P-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f44050p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.5, published = "6,50 kg", source = "f44050p", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [94.99876, 405.00126]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 1 diagonal per face on report p. 25, F44050P, edition 1. Measured chord-axis intersections in Global Truss F44P-050 Straight.dwg after a -90 degree roll about X. F44050P-B has the same model geometry and hardware weight."
