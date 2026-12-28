@@ -107,13 +107,19 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
                            "Turn on Allow mismatch to snap to it anyway."), False
 
     (start, point), target, goal, target_point = nearest
-    goal, movement = _least_turn(start, goal, shared_turns(point, target_point))
+    positions = shared_turns(point, target_point)
+    _, movement = _least_turn(start, goal, positions)
     was = _own_transform(obj)
     if _move(obj, movement):
         # Under an unevenly scaled parent, turning with the scale kept can carry the point off: bring it back.
         _move(obj, Matrix.Translation(goal.translation - obj.matrix_world @ Vector(point["pos"])))
-    # A constraint or a parent's scale can keep the piece from going where it was put.
-    if not _landed(obj, point, goal):
+    # A constraint can move the target too. Check the joint where its end is now.
+    current = where.current_frame(target, target_point)
+    landed = False
+    if current is not None:
+        wanted, _ = _least_turn(start, current, positions)
+        landed = _landed(obj, point, wanted)
+    if not landed:
         for name, value in was:
             setattr(obj, name, value)
         bpy.context.view_layer.update()
@@ -197,6 +203,10 @@ class _Points:
         """Take note that `obj` has been moved."""
         for each in dict.fromkeys((obj, *self._under.get(obj, ()), *self._constrained)):
             self._place(each)
+
+    def current_frame(self, target, point: dict) -> Matrix | None:
+        """The target point's frame after a move, before the move is kept or undone."""
+        return _frame(_world(target, self._depsgraph), point)
 
     def open_targets(self, moving) -> list[tuple]:
         """The open points `moving` could go to, as (target, frame, point), in the order of the targets."""
