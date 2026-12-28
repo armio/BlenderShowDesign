@@ -193,6 +193,8 @@ more than one chord radius from the top and bottom of the section.
 On a straight, flat returns stand behind the outer and inner edges of
 the bars. They are as deep as the diameter of the cross tubes. Give
 `end_plate_return` where the inner returns have a different depth.
+`end_plate` and `end_plate_return` together must be less than half the
+length of every straight in the series.
 
 **Welded receivers.** Use the seven receiver and pin fields together
 on a series of straights with open chords and radial pin holes at 45°.
