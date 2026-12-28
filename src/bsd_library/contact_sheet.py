@@ -99,6 +99,9 @@ _WORDS = {
     "chord_pitch": "distance between adjacent chord centres in the model",
     "frame_post_inset": "distance from each end to the vertical frame posts",
     "section_brace_span": "width across the section between the brace intersections with the cross tube axes",
+    "cross_wall": "wall thickness of the frame tubes",
+    "centre_frame_setback": "distance from a chord axis to the flat cut on each frame member",
+    "section_brace_rise": "vertical distance between the section brace intersections with the post axes",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -183,7 +186,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                 "frame_post_inset", "section_brace_span"):
+                 "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))

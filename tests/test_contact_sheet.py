@@ -515,6 +515,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
          'frame_post_inset = { mm = 88, estimated = true, basis = "walk" }\n'
          'section_brace_span = { mm = 186, estimated = true, basis = "walk" }\n'
+         'cross_wall = { mm = 3, estimated = true, basis = "walk" }\n'
+         'centre_frame_setback = { mm = 11, estimated = true, basis = "walk" }\n'
+         'section_brace_rise = { mm = 218, estimated = true, basis = "walk" }\n'
          'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
@@ -581,6 +584,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
         "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
         "Series.section_brace_span": "section_brace_span: 186 mm, estimated, basis: walk",
+        "Series.cross_wall": "cross_wall: 3 mm, estimated, basis: walk",
+        "Series.centre_frame_setback": "centre_frame_setback: 11 mm, estimated, basis: walk",
+        "Series.section_brace_rise": "section_brace_rise: 218 mm, estimated, basis: walk",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
@@ -667,6 +673,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_pitch": "distance between adjacent chord centres in the model",
         "frame_post_inset": "distance from each end to the vertical frame posts",
         "section_brace_span": "width across the section between the brace intersections with the cross tube axes",
+        "cross_wall": "wall thickness of the frame tubes",
+        "centre_frame_setback": "distance from a chord axis to the flat cut on each frame member",
+        "section_brace_rise": "vertical distance between the section brace intersections with the post axes",
         "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",

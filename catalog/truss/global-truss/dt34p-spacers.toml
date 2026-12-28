@@ -145,7 +145,7 @@ id = "global-truss.dt34p-spacers.sq-2921p"
 kind = "straight"
 name = "210 mm spacer"
 part_numbers = ["SQ-2921P", "F341522"]
-length = { mm = 210, published = "210mm", published_alt = "0.69ft", source = "web", page = "SQ-2921P" }
+length = { mm = 210, published = "210mm", published_alt = "0.69ft", source = "item21", page = "Overall Length" }
 weight = { kg = 4.89, published = "4.89kg", published_alt = "10.78lbs", source = "web", page = "SQ-2921P" }
 brace_panels = 0
 section_braces = [67.5, 142.5]
@@ -160,7 +160,7 @@ id = "global-truss.dt34p-spacers.sq-2922p"
 kind = "straight"
 name = "220 mm spacer"
 part_numbers = ["SQ-2922P", "F341548"]
-length = { mm = 220, published = "220mm", published_alt = "0.72ft", source = "web", page = "SQ-2922P" }
+length = { mm = 220, published = "220mm", published_alt = "0.72ft", source = "item22", page = "Overall Length" }
 weight = { kg = 4.94, published = "4.94kg", published_alt = "10.89lbs", source = "web", page = "SQ-2922P" }
 brace_panels = 0
 section_braces = [67.5, 152.5]
@@ -175,7 +175,7 @@ id = "global-truss.dt34p-spacers.sq-2923p"
 kind = "straight"
 name = "230 mm spacer"
 part_numbers = ["SQ-2923P", "F341574"]
-length = { mm = 230, published = "230mm", published_alt = "0.75ft", source = "web", page = "SQ-2923P" }
+length = { mm = 230, published = "230mm", published_alt = "0.75ft", source = "item23", page = "Overall Length" }
 weight = { kg = 4.99, published = "4.99kg", published_alt = "11lbs", source = "web", page = "SQ-2923P" }
 brace_panels = 0
 section_braces = [67.5, 162.5]
@@ -190,7 +190,7 @@ id = "global-truss.dt34p-spacers.sq-2924p"
 kind = "straight"
 name = "240 mm spacer"
 part_numbers = ["SQ-2924P", "F341600"]
-length = { mm = 240, published = "240mm", published_alt = "0.78ft", source = "web", page = "SQ-2924P" }
+length = { mm = 240, published = "240mm", published_alt = "0.78ft", source = "item24", page = "Overall Length" }
 weight = { kg = 5.04, published = "5.04kg", published_alt = "11.11lbs", source = "web", page = "SQ-2924P" }
 brace_panels = 0
 section_braces = [67.5, 172.5]
@@ -198,14 +198,14 @@ first_section_brace = "up"
 status = "draft"
 status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
 rev = 1
-notes = "SQ-2924P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes. The table gives 9.44 inches and the item page 9.45 inches. Both give 240 mm."
+notes = "SQ-2924P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes. Use the millimetres. The length in feet is rounded down. The table gives 9.44 inches and the item page 9.45 inches. Both give 240 mm."
 
 [[product]]
 id = "global-truss.dt34p-spacers.sq-2925p"
 kind = "straight"
 name = "250 mm spacer"
 part_numbers = ["SQ-2925P", "F341626"]
-length = { mm = 250, published = "250mm", published_alt = "0.82ft", source = "web", page = "SQ-2925P" }
+length = { mm = 250, published = "250mm", published_alt = "0.82ft", source = "item25", page = "Overall Length" }
 weight = { kg = 5.09, published = "5.09kg", published_alt = "11.22lbs", source = "web", page = "SQ-2925P" }
 brace_panels = 0
 section_braces = [67.5, 182.5]

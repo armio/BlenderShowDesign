@@ -174,6 +174,9 @@ round both.
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
+| `cross_wall` | wall thickness of the frame tubes | on a single mitred centre frame | quantity in `mm` |
+| `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
+| `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
 | `section_brace_span` | distance along y between the intersections of the section brace axis with the two cross tube axes | with `frame_post_inset` | quantity in `mm` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
@@ -450,12 +453,22 @@ the other. Use `brace_inset` to move the panel boundaries without moving
 the end frames. The panels divide the remaining length equally.
 
 Use `brace_panels = 0` only when the drawing shows a straight with receivers,
-four chords and no diagonals along its length. Give `frame_inset` and cite
-the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `opposite_spans`
+four chords and no diagonals along its length. Cite the view in `notes`.
+For two frames, give `frame_inset`. Omit `first_diagonal`, `panel_nodes`, `opposite_spans`
 and `diagonal_spans`. There are no cross tubes between the frames.
 If a diagonal crosses the opening of either end frame, give its position
 in `section_braces`. For example, on a 210 mm spacer with frames 67.5 mm
 from the ends, use `section_braces = [67.5, 142.5]` for a brace at each end.
+
+For a single square frame halfway along a spacer, omit `frame_inset`.
+Give `centre_frame_setback` for the flat cut at the outside of each corner.
+The two members meet at a 45 degree mitre inside and sit against the
+chord in between. Use the same diameter for `cross_od` and `chord_od`.
+Give `cross_wall` for the frame and `brace_od` and `brace_wall` for the
+diagonal. Record the location of that diagonal in `section_braces` as
+half the spacer length. Give `first_section_brace` and `section_brace_rise`.
+For example, a diagonal meeting opposite posts 109 mm above and below
+the centre has a rise of 218 mm.
 
 For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs
@@ -519,7 +532,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
-`chord_pitch`, `frame_post_inset`, `section_brace_span`
+`chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
+`centre_frame_setback`, `section_brace_rise`
 and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

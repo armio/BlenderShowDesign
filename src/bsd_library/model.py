@@ -70,6 +70,9 @@ class Series:
     chord_pitch: Quantity | None = field(default=None, kw_only=True)
     frame_post_inset: Quantity | None = field(default=None, kw_only=True)
     section_brace_span: Quantity | None = field(default=None, kw_only=True)
+    cross_wall: Quantity | None = field(default=None, kw_only=True)
+    centre_frame_setback: Quantity | None = field(default=None, kw_only=True)
+    section_brace_rise: Quantity | None = field(default=None, kw_only=True)
     end_plate_recess: Quantity | None = None
     end_plate_inset: Quantity | None = None
     end_plate_height: Quantity | None = None

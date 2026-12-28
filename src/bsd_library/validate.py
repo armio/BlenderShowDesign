@@ -58,7 +58,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                 "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
+                 "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions", "cross_positions",
                   "first_diagonal", "section_braces", "first_section_brace", "section_directions", "end_fitting",
@@ -239,6 +240,10 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "chord_pitch", series.chord_pitch)
     _check_quantity(subject, series, "frame_post_inset", series.frame_post_inset)
     _check_quantity(subject, series, "section_brace_span", series.section_brace_span)
+    for name in ("centre_frame_setback", "cross_wall", "section_brace_rise"):
+        _check_quantity(subject, series, name, getattr(series, name))
+    if any(q is not None for q in (series.centre_frame_setback, series.section_brace_rise, series.cross_wall)):
+        _check_centre_frame(subject, series)
     if series.frame_post_inset is not None or series.section_brace_span is not None:
         _check_frame_posts(subject, series)
     if series.frame_inset is not None and series.receiver_rings is None:
@@ -348,6 +353,31 @@ def _check_frame_posts(subject: _Subject, series: Series) -> None:
     # At a cross tube the section brace must land inboard of the vertical posts.
     if span.value + 2 * brace > width + _SLACK:
         subject.error("section_brace_span must leave a brace diameter at each side of the chord grid")
+
+
+def _check_centre_frame(subject: _Subject, series: Series) -> None:
+    """The four members meet on equal mitres, with one diagonal between the posts."""
+    if series.receiver_rings is None:
+        subject.error("centre_frame_setback needs receivers")
+    for field in ("frame_inset", "frame_post_inset", "brace_inset", "cross_tubes", "chord_pitch"):
+        if getattr(series, field) is not None:
+            subject.error(f"a single centre frame cannot use {field}")
+    names = ("cross_od", "cross_wall", "brace_od", "brace_wall", "centre_frame_setback", "section_brace_rise")
+    for name in names:
+        if getattr(series, name) is None:
+            subject.error(f"a single centre frame needs {name}")
+    if not all(_usable(getattr(series, k)) for k in (*names, "width", "height", "chord_od")):
+        return
+    cross, wall, brace, thickness, flat, rise = (getattr(series, name).value for name in names)
+    if cross != series.chord_od.value or series.width.value != series.height.value:
+        subject.error("a single centre frame needs a square grid and cross_od equal to chord_od")
+    if 2 * wall >= cross or 2 * thickness >= brace:
+        subject.error("cross_wall and brace_wall must each be less than the corresponding radius")
+    if brace >= cross or 2 * flat >= cross:
+        subject.error("brace_od and twice centre_frame_setback must be less than cross_od")
+    pitch = section_outside(series)[0] * 1000 - cross
+    if pitch <= 2 * cross or not pitch - cross < rise <= pitch:
+        subject.error("section_brace_rise must reach the posts within one tube radius of each corner")
 
 
 def _check_receivers(subject: _Subject, series: Series) -> None:
@@ -792,7 +822,8 @@ def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> N
 
 def _check_receiver_frames(subject: _Subject, product: Product, series: Series) -> tuple[float, float] | None:
     """Return the frame positions given by the inset or by the outermost section braces."""
-    if product.brace_panels == 0 and series.frame_inset is None:
+    centre = series.centre_frame_setback is not None
+    if product.brace_panels == 0 and series.frame_inset is None and not centre:
         subject.error("brace_panels = 0 needs frame_inset")
         return None
     places = product.section_braces
@@ -804,6 +835,15 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         return None
     if series.receiver_inner_profile and series.receiver_inner_profile[-1][0] >= product.length.value / 2:
         subject.error("receiver_inner_profile must end before half the product length")
+    if centre:
+        half = product.length.value / 2
+        if product.brace_panels != 0 or product.first_section_brace is None:
+            subject.error("a single centre frame needs brace_panels = 0 and first_section_brace")
+        if len(places) != 1 or abs(places[0] - half) > _SLACK:
+            subject.error("a single centre frame needs one section_braces position at half the length")
+        if half < series.receiver_length.value + cross.value / 2 - _SLACK:
+            subject.error("the centre frame must fit between the receivers")
+        return half, half
     if series.frame_inset is not None:
         if not _usable(series.frame_inset):
             return None

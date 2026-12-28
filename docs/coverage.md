@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 9 | 0 | 0 | 80 |
+| 3 | Global Truss | 10 | 0 | 0 | 81 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -69,6 +69,7 @@ Draft products:
 - `global-truss.dt-gp.dt-gp5`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
 - `global-truss.dt-gp.dt-gp6`: Verify the illustrated brace positions and the conflicting weights and plate details.
 - `global-truss.dt-gp.dt-gp8`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
+- `global-truss.dt34p-compact.sq-2917p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-spacers.sq-2921p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
 - `global-truss.dt34p-spacers.sq-2922p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
 - `global-truss.dt34p-spacers.sq-2923p`: Check the conflicting pounds on the item page and confirm the chord wall.
@@ -147,6 +148,7 @@ Not published by the maker:
 
 - `global-truss.dt-gp`: finishes
 - `global-truss.dt34p`: finishes, section_braces, first_section_brace
+- `global-truss.dt34p-compact`: finishes
 - `global-truss.dt34p-spacers`: finishes
 - `global-truss.dt34p.dt-4109p`: brace_panels, first_diagonal
 - `global-truss.dt34p.dt-4110p`: brace_panels, first_diagonal

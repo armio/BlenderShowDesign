@@ -339,6 +339,9 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         chord_pitch=table.quantity("chord_pitch", "mm"),
         frame_post_inset=table.quantity("frame_post_inset", "mm"),
         section_brace_span=table.quantity("section_brace_span", "mm"),
+        cross_wall=table.quantity("cross_wall", "mm"),
+        centre_frame_setback=table.quantity("centre_frame_setback", "mm"),
+        section_brace_rise=table.quantity("section_brace_rise", "mm"),
     )
     table.close()
     return one_series

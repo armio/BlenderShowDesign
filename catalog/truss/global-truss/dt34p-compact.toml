@@ -1,0 +1,95 @@
+schema = 1
+
+[series]
+id = "global-truss.dt34p-compact"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT34P Compact Spacers"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt34p"
+connection_system_published = "DT34P"
+joint_hardware = "One conical coupler, two tapered pins and two R-clips per chord (loads, S1.0)"
+cross_section_reference = "outside"
+width = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+height = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 2, estimated = true, source = "sq-2917p", basis = "The spacer DWGs give 50 mm outside and 46 mm inside. The inserted shank measures 45.8 mm across. The family table gives a 3 mm chord wall and the product pages give 3 mm without identifying the tube." }
+brace_od = { mm = 20, estimated = true, source = "sq-2917p", basis = "Measured the central diagonal in the four DWGs. Each shows a 10 mm outer radius. Each product page gives 25 mm instead." }
+brace_wall = { mm = 3, estimated = true, source = "sq-2917p", basis = "The diagonal measures 20 mm across with a 14 mm bore. The family table gives 20 x 2 mm." }
+cross_od = { mm = 50, estimated = true, source = "sq-2917p", basis = "Both horizontal and vertical frame members have the same 25 mm outer radius as the chords." }
+cross_wall = { mm = 3, estimated = true, source = "sq-2917p", basis = "Both horizontal and vertical members measure 44 mm inside." }
+centre_frame_setback = { mm = 11, estimated = true, source = "sq-2917p", basis = "Each outer flat ends at 109 mm from the centre on a 240 mm grid. The inner ends are mitred at 45 degrees against the adjacent frame members." }
+section_brace_rise = { mm = 218, estimated = true, source = "sq-2917p", basis = "The diagonal meets the two post axes 109 mm above and below the centre, a rise of 218 over 240 mm." }
+diagonal_faces = "all"
+receiver_rings = 2
+receiver_length = { mm = 50, estimated = true, source = "sq-2917p", basis = "The socket shoulder meets the chord 50 mm from the face on the DT34P spacers. The side view on S1.0 scales to about 50.1 mm. The shank extends another 30 mm inside the chord." }
+receiver_od = { mm = 50, estimated = true, source = "sq-2917p", basis = "Measured across the land at the pin. The mouth has a 47 mm outside lip with a 1.5 mm bevel up to the land." }
+receiver_bore = { mm = 37, estimated = true, source = "sq-2917p", basis = "The mouth measures 18.5 mm in radius. After the entrance bevel the cone continues to a 3 mm radius fillet into the 15.15 mm throat." }
+pin_offset = { mm = 23.23, estimated = true, source = "sq-2917p", basis = "Measured 23.23 mm from the end face along each chord in the spacer drawings. The pin axes point towards the section centre. S1.0 scales to about 23.4 mm." }
+pin_hole = { mm = 12.118592, estimated = true, source = "sq-2917p", basis = "The outer opening faces away from the section centre. The 1.5 degree half angle adds about 2.619 mm across the 50 mm diameter." }
+pin_exit = { mm = 9.5, estimated = true, source = "sq-2917p", basis = "Measured the small diameter on the inner surface along the pin axis." }
+# Estimated axial section from the individual spacer DWGs, in mm.
+# The grooves and inner fillet are sampled as arcs. Continue the bore
+# through the inserted shank and omit the hidden contact faces, the
+# 0.1 mm radial gap under the chord wall and the rear bevel.
+receiver_outer_profile = [
+    [0, 23.5], [1.5, 25.0], [2.5, 24.541], [3.5, 24.283],
+    [4.493, 24.2], [5.6, 24.303], [6.673, 24.61], [7.7, 24.903],
+    [8.747, 25.0], [9.8, 24.902], [10.82, 24.61], [11.9, 24.302],
+    [13, 24.2], [14, 24.284], [15, 24.543], [15.993, 25.0],
+    [46.363, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.924735, 17.3], [11.196303, 15.210226],
+    [11.493843, 15.165094], [11.794407, 15.15], [80, 15.15],
+]
+load_document = { source = "loads", page = "1, S1.0, family joint only. No spacer-specific rating." }
+not_published = ["finishes"]
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt34p-square-truss/straight-segments-2"
+title = "DT34P Square Truss, Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt34p_load_tables.pdf"
+title = "F34P Truss Load Span Tables, Global Truss America, 20.104.03"
+edition = "22 January 2020, revision A"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2917p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12997/SQ-2917P.dwg"
+title = "DT34P SQ-2917P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item17"
+url = "https://www.globaltruss.com/sq-2917p"
+title = "SQ-2917P, SKU F341418"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt34p-compact.sq-2917p"
+kind = "straight"
+name = "170 mm spacer"
+part_numbers = ["SQ-2917P", "F341418"]
+length = { mm = 170, published = "170mm", published_alt = "0.55ft", source = "item17", page = "Overall Length" }
+weight = { kg = 4.54, published = "4.54kg", published_alt = "10lbs", source = "web", page = "SQ-2917P" }
+brace_panels = 0
+section_braces = [85]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the single frame, diagonal diameter and chord wall against a current spacer."
+rev = 1
+notes = "SQ-2917P.dwg shows no diagonals along the length. One frame and one rising section diagonal lie halfway between the end faces. The drawing shows 50 mm frame tubes, a 20 mm diagonal and 2 mm chord walls. The item page gives 25 mm bracing and a 3 mm wall. Use the millimetres. The length in feet is rounded down."
