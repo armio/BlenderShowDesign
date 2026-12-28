@@ -144,3 +144,21 @@ status = "draft"
 status_reason = "Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper."
 rev = 1
 notes = "Measured all faces and internal braces in symbols 111110122.stp (2015-04-07) and drawings S52V-L080.dwg. The first inner cross tube is at the bottom. Section braces land on paired tubes at 104.15 mm from both ends and at internal section stations."
+
+[[product]]
+id = "prolyte.s52v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["S52V-L100", "111110123"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "S52V-L100, item 111110123" }
+weight = { kg = 15.500, published = "15,50 kg", published_alt = "34.17 lbs", source = "web", page = "S52V-L100, item 111110123" }
+brace_panels = 2
+panel_nodes = [133.507, 500.0, 866.493]
+panel_run = 317.019
+first_diagonal = "down"
+section_braces = [104.15, 895.85]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper."
+rev = 1
+notes = "Measured all faces and internal braces in symbols 111110123.stp (2015-04-07) and drawings S52V-L100.dwg. The first inner cross tube is at the bottom. Section braces land on paired tubes at 104.15 mm from both ends and at internal section stations."
