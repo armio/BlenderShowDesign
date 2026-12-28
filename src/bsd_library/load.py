@@ -375,6 +375,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         kind=table.take("kind", _text, ""),
         name=table.take("name", _text, ""),
         part_numbers=table.take("part_numbers", _texts, ()),
+        finish=table.take("finish", _text),
         length=table.quantity("length", "mm"),
         size=table.quantities("size", "mm", _AXES),
         extent=table.quantities("extent", "mm", _FACES),

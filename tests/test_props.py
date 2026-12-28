@@ -17,6 +17,13 @@ def _product(catalog, ident="test.box.3000"):
     return next(p for p in catalog.products if p.id == ident)
 
 
+def test_single_finish_keeps_placed_properties_with_the_part_number(fixture_catalog):
+    product = dataclasses.replace(_product(fixture_catalog), finish="black")
+    props = build_props(product, generate(product), "0.1.0")
+    assert props["bsd_finish"] == "black"
+    assert json.loads(props["bsd_finishes"]) == ["black"]
+
+
 def test_build_props(fixture_catalog):
     product = _product(fixture_catalog)
     p = build_props(product, generate(product), "0.1.0")

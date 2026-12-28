@@ -102,6 +102,7 @@ class Product:
     kind: str
     name: str
     part_numbers: tuple[str, ...]
+    finish: str | None = field(default=None, kw_only=True)
     length: Quantity | None
     size: dict[str, Quantity]
     extent: dict[str, Quantity]

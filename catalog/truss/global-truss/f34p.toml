@@ -53,7 +53,7 @@ receiver_inner_profile = [
     [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
     [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
 ]
-load_document = { source = "system", page = "1, F34P system only" }
+load_document = { source = "system", page = "1, F34P system, report covers 500–5000 mm only" }
 not_published = ["section_braces", "first_section_brace"]
 
 # German product numbers. The factory drawings match the 240 mm grid
@@ -351,6 +351,7 @@ part_numbers = ["F34350P"]
 length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f34350p", page = "1, Hardware and Traversenlänge" }
 weight = { kg = 23, published = "23 kg", source = "f34350p", page = "1, Hardware" }
 brace_panels = 13
+finish = "Aluminium"
 first_diagonal = "down"
 panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3420]
 status = "draft"
@@ -366,6 +367,7 @@ part_numbers = ["F34400P"]
 length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f34400p", page = "1, Hardware and Traversenlänge" }
 weight = { kg = 25, published = "25 kg", source = "f34400p", page = "1, Hardware" }
 brace_panels = 15
+finish = "Aluminium"
 first_diagonal = "down"
 panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3920]
 status = "draft"
@@ -381,6 +383,7 @@ part_numbers = ["F34450P"]
 length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f34450p", page = "1, Hardware and Traversenlänge" }
 weight = { kg = 28, published = "28 kg", source = "f34450p", page = "1, Hardware" }
 brace_panels = 17
+finish = "Aluminium"
 first_diagonal = "down"
 panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4420]
 status = "draft"
@@ -396,6 +399,7 @@ part_numbers = ["F34500P"]
 length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f34500p", page = "1, Hardware and Traversenlänge" }
 weight = { kg = 31, published = "31 kg", source = "f34500p", page = "1, Hardware" }
 brace_panels = 19
+finish = "Aluminium"
 first_diagonal = "down"
 panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4375, 4625, 4920]
 status = "draft"

@@ -288,6 +288,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.kind:
         lines.append(f"kind: {product.kind}")
     lines.append(f"part numbers: {', '.join(product.part_numbers) or 'none'}")
+    if product.finish:
+        lines.append(f"finish: {product.finish}")
     if product.kind == "junction" and product.ways:
         lines.append(f"ways: {', '.join(product.ways)}")
 
