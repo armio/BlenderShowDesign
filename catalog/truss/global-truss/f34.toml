@@ -199,6 +199,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4112-page"
+url = "https://www.globaltruss.com/sq-4112"
+title = "SQ-4112, SKU F340222"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4112"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11145/F34-SQ-4112.pdf"
+title = "F34-200, dimensioned drawing for SQ-4112"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -339,3 +355,22 @@ status = "draft"
 status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
 rev = 1
 notes = "Counted the panels on SQ-4112-194 p. 1. Estimated the brace axes from the elevation using the 1940 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The web length reads 6.36ft/1.94ft. The PDF gives 1940 mm. Keep the printed 30 lb, heavier than the longer SQ-4112 at 29 lb. The item page gives 13.60 kg. The DWG places the end frame axes at 66 mm."
+
+[[product]]
+id = "global-truss.f34.sq-4112"
+kind = "straight"
+name = "2 m straight"
+part_numbers = ["SQ-4112", "F340222"]
+length = { mm = 2000, published = "2000 mm", source = "sq-4112", page = "1, elevation" }
+weight = { kg = 13.17, published = "13.17 kg", published_alt = "29 lbs", source = "web", page = "SQ-4112" }
+brace_panels = 7
+first_diagonal = "down"
+diagonal_spans = [
+    [92.4, 390.1], [375.6, 628.6], [623.6, 876.3],
+    [871.9, 1124.6], [1119.4, 1372.4], [1368.1, 1620.8],
+    [1609.5, 1907.3],
+]
+status = "draft"
+status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
+rev = 1
+notes = "Counted the panels on SQ-4112 p. 1. Estimated the brace axes from the elevation using the 2000 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The drawing title is F34-200. SQ-4112 links to this drawing and has the same length."
