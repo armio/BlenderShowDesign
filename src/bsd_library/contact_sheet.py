@@ -51,6 +51,7 @@ _WORDS = {
     "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
     "bend_radius": "bend radius of the diagonal braces",
     "end_fitting": "receiver and end frame dimensions",
+    "diagonal_directions": "directions of individual face diagonals",
     "diagonal_spans": "start and end positions of the diagonals",
     "cross_positions": "positions of the cross tube pairs",
     "section_directions": "directions of the braces inside the truss",
@@ -94,6 +95,7 @@ _WORDS = {
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
     "frame_inset": "distance from each end to the centre of the end frame",
+    "chord_pitch": "distance between adjacent chord centres in the model",
     "frame_post_inset": "distance from each end to the vertical frame posts",
     "section_brace_span": "width across the section between the brace intersections with the cross tube axes",
     "extent": "extent (see its lines)",
@@ -179,7 +181,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", "frame_inset",
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span"):
         quantity = getattr(series, name)
         if quantity is not None:
@@ -317,6 +319,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", False))
+    if product.diagonal_directions:
+        lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:

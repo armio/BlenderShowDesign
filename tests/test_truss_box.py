@@ -1395,6 +1395,32 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
                    and line[1] == pytest.approx((2.926, sign * .15)) for line in g.symbol)
 
 
+def test_repeated_face_directions_in_plan_and_mesh(fixture_catalog):
+    p = _series(_product(fixture_catalog), diagonal_faces="all-rotated")
+    p = dataclasses.replace(p, brace_panels=3, diagonal_spans=((100, 850), (950, 1700), (1850, 2600)))
+    down = dataclasses.replace(p, diagonal_directions=("down", "up", "down"))
+    assert generate_straight(down) == generate_straight(dataclasses.replace(p, first_diagonal="down"))
+    changed = generate_straight(dataclasses.replace(p, diagonal_directions=("down", "up", "up")))
+    assert digest(changed.standard) != digest(generate_straight(down).standard)
+    assert changed.symbol[-1][0] == pytest.approx((1.85, -.125))
+    assert changed.symbol[-1][1] == pytest.approx((2.6, .125))
+
+
+def test_chord_pitch_preserves_nominal_size_and_sets_actual_spacings(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=1, receiver_length=_mm(p, 80), receiver_od=_mm(p, 48),
+                receiver_bore=_mm(p, 36), pin_hole=_mm(p, 9), pin_exit=_mm(p, 7), pin_offset=_mm(p, 36),
+                frame_inset=_mm(p, 110), chord_pitch=_mm(p, 249))
+    g = generate_straight(dataclasses.replace(p, brace_panels=0))
+    assert p.series.width.value == p.series.height.value == 300
+    assert size_errors(g) == []
+    for mesh in (g.standard, g.simple):
+        assert_closed_and_outwards(mesh)
+        assert bounds(mesh)[1] == pytest.approx((3, .1495, .1495))
+    assert max(abs(y) for line in g.symbol for _, y in line) == pytest.approx(.1495)
+    assert g.symbol[-1][1][1] - g.symbol[-1][0][1] == pytest.approx(.249)
+
+
 def test_measured_receivers_and_independent_frame_insets(fixture_catalog, assert_closed_and_outwards):
     p = _product(fixture_catalog)
     outer = ((0, 22), (2, 24), (6, 23), (11, 24), (15, 22.5), (19, 24), (56, 24), (61, 21))
@@ -1452,6 +1478,22 @@ def _smooth_receivers(catalog):
                    receiver_inner_profile=((0, 16), (16, 13), (84, 13)), diagonal_faces="all-rotated")
 
 
+def test_zero_panels_leave_just_the_chords_and_end_frames(fixture_catalog, assert_closed_and_outwards):
+    p = _smooth_receivers(fixture_catalog)
+    g = generate_straight(dataclasses.replace(p, length=_mm(p, 232), brace_panels=0))
+    assert "brace_panels" not in g.estimated
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    parts = _parts(g.standard)
+    assert len(_parts(g.simple)) == 4 and len(parts) == 12
+    frames = [part for part in parts if all(0 < x < .232 for x, _, _ in part)]
+    assert sorted(sum(x for x, _, _ in part) / len(part) for part in frames) == pytest.approx([.081] * 4 + [.151] * 4)
+    # Only the two cross tubes join the chord outlines in plan.
+    for line, x in zip(g.symbol[3:], (.081, .151), strict=True):
+        start, end = line
+        assert start == pytest.approx((x, -CHORD_YZ)) and end == pytest.approx((x, CHORD_YZ))
+
+
 @pytest.mark.parametrize("first,sign,end_bend", [("up", 1, False), ("down", -1, True)])
 def test_one_bent_rod_per_face_touches_the_chords_without_cutting_through(
         fixture_catalog, assert_closed_and_outwards, first, sign, end_bend):
@@ -1506,3 +1548,23 @@ def test_a_straight_can_have_its_own_smooth_receivers_and_wall(fixture_catalog, 
                 radius = math.hypot(abs(y) - CHORD_YZ, abs(z) - CHORD_YZ)
                 rings.add((round(abs(x - end) * 1000, 6), round(radius * 1000, 6)))
             assert {(0, 18), (0, 23), (4, 24), (33, 24), (65, 25), (90, 15), (90, 22.6)} <= rings
+
+
+def test_receiver_bore_keeps_the_pin_land_before_an_internal_step(fixture_catalog, assert_closed_and_outwards):
+    inner = ((0, 16), (16, 13), (48, 13), (48, 12.5), (84, 12.5))
+    p = _series(_smooth_receivers(fixture_catalog), receiver_inner_profile=inner)
+    mesh = generate_straight(p).standard
+    assert_closed_and_outwards(mesh)
+    chords = [part for part in _parts(mesh) if any(x == 0 for x, _, _ in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        for end in (0, 1):
+            rings = collections.Counter()
+            for x, y, z in chord:
+                dx = round(abs(x - end) * 1000, 6)
+                radius = round(1000 * math.hypot(abs(y) - CHORD_YZ, abs(z) - CHORD_YZ), 6)
+                rings[dx, radius] += 1
+                if 24 <= dx <= 36:
+                    assert radius in (13, 23)
+            assert rings[30, 13] > 0
+            assert rings[48, 13] == rings[48, 12.5] == rings[84, 12.5] == rings[0, 16] > 0

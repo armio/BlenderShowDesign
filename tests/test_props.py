@@ -368,7 +368,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
-                                              "opposed_panel_offset", "diagonal_spans",
+                                              "opposed_panel_offset", "diagonal_spans", "diagonal_directions",
                                               "cross_positions", "first_diagonal", "section_braces",
                                               "first_section_brace", "section_directions", "end_fitting",
                                               "bend_radius", "end_bend")}
@@ -431,7 +431,7 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
-@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset",
+@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                   "frame_post_inset", "section_brace_span"])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)

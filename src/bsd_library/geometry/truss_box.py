@@ -106,7 +106,10 @@ def generate_straight(product: Product) -> Generated:
     # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
     estimated.append("frame_layout")
 
-    if product.panel_nodes:
+    if panels == 0:
+        # A short receiver piece may have just the two perimeter frames.
+        nodes = []
+    elif product.panel_nodes:
         nodes = [mm / 1000 for mm in product.panel_nodes]
         estimated.append("panel_nodes")
     else:
@@ -174,7 +177,8 @@ def generate_straight(product: Product) -> Generated:
         estimated.append("opposed_panel_offset")
 
     def face(grid, low, high, has_diagonals):
-        return _face_braces(grid, low, high, has_diagonals, run, measured, product.diagonal_spans)
+        return _face_braces(grid, low, high, has_diagonals, run, measured, product.diagonal_spans,
+                            product.diagonal_directions)
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
@@ -311,7 +315,7 @@ def generate_straight(product: Product) -> Generated:
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
     if bent_plan is not None:
         top_lines = [bent_plan]
-    elif top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
+    elif top and top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
         # The diagonals join end to end, so they draw as one zigzag.
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
     else:
@@ -367,6 +371,7 @@ def generate_straight(product: Product) -> Generated:
 def _face_braces(
     nodes: list[float], low: tuple[float, float], high: tuple[float, float], diagonals: bool,
     run: float | None, measured: bool = False, spans: tuple[tuple[float, float], ...] = (),
+    directions: tuple[str, ...] = (),
 ) -> list[Segment]:
     """The brace centre lines of one face, between the chords at (y, z) `low` and `high`.
 
@@ -381,8 +386,11 @@ def _face_braces(
     chords = (low, high)
     if spans:
         # Separate centre lines allow unequal pitches and gaps at the bends.
-        return [((x0 / 1000, *chords[i % 2]), (x1 / 1000, *chords[(i + 1) % 2]))
-                for i, (x0, x1) in enumerate(spans)]
+        braces = []
+        for i, (x0, x1) in enumerate(spans):
+            start = int(directions[i] == "down") if directions else i % 2
+            braces.append(((x0 / 1000, *chords[start]), (x1 / 1000, *chords[1 - start])))
+        return braces
     braces = []
     for i, (x0, x1) in enumerate(zip(nodes, nodes[1:])):
         # A nanometre of floating-point noise, so that a panel as long as the run is filled from node to node.

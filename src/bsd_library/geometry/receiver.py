@@ -71,14 +71,15 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
     pin_band = outer - relief if series.receiver_rings == 2 else outer
     margin = min(depth / 80, (centre - large - 0.35 * depth) / 2, (0.9 * depth - centre - large) / 2)
     if outside_profile:
-        # The measured profiles have parallel lands at the pin.
+        # The flat land at the pin can be wider than the bore behind a step.
         pin_band = outer
+        pin_bore = next(r for x, r in inside_profile if x >= centre)
         margin = depth / 200
     start, stop = centre - large - margin, centre + large + margin
 
     def bore(x):
-        if inside_profile:
-            return inside_profile[-1][1]
+        if outside_profile:
+            return pin_bore
         # The hidden taper is estimated. Its throat is five sixths of the mouth.
         return mouth * (1 - x / (6 * depth))
 

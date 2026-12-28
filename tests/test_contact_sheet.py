@@ -515,12 +515,14 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
          'frame_post_inset = { mm = 88, estimated = true, basis = "walk" }\n'
          'section_brace_span = { mm = 186, estimated = true, basis = "walk" }\n'
+         'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'opposed_panel_offset = -8.5\n'
+         'diagonal_directions = ["down", "down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
          'cross_positions = [313, 2050.5]\n'
          'end_fitting.pin_offset = { mm = 39, estimated = true, basis = "detail", source = "ds" }\n'
@@ -575,6 +577,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
         "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
+        "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
         "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
         "Series.section_brace_span": "section_brace_span: 186 mm, estimated, basis: walk",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
@@ -589,6 +592,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.first_diagonal": "first_diagonal: down",
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.opposed_panel_offset": "opposed_panel_offset: -8.5 mm",
+        "Product.diagonal_directions": "diagonal_directions: down, down",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
@@ -652,9 +656,11 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "panel_nodes": "positions of the brace panel boundaries",
         "panel_run": "distance each panel diagonal runs along the truss",
         "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
+        "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
         "cross_positions": "positions of the cross tube pairs",
         "frame_inset": "distance from each end to the centre of the end frame",
+        "chord_pitch": "distance between adjacent chord centres in the model",
         "frame_post_inset": "distance from each end to the vertical frame posts",
         "section_brace_span": "width across the section between the brace intersections with the cross tube axes",
         "section_directions": "directions of the braces inside the truss",

@@ -336,6 +336,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
         frame_inset=table.quantity("frame_inset", "mm"),
+        chord_pitch=table.quantity("chord_pitch", "mm"),
         frame_post_inset=table.quantity("frame_post_inset", "mm"),
         section_brace_span=table.quantity("section_brace_span", "mm"),
     )
@@ -391,6 +392,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         section_braces=table.take("section_braces", _numbers) or (),
         first_section_brace=table.take("first_section_brace", _text),
         section_directions=table.take("section_directions", lambda values: _texts(values) or None) or (),
+        diagonal_directions=table.take("diagonal_directions", lambda values: _texts(values) or None) or (),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),

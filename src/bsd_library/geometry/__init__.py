@@ -59,6 +59,9 @@ def size_errors(gen: Generated) -> list[str]:
 
 def section_outside(series: Series) -> tuple[float, float]:
     """Outside width and height across the chords, excluding enlarged end fittings."""
+    if series.chord_pitch is not None:
+        outside = (series.chord_pitch.value + series.chord_od.value) / 1000
+        return outside, outside
     width, height = series.width.value / 1000, series.height.value / 1000
     if series.cross_section_reference == "centres":
         chord_od = series.chord_od.value / 1000

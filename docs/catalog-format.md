@@ -172,6 +172,7 @@ round both.
 | `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, or omit for holes along the section diagonals |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
+| `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
 | `section_brace_span` | distance along y between the intersections of the section brace axis with the two cross tube axes | with `frame_post_inset` | quantity in `mm` |
@@ -221,7 +222,8 @@ when both measured profiles below show how it narrows to fit.
 For measured profiles, give both lists of axial distances and radii.
 Set `receiver_rings = 0` only with both lists, for an ungrooved receiver.
 Start each at the end face (`x = 0`) and give at least two samples in
-strictly increasing x order. Treat both profiles as estimates.
+strictly increasing x order, except for the inner step described below.
+Treat both profiles as estimates.
 
 - End the outer profile at `receiver_length`, below the chord radius.
   Keep every outer radius at most `receiver_od / 2` and strictly above
@@ -237,7 +239,18 @@ strictly increasing x order. Treat both profiles as estimates.
   profile, two consecutive samples must span `pin_hole` centred on
   `pin_offset` plus at least 1% of `receiver_length` on each side. Use
   radius `receiver_od / 2` for both outer samples and the final bore radius
-  for both inner samples.
+  for both inner samples unless there is an internal step.
+- If the bore narrows in one square step after the pin band, repeat the
+  distance once at the smaller radius and keep that radius to the back.
+  For example, an inner profile ending in `[48, 13], [48, 12.5], [84, 12.5]`
+  uses a radius of 13 mm at the pin and 12.5 mm behind the step.
+
+For a square receiver series with a nominal outside size, use
+`chord_pitch` only if the maker's drawing gives different geometry.
+Keep the published `width` and `height`. Cite the drawing and explain
+the difference. A spacing measured from geometry is estimated. Both
+mesh details and the plan use that spacing between adjacent axes, so
+the model measures `chord_pitch + chord_od` across the chords.
 
 Use `frame_inset` to locate both end frames independently of any section
 braces. Otherwise give at least two `section_braces` positions. The first
@@ -312,13 +325,14 @@ All of these are needed.
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
-| `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
+| `brace_panels` | count the diagonals on one face from end to end (a V is two panels). Say in `notes` where you counted them | warns, box straight | whole number, 1 or more, or 0 for an unbraced receiver piece |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `notes` and a recorded or explicitly unpublished panel count | at least two numbers in mm, one more than the panel count, strictly increasing and strictly inside the length |
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
+| `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
@@ -333,11 +347,11 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
@@ -387,6 +401,11 @@ pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
 `brace_inset` and `brace_verticals`. Explain the estimates in `notes`.
 
+When successive spans in the drawing lean the same way, replace
+`first_diagonal` with `diagonal_directions`. Read along +x on the −y face.
+Write `"up"` for each rising diagonal and `"down"` for each falling one.
+The other faces follow the same rotation or pairing as for an alternating run.
+
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
 `first_diagonal = "down"`. Between the end frames, each bend of the zigzag
@@ -418,6 +437,11 @@ allows for clearance at their junctions. A recorded count takes precedence.
 By default the panels run from the centre of one end frame to the centre of
 the other. Use `brace_inset` to move the panel boundaries without moving
 the end frames. The panels divide the remaining length equally.
+
+Use `brace_panels = 0` only when the drawing shows a straight with receivers,
+four chords and just the two perimeter frames. Give `frame_inset` and cite
+the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `diagonal_spans`
+and `section_braces`. There are no cross tubes between the frames.
 
 For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs
@@ -466,7 +490,7 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
@@ -480,7 +504,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
-`frame_post_inset`, `section_brace_span`
+`chord_pitch`, `frame_post_inset`, `section_brace_span`
 and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
