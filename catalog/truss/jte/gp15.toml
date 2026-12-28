@@ -97,3 +97,19 @@ status = "draft"
 status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "No length-specific drawing. Estimate six panels and one centre pair from the 10 ft pitch and the spacing in both drawn views. Assume a rising start as on B1510. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp15.b1505"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["B1505"]
+length = { mm = 1524, published = "5‘", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 17.917, published = "39.5 lbs", source = "sheet", page = "14, standard lengths and weights" }
+brace_panels = 6
+first_diagonal = "down"
+panel_nodes = [60.8, 294.53333, 528.26667, 762, 995.73333, 1229.46667, 1463.2]
+panel_run = 217.6
+status = "draft"
+status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "The p. 14 side view scales to about 1500 mm from 802.6 pixels at 204 pixels per 381 mm. Use the printed 5 ft and divide the space between frame backs into six panels. The slopes of the descending then rising diagonals give a mean 217.6 mm run over 330.2 mm rise. Centre each run in its panel. Plan shows one cross tube at the centre. Its lower partner is inferred. Tube sizes agree with web. Omit welds, markings and loose hardware."
