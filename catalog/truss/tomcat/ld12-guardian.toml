@@ -112,7 +112,7 @@ weight = { kg = 10.886, published = "24 lbs", published_alt = "11 kg", source = 
 brace_panels = 1
 first_diagonal = "down"
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p024."
 
@@ -124,7 +124,7 @@ part_numbers = ["TC 1212-030G"]
 length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
 weight = { kg = 12.701, published = "28 lbs", published_alt = "13 kg", source = "ds", page = "1" }
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "No view confirms the panel count or first diagonal. The plate recess and returns are estimates."
 rev = 1
 not_published = ["brace_panels", "first_diagonal"]
 notes = "The data sheet lists this length but only draws the 10 ft straight. The model estimates the panel count and assumes a rising first diagonal."
@@ -139,7 +139,7 @@ weight = { kg = 13.608, published = "30 lbs", published_alt = "14 kg", source = 
 brace_panels = 2
 first_diagonal = "down"
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p036."
 
@@ -154,7 +154,7 @@ brace_panels = 3
 first_diagonal = "down"
 section_braces = [609.6]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p048. The internal brace is about halfway along the piece in that view."
 
@@ -169,7 +169,7 @@ brace_panels = 3
 first_diagonal = "down"
 section_braces = [762.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p060. The internal brace is about halfway along the piece in that view."
 
@@ -184,7 +184,7 @@ brace_panels = 4
 first_diagonal = "down"
 section_braces = [550.0, 1279.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p072. The two internal braces appear about 30 percent of the length in from either end in that view."
 
@@ -199,7 +199,7 @@ brace_panels = 5
 first_diagonal = "down"
 section_braces = [750.0, 1688.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Side panel count and starting direction from p096. The two internal braces appear about 31 percent of the length in from either end in that view."
 
@@ -214,7 +214,7 @@ brace_panels = 6
 first_diagonal = "up"
 section_braces = [956.0, 2092.0]
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess, returns and hole diameter are estimated from views."
 rev = 1
 notes = "Six panels counted on the elevation on ds page 1, also visible in p120. The internal braces are about 430 and 941 pixels along the 1370 pixel span of the plan view. The first diagonal follows p120. The elevation shows the truss rolled half a turn."
 
@@ -257,7 +257,7 @@ ways = ["+x", "-x", "+y", "-y"]
 size = { x = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" }, y = { mm = 323.9, published = "323.9 mm", published_alt = '12.75"', source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "c4", page = "Height" } }
 weight = { kg = 13.608, published = "30 lbs", published_alt = "14 kg", source = "ds", page = "1" }
 status = "draft"
-status_reason = "Waiting for a second reader."
+status_reason = "The plate recess and returns on the four connecting faces need verification."
 rev = 1
 notes = "Faces follow the 4 way drawing on ds page 1. Tomcat asks the buyer to specify the orientation. The product page gives the height. The two dimensions across the plates come from the drawing."
 

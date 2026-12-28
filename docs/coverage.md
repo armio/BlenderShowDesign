@@ -19,17 +19,17 @@
 
 Draft products:
 
-- `tomcat.ld12-guardian.1212-024g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-030g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-036g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-048g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-060g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-072g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-096g`: Waiting for a second reader.
-- `tomcat.ld12-guardian.1212-120g`: Waiting for a second reader.
+- `tomcat.ld12-guardian.1212-024g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-030g`: No view confirms the panel count or first diagonal. The plate recess and returns are estimates.
+- `tomcat.ld12-guardian.1212-036g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-048g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-060g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-072g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-096g`: The plate recess, returns and hole diameter are estimated from views.
+- `tomcat.ld12-guardian.1212-120g`: The plate recess, returns and hole diameter are estimated from views.
 - `tomcat.ld12-guardian.1212-c2g`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
 - `tomcat.ld12-guardian.1212-c3g`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
-- `tomcat.ld12-guardian.1212-c4g`: Waiting for a second reader.
+- `tomcat.ld12-guardian.1212-c4g`: The plate recess and returns on the four connecting faces need verification.
 - `tomcat.ld12-guardian.1212-c5g`: The data sheet gives no dimensions or drawing to identify the closed face.
 - `tomcat.ld12-guardian.1212-c6g`: The data sheet gives no dimensions for this block.
 - `tomcat.ld12-plated.1212-144b`: The data sheet prints no total weight for this length.
