@@ -667,6 +667,17 @@ COMPANIONS = {
 }
 
 
+@pytest.mark.parametrize("finish", ["black", "natural aluminium", "Black", " ", "red"])
+def test_finish_belongs_to_the_series(mutate, tmp_path, finish):
+    cat = mutate(tmp_path, (BOXB, NAME_2M, f'{NAME_2M}\nfinish = "{finish}"'))
+    product = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert product.finish == finish
+    if finish in product.series.finishes:
+        assert validate(cat) == []
+    else:
+        assert _said(cat) == [(product.id, "finish must name one of the series finishes")]
+
+
 def _added(*lines):
     """The edit of boxb.toml that adds lines to its series."""
     return (BOXB, BRACE_LINE, "\n".join([BRACE_LINE, *lines]))

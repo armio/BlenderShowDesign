@@ -59,7 +59,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
+_PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "opposed_panel_offset", "diagonal_spans", "diagonal_directions", "cross_positions", "first_diagonal", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
@@ -638,6 +638,8 @@ def _check_display_name(subject: _Subject, product: Product, names: dict[str, st
 def _check_product(subject: _Subject, product: Product) -> None:
     series = effective_series(product)
     _check_named(subject, "name", product.name)
+    if product.finish is not None and (not product.finish.strip() or product.finish not in series.finishes):
+        subject.error("finish must name one of the series finishes")
     _check_choice(subject, "kind", product.kind, _KINDS)
     _check_choice(subject, "status", product.status, _STATUSES)
     if product.rev is not None and product.rev < 1:

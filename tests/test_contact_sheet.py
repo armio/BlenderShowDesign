@@ -518,7 +518,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'opposed_panel_offset = -8.5\n'
@@ -584,6 +584,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
+        "Product.finish": "finish: black",
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",

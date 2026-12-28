@@ -321,6 +321,7 @@ All of these are needed.
 | `kind` | what the piece is | yes | `straight` or `junction` (a corner block) |
 | `name` | the name of the piece | yes | text; brand, series name and this must be unique, 120 characters at most |
 | `part_numbers` | the maker's part numbers | no | list of text |
+| `finish` | the only finish for these part numbers, e.g. where black and bare versions have different weights | optional, otherwise all series finishes apply | one name from `finishes` |
 | `length` | length of a straight | yes, straight only | quantity in `mm`, never estimated |
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
@@ -488,7 +489,7 @@ Never guess a figure. Say that it is missing.
 - `not_recorded`: the maker prints a figure, but it cannot be used, for example
   because two documents disagree. Say in `notes` what is printed. Products only.
 
-The names a product may list in either are `part_numbers`, `length`, `size`,
+The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
 `opposed_panel_offset`, `diagonal_spans`, `diagonal_directions`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.

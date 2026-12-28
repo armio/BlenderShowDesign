@@ -1,0 +1,460 @@
+schema = 1
+
+[series]
+id = "global-truss.f34p"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34P"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34p"
+connection_system_published = "DMS-01-2C / DMS-01-3"
+joint_hardware = "Four DMS-01-3 connectors, eight DMS-01-4B pins and eight DMS-01-1 clips (report, p. 25)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "outside"
+width = { mm = 290, published = "29 cm", source = "f34050p", page = "1, Außenmaß and Kantenmaß" }
+height = { mm = 290, published = "29 cm", source = "f34050p", page = "1, Außenmaß and Kantenmaß" }
+chord_od = { mm = 50, published = "50 mm", source = "f34050p", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 3, published = "3 mm", source = "f34050p", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 20, published = "20 mm", source = "f34050p", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 2, published = "2 mm", source = "f34050p", page = "1, Wandstärke Brace" }
+diagonal_faces = "all"
+receiver_rings = 2
+frame_inset = { mm = 80, estimated = true, source = "cad", basis = "Measured each frame centre from the end face. The 70 mm callout on report p. 25 is to the near edge of a 20 mm tube." }
+receiver_length = { mm = 50, estimated = true, source = "report", basis = "On pp. 25–34 each chord cut is 100 mm shorter than the finished piece. The 50 mm exposed ends and about 30 mm of inserted shank match the elevation on p. 25." }
+receiver_od = { mm = 50, estimated = true, source = "report", basis = "The collar lies flush with the 50 mm chord except for the end chamfer, grip grooves and weld bevel. The DWG cylinder omits the surface relief." }
+receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "Assumed the entry of the 5019 through socket, 37 mm tapering to 30.3 mm with R3 at the throat. The 5003F section shows the same entry. Leave the welded tube open behind the shank." }
+pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "The pin centre scales to about 23 mm on report p. 25. The 5019 and 5003F drawings give 22.98 mm and the male connector gives 22.9 mm. The simplified straight DWGs put the axis at 25 mm." }
+pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Use the 5019 outer diameter at the 45 degree radial pin. The 5003F entry is 12.02 mm. The simplified straight drawings measure about 11.735 mm." }
+pin_exit = { mm = 9.5, estimated = true, source = "socket", basis = "Use the inward opening on 5019 and 5003F. This gives the pin taper of about 1.5 degrees. The straight DWGs measure 9.085 mm." }
+# Estimated axial section in mm. The product views show two bands
+# on either side of the pin. On grip p. 1, view A, the four R1.2 grooves have
+# centres at 2.7, 11.9, 32.1 and 41.3 mm. Sample each 0.7 mm deep
+# arc about 25.5 mm radius. Omit the crosshatching on the two lands.
+# The last bevel follows the shoulder on report p. 25. Weld beads,
+# buried contact faces and unlocated 5 mm chord holes are omitted.
+receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+load_document = { source = "system", page = "1, F34P system, report covers 500–5000 mm only" }
+not_published = ["section_braces", "first_section_brace"]
+
+# German product numbers. The factory drawings match the 240 mm grid
+# and the hardware kit. The separate straight DWGs supply the brace
+# axes and directions but have blank end caps. The socket is an estimate.
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=bb725fd551884469ad455aa985c3a7ad"
+title = "F34P System Data Sheet"
+edition = "9 December 2026 (download listing)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=df8e89caf78b45b8b58ad25c845e5ab4"
+title = "Abstract of Structural Report F34-P"
+edition = "19 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=482757afc2344b5c8f5529f23dd94cfd"
+title = "F34P DWG"
+edition = "9 September 2026 (download listing)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b11c7eff55c44328b9d499868ab97cc4"
+title = "Global Truss 5019, through socket, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "grip"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e391000bbbfa49b08bea7222ee8fea82"
+title = "Global Truss 5003F, Anschraubhülse female für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e231fc04a45642daa615574ac29c7574"
+title = "Global Truss 5009, Konusverbinder für F31 - F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f4c137b6ae914a089b55ed59c608f460"
+title = "Global Truss 5004P, Konischer Stift inkl. R-Clip für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F34-P-50cm/F34050P"
+title = "F34050P, product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34050p"
+url = "https://globaltruss.de/detail/adefc6fbb8574f49a5ee36118b715e91/datasheet"
+title = "F34050P · F34 P 50cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34050p-b"
+url = "https://globaltruss.de/detail/1ecdcabf4f6f47cbab726d4757686a49/datasheet"
+title = "F34050P-B · F34 P 50cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34100p"
+url = "https://globaltruss.de/detail/e9708bfa4af345c0bea51ac45aae0f82/datasheet"
+title = "F34100P · F34 P 100cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34100p-b"
+url = "https://globaltruss.de/detail/b7cb9edd34984c109b33cfc82127b5e2/datasheet"
+title = "F34100P-B · F34 P 100cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150p"
+url = "https://globaltruss.de/detail/7e53d2757a57440bb31546c0947726f3/datasheet"
+title = "F34150P · F34 P 150cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150p-b"
+url = "https://globaltruss.de/detail/de99dbabca674c96b907c61d633a2265/datasheet"
+title = "F34150P-B · F34 P 150cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34200p"
+url = "https://globaltruss.de/detail/2b0ec73382d34747b11709b1d0a33182/datasheet"
+title = "F34200P · F34 P 200cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34200p-b"
+url = "https://globaltruss.de/detail/34a80d111ab841c9aa01f7a48b9d02f7/datasheet"
+title = "F34200P-B · F34 P 200cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250p"
+url = "https://globaltruss.de/detail/4c77c7cb8dda472c8df442c9b336f579/datasheet"
+title = "F34250P · F34 P 250cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250p-b"
+url = "https://globaltruss.de/detail/90317a8181b64d8d8930618fa69fdadc/datasheet"
+title = "F34250P-B · F34 P 250cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34300p"
+url = "https://globaltruss.de/detail/ed565221e3314affb54a4d6fb738ab46/datasheet"
+title = "F34300P · F34 P 300cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34300p-b"
+url = "https://globaltruss.de/detail/52de4da41c734dd59d1f39e7f3a84a03/datasheet"
+title = "F34300P-B · F34 P 300cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34350p"
+url = "https://globaltruss.de/detail/ee734002ae684a79a8c35ea211e37f30/datasheet"
+title = "F34350P · F34 P 350cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34400p"
+url = "https://globaltruss.de/detail/d3eb96e905bc4ab8acc9488288383284/datasheet"
+title = "F34400P · F34 P 400cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34450p"
+url = "https://globaltruss.de/detail/9565565bb389495f950f4f91e7e8b230/datasheet"
+title = "F34450P · F34 P 450cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34500p"
+url = "https://globaltruss.de/detail/0b55c172628a4def9d2594e41f89ab7a/datasheet"
+title = "F34500P · F34 P 500cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34025p-b"
+url = "https://globaltruss.de/detail/98c2297f5d2744eea5ba7f11f11f09f8/datasheet"
+title = "F34025P-B · F34 P 25cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f34p.f34050p"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F34050P", "F34050P-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f34050p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.45, published = "5,45 kg", source = "f34050p", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_run = 138.564065
+panel_nodes = [98.79056, 250, 401.20944]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 2 panels per face on report p. 25, F34050P, edition 2. The chord cut is 400 mm. Measured the same descending start on all four faces in Global Truss F34P-050 Straight.dwg. The two 60 degree braces span about 138.56 mm each. Centred the runs at 174.395 and 325.605 mm. F34050P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34100p"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F34100P", "F34100P-B"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f34100p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 9, published = "9 kg", source = "f34100p", page = "1, Hardware" }
+brace_panels = 3
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 3 panels per face on report p. 26, F34100P, edition 2. The chord cut is 900 mm. Measured the same descending start on all four faces in Global Truss F34P-100 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34100P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34150p"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F34150P", "F34150P-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f34150p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12, published = "12 kg", source = "f34150p", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 5 panels per face on report p. 27, F34150P, edition 2. The chord cut is 1400 mm. Measured the same descending start on all four faces in Global Truss F34P-150 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34150P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34200p"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F34200P", "F34200P-B"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f34200p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 14, published = "14 kg", source = "f34200p", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 7 panels per face on report p. 28, F34200P, edition 3. The chord cut is 1900 mm. Measured the same descending start on all four faces in Global Truss F34P-200 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34200P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34250p"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F34250P", "F34250P-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f34250p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 19, published = "19 kg", source = "f34250p", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 9 panels per face on report p. 29, F34250P, edition 2. The chord cut is 2400 mm. Measured the same descending start on all four faces in Global Truss F34P-250 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34250P-B shares the same CAD geometry and hardware mass."
+
+[[product]]
+id = "global-truss.f34p.f34300p"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F34300P", "F34300P-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f34300p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 20, published = "20 kg", source = "f34300p", page = "1, Hardware" }
+brace_panels = 11
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 11 panels per face on report p. 30, F34300P, edition 1. The chord cut is 2900 mm. Measured the same descending start on all four faces in Global Truss F34P-300 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm. F34300P-B shares the same CAD geometry and hardware mass. Used the black product sheet code. Its DWG name field repeats the silver code."
+
+[[product]]
+id = "global-truss.f34p.f34350p"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F34350P"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f34350p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 23, published = "23 kg", source = "f34350p", page = "1, Hardware" }
+brace_panels = 13
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 13 panels per face on report p. 31, F34350P, edition 1. The chord cut is 3400 mm. Measured the same descending start on all four faces in Global Truss F34P-350 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34400p"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F34400P"]
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f34400p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 25, published = "25 kg", source = "f34400p", page = "1, Hardware" }
+brace_panels = 15
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 15 panels per face on report p. 32, F34400P, edition 1. The chord cut is 3900 mm. Measured the same descending start on all four faces in Global Truss F34P-400 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34450p"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F34450P"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f34450p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 28, published = "28 kg", source = "f34450p", page = "1, Hardware" }
+brace_panels = 17
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4420]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 17 panels per face on report p. 33, F34450P, edition 1. The chord cut is 4400 mm. Measured the same descending start on all four faces in Global Truss F34P-450 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34500p"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F34500P"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f34500p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 31, published = "31 kg", source = "f34500p", page = "1, Hardware" }
+brace_panels = 19
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4375, 4625, 4920]
+status = "draft"
+status_reason = "Confirm the welded receiver profile, grip bands and pin position against a physical F34P."
+rev = 1
+notes = "Counted 19 panels per face on report p. 34, F34500P, edition 1. The chord cut is 4900 mm. Measured the same descending start on all four faces in Global Truss F34P-500 Straight.dwg. The end runs measure 295 mm and the inner runs 250 mm."
+
+[[product]]
+id = "global-truss.f34p.f34025p-b"
+kind = "straight"
+name = "25 cm straight, Stage Black"
+part_numbers = ["F34025P-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025p-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4, published = "4 kg", source = "f34025p-b", page = "1, Hardware" }
+brace_panels = 1
+finish = "Stage Black"
+end_fitting.frame_inset = { mm = 70, estimated = true, source = "cad", basis = "Frame centres measured 70 mm in on this short length." }
+end_fitting.chord_wall = { mm = 3, published = "3 mm", source = "f34050p", page = "1, Wandstärke Hauptrohr" }
+end_fitting.receiver_length = { mm = 50, estimated = true, source = "report", basis = "On pp. 25–34 each chord cut is 100 mm shorter than the finished piece. The 50 mm exposed ends and about 30 mm of inserted shank match the elevation on p. 25." }
+end_fitting.receiver_od = { mm = 50, estimated = true, source = "report", basis = "The collar lies flush with the 50 mm chord except for the end chamfer, grip grooves and weld bevel. The DWG cylinder omits the surface relief." }
+end_fitting.receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "Assumed the entry of the 5019 through socket, 37 mm tapering to 30.3 mm with R3 at the throat. The 5003F section shows the same entry. Leave the welded tube open behind the shank." }
+end_fitting.pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "The pin centre scales to about 23 mm on report p. 25. The 5019 and 5003F drawings give 22.98 mm and the male connector gives 22.9 mm. The simplified straight DWGs put the axis at 25 mm." }
+end_fitting.pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Use the 5019 outer diameter at the 45 degree radial pin. The 5003F entry is 12.02 mm. The simplified straight drawings measure about 11.735 mm." }
+end_fitting.pin_exit = { mm = 9.5, estimated = true, source = "socket", basis = "Use the inward opening on 5019 and 5003F. This gives the pin taper of about 1.5 degrees. The straight DWGs measure 9.085 mm." }
+end_fitting.receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+end_fitting.receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+first_diagonal = "up"
+panel_nodes = [93.44122, 156.55878]
+status = "draft"
+status_reason = "Confirm the short section dimensions, wall thickness, hardware and receiver profile."
+rev = 1
+notes = "Counted the tubes on all four faces in Global Truss F34P-025-B Straight.dwg. Estimated the single rising span at the chord axes. The report starts at 50 cm. Assumed the same connection hardware and measured the frame positions in the DWG. The silver and black items specify different brace walls despite matching drawings."
