@@ -204,6 +204,22 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44250p"
+url = "https://globaltruss.de/detail/bc976e8cb6bf4e9aaaabaa69e753660c/datasheet"
+title = "F44250P · F44 P 250cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44250p-b"
+url = "https://globaltruss.de/detail/dc077f69f64941979afa496298d32674/datasheet"
+title = "F44250P-B · F44 P 250cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -308,3 +324,26 @@ status = "draft"
 status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
 rev = 1
 notes = "Counted 5 diagonals per face on report p. 28, F44200P, edition 2. Measured chord-axis intersections in Global Truss F44P-200 Straight.dwg after a -90 degree roll about X. The older drawing shows 51.4 degrees at the end. Followed the current DWG at 49.636 degrees. F44200P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44250p"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F44250P", "F44250P-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f44250p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 18.6, published = "18,60 kg", source = "f44250p", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [80, 419.98837, 834.99419, 1250.00001, 1665.00583, 2080.01165, 2420]
+opposite_spans = [
+    [80.69464, 420.68300],
+    [419.14047, 834.14629],
+    [835.84209, 1250.84791],
+    [1249.15211, 1664.15793],
+    [1665.85373, 2080.85955],
+    [2079.31702, 2419.30538],
+]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 6 diagonals per face on report p. 29, F44250P, edition 2. Measured chord-axis intersections in Global Truss F44P-250 Straight.dwg after a -90 degree roll about X. The bottom and +Y spans shift up to 0.848 mm from the other faces. Kept each measured pair. The older drawing shows 47.2 degrees at the end. Followed the current DWG at 45.831 degrees. The title block gives 19.08 kg. Used the current product table. F44250P-B has the same model geometry and hardware weight."
