@@ -93,6 +93,14 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "dt-gp3"
+url = "https://www.globaltruss.com/dt-gp3"
+title = "DT-GP3, SKU GP0118 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp.dt-gp2"
 kind = "straight"
@@ -110,3 +118,21 @@ status = "draft"
 status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
 rev = 1
 notes = "Counted braces in the DT-GP2 image. Estimated their centres by projecting the 12 in ends and 2 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 20 lb. The two side diagonals meet near midspan. No internal cross pair or section diagonal is visible."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp3"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["DT-GP3", "GP0118"]
+length = { mm = 914.4, published = "3 ft", source = "web", page = "DT-GP3" }
+weight = { kg = 9.99, published = "9.99 kg", published_alt = "22 lbs", source = "web", page = "DT-GP3" }
+brace_panels = 3
+first_diagonal = "down"
+diagonal_spans = [
+    [70, 330], [330, 584.4], [584.4, 844.4],
+]
+cross_positions = [457.2]
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP3 image. Estimated their centres by projecting the 12 in ends and 3 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 22 lb. The cross pair sits halfway along the middle panel. No section diagonal is clear in the image."
