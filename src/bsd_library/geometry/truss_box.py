@@ -2,11 +2,12 @@
 
 import math
 
-from ..model import Product
+from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
 from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, open_chord
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord
+from .rod import bent_rod
 
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
@@ -32,7 +33,7 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
 
 
 def generate_straight(product: Product) -> Generated:
-    series = product.series
+    series = effective_series(product)
     width, height = section_outside(series)
     length = product.length.value / 1000
     chord_od = series.chord_od.value / 1000
@@ -194,7 +195,20 @@ def generate_straight(product: Product) -> Generated:
             return fitted_tube(p0, p1, *size, chord_od / 2)
         return tube(p0, p1, *size)
 
-    braces = [member(p0, p1, size) for members, size in groups for p0, p1 in members]
+    bent_plan = None
+    if product.bend_radius is not None:
+        # Only the end frames remain separate. Sweep a single continuous
+        # rod per face in the direction of its first diagonal.
+        braces = [member(a, b, cross) for a, b in end_frames]
+        for segments in (top, bottom, left, right):
+            a, b = segments[0]
+            rod, plan = bent_rod(nodes, a[1:], b[1:], chord_od / 2, brace_od / 2,
+                                  product.bend_radius.value / 1000, product.end_bend)
+            braces.append(rod)
+            if segments is top:
+                bent_plan = plan
+    else:
+        braces = [member(p0, p1, size) for members, size in groups for p0, p1 in members]
     if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od:
         # Each upright ends where a cross tube of the same diameter meets the chord.
         braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
@@ -219,7 +233,9 @@ def generate_straight(product: Product) -> Generated:
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
     outline = rectangle(0.0, -half_width, length, half_width)
     inner_edges = [((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od)]
-    if top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
+    if bent_plan is not None:
+        top_lines = [bent_plan]
+    elif top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
         # The diagonals join end to end, so they draw as one zigzag.
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
     else:

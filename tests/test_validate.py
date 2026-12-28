@@ -1319,6 +1319,58 @@ OUTER_PROFILE = "receiver_outer_profile = [[0, 22], [18.7, 23], [29.3, 23], [80,
 INNER_PROFILE = "receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [106, 14]]"
 
 
+MEASURED = _added(*_receivers(0, pin_offset=24, frame_inset=130), OUTER_PROFILE, INNER_PROFILE)
+FITTING = [*_figures(frame_inset=102, chord_wall=2.4, receiver_length=72, receiver_od=48, receiver_bore=35,
+                     pin_offset=39, pin_hole=11, pin_exit=8),
+           "receiver_outer_profile = [[0, 24], [62, 24], [72, 21]]",
+           "receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]"]
+
+
+def _fitting(lines=FITTING):
+    return (BOXB, NAME_2M, "\n".join([NAME_2M, *("end_fitting." + line for line in lines)]))
+
+
+def test_smooth_receivers_and_the_product_fitting_use_the_measured_profiles(mutate, tmp_path):
+    assert validate(mutate(tmp_path / "plain", MEASURED)) == []
+    # These places clear the product's frames but would cross the series' frames.
+    braces = (BOXB, "rev = 1", "rev = 1\nsection_braces = [102, 1898]")
+    assert validate(mutate(tmp_path / "fitted", MEASURED, _fitting(), braces)) == []
+    for path, edits in [("absent", []), ("unmeasured", [_added(*_receivers(frame_inset=130))])]:
+        assert ("test.boxb.2000", "end_fitting needs measured receiver profiles on the series") in _said(
+            mutate(tmp_path / path, *edits, _fitting()))
+
+
+@pytest.mark.parametrize("missing", [line.split()[0] for line in FITTING])
+def test_end_fitting_needs_every_size_and_both_profiles(mutate, tmp_path, missing):
+    edit = _fitting(line for line in FITTING if not line.startswith(missing + " ="))
+    assert ("test.boxb.2000", f"end_fitting needs {missing}") in _said(mutate(tmp_path, MEASURED, edit))
+
+
+@pytest.mark.parametrize("old,new,message", [
+    ("mm = 102", "mm = 81", "frame_inset must leave room"),
+    ("mm = 102", "mm = nan", "end_fitting.frame_inset must be a finite number"),
+    ("mm = 2.4", "mm = 9", "receiver_bore exceeds"),
+    ("mm = 39", 'mm = 39, source = "missing"', "end_fitting.pin_offset names a source"),
+    ("mm = 8", "mm = 13", "pin_exit exceeds"),
+    ("[62, 24]", "[31, 24]", "receiver_outer_profile needs a flat band"),
+    ("[92, 13]", "[1000, 13]", "receiver_inner_profile must end before half"),
+    ("[14, 13]", "[14, 19]", "receiver_inner_profile radii"),
+])
+def test_end_fitting_checks_the_facts_and_fit_on_the_product(mutate, tmp_path, old, new, message):
+    edit = _fitting(line.replace(old, new) for line in FITTING)
+    assert any(ident == "test.boxb.2000" and text.startswith(message)
+               for ident, text in _said(mutate(tmp_path, MEASURED, edit)))
+
+
+def test_end_fitting_is_a_straight_fact_and_cannot_be_listed_as_missing_when_given(mutate, tmp_path):
+    block = (BOX, 'name = "3 way corner"', 'name = "3 way corner"\nend_fitting = {}')
+    assert ("test.box.c3", "unknown key 'end_fitting' for a junction") in _said(mutate(tmp_path / "block", block))
+    for key in ("not_published", "not_recorded"):
+        listed = (BOXB, "rev = 1", f'rev = 1\n{key} = ["end_fitting"]\nnotes = "drawing"')
+        assert _said(mutate(tmp_path / key, MEASURED, _fitting(), listed)) == [
+            ("test.boxb.2000", f"end_fitting is recorded and also listed in {key}")]
+
+
 def test_receiver_profiles_locate_the_pin_instead_of_the_default_bands(mutate, tmp_path):
     lines = _receivers(pin_offset=24)
     assert validate(mutate(tmp_path / "given", FRAMES, _added(*lines, OUTER_PROFILE, INNER_PROFILE))) == []
@@ -1463,6 +1515,44 @@ NODE_FIELDS = f'{NAME_2M}\nbrace_panels = 2\n{NODES}\n{NODE_NOTES}'
 ROTATED = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-rotated"')
 SPANS = "diagonal_spans = [[110, 720], [705, 1300], [1400, 1890]]"
 SPAN_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{SPANS}\n{NODE_NOTES}"
+
+
+@pytest.mark.parametrize("radius,middle,reason", [
+    # A 25 mm rod in the 200 mm gap between chords, with the last bend at 1870 mm.
+    (12.5, 950, "bend_radius must exceed the rod radius"),
+    (87.5, 950, "bend_radius must leave space between bends on opposite chords"),
+    (23, 1824, "panel_nodes must be more than two bend radii apart"),
+    (23, 1823.9, None), (87.4, 950, None), (12.6, 950, None),
+])
+def test_bend_radius_leaves_room_for_the_rod_and_neighbouring_bends(mutate, tmp_path, radius, middle, reason):
+    line = NODE_FIELDS.replace(NODES, f"panel_nodes = [130, {middle}, 1870]")
+    line += "\nend_bend = true\n" + _figures(bend_radius=radius)[0]
+    cat = mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == ([("test.boxb.2000", reason)] if reason else [])
+
+
+BEND = _figures(bend_radius=23)[0]
+
+
+@pytest.mark.parametrize("edits,extra,reason", [
+    ([MEASURED], "end_bend = true", "end_bend needs bend_radius"),
+    ([], BEND, "bend_radius needs frame_inset"),
+    ([MEASURED, SIDES], BEND, "bend_radius needs diagonals on all four faces"),
+    ([MEASURED], BEND + "\npanel_run = 230", "bend_radius cannot be used"),
+    ([MEASURED, _added(*_figures(diagonal_run=230))], BEND, "bend_radius cannot be used"),
+    ([MEASURED, _added("brace_verticals = true")], BEND, "bend_radius cannot be used"),
+    ([MEASURED, ROTATED], BEND + "\ndiagonal_spans = [[130, 990], [990, 1870]]", "bend_radius cannot be used"),
+])
+def test_bend_radius_needs_a_continuous_rod_on_every_face(mutate, tmp_path, edits, extra, reason):
+    line = NODE_FIELDS.replace(NODES, "panel_nodes = [130, 990, 1870]") + "\n" + extra
+    cat = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert any(ident == "test.boxb.2000" and message.startswith(reason) for ident, message in _said(cat))
+
+
+def test_bend_radius_needs_a_bend_between_panels(mutate, tmp_path):
+    line = f"{NAME_2M}\nbrace_panels = 1\npanel_nodes = [130, 1870]\n{NODE_NOTES}\n{BEND}"
+    cat = mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == [("test.boxb.2000", "bend_radius needs panel_nodes with at least two panels")]
 
 
 @pytest.mark.parametrize("first", ["up", "down"])

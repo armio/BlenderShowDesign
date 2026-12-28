@@ -48,6 +48,8 @@ _WORDS = {
     "brace_panels": "number of brace panels",
     "panel_nodes": "positions of the brace panel boundaries",
     "panel_run": "distance each panel diagonal runs along the truss",
+    "bend_radius": "bend radius of the diagonal braces",
+    "end_fitting": "receiver and end frame dimensions",
     "diagonal_spans": "start and end positions of the diagonals",
     "cross_positions": "positions of the cross tube pairs",
     "section_directions": "directions of the braces inside the truss",
@@ -162,7 +164,7 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
     if series.end_plate is None:
         plates = ""
-    key = _KEY_RECEIVERS if series.receiver_rings else _KEY + plates
+    key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
     return lines + [(_SIMPLIFIED, 12, False), (key, 12, False)]
 
 
@@ -180,8 +182,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     for name in RECEIVER_PROFILES:
         profile = getattr(series, name)
         if profile:
-            points = ", ".join(f"({_number(x)}, {_number(r)})" for x, r in profile)
-            facts.append((f"{name}: {points} (distance from the end, radius) in mm, estimated", True))
+            facts.append(_profile_line(name, profile))
     for name, value in (("diagonal_faces", series.diagonal_faces),
                         ("cross_tubes", series.cross_tubes),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
@@ -190,7 +191,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                         ("receiver_rings", series.receiver_rings),
                         ("joint_hardware", series.joint_hardware),
                         ("finishes", ", ".join(series.finishes))):
-        if value:
+        if value not in (None, ""):
             facts.append((f"{name}: {value}", False))
     # A pointer to the maker's document only: no load value is ever shown.
     source = series.sources.get(series.load_source)
@@ -198,6 +199,11 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         page = f", page {series.load_page}" if series.load_page else ""
         facts.append((f"load tables: {source.title}, {source.edition}{page}", False))
     return facts
+
+
+def _profile_line(name: str, profile: tuple[tuple[float, float], ...]) -> tuple[str, bool]:
+    points = ", ".join(f"({_number(x)}, {_number(r)})" for x, r in profile)
+    return f"{name}: {points} (distance from the end, radius) in mm, estimated", True
 
 
 def _figure(quantity: Quantity) -> str:
@@ -287,6 +293,16 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"panel_nodes: {places} from the start end", False))
     if product.panel_run is not None:
         lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
+    if product.bend_radius is not None:
+        lines.append(_line("bend_radius", product.bend_radius, ""))
+    if product.end_bend:
+        lines.append(("end_bend: yes", False))
+    for name, value in (product.end_fitting or {}).items():
+        label = f"end_fitting.{name}"
+        if name in RECEIVER_PROFILES:
+            lines.append(_profile_line(label, value))
+        else:
+            lines.append(_line(label, value, ""))
     if product.diagonal_spans:
         spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in product.diagonal_spans)
         lines.append((f"diagonal_spans: {spans} from the start end", False))
@@ -351,6 +367,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
     estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
     if product.series.end_plate_bars == "top-bottom":
         estimated_words = _WORDS_HORIZONTAL
+    if product.series.receiver_rings == 0:
+        estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

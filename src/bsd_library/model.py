@@ -4,7 +4,7 @@ The loader leaves a field as None when the file gives it the wrong type, whateve
 the annotation says, and reports that in a Problem.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 
@@ -106,6 +106,10 @@ class Product:
     # All panel boundaries, including the first and last, in mm from the start end.
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     panel_run: float | None = field(default=None, kw_only=True)
+    bend_radius: Quantity | None = field(default=None, kw_only=True)
+    end_bend: bool = field(default=False, kw_only=True)
+    # A complete set of measured receiver sizes and profiles for this straight.
+    end_fitting: dict[str, Quantity | tuple[tuple[float, float], ...]] | None = field(default=None, kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Paired cross tubes, in mm from the start end. None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
@@ -124,6 +128,13 @@ class Product:
     notes: str | None
     # Facts the maker prints a figure for and the record leaves out; `notes` says why.
     not_recorded: tuple[str, ...] = ()
+
+
+def effective_series(product: Product) -> Series:
+    """Use this straight's measured end fitting where it differs from the rest of the series."""
+    if product.end_fitting:
+        return replace(product.series, **product.end_fitting)
+    return product.series
 
 
 @dataclass(frozen=True)

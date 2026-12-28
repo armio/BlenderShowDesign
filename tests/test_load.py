@@ -5,6 +5,55 @@ from bsd_library.validate import validate
 
 BOX = "truss/test/box.toml"
 
+
+def test_end_fitting_replaces_the_series_sizes_for_one_product_only(mutate, tmp_path):
+    from bsd_library.model import effective_series
+
+    sizes = dict(frame_inset=107, chord_wall=2.4, receiver_length=72, receiver_od=48, receiver_bore=35,
+                 pin_offset=39, pin_hole=11, pin_exit=8)
+    lines = [f'end_fitting.{name} = {{ mm = {value}, estimated = true, basis = "drawing", source = "ds" }}'
+             for name, value in sizes.items()]
+    lines += ["end_fitting.receiver_outer_profile = [[0, 24], [62, 24], [72, 21]]",
+              "end_fitting.receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]"]
+    cat = mutate(tmp_path, (BOX, "rev = 2", "\n".join(["rev = 2", *lines])))
+    assert not cat.problems and BOX not in cat.raw_keys
+    short, long = (next(p for p in cat.products if p.id == f"test.box.{length}") for length in (1000, 3000))
+    assert long.end_fitting is None and effective_series(long) is short.series is long.series
+    fitted = effective_series(short)
+    assert fitted.chord_wall != short.series.chord_wall
+    for name, value in sizes.items():
+        q = short.end_fitting[name]
+        assert getattr(fitted, name) == q
+        assert (q.value, q.unit, q.source, q.estimated, q.basis) == (value, "mm", "ds", True, "drawing")
+    assert fitted.receiver_outer_profile == ((0, 24), (62, 24), (72, 21))
+    assert fitted.receiver_inner_profile == ((0, 17.5), (14, 13), (92, 13))
+
+
+def test_bend_radius_and_end_bend_are_optional_product_facts(mutate, tmp_path):
+    edit = 'rev = 2\nbend_radius = { mm = 19.4, estimated = true, basis = "drawing" }\nend_bend = true'
+    cat = mutate(tmp_path, (BOX, "rev = 2", edit))
+    assert not cat.problems and BOX not in cat.raw_keys
+    radius = next(p.bend_radius for p in cat.products if p.id == "test.box.1000")
+    assert (radius.value, radius.unit, radius.basis, radius.estimated) == (19.4, "mm", "drawing", True)
+    assert all(p.bend_radius is None for p in cat.products if p.id != "test.box.1000")
+    assert [p.id for p in cat.products if p.end_bend] == ["test.box.1000"]
+
+
+def test_end_bend_needs_a_boolean(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, "rev = 2", "rev = 2\nend_bend = 1"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.1000", "end_bend has the wrong type")]
+
+
+def test_end_fitting_reports_bad_values_and_unknown_keys_with_their_paths(mutate, tmp_path):
+    edit = ('rev = 2\nend_fitting.pin_hole = { mm = "bad", extra = 4 }\n'
+            'end_fitting.receiver_inner_profile = [[0, 9], [45]]\nend_fitting.width = 12')
+    cat = mutate(tmp_path, (BOX, "rev = 2", edit))
+    assert {p.message for p in cat.problems} == {
+        "end_fitting.pin_hole.mm has the wrong type", "end_fitting.receiver_inner_profile has the wrong type"}
+    assert set(cat.raw_keys[BOX]) == {("test.box.1000", "end_fitting.pin_hole.extra"),
+                                      ("test.box.1000", "end_fitting.width")}
+
+
 def test_loads_fixture(fixture_catalog):
     ids = sorted(p.id for p in fixture_catalog.products)
     assert ids == ["other.box.2000", "test.box.1000", "test.box.3000", "test.box.c3", "test.boxb.2000"]

@@ -1246,3 +1246,68 @@ def test_measured_receivers_and_independent_frame_insets(fixture_catalog, assert
             for side in (True, False):
                 for radius in (14, 24):
                     assert rims[side, radius] >= 16
+
+
+def _smooth_receivers(catalog):
+    p = next(p for p in catalog.products if p.id == "test.box.1000")
+    return _series(p, receiver_rings=0, receiver_length=_mm(p, 57), receiver_od=_mm(p, 46),
+                   receiver_bore=_mm(p, 32), pin_offset=_mm(p, 30), pin_hole=_mm(p, 11),
+                   pin_exit=_mm(p, 9), frame_inset=_mm(p, 81), brace_od=_mm(p, 12),
+                   receiver_outer_profile=((0, 22), (3, 23), (54, 23), (57, 21)),
+                   receiver_inner_profile=((0, 16), (16, 13), (84, 13)), diagonal_faces="all-rotated")
+
+
+@pytest.mark.parametrize("first,sign,end_bend", [("up", 1, False), ("down", -1, True)])
+def test_one_bent_rod_per_face_touches_the_chords_without_cutting_through(
+        fixture_catalog, assert_closed_and_outwards, first, sign, end_bend):
+    p = _smooth_receivers(fixture_catalog)
+    p = dataclasses.replace(p, brace_panels=3, panel_nodes=(145, 335, 590, 857),
+                            first_diagonal=first, bend_radius=_mm(p, 18), end_bend=end_bend)
+    g = generate_straight(p)
+    mesh = g.standard
+    # Only the four rods lie entirely between the end frames.
+    rods = [set(part) for part in _parts(mesh) if all(.1 < x < .9 for x, _, _ in part)]
+    assert len(rods) == 4
+    for rod in rods:
+        faces = tuple(f for f in mesh.faces if mesh.vertices[f[0]] in rod)
+        assert_closed_and_outwards(MeshData(mesh.vertices, faces))
+        for _, y, z in rod:
+            assert math.hypot(abs(y) - CHORD_YZ, abs(z) - CHORD_YZ) >= .025 - 1e-9
+
+    plan, _, _ = g.symbol[3:]
+    assert plan[0] == pytest.approx((.145, -sign * .1))
+    assert plan[-1] == pytest.approx((.857, sign * (.094 if end_bend else .1)))
+    # The outside of each 6 mm radius rod touches the chord, 18 mm
+    # beyond the centre of the turn. Check the arc, not just the apex.
+    bends = [(.335, sign), (.590, -sign)]
+    if end_bend:
+        bends.append((.857, sign))
+    for x, side in bends:
+        arc = [(a, b) for a, b in plan if abs(a - x) <= .018]
+        assert len(arc) >= 3
+        assert all(math.dist(point, (x, side * .076)) == pytest.approx(.018) for point in arc)
+        y, z = side * .1, CHORD_YZ
+        for _ in range(4):
+            assert any(math.dist(v, (x, y, z)) < 1e-9 for rod in rods for v in rod)
+            y, z = -z, y
+
+
+def test_a_straight_can_have_its_own_smooth_receivers_and_wall(fixture_catalog, assert_closed_and_outwards):
+    p = _smooth_receivers(fixture_catalog)
+    fitting = dict(chord_wall=_mm(p, 2.4), frame_inset=_mm(p, 95), receiver_length=_mm(p, 65),
+                   receiver_od=_mm(p, 48), receiver_bore=_mm(p, 36), pin_offset=_mm(p, 33),
+                   pin_hole=_mm(p, 13), pin_exit=_mm(p, 10),
+                   receiver_outer_profile=((0, 23), (4, 24), (60, 24), (65, 22)),
+                   receiver_inner_profile=((0, 18), (20, 15), (90, 15)))
+    g = generate_straight(dataclasses.replace(p, end_fitting=fitting))
+    assert_closed_and_outwards(g.standard)
+    assert [line[0][0] for line in g.symbol[-2:]] == pytest.approx([.095, .905])
+    chords = [part for part in _parts(g.standard) if any(x == 0 for x, _, _ in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        for end in (0, 1):
+            rings = set()
+            for x, y, z in chord:
+                radius = math.hypot(abs(y) - CHORD_YZ, abs(z) - CHORD_YZ)
+                rings.add((round(abs(x - end) * 1000, 6), round(radius * 1000, 6)))
+            assert {(0, 18), (0, 23), (4, 24), (33, 24), (65, 25), (90, 15), (90, 22.6)} <= rings

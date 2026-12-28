@@ -15,9 +15,9 @@ from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import TWO_BARS, bars_along, section_outside
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
-from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES,
-                               RECEIVER_SIZES, not_published_names)
+from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
+from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, OTHER_KIND_FIELDS,
+                               RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -59,7 +59,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "diagonal_spans", "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
-                  "section_directions", "weight", "power")
+                  "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -311,8 +311,10 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
     """A receiver fits the chord and leaves room for a pin between the rings and the rear bevel."""
     if series.end_plate is not None:
         subject.error("receivers cannot be used with end_plate")
-    if series.receiver_rings is not None and series.receiver_rings not in (1, 2):
-        subject.error("receiver_rings must be 1 or 2")
+    measured = series.receiver_outer_profile and series.receiver_inner_profile
+    counts = (0, 1, 2) if measured else (1, 2)
+    if series.receiver_rings is not None and series.receiver_rings not in counts:
+        subject.error("receiver_rings must be 0, 1 or 2" if measured else "receiver_rings must be 1 or 2")
     sizes = (*RECEIVER_SIZES, "chord_od", "chord_wall", "brace_od")
     for name in (*sizes, "receiver_rings"):
         if getattr(series, name) is None:
@@ -336,7 +338,7 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
         subject.error("pin_hole exceeds half of receiver_bore")
     if series.pin_exit.value > hole + _SLACK:
         subject.error("pin_exit exceeds pin_hole")
-    if series.receiver_outer_profile and series.receiver_inner_profile:
+    if measured:
         _check_receiver_profiles(subject, series)
     elif offset - hole / 2 <= 0.35 * length + _SLACK or offset + hole / 2 >= 0.9 * length - _SLACK:
         subject.error("pin_offset must keep the entire pin hole between 35% and 90% of receiver_length")
@@ -554,7 +556,7 @@ def _check_display_name(subject: _Subject, product: Product, names: dict[str, st
 
 
 def _check_product(subject: _Subject, product: Product) -> None:
-    series = product.series
+    series = effective_series(product)
     _check_named(subject, "name", product.name)
     _check_choice(subject, "kind", product.kind, _KINDS)
     _check_choice(subject, "status", product.status, _STATUSES)
@@ -567,7 +569,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
 
     for field in OTHER_KIND_FIELDS.get(product.kind, ()):
         value = getattr(product, field)
-        if value is not None and (field == "cross_positions" or value not in ((), {})):
+        if value is False:
+            continue
+        if value is not None and (field in ("cross_positions", "end_fitting") or value not in ((), {})):
             subject.error(f"unknown key {field!r} for a {product.kind}")
 
     if product.kind == "straight":
@@ -581,8 +585,11 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error("brace_inset must be less than half the length")
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
+        _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
-        frames = _check_receiver_frames(subject, product) if series.receiver_rings is not None else None
+        if product.end_fitting is not None:
+            _check_end_fitting(subject, product, series)
+        frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if product.panel_run is not None:
             _check_panel_run(subject, product, frames)
         if product.diagonal_spans:
@@ -593,6 +600,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
     size = product.size or {}
     extent = product.extent or {}
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
+    _check_quantity(subject, series, "bend_radius", product.bend_radius)
     for axis, quantity in size.items():
         _check_quantity(subject, series, f"size.{axis}", quantity, may_estimate=False)
     for face, quantity in extent.items():
@@ -618,6 +626,32 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_plates_fit(subject, product)
 
 
+def _check_bend_radius(subject: _Subject, product: Product, series: Series) -> None:
+    """The straight runs must have room for the tangent arcs between the two chords."""
+    bend, nodes = product.bend_radius, product.panel_nodes
+    if bend is None:
+        if product.end_bend:
+            subject.error("end_bend needs bend_radius")
+        return
+    if series.diagonal_faces not in ("all", "all-opposed", "all-rotated"):
+        subject.error("bend_radius needs diagonals on all four faces")
+    if series.frame_inset is None:
+        subject.error("bend_radius needs frame_inset")
+    if len(nodes) < 3:
+        subject.error("bend_radius needs panel_nodes with at least two panels")
+    if product.diagonal_spans or product.panel_run is not None or series.diagonal_run or series.brace_verticals:
+        subject.error("bend_radius cannot be used with individual runs, diagonal_spans or brace_verticals")
+    if not all(_usable(q) for q in (bend, series.brace_od, series.chord_od, series.width, series.height)):
+        return
+    if bend.value <= series.brace_od.value / 2:
+        subject.error("bend_radius must exceed the rod radius")
+    clearance = min(section_outside(series)) * 1000 - 2 * series.chord_od.value
+    if clearance <= 2 * bend.value + series.brace_od.value:
+        subject.error("bend_radius must leave space between bends on opposite chords")
+    if any(b - a <= 2 * bend.value for a, b in pairwise(nodes)):
+        subject.error("panel_nodes must be more than two bend radii apart")
+
+
 def _check_panel_nodes(subject: _Subject, product: Product) -> None:
     """Each pair of consecutive boundaries defines one panel of a straight."""
     nodes, length = product.panel_nodes, product.length
@@ -635,9 +669,24 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 
 
-def _check_receiver_frames(subject: _Subject, product: Product) -> tuple[float, float] | None:
+def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> None:
+    """Check the entire fitting against the same rules as the series it replaces."""
+    base = product.series
+    if base.receiver_rings is None or not (base.receiver_outer_profile and base.receiver_inner_profile):
+        subject.error("end_fitting needs measured receiver profiles on the series")
+        return
+    missing = [name for name in (*END_FITTING_SIZES, *RECEIVER_PROFILES) if name not in product.end_fitting]
+    for name in missing:
+        subject.error(f"end_fitting needs {name}")
+    for name in END_FITTING_SIZES:
+        _check_quantity(subject, series, f"end_fitting.{name}", product.end_fitting.get(name))
+    if not missing:
+        _check_receivers(subject, series)
+
+
+def _check_receiver_frames(subject: _Subject, product: Product, series: Series) -> tuple[float, float] | None:
     """Return the frame positions given by the inset or by the outermost section braces."""
-    series, places = product.series, product.section_braces
+    places = product.section_braces
     if not all(a < b for a, b in pairwise(places)):
         subject.error("section_braces must be strictly increasing for receivers")
         return None

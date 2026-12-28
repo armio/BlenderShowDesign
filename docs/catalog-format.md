@@ -162,7 +162,7 @@ round both.
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
-| `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2 |
+| `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` |
 | `receiver_bore` | clear diameter at the mouth | with receivers | quantity in `mm`, below `receiver_od` and at most the chord bore |
@@ -206,6 +206,7 @@ default bore taper and bands, the pin opening must fit entirely between
 35% and 90% of the receiver length.
 
 For measured profiles, give both lists of axial distances and radii.
+Set `receiver_rings = 0` only with both lists, for an ungrooved receiver.
 Start each at the end face (`x = 0`) and give at least two samples in
 strictly increasing x order. Treat both profiles as estimates.
 
@@ -282,6 +283,9 @@ All of these are needed.
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
+| `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
+| `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
+| `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
@@ -300,7 +304,7 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
+`length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`, `diagonal_spans`,
 `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
@@ -308,6 +312,24 @@ or `first_section_brace`.
 diagonal falls on the −y side and rises on the +y side. The top starts at
 −y and the bottom at +y. From the side or above, each pair of opposite
 faces projects as an X. Count the diagonals on just one face.
+
+**Continuous bent rods.** Use `bend_radius` for a single round rod per
+face. Give `frame_inset` and at least two panels. Use `panel_nodes` for
+the x positions of the bend centres. At each free end measure x where
+the rod axis meets the inner surface of the chord. If the last end
+turns parallel to the chord, set `end_bend = true` and give the centre
+of that last bend instead. Each bend must have a radius greater than
+the rod radius and fit between the chords. Leave more than two bend
+radii between nodes. Omit separate runs, spans and verticals.
+
+**Different end fittings.** If the maker draws a different receiver on
+one length, keep its dimensions together under `[product.end_fitting]`
+at the end of that product. Supply the eight quantities `chord_wall`,
+`frame_inset`, `receiver_length`, `receiver_od`, `receiver_bore`,
+`pin_offset`, `pin_hole` and `pin_exit` and the two lists
+`receiver_outer_profile` and `receiver_inner_profile`. They follow the
+same rules as the series fields. Both the series and the piece need a
+measured profile. Other lengths keep the series dimensions.
 
 **Matching faces.** With `diagonal_faces = "all"`, opposite faces line up
 in projection. The first diagonal rises on both sides and runs from −y
@@ -398,7 +420,7 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `diagonal_spans`,
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`, `diagonal_spans`,
 `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
