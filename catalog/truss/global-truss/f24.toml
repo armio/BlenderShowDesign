@@ -230,6 +230,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-350"
+url = "https://www.globaltruss.com/sq-f24-350"
+title = "SQ-F24-350, SKU F240131"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad350"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10883/SQ-F24-350.dwg"
+title = "SQ-F24-350, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -427,3 +443,19 @@ status = "draft"
 status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
 rev = 1
 notes = "Counted the spans on all faces in cad300. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. Web omits the unit after 9.84. Used the metric length from the same row. The product page confirms feet. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-350"
+kind = "straight"
+name = "3.5 m straight"
+part_numbers = ["SQ-F24-350", "F240131"]
+length = { mm = 3500, published = "3.5 m", published_alt = "11.48 ft", source = "web", page = "SQ-F24-350" }
+weight = { kg = 12.71, published = "12.71 kg", published_alt = "28 lbs", source = "web", page = "SQ-F24-350" }
+brace_panels = 23
+first_diagonal = "up"
+panel_nodes = [64.738, 218.988, 364.79, 510.597, 656.404, 802.21, 948.017, 1093.823, 1239.63, 1385.437, 1531.243, 1677.05, 1822.857, 1968.663, 2114.47, 2260.276, 2406.083, 2551.89, 2697.696, 2843.503, 2989.309, 3135.116, 3280.918, 3435.26]
+bend_radius = { mm = 10, estimated = true, source = "cad350", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad350. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
