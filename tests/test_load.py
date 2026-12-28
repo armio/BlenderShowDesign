@@ -166,14 +166,16 @@ def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutat
 
 def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
     line = 'name = "3 m straight"'
-    cat = mutate(tmp_path, (BOX, line, line + '\npanel_run = 450\nsection_directions = ["down", "down"]'))
+    extra = '\npanel_run = 450\nopposed_panel_offset = -8.5\nsection_directions = ["down", "down"]'
+    cat = mutate(tmp_path, (BOX, line, line + extra))
     assert cat.problems == () and cat.raw_keys == {}
     for p in cat.products:
         if p.id == "test.box.3000":
             assert p.panel_run == 450.0 and type(p.panel_run) is float
+            assert p.opposed_panel_offset == -8.5 and type(p.opposed_panel_offset) is float
             assert p.section_directions == ("down", "down")
         else:
-            assert p.panel_run is None and p.section_directions == ()
+            assert p.panel_run is None and p.opposed_panel_offset is None and p.section_directions == ()
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):

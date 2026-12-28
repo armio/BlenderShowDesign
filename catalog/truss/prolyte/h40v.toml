@@ -1,0 +1,99 @@
+schema = 1
+
+[series]
+id = "prolyte.h40v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "H40V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs6-h40v"
+connection_system_published = "CCS6"
+joint_hardware = "Conical connector, pins and R-clips (sheet p. 1, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 387, published = "387 mm", source = "sheet", page = "1, end view" }
+height = { mm = 387, published = "387 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 48, published = "48 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 20, published = "20 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 2, published = "2 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "all-opposed"
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "symbols", basis = "The shoulder at the start of each chord lies 40 mm from the end face in the item drawings. The 2 mm bevel behind the 38 mm land also appears in the symbols." }
+receiver_od = { mm = 48, estimated = true, source = "symbols", basis = "All ten older symbols use 48.3 mm for both tube and socket. Follow the sheet and H40 manual Table 1 with 48 mm chords at 339 mm centres. Keep the sockets flush, giving 387 mm overall." }
+receiver_bore = { mm = 36, estimated = true, source = "web", basis = "The mouth ellipses in the product photo measure roughly 35 to 36 mm against the 339 mm chord grid. The symbols omit this detail. Assume the same 36 mm entrance and 30 mm throat as the H30V with CCS6. See manual figure 1 for the conical connection." }
+pin_offset = { mm = 25, estimated = true, source = "symbols", basis = "The pin axes in the item drawings intersect the chord axes 25 mm from each face. They point inwards at 45 degrees in the sheet end view." }
+pin_hole = { mm = 12, estimated = true, source = "sheet", basis = "The opening spans about 1.03 points against 30.2 points between chord centres (339 mm) in the page 1 top view. Manual page 17, figure 9 places the larger opening outside." }
+pin_exit = { mm = 10, estimated = true, source = "manual", basis = "Figure 9 shows a smaller exit. Use the 10 mm diameter measured in the simplified straight pin holes in symbols for this opening only." }
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# The two recessed bands span about 2–12.5 and 19–30 mm in the sheet
+# drawing. Their depth and the position of the second band around the
+# pin are estimates. The CAD symbols simplify the surface to a cylinder.
+# All brace measurements refer to intersections with the chord axes.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/h40v-l100-square-40-length-100-cm"
+title = "H40V Square Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/82fa815b-85bf-4f21-a8c8-8325c14057ad/Product-Data-Sheet-H40V.pdf.aspx"
+title = "H40V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40V-(2).zip.aspx?lang=en-US"
+title = "H40V drawing symbols, STEP files by item number"
+edition = "December 2014 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40V-(1).zip.aspx?lang=en-US"
+title = "H40V drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "h40"
+url = "https://www.prolyte.com/getmedia/e6d63b66-ef51-452e-91b4-68a7b558d393/3Prolyte_Trusses_H40_User_manual_Part_2_issue-1_July-2023_1.pdf.aspx"
+title = "Trusses user manual, Part 2, H40 series, Table 1"
+edition = "DN00168 Issue 1, July 2023"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.h40v.l025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["H40V-L025", "111050163"]
+length = { mm = 250, published = "0,25 m", published_alt = "0,82 ft", source = "web", page = "H40V-L025, item 111050163" }
+weight = { kg = 3.400, published = "3,40 kg", published_alt = "7.50 lbs", source = "web", page = "H40V-L025, item 111050163" }
+brace_panels = 1
+panel_nodes = [79.583, 170.417]
+panel_run = 90.835
+section_braces = [55.0, 195.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050163.stp and drawings H40V-L025.dwg. All four faces have equal runs. Measured end frames at 55 and 195 mm."

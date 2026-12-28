@@ -287,6 +287,7 @@ All of these are needed.
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
+| `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
@@ -304,14 +305,21 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded`, `panel_nodes`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`, `diagonal_spans`,
-`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
+`length`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
+`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side. The top starts at
 −y and the bottom at +y. From the side or above, each pair of opposite
 faces projects as an X. Count the diagonals on just one face.
+
+If the drawing staggers opposite diagonals, measure `panel_nodes` and
+`panel_run` on the top and −y faces. Set `opposed_panel_offset` to shift
+the bottom (−z) and +y face diagonals along x. A positive value moves them
+towards the far end, a negative one towards the start. Omit it for no
+shift. The frames and internal section braces stay in place. Both pairs
+of diagonals must fit within the length and between any receiver frames.
 
 **Continuous bent rods.** Use `bend_radius` for a single round rod per
 face. Give `frame_inset` and at least two panels. Use `panel_nodes` for
@@ -420,8 +428,8 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`, `diagonal_spans`,
-`cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
+`opposed_panel_offset`, `diagonal_spans`, `cross_positions`, `first_diagonal`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
