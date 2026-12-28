@@ -110,6 +110,22 @@ edition = "2017-08-15 (ZIP member date)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "web415"
+url = "https://www.chauvetdj.com/products/straight-truss-1-5m/"
+title = "TRUSST CT290-415S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad415"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290415S.dwg_.zip"
+title = "TRUSST CT290-415S, CT290-415S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "trusst.ct290.ct290-402s"
 kind = "straight"
@@ -187,3 +203,24 @@ status = "draft"
 status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
 rev = 1
 notes = "Counted 3 diagonals per face in cad410. Estimated each span from the intersections of the brace and chord axes. The 1 m page points to a CT290-415S product image. The three runs in the drawing each span 239 mm."
+
+[[product]]
+id = "trusst.ct290.ct290-415s"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["CT290-415S"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web415", page = "Length" }
+weight = { kg = 9.6, published = "9.6 kg", published_alt = "21.16 lbs", source = "web415", page = "Weight" }
+brace_panels = 5
+first_diagonal = "up"
+diagonal_spans = [
+    [116.718, 355.718],
+    [373.602, 612.602],
+    [630.486, 869.486],
+    [887.37, 1126.37],
+    [1144.254, 1383.254],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 5 diagonals per face in cad415. Estimated each span from the intersections of the brace and chord axes. The five measured runs leave gaps of about 17.884 mm. The image appears to show six panels."
