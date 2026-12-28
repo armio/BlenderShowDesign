@@ -139,26 +139,30 @@ def display_name(product: Product) -> str | None:
 def check_sources(catalog: Catalog, fetch: Callable[[str], int]) -> list[Problem]:
     """Fetch every distinct source address once and report those that do not answer 200.
 
-    A source behind a registration that refuses with 401 or 403 is only a warning.
+    A 401 or 403 is only a warning if every reference to the address requires registration.
     `fetch` returns the final HTTP status of an address, after redirects.
     """
     problems: list[Problem] = []
-    seen: set[str] = set()
+    first: dict[str, _Subject] = {}
+    public: dict[str, _Subject] = {}
     for series in catalog.series:
         subject = _Subject(problems, series.file, series.id)
         for source in series.sources.values():
-            if not source.url or source.url in seen:
+            if not source.url:
                 continue
-            seen.add(source.url)
-            try:
-                status = fetch(source.url)
-            except Exception as error:
-                subject.error(f"cannot fetch {source.url}: {error}")
-            else:
-                if status in (401, 403) and source.access == "registration":
-                    subject.warning(f"answers {status}: behind a registration, not checked")
-                elif status != 200:
-                    subject.error(f"status {status} from {source.url}")
+            first.setdefault(source.url, subject)
+            if source.access != "registration":
+                public.setdefault(source.url, subject)
+    for url, subject in first.items():
+        try:
+            status = fetch(url)
+        except Exception as error:
+            subject.error(f"cannot fetch {url}: {error}")
+        else:
+            if status in (401, 403) and url not in public:
+                subject.warning(f"answers {status}: behind a registration, not checked")
+            elif status != 200:
+                public.get(url, subject).error(f"status {status} from {url}")
     return problems
 
 

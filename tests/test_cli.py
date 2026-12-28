@@ -238,3 +238,23 @@ def test_a_source_behind_a_registration(mutate, tmp_path, monkeypatch, capsys, a
     monkeypatch.setattr(cli, "_fetch", lambda url: status if url.endswith("test-box-b.pdf") else 200)
     assert main(["check-sources", "--catalog", str(tmp_path)]) == (level == "error")
     assert capsys.readouterr().out == f"{BOXB}: test.boxb: {level}: {message}\n"
+
+
+@pytest.mark.parametrize("status", [401, 403])
+@pytest.mark.parametrize("registered,public,ident", [(BOX, BOXB, "test.boxb"), (BOXB, BOX, "test.box")])
+def test_a_shared_source_must_answer_if_either_series_lists_it_as_open(
+    mutate, tmp_path, monkeypatch, capsys, status, registered, public, ident
+):
+    mutate(tmp_path, (BOXB, "test-box-b.pdf", "test-box-300.pdf"),
+           (registered, 'access = "open"', 'access = "registration"'))
+    shared = "https://example.invalid/test-box-300.pdf"
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        return status if url == shared else 200
+
+    monkeypatch.setattr(cli, "_fetch", fetch)
+    assert main(["check-sources", "--catalog", str(tmp_path)]) == 1
+    assert capsys.readouterr().out == f"{public}: {ident}: error: status {status} from {shared}\n"
+    assert seen.count(shared) == 1
