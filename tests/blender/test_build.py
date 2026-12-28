@@ -441,6 +441,27 @@ def test_a_folder_of_other_files_takes_a_library(tmp_path, fixture_catalog):
     assert (tmp_path / "truss/mine.blend").read_bytes() == b"mine"
 
 
+def test_a_new_brand_cannot_replace_a_blend_outside_the_previous_index(tmp_path, fixture_catalog):
+    mine = tmp_path / "truss/test.blend"
+    mine.parent.mkdir()
+    mine.write_bytes(b"mine")
+    build(only(fixture_catalog, product(fixture_catalog, "other.box.2000")), tmp_path)
+    before = contents(tmp_path)
+
+    with pytest.raises(BuildError) as raised:
+        build(fixture_catalog, tmp_path)
+    assert str(mine) in str(raised.value) and "bsd_index.json" in str(raised.value)
+    assert contents(tmp_path) == before
+
+
+def test_a_rebuild_can_add_a_brand(tmp_path, fixture_catalog):
+    build(only(fixture_catalog, product(fixture_catalog, "other.box.2000")), tmp_path)
+    build(fixture_catalog, tmp_path)
+    assert files_in(tmp_path) == WRITTEN
+    index = json.loads((tmp_path / "bsd_index.json").read_text())
+    assert index["products"]["test.box.3000"]["file"] == "truss/test.blend"
+
+
 # The new build writes truss/other.blend, the catalog file and the index, and not truss/test.blend.
 @pytest.mark.parametrize("failing", [1, 2, 3])
 def test_a_build_that_fails_while_moving_files_loses_none(tmp_path, fixture_catalog, monkeypatch, failing):
