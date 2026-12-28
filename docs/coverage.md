@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 3 | 0 | 0 | 27 |
+| 3 | Global Truss | 3 | 0 | 0 | 28 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -73,6 +73,7 @@ Draft products:
 - `global-truss.dt44p.dt-4162p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4163p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4164p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
+- `global-truss.dt44p.dt-4165p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.f34.sq-4109`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4110`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4110-75`: Verify the brace positions and the shared receiver profile against a current piece.
