@@ -167,6 +167,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4111-175-page"
+url = "https://www.globaltruss.com/sq-4111-175"
+title = "SQ-4111-175, SKU F340209"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4111-175"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12998/F34-SQ-4111-175.pdf"
+title = "F34 SQ-4111-175, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -270,3 +286,21 @@ status = "draft"
 status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
 rev = 1
 notes = "Counted the panels on SQ-4111 p. 1. Estimated the brace axes from the elevation using the 1500 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view."
+
+[[product]]
+id = "global-truss.f34.sq-4111-175"
+kind = "straight"
+name = "1.75 m straight"
+part_numbers = ["SQ-4111-175", "F340209"]
+length = { mm = 1750, published = "1750 mm", source = "sq-4111-175", page = "1, elevation" }
+weight = { kg = 11.35, published = "11.35 kg", published_alt = "25 lbs", source = "web", page = "SQ-4111-175" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [
+    [92.2, 390.0], [375.7, 628.5], [623.4, 876.5],
+    [871.8, 1124.4], [1120.2, 1372.7], [1359.9, 1658.1],
+]
+status = "draft"
+status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
+rev = 1
+notes = "Counted the panels on SQ-4111-175 p. 1. Estimated the brace axes from the elevation using the 1750 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. Use the 50 mm chords and bracing in the PDF. The DWG has 52 mm chords and different runs. The item page gives 11.33 kg for the same 25 lb."
