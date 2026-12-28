@@ -183,6 +183,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4112-194-page"
+url = "https://www.globaltruss.com/sq-4112-194"
+title = "SQ-4112-194, SKU F340248"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4112-194"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13000/F34-SQ-4112-194.pdf"
+title = "F34 SQ-4112-194, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -304,3 +320,22 @@ status = "draft"
 status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
 rev = 1
 notes = "Counted the panels on SQ-4111-175 p. 1. Estimated the brace axes from the elevation using the 1750 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. Use the 50 mm chords and bracing in the PDF. The DWG has 52 mm chords and different runs. The item page gives 11.33 kg for the same 25 lb."
+
+[[product]]
+id = "global-truss.f34.sq-4112-194"
+kind = "straight"
+name = "1.94 m straight"
+part_numbers = ["SQ-4112-194", "F340248"]
+length = { mm = 1940, published = "1940 mm", source = "sq-4112-194", page = "1, elevation" }
+weight = { kg = 13.62, published = "13.62 kg", published_alt = "30 lbs", source = "web", page = "SQ-4112-194" }
+brace_panels = 7
+first_diagonal = "up"
+diagonal_spans = [
+    [97.4, 350.5], [346.0, 599.5], [594.8, 847.9],
+    [843.5, 1096.9], [1092.2, 1345.3], [1340.9, 1594.3],
+    [1589.6, 1842.8],
+]
+status = "draft"
+status_reason = "Resolve the printed weights and verify the estimated brace axes and receiver profile."
+rev = 1
+notes = "Counted the panels on SQ-4112-194 p. 1. Estimated the brace axes from the elevation using the 1940 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. The web length reads 6.36ft/1.94ft. The PDF gives 1940 mm. Keep the printed 30 lb, heavier than the longer SQ-4112 at 29 lb. The item page gives 13.60 kg. The DWG places the end frame axes at 66 mm."
