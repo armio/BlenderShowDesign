@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 6 | 0 | 0 | 59 |
+| 9 | Prolyte | 6 | 0 | 0 | 60 |
 | 10 | Trusst | not started |  |  |  |
 
 ### Tomcat
@@ -239,6 +239,7 @@ Draft products:
 - `prolyte.s36v.l400`: Verify the collar diameter, bore, recessed band and pin taper. Older symbols and the sheet differ on the overall size.
 - `prolyte.s52sv.l060`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
 - `prolyte.s52sv.l080`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
+- `prolyte.s52sv.l100`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
 - `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
