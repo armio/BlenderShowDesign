@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 6 | 0 | 0 | 58 |
+| 3 | Global Truss | 7 | 0 | 0 | 59 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -110,6 +110,7 @@ Draft products:
 - `global-truss.f34.sq-4114`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4115`: Verify the brace positions and the shared receiver profile against a current piece.
 - `global-truss.f34.sq-4116`: Verify the brace positions and the shared receiver profile against a current piece.
+- `global-truss.f34p-short.f34021p`: Confirm the short section dimensions, wall thickness, hardware and receiver profile.
 - `global-truss.f34p.f34050p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34100p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34150p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
@@ -135,6 +136,7 @@ Not published by the maker:
 - `global-truss.f24`: finishes, brace_wall, section_braces, first_section_brace, load_document
 - `global-truss.f34`: finishes, section_braces, first_section_brace
 - `global-truss.f34p`: section_braces, first_section_brace
+- `global-truss.f34p-short`: section_braces, first_section_brace, load_document
 
 Published by the maker but not recorded:
 
