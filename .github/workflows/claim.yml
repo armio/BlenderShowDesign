@@ -1,0 +1,35 @@
+name: Claim
+
+# A comment with /claim or /release on a task. This event runs the default branch's copy of this file and of the script.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  claim:
+    # No pull requests, no bots, and no machine for ordinary talk. The script decides what counts as a command.
+    if: >-
+      !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+      (contains(github.event.comment.body, '/claim') || contains(github.event.comment.body, '/release'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One at a time for each issue, and up to 100 wait without being dropped: the first of two claims to get here
+    # wins and the second is told so.
+    concurrency:
+      group: claim-${{ github.event.issue.number }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python tools/claim.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,0 +1,33 @@
+name: Wrong figure
+description: A figure in the library does not match what the maker publishes.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach maker files or load tables, and give no private stock, prices or client data. A link and a page number are enough."
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: The product ID or its name.
+    validations:
+      required: true
+  - type: input
+    id: library
+    attributes:
+      label: The figure as the library shows it
+    validations:
+      required: true
+  - type: input
+    id: maker
+    attributes:
+      label: The figure as the maker prints it
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where the maker prints it
+      description: Document, edition or date, page and address.
+    validations:
+      required: true
