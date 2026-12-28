@@ -205,6 +205,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44500"
+url = "https://globaltruss.de/detail/876ff145b3024d6d9ced9332ae3f2246/datasheet"
+title = "F44500 · F44 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44.f44025"
 kind = "straight"
@@ -353,3 +361,18 @@ status = "draft"
 status_reason = "Confirm the welded socket, groove section and pin location against current F44 hardware."
 rev = 1
 notes = "Counted 10 diagonals per face on report p. 33. Measured the axes and first direction on each face of Global Truss F44-450 Straight.dwg. The DWG Weight attribute gives 26.41 kg. The Weight_Metric attribute and the Hardware table agree on 26.40 kg."
+
+[[product]]
+id = "global-truss.f44.f44500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F44500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f44500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 29.0, published = "29 kg", source = "f44500", page = "1, Hardware" }
+brace_panels = 12
+first_diagonal = "down"
+panel_nodes = [80, 424.97089, 839.97671, 1254.98253, 1669.98835, 2084.99417, 2500, 2915.00581, 3330.01163, 3745.01746, 4160.02328, 4575.0291, 4920]
+status = "draft"
+status_reason = "Verify the conflicting outer angles and the estimated pin location."
+rev = 1
+notes = "Counted 12 diagonals per face on report p. 34. Measured the axes and first direction on each face of Global Truss F44-500 Straight.dwg. The archived drawing gives 46.8 degrees at the end. The 2026 drawing measures 45.415 degrees. Followed the current axes."

@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 11 | 0 | 0 | 94 |
+| 3 | Global Truss | 11 | 0 | 0 | 95 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -143,6 +143,7 @@ Draft products:
 - `global-truss.f44.f44350`: Confirm the welded socket, groove section and pin location against current F44 hardware.
 - `global-truss.f44.f44400`: Confirm the welded socket, groove section and pin location against current F44 hardware.
 - `global-truss.f44.f44450`: Confirm the welded socket, groove section and pin location against current F44 hardware.
+- `global-truss.f44.f44500`: Verify the conflicting outer angles and the estimated pin location.
 - `global-truss.f44p.f44025p`: Check the unbraced frame and the socket against a current part. Verify both finish weights.
 - `global-truss.f44p.f44025p-b`: Check the unbraced frame and the socket against a current part. Verify both finish weights.
 - `global-truss.f44p.f44050p`: Verify the pin location and welded receiver profile on a physical F44P.
