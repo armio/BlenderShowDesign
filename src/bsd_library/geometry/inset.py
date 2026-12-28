@@ -80,15 +80,16 @@ def fitted_upright(x: float, y: float, z: float, radius: float, tube_radius: flo
 
 
 def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
-              centre: float, radius: float, sy: int, sz: int) -> MeshData:
+              centre: tuple[float, float], radius: float, sy: int, sz: int) -> MeshData:
     """One half of a vertical plate, from the midline to the chamfer, with one bolt hole."""
+    cy, cz = centre
     outline = ((inner, 0), (outer, 0), (outer, height - cut), (outer - cut, height), (inner, height))
     # Join each corner to the bore along a radius. Split the intervening arcs so
     # no edge of the hole spans more than 15 degrees, even on narrow plates.
     edge, bore = [], []
     for a, b in zip(outline, outline[1:] + outline[:1]):
-        start = math.atan2(a[1] - centre, a[0] - centre)
-        stop = math.atan2(b[1] - centre, b[0] - centre)
+        start = math.atan2(a[1] - cz, a[0] - cy)
+        stop = math.atan2(b[1] - cz, b[0] - cy)
         sweep = (stop - start) % math.tau
         count = math.ceil(sweep / (math.tau / 24))
         for i in range(count):
@@ -96,9 +97,9 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
             du, dv = math.cos(angle), math.sin(angle)
             # Intersection of the ray with this straight edge.
             dy, dz = b[0] - a[0], b[1] - a[1]
-            scale = ((a[0] - centre) * dz - (a[1] - centre) * dy) / (du * dz - dv * dy)
-            edge.append((sy * (centre + scale * du), sz * (centre + scale * dv)))
-            bore.append((sy * (centre + radius * du), sz * (centre + radius * dv)))
+            scale = ((a[0] - cy) * dz - (a[1] - cz) * dy) / (du * dz - dv * dy)
+            edge.append((sy * (cy + scale * du), sz * (cz + scale * dv)))
+            bore.append((sy * (cy + radius * du), sz * (cz + radius * dv)))
     if sy != sz:
         edge.reverse()
         bore.reverse()
@@ -148,6 +149,8 @@ def _vertical_ends(series: Series, length: float, y: float, z: float) -> Iterato
     inner = outer - series.end_plate_bar.value / 1000
     height = series.end_plate_height.value / 2000
     cut = series.end_plate_chamfer.value / 1000
+    vertical = series.bolt_centres_vertical if series.end_plate_bars == "sides" else None
+    centre = (series.bolt_centres.value / 2000, (vertical or series.bolt_centres).value / 2000)
     reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.0
     rise = min(height, z + radius - width if outside else z - width / 2)
     for start, end in ((0.0, thick), (length - thick, length)):
@@ -160,5 +163,5 @@ def _vertical_ends(series: Series, length: float, y: float, z: float) -> Iterato
                 lo, hi = sorted((side * inner, side * (inner + thick)))
                 yield box((x0, lo, -rise), (x1, hi, rise))
             for sign in (-1, 1):
-                yield _bar_half((start, end), inner, outer, height, cut,
-                                series.bolt_centres.value / 2000, series.bolt_hole.value / 2000, side, sign)
+                yield _bar_half((start, end), inner, outer, height, cut, centre,
+                                series.bolt_hole.value / 2000, side, sign)

@@ -75,6 +75,7 @@ _WORDS = {
     "pin_hole": "diameter of the pin hole at the entrance",
     "pin_exit": "diameter of the pin hole at the exit",
     "bolt_centres": "distance between bolt hole centres",
+    "bolt_centres_vertical": "vertical distance between bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
@@ -161,7 +162,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres",
+                 "bolt_centres_vertical", "bolt_hole",
                  *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset"):
         quantity = getattr(series, name)
         if quantity is not None:

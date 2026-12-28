@@ -158,7 +158,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `sides` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second` or `paired-every-third` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second`, `paired-every-third` or `paired-every-fourth` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
@@ -180,7 +180,8 @@ round both.
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
-| `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
+| `bolt_centres` | distance between bolt hole centres, used for both axes unless a vertical distance is given | optional with `end_plate` | quantity in `mm` |
+| `bolt_centres_vertical` | vertical distance between the two hole centres on each bar | optional with chamfered side bars and `bolt_centres` | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -212,6 +213,9 @@ and `chord_wall`. The wall must be thinner than the chord radius.
 Leave out `end_plate_recess`.
 
 - With `end_plate_bars = "sides"`, `end_plate_height` runs vertically.
+  For a rectangular bolt pattern, give the full horizontal spacing in
+  `bolt_centres` and the full vertical spacing in `bolt_centres_vertical`.
+  Omit `bolt_centres_vertical` for a square pattern.
 - With `end_plate_bars = "top-bottom"`, the same profile is turned a quarter
   turn. Measure `end_plate_height` across the section and `end_plate_inset`
   down from the top. Omit `end_plate_return` for flat bars without a flange.
@@ -290,10 +294,14 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
 - With `cross_tubes = "paired-every-third"`, place a pair at the middle
   bend and every third bend towards either end. This needs an even number
   of panels. Ten panels give pairs at bends 2, 5 and 8. Eight panels give
-  pairs at 1, 4 and 7. You can use `diagonal_run` here to centre a shorter
-  diagonal in each panel. Omit it with the first two settings.
+  pairs at 1, 4 and 7. Only this setting accepts `diagonal_run` to centre
+  a shorter diagonal in each panel of a cross tube pattern.
+- With `cross_tubes = "paired-every-fourth"`, leave a four-panel gap
+  centred on the middle bend and repeat every four bends towards each
+  end. This needs an even panel count. Ten panels give pairs at bends 3
+  and 7, eight at 2 and 6. Four or fewer have no interior pairs.
 
-For either paired pattern without a recorded `brace_panels`, the model
+For any paired pattern without a recorded `brace_panels`, the model
 estimates the nearest whole number of panel pairs, at least one, rounding
 ties up. It uses the distance between the first and last panel boundaries
 and a panel length of `brace_pitch` or, if absent, the section height.
@@ -308,8 +316,9 @@ For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs
 between the two outer boundaries, with at least one panel.
 
-For unequal panels, give `panel_nodes` on the product and leave out
-`brace_inset` on the series. Include the start of the first panel and the
+For unequal panels, give `panel_nodes` on the product. If the series
+has a `brace_inset`, both outer nodes must match it, measured from the
+respective ends. Include the start of the first panel and the
 end of the last, even where no upright stands. For example, on a 2 m
 straight, `brace_panels = 2` and `panel_nodes = [25, 760, 1974.5]` put the
 shared boundary 760 mm from the start end. Say in `notes` how you estimated
@@ -353,7 +362,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
-`end_frame_alignment`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`end_frame_alignment`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit` and `load_document`.

@@ -25,7 +25,7 @@ CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer
                        "end_frame_depth", "end_frame_width")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset",
-                                     *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight")
+                                     *CHAMFERED_END_SIZES, "bolt_centres_vertical", *RECEIVER_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight"}
 # The properties a user may change on a placed object.
@@ -137,8 +137,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run", "brace_inset", *RECEIVER_SIZES)
+             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_vertical",
+             "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *RECEIVER_SIZES)
     quantities = [(name, getattr(series, name)) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]

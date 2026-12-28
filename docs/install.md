@@ -89,6 +89,7 @@ arrives with Pack:
   - `end_plate` — the plate at the end of the item.
   - `end_plate_bar` — the bar on the end plate.
   - `bolt_centres` — the distance between the centres of the bolt holes.
+  - `bolt_centres_vertical` — the vertical spacing when the bolt holes on chamfered side plates form a rectangle.
   - `bolt_hole` — a bolt hole.
   - `cross_od` — the diameter of the cross tubes and end frames.
   - `diagonal_run` — the distance that a diagonal runs along the truss.
