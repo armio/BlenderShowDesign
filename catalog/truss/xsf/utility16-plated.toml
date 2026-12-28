@@ -1,0 +1,110 @@
+schema = 1
+
+[series]
+id = "xsf.utility16-plated"
+brand = "XSF"
+brand_id = "xsf"
+name = "16x16 Plated Utility"
+category = "truss"
+profile = "box"
+connection_system = "utility-bp-16"
+connection_system_published = "Bolt Plate"
+joint_hardware = "5/8″ steel bolts (box, 16x16 Plated Utility)"
+finishes = ["powder coating on request", "anodizing on request"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = "1'-4\"", published_alt = '16.000"', source = "end", page = "horizontal outside dimension" }
+height = { mm = 406.4, published = "1'-4\"", published_alt = '16.000"', source = "end", page = "vertical outside dimension" }
+chord_od = { mm = 50.8, published = "2″", source = "box", page = "16″ x 16″ Plated Utility Truss" }
+chord_wall = { mm = 3.175, published = "1/8″", source = "box", page = "16″ x 16″ Plated Utility Truss" }
+brace_od = { mm = 25.4, published = "1″", source = "box", page = "16″ x 16″ Plated Utility Truss" }
+brace_wall = { mm = 3.175, published = "1/8″", source = "box", page = "16″ x 16″ Plated Utility Truss" }
+diagonal_faces = "sides"
+cross_tubes = "paired-every-second"
+brace_pitch = { mm = 355.6, estimated = true, basis = "The six side diagonals in the perspective view run at about 45 degrees after accounting for perspective. Use the 14 in chord spacing in end as the approximate run. No length is marked on the view." }
+brace_inset = { mm = 60.325, estimated = true, basis = "The first diagonal in perspective starts just inside the end frame. Place the panel boundary at the back of the frame, 0.375 in plus 2 in from the face." }
+cross_od = { mm = 50.8, estimated = true, basis = "In perspective the two pairs of round cross tubes have about the same diameter as the adjacent 2 in chords." }
+end_plate = { mm = 9.525, estimated = true, basis = "The step from the front face to the side frame in perspective is about 3/8 in, scaled from the chord ends and bolt pattern." }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 85.725, estimated = true, basis = "Each bar in end spans about 57 pixels of the 272 pixel section, about 3 3/8 in." }
+end_plate_inset = { mm = 12.7, estimated = true, basis = "In end each outer edge sits 8 to 9 pixels inside the frame at about 17 pixels per inch." }
+end_plate_height = { mm = 374.650, estimated = true, basis = "The centred bars in end span 251 pixels against 272 pixels for the outside height, about 14.75 in." }
+end_plate_chamfer = { mm = 58.7375, estimated = true, basis = "Each outer cut in end runs about 39 to 40 pixels along both edges at about 17 pixels per inch. A 2 5/16 in cut clears the exposed chord." }
+end_plate_return = { mm = 22.225, estimated = true, basis = "The inside edge of the right bar in perspective extends about 1 1/4 in behind the front face, scaled against the bolt and chord centres. Subtract the estimated 3/8 in plate." }
+end_frame_depth = { mm = 50.8, estimated = true, basis = "The depth of the flat side member behind the plate in perspective scales to about 2 in from the visible chord ends." }
+end_frame_width = { mm = 25.4, estimated = true, basis = "In end the outside frame members span about 17 pixels, half the width of a 2 in chord." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 273.050, published = '10 3/4"', published_alt = '10.750"', source = "end", page = "horizontal and vertical bolt spacing" }
+bolt_hole = { mm = 17.4625, published = '11/16"', published_alt = '0.688"', source = "end", page = "hole diameter" }
+load_document = { source = "box", page = "16″ x 16″ Plated Utility Truss, Load Table" }
+
+[[source]]
+key = "box"
+url = "https://www.xsftruss.com/box-truss/"
+title = "Box Trusses - XSF Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://www.xsftruss.com/wp-content/uploads/2025/05/Plated-Utility-Truss-End-View-16x16-1.png"
+title = "16″ x 16″ Plated Utility Truss, end view"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "perspective"
+url = "https://www.xsftruss.com/wp-content/uploads/2016/05/16x16-BoltPlate-Utility-1200x700.png"
+title = "16″ x 16″ Plated Utility Truss, perspective view"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "xsf.utility16-plated.x-16u-125bp-060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["X-16U-125BP-060"]
+length = { mm = 1524, published = "5′", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+weight = { kg = 18.144, published = "40 lbs", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+first_diagonal = "up"
+section_braces = [411.16, 1112.84]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing."
+rev = 1
+not_published = ["brace_panels"]
+notes = "Read the perspective view from the far end towards the exposed bolt holes. The first side diagonal slopes up. The model assumes the same direction and a pair of cross tubes at every second bend for this length. The panel count is estimated. The end drawing shows one internal diagonal. The perspective view suggests two opposing diagonals at roughly 28% and 72% of the length. On this short piece the model places them at the nearest side bends (about 27% and 73%) to keep the tubes clear."
+
+[[product]]
+id = "xsf.utility16-plated.x-16u-125bp-096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["X-16U-125BP-096"]
+length = { mm = 2438.4, published = "8′", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+weight = { kg = 24.948, published = "55 lbs", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+first_diagonal = "up"
+section_braces = [682.752, 1755.648]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing."
+rev = 1
+not_published = ["brace_panels"]
+notes = "Read the perspective view from the far end towards the exposed bolt holes. The first side diagonal slopes up. The model assumes the same direction and a pair of cross tubes at every second bend for this length. The panel count is estimated. The end drawing shows one internal diagonal. The perspective view suggests two opposing diagonals at roughly 28% and 72% of the length. The model uses these fractions as estimates."
+
+[[product]]
+id = "xsf.utility16-plated.x-16u-125bp-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["X-16U-125BP-120"]
+length = { mm = 3048, published = "10′", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+weight = { kg = 29.937, published = "66 lbs", source = "box", page = "16″ x 16″ Plated Utility Truss, Part Numbers" }
+first_diagonal = "up"
+section_braces = [853.440, 2194.560]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Plate and frame sizes are estimated. The bracing for this length is unverified. The views differ on internal bracing."
+rev = 1
+not_published = ["brace_panels"]
+notes = "Read the perspective view from the far end towards the exposed bolt holes. The first side diagonal slopes up. The model assumes the same direction and a pair of cross tubes at every second bend for this length. The panel count is estimated. The end drawing shows one internal diagonal. The perspective view suggests two opposing diagonals at roughly 28% and 72% of the length. The model uses these fractions as estimates."

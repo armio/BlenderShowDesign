@@ -67,7 +67,8 @@ arrives with Pack:
   The panels are evenly spaced. Side diagonals start by
   rising unless the record gives a downward start. On a series with alternating
   cross tubes, each tube joins the two peaks or the two valleys at that point.
-  The plan symbol shows only the top tubes. A diagonal runs from corner to
+  Other series have a pair of cross tubes at every bend or every second
+  bend. The plan symbol shows only the top tubes. A diagonal runs from corner to
   corner of its panel unless the record gives a shorter run, which is centred
   in the panel. Braces inside the truss are drawn only where the record
   gives their places, and the bracing of a corner block is not drawn at all.
