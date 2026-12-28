@@ -499,6 +499,51 @@ def test_a_child_of_constraint_that_lands(bpy, addon, blend):
     assert joined(a, "end_b", b, "end_a")
 
 
+@pytest.mark.parametrize("origin,offset", [(0, (3.4, 0.5, 0.2)), (50000, (3.004, 0, 0))])
+def test_a_target_that_moves_away_during_the_snap(bpy, addon, blend, origin, offset):
+    # Far from the origin Blender can consider two matrices equal even with a gap over 1 mm.
+    a = place(blend, NAME); a.location.x = origin
+    b = place(blend, NAME); b.location = a.location + Vector(offset)
+    child = a.constraints.new("CHILD_OF"); child.target = b
+    child.use_rotation_x = child.use_rotation_y = child.use_rotation_z = False
+    child.inverse_matrix = pose(bpy, b).inverted()
+    before = pose(bpy, a), pose(bpy, b)
+    assert connect_objects([b], [a], False) == [missed(b, a)]
+    assert (pose(bpy, a), pose(bpy, b)) == before
+    select_only(b)
+    assert bpy.ops.bsd.connect() == {"CANCELLED"}
+    assert (pose(bpy, a), pose(bpy, b)) == before
+
+
+def test_a_target_that_rolls_away_during_the_snap(bpy, addon, blend):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    b.rotation_euler.x = radians(15)
+    # The points meet, but the target rolls from -15 to +15 as the piece rolls from +15 to -15.
+    follow = a.constraints.new("COPY_ROTATION"); follow.target = b; follow.invert_x = True
+    before = pose(bpy, a), pose(bpy, b)
+    assert connect_objects([b], [a], False) == [missed(b, a)]
+    assert (pose(bpy, a), pose(bpy, b)) == before
+
+
+@pytest.mark.parametrize("turns", [2, 4])
+def test_a_target_that_rolls_a_quarter_turn_during_the_snap(bpy, addon, blend, turns):
+    a = place(blend, NAME); b = place(blend, NAME); b.location = (3.4, 0.5, 0.2)
+    with_turns(b, turns)
+    # Roll the target 90 degrees as the piece moves from y = 0.5 to y = 0.
+    roll = a.constraints.new("TRANSFORM"); roll.target = b
+    roll.map_to = "ROTATION"; roll.map_to_x_from = "Y"
+    roll.from_max_y = 0.5; roll.to_min_x_rot = radians(90)
+    before = pose(bpy, a), pose(bpy, b)
+    if turns == 4:
+        assert connect_objects([b], [a], False) == [connected(b, a)]
+        (at, out, up), (pos, direction, own_up) = world_conn(a, "end_b"), world_conn(b, "end_a")
+        assert pos == pytest.approx(at, abs=1e-5) and direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+        assert up == pytest.approx((0, -1, 0), abs=1e-5) and own_up == pytest.approx((0, 0, 1), abs=1e-5)
+    else:
+        assert connect_objects([b], [a], False) == [missed(b, a)]
+        assert (pose(bpy, a), pose(bpy, b)) == before
+
+
 def test_a_target_that_another_selected_piece_carries(bpy, addon, blend):   # Review Focus 1
     a = place(blend, NAME)
     free = place(blend, NAME); free.location = (-9, 20, 0)

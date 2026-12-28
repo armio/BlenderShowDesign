@@ -36,7 +36,7 @@ def _refresh(objs) -> tuple[list[tuple[str, str]], int]:
         else:
             # What can fail is found out before anything is written, so that a piece is refreshed whole or not at all.
             name = entry["mesh_simple" if read_str(obj, "bsd_detail") == "simple" else "mesh"]
-            mesh = fetch_mesh(root, entry, name)
+            mesh = fetch_mesh(root, entry, name, obj.data)
             if mesh is None:
                 skipped[NO_FILE] += 1
             elif not can_keep_materials(obj, mesh):

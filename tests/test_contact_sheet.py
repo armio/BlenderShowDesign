@@ -472,11 +472,27 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
         (box, 'diagonal_faces = "all"', 'diagonal_faces = "all"\nbrace_verticals = true\n'
+         'cross_tubes = "alternating"\n'
          'brace_wall = { mm = 2.0, estimated = true, basis = "walk" }\n'
          'brace_pitch = { mm = 500.0, estimated = true, basis = "walk" }\n'
          'end_plate = { mm = 12.0, estimated = true, basis = "walk" }\n'
          'end_plate_bars = "sides"\n'
          'end_plate_bar = { mm = 81.0, estimated = true, basis = "walk" }\n'
+         'end_plate_recess = { mm = 9.0, estimated = true, basis = "walk" }\n'
+         'end_plate_inset = { mm = 18.0, estimated = true, basis = "walk" }\n'
+         'end_plate_height = { mm = 264.0, estimated = true, basis = "walk" }\n'
+         'end_plate_chamfer = { mm = 58.0, estimated = true, basis = "walk" }\n'
+         'end_plate_return = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
+         'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_frame_alignment = "outside"\n'
+         'receiver_rings = 2\n'
+         'receiver_length = { mm = 80, estimated = true, basis = "walk" }\n'
+         'receiver_bore = { mm = 36, estimated = true, basis = "walk" }\n'
+         'pin_offset = { mm = 48, estimated = true, basis = "walk" }\n'
+         'pin_hole = { mm = 9, estimated = true, basis = "walk" }\n'
+         'receiver_od = { mm = 46, estimated = true, basis = "walk" }\n'
+         'pin_exit = { mm = 7, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_centres_inner = { mm = 141.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
@@ -485,10 +501,14 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'frame_every = 3\n'
          'bay_top_od = { mm = 21.0, estimated = true, basis = "walk" }\n'
          'bay_bottom_od = { mm = 42.0, estimated = true, basis = "walk" }\n'
-         'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }'),
+         'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }\n'
+         'brace_inset = { mm = 62.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 way corner"', 'name = "3 way corner"\nthrough = "x"'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nsection_braces = [957]\n' + power
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+         'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
+         'panel_run = 381.2\nsection_directions = ["down"]\n'
+         'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
     )
@@ -506,11 +526,28 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.chord_wall": "chord_wall: 3 mm", "Series.brace_od": "brace_od: 25 mm",
         "Series.brace_wall": "brace_wall: 2 mm", "Series.brace_pitch": "brace_pitch: 500 mm",
         "Series.brace_verticals": "brace_verticals: yes",
+        "Series.cross_tubes": "cross_tubes: alternating",
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
+        "Series.end_plate_recess": "end_plate_recess: 9 mm, estimated, basis: walk",
+        "Series.end_plate_inset": "end_plate_inset: 18 mm, estimated, basis: walk",
+        "Series.end_plate_height": "end_plate_height: 264 mm, estimated, basis: walk",
+        "Series.end_plate_chamfer": "end_plate_chamfer: 58 mm, estimated, basis: walk",
+        "Series.end_plate_return": "end_plate_return: 25 mm, estimated, basis: walk",
+        "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
+        "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
+        "Series.end_frame_alignment": "end_frame_alignment: outside",
+        "Series.receiver_rings": "receiver_rings: 2",
+        "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
+        "Series.receiver_bore": "receiver_bore: 36 mm, estimated, basis: walk",
+        "Series.pin_offset": "pin_offset: 48 mm, estimated, basis: walk",
+        "Series.pin_hole": "pin_hole: 9 mm, estimated, basis: walk",
+        "Series.receiver_od": "receiver_od: 46 mm, estimated, basis: walk",
+        "Series.pin_exit": "pin_exit: 7 mm, estimated, basis: walk",
         "Series.bolt_centres_inner": "bolt_centres_inner: 141 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
+        "Series.brace_inset": "brace_inset: 62 mm, estimated, basis: walk",
         "Series.frame_every": "frame_every: 3",
         "Series.bay_top_od": "bay_top_od: 21 mm", "Series.bay_bottom_od": "bay_bottom_od: 42 mm",
         "Series.diagonal_foot": "diagonal_foot: 61 mm",
@@ -520,8 +557,15 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
-        "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x", "Product.brace_panels": "brace_panels: 7",
+        "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x",
+        "Product.brace_panels": "brace_panels: 7",
+        "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
+                               "2974.5 mm from the start end",
+        "Product.first_diagonal": "first_diagonal: down",
+        "Product.panel_run": "panel_run: 381.2 mm",
+        "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
+        "Product.first_section_brace": "first_section_brace: up",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
         "Product.status_reason": "reason: walk reason", "Product.rev": "rev 1",
         "Product.discontinued": "discontinued", "Product.not_published": "walk_product_fact",
@@ -565,14 +609,35 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     words = {
         "brace_panels": "number of brace panels",
+        "panel_nodes": "positions of the brace panel boundaries",
+        "panel_run": "distance each panel diagonal runs along the truss",
+        "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",
         "brace_od": "brace diameter",
         "chord_od": "chord diameter",
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
+        "first_diagonal": "direction of the first diagonal",
+        "cross_tubes": "arrangement of cross tubes",
         "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
         "end_plate_bar": "width of the connection plate's bars",
+        "end_plate_recess": "recess at the ends of the side bars",
+        "end_plate_inset": "inset of the side bars",
+        "end_plate_height": "height of the side bars",
+        "end_plate_chamfer": "cut at the outer corners of the side bars",
+        "end_plate_return": "depth of the returns on the side bars",
+        "end_frame_depth": "depth of the end frame",
+        "end_frame_width": "width of an end frame member",
+        "end_frame_alignment": "alignment of the end frame",
+        "receiver_rings": "number of identification rings on the receiver",
+        "receiver_profile": "shape of the receiver and its identification rings",
+        "receiver_length": "length of the receiver",
+        "receiver_bore": "diameter of the receiver opening",
+        "pin_offset": "distance from the end to the pin centre",
+        "receiver_od": "outside diameter of the receiver",
+        "pin_hole": "diameter of the pin hole at the entrance",
+        "pin_exit": "diameter of the pin hole at the exit",
         "bolt_centres": "distance between bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",
@@ -761,6 +826,15 @@ def test_the_key_begins_with_what_a_straights_symbol_shows(fixture_catalog, tmp_
         "a connection on +z or -z.")
 
 
+def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, receiver_rings=1)
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    shown = key(render_contact_sheet(series, [record], {}, {}))
+    assert "top tubes of the end frames" in shown
+    assert "receiver details" in shown
+
+
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     assert key(render_contact_sheet(series, [one(products, "test.box.c3")], {}, {}))
@@ -817,14 +891,17 @@ def test_an_estimated_cross_od_marks_a_straight_and_no_junction(fixture_catalog,
 def test_a_diagonal_run_has_its_line_after_cross_od_and_marks_a_straight(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     guess = dataclasses.replace(series.chord_wall, value=250.0, basis="drawn")
-    series = dataclasses.replace(series, cross_od=guess, diagonal_run=guess)
+    series = dataclasses.replace(series, cross_od=guess, diagonal_run=guess, brace_inset=guess)
     shown = texts(render_contact_sheet(series, [], {}, {}))
     at = shown.index("cross_od: 250 mm, estimated, basis: drawn")
     assert shown[at + 1] == "diagonal_run: 250 mm, estimated, basis: drawn"
+    assert shown[at + 2] == "brace_inset: 250 mm, estimated, basis: drawn"
     corner, straight = (dataclasses.replace(one(products, ident), series=series)
                         for ident in ("test.box.c3", "test.box.3000"))
     assert "distance a diagonal runs along the truss" in cell_marks(series, straight, {})
     assert "diagonal runs" not in cell_marks(series, corner, {})
+    assert "distance from each end to the brace panels" in cell_marks(series, straight, {})
+    assert "distance from each end to the brace panels" not in cell_marks(series, corner, {})
 
 
 def test_the_braces_inside_the_truss_have_their_line_and_their_words(fixture_catalog, tmp_path):
@@ -959,3 +1036,14 @@ def test_the_key_tells_of_corner_parts(fixture_catalog, tmp_path):
     assert "A connection plate is two bars" not in shown and "A heavier or double outline" not in shown
     series = dataclasses.replace(series, end_plate=None)
     assert key(render_contact_sheet(series, products, {}, {})).endswith(diamond)
+
+
+def test_horizontal_plate_estimates_describe_the_bar_span(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, estimated=True, basis="drawing")
+    series = dataclasses.replace(series, end_plate_bars="top-bottom", end_plate_height=guess,
+                                 end_plate_inset=guess, end_plate_chamfer=guess)
+    p = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    marked = cell_marks(series, p, {})
+    assert "span of the horizontal bars" in marked
+    assert "side bars" not in marked

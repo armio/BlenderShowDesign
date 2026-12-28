@@ -30,6 +30,10 @@ The library comes first because the other three projects read from it.
 Each later project gets its own design conversation. Nothing in projects 2 to 4
 is built here.
 
+Extended by the owner on 2026-12-28 to the full suite, with stages of their own for
+the tools for staging, lighting, LED and audio. The [roadmap](../../roadmap.md) has
+the stages as they stand now; this document still covers the gear library only.
+
 ## 3. What already exists
 
 Research on 26 December 2026: six sweeps of public sources, with the 48 findings

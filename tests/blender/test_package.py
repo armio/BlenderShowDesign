@@ -263,7 +263,9 @@ def test_package_command_reports_a_folder_it_cannot_write_in_one_line(bpy, tmp_p
     (tmp_path / "a-file").write_text("", encoding="utf-8")
     out = tmp_path / "a-file" / "sub"
     assert main(["package", "--out", str(out), "--catalog", str(fixtures_dir)]) == 1
-    assert capsys.readouterr().out.splitlines() == [f"{out}: -: error: cannot write the zips: Not a directory"]
+    # The system words the reason, each in its own way.
+    [line] = capsys.readouterr().out.splitlines()
+    assert line.startswith(f"{out}: -: error: cannot write the zips: ")
 
 
 @pytest.mark.parametrize("out, catalog, message", [
@@ -285,16 +287,16 @@ def test_install_guide_carries_the_rigging_note_word_for_word():
 
 def test_the_guide_says_what_the_model_does_with_tube_ends():
     guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
-    for words in ("A maker's chords may run on to the end of the truss, or to the face of a corner block, beside the "
-                  "bars and show there as open tube ends; the model does not show that.",
-                  "Every tube of a model is solid and has flat closed ends. A wall thickness in the record is not "
-                  "drawn, and a tube end that shows open on the maker's part shows closed on the model.",
+    for words in ("On straights with inset, chamfered plates the four chords are open at both ends.",
+                  "The standard mesh uses the recorded chord wall thickness.",
+                  "All other tubes are solid with closed ends.",
+                  "The simple mesh always uses solid chords.",
                   "so tube ends show on the sides without a plate",
                   "Where the record says it, every other tube ends inside the through tubes it meets, as a maker welds "
                   "it to their sides, and no end of it shows; only on a side without a connection where the block is "
                   "larger than the section of the truss that joins it do the tubes along that direction still run on "
                   "to the face.",
-                  "The panels of a straight are spaced evenly between its end frames",
+                  "The panel boundaries can start further in than the end frames",
                   "as twelve round tubes of the chord diameter",
                   "Where plates are drawn and a block is larger on a side without a connection than the section of "
                   "the truss that joins it, the tubes across on that side stand in line with the chords of that "
@@ -316,9 +318,9 @@ def test_the_guide_says_what_a_model_with_frames_draws():
 
 def test_the_guide_says_what_a_plate_of_corner_parts_draws():
     guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
-    for words in ("Where it says that the plate is four corner parts, the plate is drawn as four flat parts, one in "
-                  "each corner of the section, each with its corner cut clear of the chord, and with the bolt holes "
-                  "where the record gives their centres and size.",
+    for words in ("Where the record says that the plate is four corner parts, the plate is drawn as four flat parts, "
+                  "one in each corner of the section, each with its corner cut clear of the chord, and with the bolt "
+                  "holes where the record gives their centres and size.",
                   "A strip along the long edge of a maker's corner part is not drawn either.",
                   "The two holes of a corner part are drawn side by side, in a level row on every upright face and in "
                   "a row along y on +z and -z, whichever way the maker turns them.",

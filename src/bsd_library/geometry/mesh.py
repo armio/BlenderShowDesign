@@ -3,7 +3,7 @@
 import collections
 import hashlib
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 Vec3 = tuple[float, float, float]
@@ -99,6 +99,7 @@ def hole_fits(place: tuple[float, float], diameter: float, rect: Rect) -> bool:
 def ring(
     axis: int, span: Span, width: float, height: float, bar: float, lo: Vec3, hi: Vec3,
     along: int | None = None, bolts: tuple[float, float] | None = None,
+    *, round_holes: bool = False,
 ) -> Iterator[MeshData]:
     """The bars of a flat plate across the main axis `axis`, between the two places `span` on it.
 
@@ -120,13 +121,74 @@ def ring(
         rect = ((low[first], high[first]), (low[second], high[second]))
         holes = [] if bolts is None else [p for p in bolt_places(bolts[0]) if hole_fits(p, bolts[1], rect)]
         if holes:
-            yield _holed_bar(axis, (low[axis], high[axis]), rect, holes, bolts[1])
+            yield _holed_bar(axis, (low[axis], high[axis]), rect, holes, bolts[1], round_holes)
         else:
             yield box(low, high)
 
 
+def recessed_bars(
+    axis: int, span: Span, width: float, height: float, bar: float, lo: Vec3, hi: Vec3,
+    up: int, bolts: tuple[float, float] | None, radius: float, recess: float,
+) -> Iterator[MeshData]:
+    """Side plates with a circular shoulder at each chord and a lower ledge towards the opening."""
+    # Keep the holes in the straight part of each bar. On a vertical way the first
+    # axis across the plate points up, so the bar runs along the section's width.
+    dims = [width, height]
+    half, edge = dims[up] / 2, dims[1 - up] / 2
+    dims[up] -= 2 * radius
+    yield from ring(axis, span, *dims, bar, lo, hi, up, bolts, round_holes=True)
+
+    vertical = [k for k in range(3) if k != axis][up]
+    across = 3 - axis - vertical
+    depth = max(span[0], lo[axis]), min(span[1], hi[axis])
+    if depth[1] - depth[0] <= 1e-9:
+        return
+    for side in (-1, 1):
+        # Coordinates of a shoulder start at the outer edge and the chord centre line.
+        # A block can cut it short on either axis. A straight has the full section.
+        start = max(0.0, edge - (hi[across] if side > 0 else -lo[across]))
+        for sign in (-1, 1):
+            rise = (hi[vertical] if sign > 0 else -lo[vertical]) - (half - radius)
+            if start >= bar - 1e-9 or rise <= 1e-9:
+                continue
+            profile = _shoulder(radius, recess, bar, start, min(rise, radius))
+            vertices = []
+            for x in depth:
+                for u, v in profile:
+                    p = [0.0, 0.0, 0.0]
+                    p[axis], p[across], p[vertical] = x, side * (edge - u), sign * (half - radius + v)
+                    vertices.append(tuple(p))
+            n = len(profile)
+            cap = tuple(range(n))
+            faces = [cap[::-1], tuple(range(n, 2 * n))]
+            faces.extend((i, j, j + n, i + n) for i, j in zip(cap, cap[1:] + cap[:1]))
+            # A reflection of either axis reverses the winding. So does a left-handed basis.
+            if (side != sign) != ((axis + 1) % 3 != across):
+                faces = [face[::-1] for face in faces]
+            yield MeshData(tuple(vertices), tuple(faces))
+
+
+def _shoulder(radius: float, recess: float, bar: float, start: float, rise: float) -> list[Span]:
+    """Clockwise profile, clipped to the sides of the block. The arc meets the ledge at its exact height."""
+    ledge = radius - recess
+    stop = radius + math.sqrt(radius**2 - ledge**2)
+    # Sample at 15 degree intervals and include both intersections with a clipped top.
+    cut = math.sqrt(radius**2 - rise**2)
+    samples = [radius * (1 - math.cos(i * math.pi / 12)) for i in range(1, 12)]
+    points = [(start, 0.0)]
+    for u in sorted([start, *samples, radius - cut, radius + cut, stop]):
+        if start <= u <= stop:
+            v = min(rise, math.sqrt(max(0.0, radius**2 - (u - radius)**2)))
+            if math.dist(points[-1], (u, v)) > 1e-9:
+                points.append((u, v))
+    if start > stop:
+        points.append((start, min(ledge, rise)))
+    points.extend([(bar, min(ledge, rise)), (bar, 0.0)])
+    return points
+
+
 def _holed_bar(
-    axis: int, span: Span, rect: Rect, holes: list[tuple[float, float]], diameter: float
+    axis: int, span: Span, rect: Rect, holes: list[tuple[float, float]], diameter: float, round_holes: bool
 ) -> MeshData:
     """A bar with its holes, as one solid.
 
@@ -138,20 +200,30 @@ def _holed_bar(
         places.append(sorted({hole[k] for hole in holes}))
         cuts.append([low, *((a + b) / 2 for a, b in zip(places[k], places[k][1:])), high])
     return weld(
-        _cell(axis, span, (u_span, v_span), (u, v), diameter)
+        _cell(axis, span, (u_span, v_span), (u, v), diameter, round_holes)
         for u, u_span in zip(places[0], zip(cuts[0], cuts[0][1:]))
         for v, v_span in zip(places[1], zip(cuts[1], cuts[1][1:])))
 
 
-def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float) -> MeshData:
+def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float, round_holes: bool) -> MeshData:
     """A closed part filling `rect` between the places `span` on `axis`, with a round hole through it."""
     (u0, u1), (v0, v1) = rect
     cu, cv = centre
     # Eight points round the rectangle, and eight round the hole, both from the first axis towards the second.
     outer = ((u1, cv), (u1, v1), (cu, v1), (u0, v1), (u0, cv), (u0, v0), (cu, v0), (u1, v0))
+    if round_holes:
+        outer = tuple(point for a, b in zip(outer, outer[1:] + outer[:1])
+                      for point in (a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)))
     radius = diameter / 2
-    angles = [2 * math.pi * i / HOLE_SIDES for i in range(HOLE_SIDES)]
+    n = len(outer)
+    angles = [2 * math.pi * i / n for i in range(n)]
     inner = [(cu + radius * math.cos(a), cv + radius * math.sin(a)) for a in angles]
+    return sleeve(axis, span, outer, inner)
+
+
+def sleeve(axis: int, span: Span, outer: Sequence[Span], inner: Sequence[Span]) -> MeshData:
+    """Extrude paired outer and inner loops, both counterclockwise, leaving the centre open."""
+    n = len(outer)
     first, second = (k for k in range(3) if k != axis)
     vertices = []
     for place in span:
@@ -159,7 +231,6 @@ def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diamet
             vertex = [0.0, 0.0, 0.0]
             vertex[axis], vertex[first], vertex[second] = place, u, v
             vertices.append(tuple(vertex))
-    n = HOLE_SIDES
     top = 2 * n
     faces = []
     for i in range(n):

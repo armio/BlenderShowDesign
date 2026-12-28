@@ -284,6 +284,22 @@ MISSING = ("recorded as approved but missing from the catalog: an approved ID is
            "restore it and mark it discontinued")
 
 
+def test_a_broken_file_does_not_make_its_approved_products_missing(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, "[series]", "[series"))
+    assert "test.box.3000" in catalog.approved
+    problem, = validate(catalog)
+    assert (problem.level, problem.file, problem.id) == ("error", BOX, None)
+    assert problem.message.startswith("cannot read the file")
+
+
+def test_a_broken_file_does_not_hide_a_removal_from_another_series(mutate, tmp_path):
+    mutate(tmp_path, (BOX, "[series]", "[series"))
+    (tmp_path / "truss/test/boxb.toml").unlink()
+    broken, missing = validate(load_catalog(tmp_path))
+    assert broken.file == BOX and broken.message.startswith("cannot read the file")
+    assert (missing.file, missing.id, missing.message) == ("approved.json", "test.boxb.2000", MISSING)
+
+
 def test_an_entry_for_no_product_is_an_error_on_its_id(fixture_catalog):
     approved = {**fixture_catalog.approved, "test.gone.1": {"rev": 9, "fingerprint": "x"}}
     catalog = dataclasses.replace(fixture_catalog, approved=approved)

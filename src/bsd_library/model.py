@@ -57,6 +57,7 @@ class Series:
     brace_wall: Quantity | None = None
     brace_pitch: Quantity | None = None
     brace_verticals: bool = False
+    cross_tubes: str | None = field(default=None, kw_only=True)
     end_plate: Quantity | None = None
     end_plate_bars: str | None = None
     end_plate_bar: Quantity | None = None
@@ -70,6 +71,22 @@ class Series:
     bay_bottom_od: Quantity | None = None
     diagonal_foot: Quantity | None = None
     bolt_centres_inner: Quantity | None = None
+    brace_inset: Quantity | None = field(default=None, kw_only=True)
+    end_plate_recess: Quantity | None = None
+    end_plate_inset: Quantity | None = None
+    end_plate_height: Quantity | None = None
+    end_plate_chamfer: Quantity | None = None
+    end_plate_return: Quantity | None = None
+    end_frame_depth: Quantity | None = None
+    end_frame_width: Quantity | None = None
+    end_frame_alignment: str | None = None
+    receiver_rings: int | None = None
+    receiver_length: Quantity | None = None
+    receiver_od: Quantity | None = None
+    receiver_bore: Quantity | None = None
+    pin_offset: Quantity | None = None
+    pin_hole: Quantity | None = None
+    pin_exit: Quantity | None = None
 
 
 @dataclass(frozen=True)
@@ -84,8 +101,14 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
+    # All panel boundaries, including the first and last, in mm from the start end.
+    panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
+    panel_run: float | None = field(default=None, kw_only=True)
+    first_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.
     section_braces: tuple[float, ...] = field(default=(), kw_only=True)
+    first_section_brace: str | None = field(default=None, kw_only=True)
+    section_directions: tuple[str, ...] = field(default=(), kw_only=True)
     weight: Quantity | None
     power: Quantity | None
     status: str
@@ -118,3 +141,5 @@ class Catalog:
     approved: dict[str, dict] = field(default_factory=dict)
     # The folder it was loaded from, for messages about the catalog as a whole.
     folder: Path = field(default=Path("catalog"), compare=False)
+    # Series IDs inferred from the paths of files that could not be read.
+    unread_series: frozenset[str] = frozenset()

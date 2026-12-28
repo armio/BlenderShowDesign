@@ -68,8 +68,9 @@ def test_missing_fact_is_allowed_on_an_explained_draft(mutate, tmp_path):       
     cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"\nstatus_reason = "weight not printed"'))
     assert [p for p in validate(cat) if p.level == "error"] == []
 
-def test_missing_fact_without_a_reason_is_an_error(mutate, tmp_path):
-    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', 'status = "draft"'))
+@pytest.mark.parametrize("reason", ["", 'status_reason = ""', 'status_reason = "  \\t "'])
+def test_missing_fact_without_a_reason_is_an_error(mutate, tmp_path, reason):
+    cat = mutate(tmp_path, NO_WEIGHT, (BOX, 'status = "checked"', f'status = "draft"\n{reason}'))
     assert any("weight" in p.message and p.id == "test.box.1000" for p in validate(cat) if p.level == "error")
 
 def test_check_sources(fixture_catalog):
@@ -591,6 +592,10 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
     (BOXB, NAME_2M, 'through = "x"', "through", "straight"),
+    (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
+    (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
+    (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
+    (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
     edits = [(file, anchor, f"{anchor}\n{line}")]
@@ -638,6 +643,14 @@ def test_a_series_id_starts_with_its_brand_id(mutate, tmp_path, ident):
     assert (ident, "series ID does not start with its brand_id 'test'") in _said(catalog)
 
 
+@pytest.mark.parametrize("ident", ["test.", "test.Box", "test.box.2", "test.box_2", "test.box 2"])
+def test_a_series_id_is_checked_even_without_products(mutate, fixtures_dir, tmp_path, ident):
+    text = (fixtures_dir / BOXB).read_text(encoding="utf-8")
+    header = text.partition("[[product]]")[0].replace('id = "test.boxb"', f'id = "{ident}"')
+    catalog = mutate(tmp_path, (BOXB, text, header))
+    assert _said(catalog) == [(ident, "series ID is not brand.series in lowercase letters, digits and hyphens")]
+
+
 @pytest.mark.parametrize("field,line", [
     ("chord_wall", 'chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }'),
     ("diagonal_faces", 'diagonal_faces = "all"'),
@@ -652,7 +665,7 @@ def test_an_unreadable_fact_is_not_warned_of_as_unrecorded(mutate, tmp_path, fie
 
 BRACE_LINE = 'brace_od   = { mm = 25.0, published = "25 mm", source = "ds", page = "1" }'
 NEW_SIZES = ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run", "diagonal_foot", "bolt_centres_inner"]
+             "diagonal_run", "brace_inset", "diagonal_foot", "bolt_centres_inner"]
 # What a series must record beside a fact, so that the fact alone is not refused.
 PLATE = 'end_plate = { mm = 10.0, estimated = true, basis = "scaled" }'
 COMPANIONS = {
@@ -714,6 +727,67 @@ def test_brace_verticals_is_false_unless_the_series_says_true(mutate, tmp_path):
 def test_brace_verticals_of_another_type_is_an_error(mutate, tmp_path, value):
     catalog = mutate(tmp_path, _added(f"brace_verticals = {value}"))
     assert _said(catalog) == [("test.boxb", "brace_verticals has the wrong type")]
+
+
+SIDES = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides"')
+ALTERNATING = 'cross_tubes = "alternating"'
+EVERY_THIRD = 'cross_tubes = "paired-every-third"'
+
+
+def _first_diagonal(value):
+    return (BOXB, NAME_2M, f"{NAME_2M}\nfirst_diagonal = {value}")
+
+
+@pytest.mark.parametrize("first", ['"up"', '"down"'])
+def test_first_diagonal_with_each_cross_tube_arrangement(mutate, tmp_path, first):
+    edits = [SIDES, _first_diagonal(first)]
+    assert _said(mutate(tmp_path / "paired", *edits)) == []
+    assert _said(mutate(tmp_path / "alternating", *edits, _added(ALTERNATING))) == []
+    assert _said(mutate(tmp_path / "every-second", *edits, _added('cross_tubes = "paired-every-second"'))) == []
+    assert _said(mutate(tmp_path / "every-third", *edits, _added(EVERY_THIRD))) == []
+
+
+def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, tmp_path):
+    layout = _added(EVERY_THIRD, f"diagonal_run = {FIGURE}")
+    assert _said(mutate(tmp_path / "estimated", SIDES, layout)) == []
+    count = (BOXB, PANELS, "")
+    assert _said(mutate(tmp_path / "even", SIDES, layout, count,
+                        (BOXB, NAME_2M, NAME_2M + "\nbrace_panels = 8"))) == []
+    odd = mutate(tmp_path / "odd", SIDES, layout, count, (BOXB, NAME_2M, NAME_2M + "\nbrace_panels = 7"))
+    assert _said(odd) == [("test.boxb.2000", "paired-every-third needs an even brace_panels count")]
+
+
+@pytest.mark.parametrize("faces", ['diagonal_faces = "all"', 'diagonal_faces = "all-opposed"',
+                                   'diagonal_faces = "top-bottom"', ""])
+@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD])
+def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces, layout):
+    catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
+    assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
+                              ("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides"')]
+
+
+@pytest.mark.parametrize("edit,ident,message", [
+    (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
+    (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
+                                                     "paired-every-second, paired-every-third"),
+    (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
+    (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
+    (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
+    (_added(ALTERNATING, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
+    (_added(ALTERNATING, f"diagonal_run = {FIGURE}"), "test.boxb", "cross_tubes cannot be used with diagonal_run"),
+])
+def test_invalid_cross_tubes_or_first_diagonal(mutate, tmp_path, edit, ident, message):
+    assert _said(mutate(tmp_path, SIDES, edit)) == [(ident, message)]
+
+
+@pytest.mark.parametrize("name,edit", [
+    ("cross_tubes", _added(ALTERNATING)), ("first_diagonal", _first_diagonal('"up"')),
+])
+def test_cross_tubes_or_first_diagonal_may_be_listed_unless_recorded(mutate, tmp_path, name, edit):
+    listed = (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]')
+    assert _said(mutate(tmp_path / "listed", SIDES, listed)) == []
+    assert _said(mutate(tmp_path / "both", SIDES, listed, edit)) == [
+        ("test.boxb", f"{name} is recorded and also listed in not_published")]
 
 
 THICKER = "end_plate is thicker than half the product"
@@ -861,6 +935,7 @@ def test_the_bars_of_a_plate_are_one_of_four(mutate, tmp_path):
 @pytest.mark.parametrize(("name", "lines"), [
     ("end_plate_bars", _bars("sides")),
     ("end_plate_bar", _figures(end_plate_bar=80.0)),
+    ("end_plate_recess", _figures(end_plate_recess=10.0)),
     ("bolt_centres", _figures(bolt_centres=180.0)),
     ("bolt_hole", _figures(bolt_hole=16.0)),
 ])
@@ -919,6 +994,193 @@ MISS = "the bolt holes do not lie in the bars of the plate"
 def test_the_bolt_holes_lie_in_the_bars(mutate, tmp_path, bars, sizes, refused):
     said = _plate_said(mutate, tmp_path, PLATE, *_bars(bars), *_figures(**sizes, bolt_hole=16.0))
     assert said == ([("test.boxb", MISS)] if refused else [])
+
+
+@pytest.mark.parametrize("bars", [None, "all", "top-bottom"])
+def test_a_recess_needs_side_bars(mutate, tmp_path, bars):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars(bars), *_figures(end_plate_recess=10.0))
+    assert said == [("test.boxb", 'end_plate_recess needs end_plate_bars = "sides"')]
+
+
+def test_a_recess_needs_a_chord_even_on_an_explained_draft(mutate, tmp_path):
+    catalog = mutate(tmp_path, _added(PLATE, *_bars("sides"), *_figures(end_plate_recess=10.0)),
+                     (BOXB, "chord_od   =", "#chord_od ="),
+                     (BOXB, PANELS, 'not_published = ["brace_panels", "chord_od"]'),
+                     (BOXB, STATUS_B, 'status = "draft"\nstatus_reason = "no chord diameter"'))
+    assert _said(catalog) == [("test.boxb", "end_plate_recess needs chord_od")]
+
+
+@pytest.mark.parametrize("mm", [0, -1, "nan", "inf"])
+def test_a_recess_is_a_positive_size(mutate, tmp_path, mm):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *_figures(end_plate_recess=mm))
+    assert said == [("test.boxb", "end_plate_recess must be a finite number above zero")]
+
+
+@pytest.mark.parametrize("line,message", [
+    ("end_plate_recess = 5", "end_plate_recess has the wrong type"),
+    ("end_plate_recess = { mm = 5, estimated = true }", "end_plate_recess is estimated and lacks basis"),
+])
+def test_a_recess_needs_a_quantity_and_an_estimate_needs_a_basis(mutate, tmp_path, line, message):
+    assert _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), line) == [("test.boxb", message)]
+
+
+def test_a_recess_may_be_listed_only_when_absent(mutate, tmp_path):
+    listed = (BOXB, PANELS, 'not_published = ["brace_panels", "end_plate_recess"]')
+    assert _said(mutate(tmp_path / "listed", listed)) == []
+    line = _added(PLATE, *_bars("sides"), *_figures(end_plate_recess=10.0))
+    assert _said(mutate(tmp_path / "both", listed, line)) == [
+        ("test.boxb", "end_plate_recess is recorded and also listed in not_published")]
+
+
+@pytest.mark.parametrize("bar,recess,message", [
+    (50, 24.9, None),
+    (49, 10, "end_plate_bar is narrower than chord_od for a recessed plate"),
+    (50, 25, "end_plate_recess must be less than half of chord_od"),
+    (80, 26, "end_plate_recess must be less than half of chord_od"),
+])
+def test_a_recess_fits_the_rounded_end(mutate, tmp_path, bar, recess, message):
+    figures = _figures(end_plate_bar=bar, end_plate_recess=recess)
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *figures)
+    assert said == ([("test.boxb", message)] if message else [])
+
+
+@pytest.mark.parametrize("deep,message", [
+    (20, None),
+    (0, "end_plate_return must be a finite number above zero"),
+    (990, "end_plate and end_plate_return together must be less than half the length"),
+])
+def test_a_recessed_bar_can_have_a_return_of_its_own_depth(mutate, tmp_path, deep, message):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *_figures(end_plate_recess=10, end_plate_return=deep))
+    assert {text for _, text in said} == ({message} if message else set())
+
+
+def test_a_return_without_a_recess_belongs_to_a_chamfered_plate(mutate, tmp_path):
+    said = _plate_said(mutate, tmp_path, PLATE, *_bars("sides"), *_figures(end_plate_return=20))
+    assert "chamfered end plates need end_plate_inset" in [text for _, text in said]
+
+
+@pytest.mark.parametrize("reference,clear_height", [([], 250), ([CENTRES], 300)])
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_bolt_holes_must_clear_the_rounded_ends(mutate, tmp_path, reference, clear_height, offset):
+    # Without a bar width the bar is as wide as the chord. A hole touching an end does not fit.
+    holes = _figures(bolt_centres=clear_height - 16 + offset, bolt_hole=16)
+    flat = [PLATE, *_bars("sides"), *holes]
+    assert _said(mutate(tmp_path / "flat", *reference, _added(*flat))) == []
+    rounded = _added(*flat, *_figures(end_plate_recess=10))
+    assert _said(mutate(tmp_path / "rounded", *reference, rounded)) == (
+        [] if offset < 0 else [("test.boxb", MISS)])
+
+
+# On a 300 mm square the right bar spans 47 to 132 mm. Its inner return extends to 57 mm.
+END_SIZES = dict(end_plate_inset=18, end_plate_height=264, end_plate_chamfer=58, end_plate_return=25,
+                 end_frame_depth=50, end_frame_width=25)
+
+
+def _chamfered(alignment="outside", bars="sides", **changes):
+    sizes = dict(end_plate=10, end_plate_bar=85, bolt_centres=170, bolt_hole=16) | END_SIZES | changes
+    lines = _bars(bars) + _figures(**{name: mm for name, mm in sizes.items() if mm is not None})
+    if alignment is not None:
+        lines.append(f'end_frame_alignment = "{alignment}"')
+    return lines
+
+
+@pytest.mark.parametrize("alignment", ["centres", "outside"])
+def test_chamfered_plates_are_read_and_fit_a_rectangular_section(mutate, tmp_path, alignment):
+    taller = (BOXB, 'height = { mm = 300.0, published = "300 mm"', 'height = { mm = 330.0, published = "330 mm"')
+    catalog = mutate(tmp_path, taller, _added(*_chamfered(alignment)))
+    series = _series_b(catalog)
+    assert _said(catalog) == [] and series.end_frame_alignment == alignment
+    for name, mm in END_SIZES.items():
+        figure = getattr(series, name)
+        assert (figure.value, figure.unit, figure.estimated) == (mm, "mm", True)
+
+
+def test_chamfered_plates_use_the_outside_size_for_measurements_between_chords(mutate, tmp_path):
+    lines = _chamfered(end_plate_height=314, bolt_centres=220)
+    assert _said(mutate(tmp_path, CENTRES, _added(*lines))) == []
+
+
+@pytest.mark.parametrize("name", [*END_SIZES, "end_frame_alignment", "end_plate", "end_plate_bar",
+                                  "bolt_centres", "bolt_hole", "chord_od", "chord_wall"])
+def test_chamfered_plates_need_the_whole_group(mutate, tmp_path, name):
+    edits = []
+    if name in ("chord_od", "chord_wall"):
+        edits.append((BOXB, name + " ", "#" + name + " "))
+    lines = [line for line in _chamfered() if not line.startswith(name + " =")]
+    assert ("test.boxb", f"chamfered end plates need {name}") in _said(mutate(tmp_path, *edits, _added(*lines)))
+
+
+@pytest.mark.parametrize("name", END_SIZES)
+def test_chamfered_end_sizes_must_be_positive_and_finite(mutate, tmp_path, name):
+    assert _plate_said(mutate, tmp_path, *_chamfered(**{name: "nan"})) == [
+        ("test.boxb", f"{name} must be a finite number above zero")]
+
+
+@pytest.mark.parametrize("line,name", [("end_plate_height = 10", "end_plate_height"),
+                                       ("end_frame_alignment = true", "end_frame_alignment")])
+def test_badly_typed_chamfered_end_fields_are_reported(mutate, tmp_path, line, name):
+    assert _plate_said(mutate, tmp_path, line) == [("test.boxb", f"{name} has the wrong type")]
+
+
+@pytest.mark.parametrize("changes,fragment", [
+    ({"bars": "all"}, 'end_plate_bars = "sides"'),
+    ({"alignment": "top"}, "end_frame_alignment"),
+    ({"end_plate_recess": 10}, "end_plate_recess"),
+    ({"end_plate_height": 301}, "end_plate_height"),
+    ({"end_plate_bar": 132}, "end_plate_bar"),
+    ({"end_plate_chamfer": 85}, "end_plate_chamfer"),
+    ({"end_plate_chamfer": 48}, "chord ends"),
+    ({"end_frame_width": 51}, "end_frame_width"),
+    ({"end_frame_width": 15}, "does not reach the end frame"),
+    ({"bolt_centres": 130}, "bolt holes"),  # tangent to the inner return
+    ({"bolt_centres": 195}, "bolt holes"),  # crosses the chamfer
+    ({"end_frame_depth": 990}, "length"),
+    ({"end_plate_return": 990}, "length"),
+])
+def test_chamfered_plates_and_the_frame_have_to_fit(mutate, tmp_path, changes, fragment):
+    said = _plate_said(mutate, tmp_path, *_chamfered(**changes))
+    assert any(fragment in message and "unknown key" not in message for _, message in said)
+
+
+def test_chamfered_plate_holes_must_clear_the_frame_behind_them(mutate, tmp_path):
+    # The hole reaches 104.5 mm, just touching a frame centred on the chords.
+    sizes = dict(end_frame_width=41, bolt_centres=193)
+    assert _plate_said(mutate, tmp_path / "flush", *_chamfered(**sizes)) == []
+    said = _plate_said(mutate, tmp_path / "centred", *_chamfered("centres", **sizes))
+    assert len(said) == 1 and "bolt holes" in said[0][1]
+
+
+def test_chamfered_plate_holes_can_move_inwards_with_the_plate(mutate, tmp_path):
+    # The hole starts half a millimetre outside the return, within the inset plate.
+    assert _plate_said(mutate, tmp_path, *_chamfered(bolt_centres=131)) == []
+
+
+def test_chamfered_plate_return_must_fit_behind_the_plate(mutate, tmp_path):
+    # At the top of the return, 125 mm up, the chamfer leaves room for a return out to 81 mm.
+    fits = _chamfered(end_plate_bar=61, bolt_centres=188)
+    assert _plate_said(mutate, tmp_path / "fits", *fits) == []
+    over = _chamfered(end_plate_bar=60, bolt_centres=188)
+    assert _plate_said(mutate, tmp_path / "over", *over) == [
+        ("test.boxb", "the return extends beyond end_plate_chamfer")]
+
+
+def test_chamfered_plates_need_hollow_chords(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOXB, CHORD_WALL, CHORD_WALL.replace("3.0", "25.0")), _added(*_chamfered()))
+    assert _said(catalog) == [("test.boxb", "chord_wall must be less than half of chord_od")]
+
+
+def test_chamfered_plates_are_for_straights_alone(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    catalog = mutate(tmp_path, (BOX, line, "\n".join([line, *_chamfered()])))
+    assert _said(catalog) == [("test.box.c3", "chamfered end plates are only for straights")]
+
+
+def test_chamfered_end_facts_may_be_listed_unless_recorded(mutate, tmp_path):
+    names = [*END_SIZES, "end_frame_alignment"]
+    listed = (BOXB, PANELS, "not_published = " + json.dumps(["brace_panels", *names]))
+    assert _said(mutate(tmp_path / "listed", listed)) == []
+    assert _said(mutate(tmp_path / "both", listed, _added(*_chamfered()))) == [
+        ("test.boxb", f"{name} is recorded and also listed in not_published") for name in names]
 
 
 @pytest.mark.parametrize("name", ["end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"])
@@ -1025,7 +1287,217 @@ def test_a_series_without_a_plate_has_no_room_behind_it_to_check(mutate, tmp_pat
     assert not any("less its plates" in message for _, message in _said(catalog))
 
 
+RECEIVER = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
+FRAMES = (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [92.5, 1907.5]")
+
+
+def _receivers(rings=1, **changes):
+    return [f"receiver_rings = {rings}", *_figures(**(RECEIVER | changes))]
+
+
+def test_opposed_diagonals_and_receivers_can_be_recorded_separately_or_together(mutate, tmp_path):
+    faces = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-opposed"')
+    # The 50 mm chord has a 3 mm wall. A 25 mm frame tube can touch the receiver.
+    receivers = _added(*_receivers(2, receiver_bore=44, receiver_od=50, pin_hole=22, pin_exit=22, brace_inset=92.5))
+    assert validate(mutate(tmp_path / "faces", faces)) == []
+    assert validate(mutate(tmp_path / "ends", receivers, FRAMES)) == []
+    assert validate(mutate(tmp_path / "both", faces, receivers, FRAMES)) == []
+
+
+@pytest.mark.parametrize("name", ["receiver_rings", *RECEIVER, "chord_od", "chord_wall", "brace_od"])
+def test_receivers_need_the_whole_group(mutate, tmp_path, name):
+    edits = [FRAMES, _added(*(line for line in _receivers() if not line.startswith(name + " =")))]
+    if name in ("chord_od", "chord_wall", "brace_od"):
+        edits.append((BOXB, name + " ", "#" + name + " "))
+    assert ("test.boxb", f"receivers need {name}") in _said(mutate(tmp_path, *edits))
+
+
+@pytest.mark.parametrize("rings,message", [
+    ("true", "has the wrong type"), ("1.0", "has the wrong type"), ('"2"', "has the wrong type"),
+    (0, "must be 1 or 2"), (3, "must be 1 or 2"),
+])
+def test_receiver_rings_are_a_count_of_one_or_two(mutate, tmp_path, rings, message):
+    catalog = mutate(tmp_path, FRAMES, _added(*_receivers(rings)))
+    assert ("test.boxb", f"receiver_rings {message}") in _said(catalog)
+
+
+@pytest.mark.parametrize("name", RECEIVER)
+def test_receiver_sizes_must_be_positive_and_finite(mutate, tmp_path, name):
+    catalog = mutate(tmp_path, FRAMES, _added(*_receivers(**{name: "nan"})))
+    assert _said(catalog) == [("test.boxb", f"{name} must be a finite number above zero")]
+
+
+@pytest.mark.parametrize("changes,field", [
+    ({"receiver_bore": 44.1}, "receiver_bore"),
+    ({"receiver_od": 36}, "receiver_od"),
+    ({"receiver_od": 50.1}, "receiver_od"),
+    ({"receiver_bore": 17.9}, "pin_hole"),
+    ({"pin_exit": 9.1}, "pin_exit"),
+    ({"pin_offset": 32.5}, "pin_offset"),  # the near edge touches 35% of the length
+    ({"pin_offset": 67.5}, "pin_offset"),  # the far edge touches 90% of the length
+])
+def test_receiver_bore_and_pin_holes_fit(mutate, tmp_path, changes, field):
+    catalog = mutate(tmp_path, FRAMES, _added(*_receivers(**changes)))
+    assert any(ident == "test.boxb" and message.startswith(field) for ident, message in _said(catalog))
+
+
+def test_receiver_ends_need_hollow_chords_wide_enough_for_the_braces(mutate, tmp_path):
+    wall = (BOXB, CHORD_WALL, CHORD_WALL.replace("3.0", "25.0"))
+    brace = (BOXB, BRACE_LINE, BRACE_LINE.replace("25", "51"))
+    assert _said(mutate(tmp_path / "wall", FRAMES, _added(*_receivers()), wall)) == [
+        ("test.boxb", "chord_wall must be less than half of chord_od")]
+    assert _said(mutate(tmp_path / "brace", FRAMES, _added(*_receivers(cross_od=25)), brace)) == [
+        ("test.boxb", "brace_od is larger than chord_od")]
+
+
+def test_receivers_are_for_straights_without_plates(mutate, tmp_path):
+    plated = mutate(tmp_path / "plate", FRAMES, _added(*_receivers(), PLATE))
+    assert _said(plated) == [("test.boxb", "receivers cannot be used with end_plate")]
+    block = mutate(tmp_path / "block", (BOX, BRACE_LINE, "\n".join([BRACE_LINE, *_receivers()])))
+    assert ("test.box.c3", "receivers are only for straights") in _said(block)
+
+
+@pytest.mark.parametrize("places,changes,field", [
+    (None, {}, "section_braces"), ([100], {}, "section_braces"),
+    ([100, 300, 290, 1800], {}, "section_braces"), ([100, 100], {}, "section_braces"),
+    ([986, 1011], {}, "section_braces"),
+    ([92, 1500], {}, "section_braces"), ([500, 1908], {}, "section_braces"),
+    ([99, 1900], {"cross_od": 40}, "section_braces"),
+    ([98, 1890], {"brace_inset": 109}, "brace_inset"),
+])
+def test_receiver_frames_are_ordered_and_clear_the_ends(mutate, tmp_path, places, changes, field):
+    line = f"{NAME_2M}\nsection_braces = {places}" if places else NAME_2M
+    catalog = mutate(tmp_path, (BOXB, NAME_2M, line), _added(*_receivers(**changes)))
+    assert any(ident == "test.boxb.2000" and message.startswith(field) for ident, message in _said(catalog))
+
+
+def test_receiver_facts_may_be_listed_unless_recorded(mutate, tmp_path):
+    names = ["receiver_rings", *RECEIVER]
+    listed = (BOXB, PANELS, "not_published = " + json.dumps(["brace_panels", *names]))
+    assert validate(mutate(tmp_path / "listed", listed)) == []
+    assert _said(mutate(tmp_path / "both", listed, FRAMES, _added(*_receivers()))) == [
+        ("test.boxb", f"{name} is recorded and also listed in not_published") for name in names]
+
+
+NODES = 'panel_nodes = [25, 760, 1974.5]'
+NODE_NOTES = 'notes = "Scaled the panel boundaries from the side view, ds p. 1"'
+NODE_FIELDS = f'{NAME_2M}\nbrace_panels = 2\n{NODES}\n{NODE_NOTES}'
+
+
+@pytest.mark.parametrize("first,last,run,field", [
+    (100, 1900, 900, None), (110, 1890, 898, None),  # A diagonal may run past its panel.
+    (99, 1890, 800, "panel_nodes"), (110, 1901, 800, "panel_nodes"),
+    (110, 1880, 911, "panel_run"), (120, 1890, 911, "panel_run"),
+])
+def test_the_bracing_stands_between_the_receiver_frames(mutate, tmp_path, first, last, run, field):
+    line = NODE_FIELDS.replace(NODES, f"panel_nodes = [{first}, 1000, {last}]")
+    line += f"\nsection_braces = [100, 1900]\npanel_run = {run}"
+    catalog = mutate(tmp_path, _added(*_receivers()), (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(catalog) == ([("test.boxb.2000", f"{field} must lie between the end frames")] if field else [])
+
+
+@pytest.mark.parametrize("value", ["0", "-2", "nan", "inf", "true", '"400"'])
+def test_a_panel_run_is_a_positive_finite_number(mutate, tmp_path, value):
+    line = f"{NODE_FIELDS}\npanel_run = {value}"
+    catalog = mutate(tmp_path, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert any(message.startswith("panel_run ") for _, message in _said(catalog))
+
+
+def test_panel_run_needs_nodes_and_excludes_a_series_run(mutate, tmp_path):
+    run = "\npanel_run = 425"
+    alone = mutate(tmp_path / "alone", (BOXB, NAME_2M, NAME_2M + run))
+    assert _said(alone) == [("test.boxb.2000", "panel_run needs panel_nodes")]
+    both = mutate(tmp_path / "both", (BOXB, PANELS, ""), (BOXB, NAME_2M, NODE_FIELDS + run),
+                  _added(*_figures(diagonal_run=415)))
+    assert _said(both) == [("test.boxb.2000", "panel_run cannot be used with diagonal_run")]
+
+
+def test_a_panel_run_cannot_reach_past_the_end_of_a_straight(mutate, tmp_path):
+    line = NODE_FIELDS + "\npanel_run = 790"
+    catalog = mutate(tmp_path, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(catalog) == [("test.boxb.2000", "panel_run extends past the end of the straight")]
+
+
+@pytest.mark.parametrize("value,extra,valid", [
+    ('["up", "up"]', "", True), ('["down", "up"]', "", True),
+    ('["up", "up"]', '\nfirst_section_brace = "up"', False),
+    ('["up"]', "", False), ('["up", "left"]', "", False), ('["up", 1]', "", False), ("[]", "", False),
+])
+def test_section_directions_give_one_direction_per_brace(mutate, tmp_path, value, extra, valid):
+    line = f"{FRAMES[2]}\nsection_directions = {value}{extra}"
+    catalog = mutate(tmp_path, (BOXB, NAME_2M, line))
+    if valid:
+        assert validate(catalog) == []
+    else:
+        assert any(message.startswith("section_directions ") for _, message in _said(catalog))
+
+
+@pytest.mark.parametrize("old,new,message", [
+    ("brace_panels = 2", "", "panel_nodes needs brace_panels"),
+    ("brace_panels = 2", "brace_panels = 1", "panel_nodes needs one more place than brace_panels"),
+    ("brace_panels = 2", "brace_panels = 3", "panel_nodes needs one more place than brace_panels"),
+    ("25,", "0,", "panel_nodes holds a place outside the length"),
+    ("1974.5", "2000", "panel_nodes holds a place outside the length"),
+    ("760", "nan", "panel_nodes holds a place outside the length"),
+    ("760", "25", "panel_nodes must be strictly increasing"),
+    ("760", "20", "panel_nodes must be strictly increasing"),
+    (NODE_NOTES, "", "panel_nodes needs notes that say how the positions were estimated"),
+    (NODE_NOTES, 'notes = "  "', "panel_nodes needs notes that say how the positions were estimated"),
+])
+def test_panel_nodes_bound_each_panel_inside_the_length(mutate, tmp_path, old, new, message):
+    line = NODE_FIELDS.replace(old, new)
+    catalog = mutate(tmp_path, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(catalog) == [("test.boxb.2000", message)]
+
+
+def test_panel_nodes_can_give_unequal_panels_but_not_with_a_series_inset(mutate, tmp_path):
+    product = (BOXB, NAME_2M, NODE_FIELDS)
+    assert validate(mutate(tmp_path / "alone", (BOXB, PANELS, ""), product)) == []
+    inset = 'brace_inset = { mm = 25, estimated = true, basis = "scaled" }'
+    catalog = mutate(tmp_path / "both", (BOXB, PANELS, inset), product)
+    assert _said(catalog) == [("test.boxb.2000", "panel_nodes cannot be used with brace_inset")]
+
+
+@pytest.mark.parametrize("key", ["not_published", "not_recorded"])
+def test_panel_nodes_can_be_listed_only_when_absent(mutate, tmp_path, key):
+    listed = NODE_FIELDS + f'\n{key} = ["panel_nodes"]'
+    for name, line in (("absent", listed.replace(NODES, "")), ("given", listed)):
+        catalog = mutate(tmp_path / name, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+        error = ("test.boxb.2000", f"panel_nodes is recorded and also listed in {key}")
+        assert _said(catalog) == ([] if name == "absent" else [error])
+
+
 OUTSIDE = "section_braces holds a place outside the length"
+
+
+@pytest.mark.parametrize("inset,refused", [(499.9, False), (500, True), (501, True)])
+def test_brace_inset_leaves_room_for_panels_on_each_straight(mutate, tmp_path, inset, refused):
+    line = 'diagonal_faces = "all"'
+    extra = f'brace_inset = {{ mm = {inset}, estimated = true, basis = "scaled" }}'
+    catalog = mutate(tmp_path, (BOX, line, f"{line}\n{extra}"))
+    # The series also has a 3 m straight and a junction.
+    expected = [("test.box.1000", "brace_inset must be less than half the length")]
+    assert _said(catalog) == (expected if refused else [])
+
+
+@pytest.mark.parametrize("direction,places,message", [
+    ('"down"', True, None),
+    ('"up"', True, None),
+    ('"up"', False, "first_section_brace needs section_braces"),
+    ('"left"', True, "first_section_brace 'left' is not one of: up, down"),
+    ("1", True, "first_section_brace has the wrong type"),
+])
+def test_first_section_brace_needs_a_direction_and_a_brace(mutate, tmp_path, direction, places, message):
+    line = f"{NAME_2M}\nfirst_section_brace = {direction}"
+    if places:
+        line += "\nsection_braces = [100.0]"
+    catalog = mutate(tmp_path, (BOXB, NAME_2M, line))
+    assert _said(catalog) == ([("test.boxb.2000", message)] if message else [])
+
+
+def test_a_junction_cannot_give_a_first_section_brace(mutate, tmp_path):
+    catalog = mutate(tmp_path, (BOX, NAME_C3, f'{NAME_C3}\nfirst_section_brace = "down"'))
+    assert _said(catalog) == [("test.box.c3", "unknown key 'first_section_brace' for a junction")]
 
 
 @pytest.mark.parametrize(("places", "refused"), [
@@ -1051,12 +1523,14 @@ def test_a_block_may_not_record_braces_inside_a_truss(mutate, tmp_path):
     assert _said(catalog) == [("test.box.c3", "unknown key 'section_braces' for a junction")]
 
 
-def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path):
-    listed = (BOXB, PANELS, 'not_published = ["brace_panels", "section_braces"]')
+@pytest.mark.parametrize("name", ["section_braces", "first_section_brace"])
+def test_braces_inside_the_truss_are_a_fact_of_a_product(mutate, tmp_path, name):
+    listed = (BOXB, PANELS, f'not_published = ["brace_panels", "{name}"]')
     catalog = mutate(tmp_path / "listed", listed)
     assert _said(catalog) == [] and _said(catalog, "warning") == []
-    both = mutate(tmp_path / "both", listed, (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [100.0]"))
-    assert _said(both) == [("test.boxb", "section_braces is recorded and also listed in not_published")]
+    line = f'{NAME_2M}\nsection_braces = [100.0]\nfirst_section_brace = "up"'
+    both = mutate(tmp_path / "both", listed, (BOXB, NAME_2M, line))
+    assert _said(both) == [("test.boxb", f"{name} is recorded and also listed in not_published")]
 
 
 # Bays between full frames.
@@ -1107,6 +1581,21 @@ def test_uprights_and_diagonal_run_are_not_used_with_frames(mutate, tmp_path):
         "bay_top_od is larger than chord_od", "frame_every is below 2",
         "brace_verticals is not used with frame_every", "diagonal_run is not used with frame_every",
         'bay_top_od needs diagonal_faces = "sides"'}
+
+
+def test_other_layouts_of_the_bracing_are_not_used_with_frames(mutate, tmp_path):
+    assert _bays_said(mutate, tmp_path / "tubes", 'cross_tubes = "alternating"') == [
+        "cross_tubes is not used with frame_every"]
+    assert "receiver_rings is not used with frame_every" in _bays_said(mutate, tmp_path / "rings", "receiver_rings = 2")
+    nodes = (BOXB, "brace_panels = 2", 'brace_panels = 2\npanel_nodes = [25, 760, 1975]\nnotes = "Measured."')
+    assert _bays_said(mutate, tmp_path / "nodes", panels=2, edits=(nodes,)) == [
+        "panel_nodes is not used with frame_every"]
+
+
+def test_the_panels_of_a_bay_start_at_the_brace_inset(mutate, tmp_path):
+    # (2000 - 2 * 460) / 40 = 27 mm and (2000 - 2 * 510) / 40 = 24.5 mm; the brace is 25 mm.
+    assert _bays_said(mutate, tmp_path / "fits", *_figures(brace_inset=460.0), panels=40) == []
+    assert _bays_said(mutate, tmp_path / "thin", *_figures(brace_inset=510.0), panels=40) == [THIN_PANEL]
 
 
 @pytest.mark.parametrize("name", BAY_SIZES)
@@ -1472,3 +1961,17 @@ def test_the_hole_rules_of_a_corner_part_skip_a_value_left_out_or_no_size(mutate
 def test_holes_are_not_checked_without_the_plate(mutate, tmp_path):
     said = _corner_said(mutate, tmp_path, end_plate=None, bolt_centres=210.0, bolt_centres_inner=208.0)
     assert said and all(message.endswith("needs end_plate") for message in said)
+
+
+def test_horizontal_chamfered_bars_fit_across_the_width_and_need_no_return(mutate, tmp_path):
+    wide = (BOXB, 'width  = { mm = 300.0, published = "300 mm"', 'width  = { mm = 330.0, published = "330 mm"')
+    bars = _chamfered(bars="top-bottom", end_plate_height=312, end_plate_chamfer=60, end_plate_return=None)
+    assert _said(mutate(tmp_path / "wide", wide, _added(*bars))) == []
+    assert any("end_plate_height" in message for _, message in _plate_said(mutate, tmp_path / "square", *bars))
+
+
+def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tmp_path):
+    flat = dict(bars="top-bottom", end_plate_return=None)
+    assert _plate_said(mutate, tmp_path / "fits", *_chamfered(**flat, bolt_centres=111)) == []
+    said = _plate_said(mutate, tmp_path / "touch", *_chamfered(**flat, bolt_centres=110))
+    assert len(said) == 1 and "bolt holes" in said[0][1]

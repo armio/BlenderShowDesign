@@ -1,0 +1,194 @@
+schema = 1
+
+[series]
+id = "tyler.standard12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 Standard Bolt"
+category = "truss"
+profile = "box"
+connection_system = "standard-bolt-12"
+connection_system_published = "Bolt"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+chord_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+brace_wall = { mm = 3.175, published = '0.125"', source = "cut120", page = "1" }
+brace_verticals = true
+diagonal_faces = "sides"
+diagonal_run = { mm = 254.0, estimated = true, basis = "In cad60, cad96 and cad120 the ends of each side diagonal lie about 10 in apart along the truss, measured between chord centre lines." }
+brace_inset = { mm = 47.625, estimated = true, basis = "Subtracting one panel spacing from the first upright position gives 1.875 in in cad60, cad96 and cad120. For example, cad120 gives a first upright at 21.25 in and a panel spacing of 19.375 in." }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+end_plate = { mm = 9.525, published = '0.375"', source = "cut120", page = "1" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 85.725, estimated = true, basis = "Width of each bar in cad60, cad96 and cad120 is 3.375 in, measured across the flat part." }
+end_plate_inset = { mm = 18.542, estimated = true, basis = "The bars in cad120 leave a 3.79 in opening. Each outer edge sits 0.73 in inside the 12 in section." }
+end_plate_height = { mm = 273.05, estimated = true, basis = "The end view on cut60 page 1 spans about 10.75 in vertically on the 12 in section. The CAD bars have square ends and would intersect the exposed chords." }
+end_plate_chamfer = { mm = 58.42, estimated = true, basis = "The 45 degree cuts on the outer corners in cut60, cut96 and cut120 page 1 each span about 2.3 in horizontally and vertically. The model follows these views for the outline." }
+end_plate_return = { mm = 25.4, estimated = true, basis = "The flange behind the inner edge in cad120 ends 1.375 in from the end face, 1 in behind the 0.375 in plate." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.450 mm", source = "cut120", page = "1" }
+bolt_hole = { mm = 17.4625, estimated = true, basis = "The bolt holes in cad120 measure about 0.6875 in across. The cut sheet gives no diameter." }
+load_document = { source = "cat", page = "12" }
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = 'Product Catalog 2027'
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12x12-standard/"
+title = '12×12 – Standard'
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-60-Standard-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 60" Standard Truss'
+edition = "Revision A, 12/01/2012"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-96-Standard-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 96" Standard Truss'
+edition = "Revision A, 02/27/2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-Standard-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 120" Standard Truss'
+edition = "Revision A, 02/27/2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/12x12-60standard-truss-cad/"
+title = '12x12 (60)(Standard Truss) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x12-96standard-truss-cad/"
+title = '12x12 (96)(Standard Truss) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/12x12-120standard-truss-cad/"
+title = '12x12 (120)(Standard Truss) - CAD'
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "tyler.standard12-bolt.820024p"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["820024P"]
+length = { mm = 609.6, published = '24"', source = "cat", page = "26" }
+status = "draft"
+status_reason = "No drawing or total weight for this length. The plate corners and brace layout are unverified."
+rev = 1
+not_published = ["brace_panels", "first_diagonal", "section_braces", "first_section_brace", "weight"]
+notes = "The item list on cat page 26 gives the length in inches. The model estimates the panel count. Its brace directions and plate shape cannot be checked for this length."
+
+[[product]]
+id = "tyler.standard12-bolt.820036p"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["820036P"]
+length = { mm = 914.4, published = '36"', source = "cat", page = "26" }
+status = "draft"
+status_reason = "No drawing or total weight for this length. The plate corners and brace layout are unverified."
+rev = 1
+not_published = ["brace_panels", "first_diagonal", "section_braces", "first_section_brace", "weight"]
+notes = "The item list on cat page 26 gives the length in inches. The model estimates the panel count. Its brace directions and plate shape cannot be checked for this length."
+
+[[product]]
+id = "tyler.standard12-bolt.820048p"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["820048P"]
+length = { mm = 1219.2, published = '48"', source = "cat", page = "26" }
+status = "draft"
+status_reason = "No drawing or total weight for this length. The plate corners and brace layout are unverified."
+rev = 1
+not_published = ["brace_panels", "first_diagonal", "section_braces", "first_section_brace", "weight"]
+notes = "The item list on cat page 26 gives the length in inches. The model estimates the panel count. Its brace directions and plate shape cannot be checked for this length."
+
+[[product]]
+id = "tyler.standard12-bolt.820060p"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["820060P"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1" }
+weight = { kg = 17.237, published = "38 lbs", source = "cut60", page = "1" }
+brace_panels = 4
+first_diagonal = "down"
+section_braces = [603.5]
+status = "draft"
+status_reason = "The cut sheet shows chamfered plate corners. The CAD drawing shows square corners."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad60. The drawing runs along its Z axis. Measure from the end with the lower Z coordinate. The first side diagonal descends in cad60 and rises on cut60 page 1."
+
+[[product]]
+id = "tyler.standard12-bolt.820072p"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["820072P"]
+length = { mm = 1828.8, published = '72"', source = "cat", page = "26" }
+status = "draft"
+status_reason = "No drawing or total weight for this length. The plate corners and brace layout are unverified."
+rev = 1
+not_published = ["brace_panels", "first_diagonal", "section_braces", "first_section_brace", "weight"]
+notes = "The item list on cat page 26 gives the length in inches. The model estimates the panel count. Its brace directions and plate shape cannot be checked for this length."
+
+[[product]]
+id = "tyler.standard12-bolt.820096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["820096P"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1" }
+weight = { kg = 24.494, published = "54 lbs", source = "cut96", page = "1" }
+brace_panels = 6
+first_diagonal = "down"
+section_braces = [633.4, 1805.0]
+status = "draft"
+status_reason = "The cut sheet shows chamfered plate corners. The CAD drawing shows square corners. The internal braces differ by about 20 mm between drawings."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad96. The plan on cut96 page 1 places them at about 654 and 1784 mm. The model uses the CAD positions. The first side diagonal descends in cad96 and rises on cut96 page 1."
+
+[[product]]
+id = "tyler.standard12-bolt.820120p"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["820120P"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1" }
+weight = { kg = 28.123, published = "62 lbs", source = "cut120", page = "1" }
+brace_panels = 6
+first_diagonal = "down"
+section_braces = [955.7, 2092.3]
+status = "draft"
+status_reason = "The cut sheet shows chamfered plate corners. The CAD drawing shows square corners."
+rev = 1
+notes = "Side diagonals counted and internal brace positions measured in cad120. The first side diagonal descends in cad120 and rises on cut120 page 1."

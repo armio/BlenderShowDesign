@@ -1,5 +1,5 @@
-name: Wrong figure
-description: A figure in the library does not match what the maker publishes.
+name: Wrong figure or model shape
+description: A catalog figure or a detail of a model differs from the maker's documents.
 labels: ["bug"]
 body:
   - type: markdown
@@ -15,19 +15,21 @@ body:
   - type: input
     id: library
     attributes:
-      label: The figure as the library shows it
+      label: What the library shows
+      description: Give the value or describe the shape and the view where the difference is visible.
     validations:
       required: true
   - type: input
     id: maker
     attributes:
-      label: The figure as the maker prints it
+      label: What the maker shows
+      description: Give the value or describe the expected shape for this part and connection type.
     validations:
       required: true
   - type: textarea
     id: source
     attributes:
-      label: Where the maker prints it
-      description: Document, edition or date, page and address.
+      label: Where the maker shows it
+      description: Document, edition or date, page or viewing angle and address.
     validations:
       required: true

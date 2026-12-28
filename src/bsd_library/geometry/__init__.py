@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from ..model import Product, Series
-from .mesh import MeshData, Vec3, bounds, corner_plate, ring
+from .mesh import MeshData, Vec3, bounds, corner_plate, recessed_bars, ring
 
 # The kinds of `end_plate_bars` that make a plate two bars.
 TWO_BARS = ("sides", "top-bottom")
@@ -70,10 +70,12 @@ def section_outside(series: Series) -> tuple[float, float]:
 
 def frame_inset(series: Series) -> float:
     """How far in from each end of a straight the centre line of its end frame is, in metres."""
-    # The frame stands behind the plate, half a cross tube in from its inner face.
+    # The frame stands behind the plate, half its own depth in from the inner face.
     thickness = 0.0 if series.end_plate is None else series.end_plate.value / 1000
-    cross = series.brace_od if series.cross_od is None else series.cross_od
-    return thickness + cross.value / 1000 / 2
+    depth = series.brace_od if series.cross_od is None else series.cross_od
+    if series.end_frame_depth is not None:
+        depth = series.end_frame_depth
+    return thickness + depth.value / 1000 / 2
 
 
 def panel_count(product: Product) -> int:
@@ -125,6 +127,9 @@ def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo
         inner = series.bolt_centres_inner
         return corner_plate(axis, span, *section_outside(series), series.chord_od.value / 1000, plate_bar(series),
                             lo, hi, up, bolts, None if inner is None else inner.value / 1000)
+    if series.end_plate_recess is not None:
+        return recessed_bars(axis, span, *section_outside(series), plate_bar(series), lo, hi, up, bolts,
+                             series.chord_od.value / 2000, series.end_plate_recess.value / 1000)
     return ring(axis, span, *section_outside(series), plate_bar(series), lo, hi,
                 bars_along(series.end_plate_bars, up), bolts)
 

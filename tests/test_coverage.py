@@ -135,6 +135,14 @@ def _args(catalog, out, *more):
     return ["coverage", "--catalog", str(catalog), "--out", str(out), *more]
 
 
+def test_a_complete_draft_with_a_blank_reason_is_listed_without_one(mutate, tmp_path):
+    catalog = tmp_path / "catalog"
+    mutate(catalog, ("truss/test/box.toml", 'status_reason = "waiting for the second check"', 'status_reason = "   "'))
+    out = tmp_path / "coverage.md"
+    assert main(_args(catalog, out)) == 0
+    assert "- `test.box.c3`: no reason given" in out.read_text(encoding="utf-8").splitlines()
+
+
 def test_writes_utf8_with_newlines_and_accepts_windows_endings(tmp_path, fixtures_dir):
     out = tmp_path / "new" / "coverage.md"
     assert main(_args(fixtures_dir, out)) == 0

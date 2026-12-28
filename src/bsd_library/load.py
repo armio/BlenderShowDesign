@@ -32,7 +32,7 @@ def load_catalog(root: Path) -> Catalog:
     products: list[Product] = []
     problems: list[Problem] = []
     raw_keys: dict[str, tuple[tuple[str | None, str], ...]] = {}
-    files = {path.relative_to(root).as_posix(): path for path in root.glob("*/*/*.toml")}
+    files = {path.relative_to(root).as_posix(): path for path in root.glob("*/*/*.toml", case_sensitive=True)}
     misplaced = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*") if path.suffix.lower() == ".toml" and path.is_file()
@@ -55,7 +55,10 @@ def load_catalog(root: Path) -> Catalog:
     approved, problem = read_approved(root)
     if problem is not None:
         problems.append(Problem("error", APPROVED_FILENAME, None, problem))
-    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved, root)
+    # An unreadable file still occupies <category>/<brand_id>/<series>.toml.
+    loaded = {s.file for s in series}
+    unread = frozenset(f"{path.parent.name}.{path.stem}" for name, path in files.items() if name not in loaded)
+    return Catalog(tuple(series), tuple(products), tuple(problems), raw_keys, approved, root, unread_series=unread)
 
 
 def read_approved(root: Path) -> tuple[dict[str, dict], str | None]:
@@ -213,7 +216,13 @@ def _array(value):
 def _read_file(file: _File, data: dict, series: list[Series], products: list[Product]) -> None:
     """Add one parsed file's series and products to the lists."""
     top = _Table(data, file)
-    top.rest.pop("schema", None)
+    schema = top.rest.pop("schema", None)
+    if schema is None:
+        file.error(None, "schema is missing: expected schema = 1")
+        return
+    if _whole(schema) != 1:
+        file.error(None, "unsupported schema: expected the integer 1")
+        return
     header = top.rest.pop("series", None)
     if not isinstance(header, dict):
         file.error(None, "no [series] table")
@@ -286,6 +295,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         chord_wall=table.quantity("chord_wall", "mm"),
         brace_od=table.quantity("brace_od", "mm"),
         diagonal_faces=table.take("diagonal_faces", _text),
+        cross_tubes=table.take("cross_tubes", _text),
         load_source=load_source,
         load_page=load_page,
         not_published=table.take("not_published", _texts, ()),
@@ -297,6 +307,21 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         end_plate=table.quantity("end_plate", "mm"),
         end_plate_bars=table.take("end_plate_bars", _text),
         end_plate_bar=table.quantity("end_plate_bar", "mm"),
+        end_plate_recess=table.quantity("end_plate_recess", "mm"),
+        end_plate_inset=table.quantity("end_plate_inset", "mm"),
+        end_plate_height=table.quantity("end_plate_height", "mm"),
+        end_plate_chamfer=table.quantity("end_plate_chamfer", "mm"),
+        end_plate_return=table.quantity("end_plate_return", "mm"),
+        end_frame_depth=table.quantity("end_frame_depth", "mm"),
+        end_frame_width=table.quantity("end_frame_width", "mm"),
+        end_frame_alignment=table.take("end_frame_alignment", _text),
+        receiver_rings=table.take("receiver_rings", _whole),
+        receiver_length=table.quantity("receiver_length", "mm"),
+        receiver_od=table.quantity("receiver_od", "mm"),
+        receiver_bore=table.quantity("receiver_bore", "mm"),
+        pin_offset=table.quantity("pin_offset", "mm"),
+        pin_hole=table.quantity("pin_hole", "mm"),
+        pin_exit=table.quantity("pin_exit", "mm"),
         bolt_centres=table.quantity("bolt_centres", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
@@ -306,6 +331,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         bay_bottom_od=table.quantity("bay_bottom_od", "mm"),
         diagonal_foot=table.quantity("diagonal_foot", "mm"),
         bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
+        brace_inset=table.quantity("brace_inset", "mm"),
     )
     table.close()
     return one_series
@@ -325,6 +351,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
 
     table = _Table(data, file, ident)
     del table.rest["id"]
+    reason = table.take("status_reason", _text)
     product = Product(
         id=ident,
         series=series,
@@ -336,11 +363,16 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         extent=table.quantities("extent", "mm", _FACES),
         ways=table.take("ways", _texts, ()),
         brace_panels=table.take("brace_panels", _whole),
+        panel_nodes=table.take("panel_nodes", _numbers) or (),
+        panel_run=table.take("panel_run", _number),
+        first_diagonal=table.take("first_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),
+        first_section_brace=table.take("first_section_brace", _text),
+        section_directions=table.take("section_directions", lambda values: _texts(values) or None) or (),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),
-        status_reason=table.take("status_reason", _text),
+        status_reason=reason if reason and reason.strip() else None,
         rev=table.take("rev", _whole, 0),
         discontinued=table.take("discontinued", _flag, False),
         not_published=table.take("not_published", _texts, ()),

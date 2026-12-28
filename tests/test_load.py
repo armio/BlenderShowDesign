@@ -24,6 +24,17 @@ def test_bad_file_is_a_problem_not_a_crash(mutate, tmp_path):
     assert [(pr.level, pr.file) for pr in cat.problems] == [("error", "truss/test/boxb.toml")]
     assert len(cat.products) == 4
 
+
+@pytest.mark.parametrize("line", ["", "schema = 99", "schema = true", "schema = 1.0", 'schema = "1"'])
+def test_only_schema_one_is_read(mutate, tmp_path, line):
+    cat = mutate(tmp_path, (BOX, "schema = 1", line))
+    problem, = validate(cat)
+    assert (problem.level, problem.file, problem.id) == ("error", BOX, None)
+    assert "schema" in problem.message and "1" in problem.message
+    assert {s.id for s in cat.series} == {"test.boxb", "other.box"}
+    assert {p.id for p in cat.products} == {"test.boxb.2000", "other.box.2000"}
+
+
 def test_unknown_keys_are_kept_for_the_validator(mutate, tmp_path):
     cat = mutate(tmp_path, (BOX, "[[source]]", "max_load = 500\n[[source]]"))
     assert cat.raw_keys[BOX] == (("test.box", "max_load"),)
@@ -50,6 +61,7 @@ def test_repeated_source_key_keeps_the_first(mutate, tmp_path):
 
 def test_a_catalog_file_in_the_wrong_place_is_an_error_naming_it(mutate, tmp_path):
     mutate(tmp_path)
+    (tmp_path / "rankings.toml").unlink()  # On Windows and macOS, Rankings.toml would be written into it.
     wrong = ["truss/tomcat.toml", "truss/test/sub/x.toml", "truss/test/UPPER.TOML", "x.toml", "Rankings.toml",
              "truss/rankings.toml"]
     for name in wrong:
@@ -69,11 +81,13 @@ def test_the_facts_of_a_plate_are_read(mutate, tmp_path):
 end_plate = { mm = 10.0, published = "10 mm", source = "ds", page = "1" }
 end_plate_bars = "sides"
 end_plate_bar = { mm = 80.0, published = "80 mm", source = "ds", page = "1" }
+end_plate_recess = { mm = 9.0, published = "9 mm", source = "ds", page = "1" }
 bolt_centres = { mm = 180.0, published = "180 mm", source = "ds", page = "1" }
 bolt_hole = { mm = 16.0, estimated = true, basis = "drawn" }
 cross_od = { mm = 40.0, published = "40 mm", source = "ds", page = "1" }"""))
     series = next(s for s in cat.series if s.id == "test.box")
     assert series.end_plate_bars == "sides"
+    assert (series.end_plate_recess.value, series.end_plate_recess.unit) == (9.0, "mm")
     assert (series.end_plate_bar.value, series.bolt_centres.value, series.bolt_hole.value) == (80.0, 180.0, 16.0)
     assert series.cross_od.value == 40.0
     assert series.bolt_hole.estimated and series.bolt_hole.basis == "drawn"
@@ -83,8 +97,39 @@ cross_od = { mm = 40.0, published = "40 mm", source = "ds", page = "1" }"""))
 
 def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog):
     for series in fixture_catalog.series:
-        assert (series.end_plate_bars, series.end_plate_bar, series.bolt_centres, series.bolt_hole,
-                series.cross_od) == (None,) * 5
+        assert (series.end_plate_bars, series.end_plate_bar, series.end_plate_recess, series.bolt_centres,
+                series.bolt_hole, series.cross_od) == (None,) * 6
+        assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
+                series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
+
+
+def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
+    lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines]
+    cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
+    assert cat.problems == () and cat.raw_keys == {}
+    for record in cat.series:
+        if record.id == "test.box":
+            assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            for name, mm in sizes.items():
+                quantity = getattr(record, name)
+                assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
+        else:
+            assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+
+
+def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
+    line = 'name = "3 m straight"'
+    cat = mutate(tmp_path, (BOX, line, line + '\npanel_run = 450\nsection_directions = ["down", "down"]'))
+    assert cat.problems == () and cat.raw_keys == {}
+    for p in cat.products:
+        if p.id == "test.box.3000":
+            assert p.panel_run == 450.0 and type(p.panel_run) is float
+            assert p.section_directions == ("down", "down")
+        else:
+            assert p.panel_run is None and p.section_directions == ()
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
@@ -99,21 +144,45 @@ def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
 NAME_3M = 'name = "3 m straight"'
 
 
-def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = [956, 2091.5]"))
-    places = {p.id: p.section_braces for p in cat.products}
-    assert places.pop("test.box.3000") == (956.0, 2091.5) and set(places.values()) == {()}
-    assert [type(place) for place in next(p for p in cat.products if p.id == "test.box.3000").section_braces] == [
-        float, float]
+def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'diagonal_faces = "all"', 'diagonal_faces = "sides"\ncross_tubes = "alternating"'),
+                 (BOX, NAME_3M, f'{NAME_3M}\nfirst_diagonal = "down"'))
+    assert cat.problems == () and cat.raw_keys == {}
+    assert {s.id: s.cross_tubes for s in cat.series} == {
+        "other.box": None, "test.box": "alternating", "test.boxb": None}
+    first = {p.id: p.first_diagonal for p in cat.products}
+    assert first.pop("test.box.3000") == "down" and set(first.values()) == {None}
+
+
+def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    inset = 'brace_inset = { mm = 41.0, estimated = true, basis = "scaled" }'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\n{inset}"),
+                 (BOX, NAME_3M, f'{NAME_3M}\nsection_braces = [900]\nfirst_section_brace = "up"'))
+    assert cat.problems == () and cat.raw_keys == {}
+    assert {s.id: s.brace_inset and s.brace_inset.value for s in cat.series} == {
+        "other.box": None, "test.box": 41.0, "test.boxb": None}
+    first = {p.id: p.first_section_brace for p in cat.products}
+    assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
+
+
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
+def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = [956, 2091.5]"))
+    places = {p.id: getattr(p, name) for p in cat.products}
+    given = places.pop("test.box.3000")
+    assert given == (956.0, 2091.5) and set(places.values()) == {()}
+    assert [type(place) for place in given] == [float, float]
     assert cat.problems == () and cat.raw_keys == {}
 
 
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
 @pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
-def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, value):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nsection_braces = {value}"))
+def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, name, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = {value}"))
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
-        ("error", "test.box.3000", "section_braces has the wrong type")]
-    assert next(p for p in cat.products if p.id == "test.box.3000").section_braces == ()
+        ("error", "test.box.3000", f"{name} has the wrong type")]
+    assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()
 
 
 BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")

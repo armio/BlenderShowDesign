@@ -68,6 +68,17 @@ def test_a_catalog_path_that_is_not_a_folder_is_an_error(command, name, tmp_path
     assert capsys.readouterr().out == f"{path}: -: error: catalog folder not found\n"
 
 
+@pytest.mark.parametrize("command", ["build", "contact-sheet", "coverage"])
+@pytest.mark.parametrize("name", ["out", "sub/out"])
+def test_a_file_in_the_output_path_is_reported_before_any_work(command, name, tmp_path, fixtures_dir, capsys):
+    taken = tmp_path / "taken"
+    taken.write_text("mine", encoding="utf-8")
+    out = taken / name
+    assert main([command, "--catalog", str(fixtures_dir), "--out", str(out)]) == 1
+    assert capsys.readouterr().out == f"{out}: -: error: --out needs a folder at {taken}, which is a file\n"
+    assert taken.read_text(encoding="utf-8") == "mine"
+
+
 @pytest.mark.parametrize("command", COMMANDS)
 def test_a_folder_without_catalog_files_is_a_warning(command, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "_fetch", _no_fetch)
@@ -238,3 +249,23 @@ def test_a_source_behind_a_registration(mutate, tmp_path, monkeypatch, capsys, a
     monkeypatch.setattr(cli, "_fetch", lambda url: status if url.endswith("test-box-b.pdf") else 200)
     assert main(["check-sources", "--catalog", str(tmp_path)]) == (level == "error")
     assert capsys.readouterr().out == f"{BOXB}: test.boxb: {level}: {message}\n"
+
+
+@pytest.mark.parametrize("status", [401, 403])
+@pytest.mark.parametrize("registered,public,ident", [(BOX, BOXB, "test.boxb"), (BOXB, BOX, "test.box")])
+def test_a_shared_source_must_answer_if_either_series_lists_it_as_open(
+    mutate, tmp_path, monkeypatch, capsys, status, registered, public, ident
+):
+    mutate(tmp_path, (BOXB, "test-box-b.pdf", "test-box-300.pdf"),
+           (registered, 'access = "open"', 'access = "registration"'))
+    shared = "https://example.invalid/test-box-300.pdf"
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        return status if url == shared else 200
+
+    monkeypatch.setattr(cli, "_fetch", fetch)
+    assert main(["check-sources", "--catalog", str(tmp_path)]) == 1
+    assert capsys.readouterr().out == f"{public}: {ident}: error: status {status} from {shared}\n"
+    assert seen.count(shared) == 1
