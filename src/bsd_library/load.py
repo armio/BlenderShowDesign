@@ -378,6 +378,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         brace_panels=table.take("brace_panels", _whole),
         panel_nodes=table.take("panel_nodes", _numbers) or (),
         panel_run=table.take("panel_run", _number),
+        opposed_panel_offset=table.take("opposed_panel_offset", _number),
         bend_radius=table.quantity("bend_radius", "mm"),
         end_bend=table.take("end_bend", _flag, False),
         end_fitting=_read_end_fitting(table),

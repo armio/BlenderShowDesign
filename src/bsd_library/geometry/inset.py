@@ -67,8 +67,15 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 # Follow the brace until it clears both the chord and the
                 # tube running along Y. Here dx = 0 and v is negative.
                 offset = diameter / 2 * math.sin(angle)
-                rim = math.sqrt(max(0.0, cross_radius**2 - offset**2))
-                along = sign * max(sign * along, (rim - sign * across * u) / -v)
+                if abs(offset) <= cross_radius:
+                    rim = math.sqrt(cross_radius**2 - offset**2)
+                    along = sign * max(sign * along, (rim - sign * across * u) / -v)
+                if frame_radius and abs(offset) <= frame_radius:
+                    # At a complete end frame the vertical tube also cuts
+                    # the saddle. Its axis is parallel to Z, so solve in Y.
+                    rim = math.sqrt(frame_radius**2 - offset**2)
+                    limit = (rim - sign * across * v * math.copysign(1, u)) / abs(u)
+                    along = sign * max(sign * along, limit)
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 

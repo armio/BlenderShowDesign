@@ -106,6 +106,8 @@ class Product:
     # All panel boundaries, including the first and last, in mm from the start end.
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     panel_run: float | None = field(default=None, kw_only=True)
+    # Shift the bottom and +Y face diagonals along X by this many mm.
+    opposed_panel_offset: float | None = field(default=None, kw_only=True)
     bend_radius: Quantity | None = field(default=None, kw_only=True)
     end_bend: bool = field(default=False, kw_only=True)
     # A complete set of measured receiver sizes and profiles for this straight.

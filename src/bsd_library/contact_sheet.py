@@ -48,6 +48,7 @@ _WORDS = {
     "brace_panels": "number of brace panels",
     "panel_nodes": "positions of the brace panel boundaries",
     "panel_run": "distance each panel diagonal runs along the truss",
+    "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
     "bend_radius": "bend radius of the diagonal braces",
     "end_fitting": "receiver and end frame dimensions",
     "diagonal_spans": "start and end positions of the diagonals",
@@ -293,6 +294,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"panel_nodes: {places} from the start end", False))
     if product.panel_run is not None:
         lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
+    if product.opposed_panel_offset is not None:
+        lines.append((f"opposed_panel_offset: {_number(product.opposed_panel_offset)} mm", True))
     if product.bend_radius is not None:
         lines.append(_line("bend_radius", product.bend_radius, ""))
     if product.end_bend:

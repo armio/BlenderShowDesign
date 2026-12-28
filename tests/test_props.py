@@ -334,7 +334,7 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
-                       "section_directions", "receiver_outer_profile", "receiver_inner_profile",
+                       "opposed_panel_offset", "section_directions", "receiver_outer_profile", "receiver_inner_profile",
                        "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
@@ -342,7 +342,8 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
     listed = ("brace_panels", "panel_nodes", "panel_run", "diagonal_spans", "cross_positions", "section_directions",
-              "receiver_outer_profile", "receiver_inner_profile", "end_fitting", "bend_radius", "end_bend",
+              "opposed_panel_offset", "receiver_outer_profile", "receiver_inner_profile", "end_fitting",
+              "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
@@ -366,7 +367,8 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
-                                 "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "diagonal_spans",
+                                 "junction": ("length", "brace_panels", "panel_nodes", "panel_run",
+                                              "opposed_panel_offset", "diagonal_spans",
                                               "cross_positions", "first_diagonal", "section_braces",
                                               "first_section_brace", "section_directions", "end_fitting",
                                               "bend_radius", "end_bend")}
@@ -462,12 +464,16 @@ def test_end_fitting_uses_the_product_estimates_and_cites_its_drawing(fixture_ca
 
 
 def test_panel_nodes_are_named_as_estimated_only_when_given(fixture_catalog):
-    product = dataclasses.replace(_product(fixture_catalog), brace_panels=2)
+    record = _product(fixture_catalog)
+    series = dataclasses.replace(record.series, diagonal_faces="all-opposed")
+    product = dataclasses.replace(record, series=series, brace_panels=2)
     for nodes in ((), (35.0, 975.0, 2950.5)):
-        record = dataclasses.replace(product, panel_nodes=nodes, panel_run=900.0 if nodes else None)
+        record = dataclasses.replace(product, panel_nodes=nodes, panel_run=900.0 if nodes else None,
+                                     opposed_panel_offset=0.0 if nodes else None)
         written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
         assert ("panel_nodes" in written) is bool(nodes)
         assert ("panel_run" in written) is bool(nodes)
+        assert ("opposed_panel_offset" in written) is bool(nodes)
 
 
 def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):

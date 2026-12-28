@@ -1116,23 +1116,27 @@ def test_uprights_clear_both_equal_tubes_at_the_joint(fixture_catalog, assert_cl
                     assert math.hypot(y, z) >= .025 - 1e-9
 
 
-def test_opposed_faces_and_measured_runs(fixture_catalog, assert_closed_and_outwards):
+@pytest.mark.parametrize("offset", [None, -12.75, 30])
+def test_opposed_faces_and_measured_runs(fixture_catalog, assert_closed_and_outwards, offset):
     p = _series(_product(fixture_catalog), diagonal_faces="all-opposed")
     p = dataclasses.replace(p, brace_panels=2, panel_nodes=(200, 1500, 2800), panel_run=1350,
-                            section_braces=(100, 1400, 1600, 2900),
+                            opposed_panel_offset=offset, section_braces=(100, 1400, 1600, 2900),
                             section_directions=("up", "down", "down", "up"))
     g = generate_straight(p)
     s, lines = CHORD_YZ, _brace_lines(g.standard)
     # A centre line can cross the bend by half the excess run.
     for i, (x0, x1) in enumerate(((.175, 1.525), (1.475, 2.825))):
         a = -s if i == 0 else s
-        for b, side in ((a, s), (-a, -s)):
-            assert _segment((x0, b, side), (x1, -b, side)) in lines
-            assert _segment((x0, side, b), (x1, side, -b)) in lines
+        shift = (offset or 0) / 1000
+        assert _segment((x0, a, s), (x1, -a, s)) in lines
+        assert _segment((x0, -s, -a), (x1, -s, a)) in lines
+        assert _segment((x0 + shift, -a, -s), (x1 + shift, a, -s)) in lines
+        assert _segment((x0 + shift, s, a), (x1 + shift, s, -a)) in lines
         assert [x for x, _ in g.symbol[3 + i]] == pytest.approx([x0, x1])
     for x, start in ((.1, -s), (1.4, s), (1.6, s), (2.9, -s)):
         assert _segment((x, -s, start), (x, s, -start)) in lines
     assert {"panel_nodes", "panel_run", "section_braces"} <= set(g.estimated)
+    assert ("opposed_panel_offset" in g.estimated) == (offset is not None)
     assert_closed_and_outwards(g.standard)
 
 
@@ -1198,6 +1202,31 @@ def test_receivers_have_open_mouths_and_radial_pin_holes(
     edges = {tuple(sorted((a, b))) for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])}
     parts = _parts(g.standard)
     assert len(g.standard.vertices) - len(edges) + len(g.standard.faces) == 2 * len(parts) - 2 * 5 * 4
+
+
+def test_section_diagonals_fit_both_frame_members_and_chord(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=2, receiver_length=_mm(p, 44), receiver_od=_mm(p, 50),
+                receiver_bore=_mm(p, 34), pin_hole=_mm(p, 12), pin_exit=_mm(p, 10),
+                pin_offset=_mm(p, 27), brace_od=_mm(p, 22))
+    planes = (70, 1500, 2930)
+    p = dataclasses.replace(p, section_braces=planes, section_directions=("up", "up", "down"))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    for plane in planes:
+        at = plane / 1000
+        diagonal, = (part for part in _parts(g.standard)
+                     if all(abs(x - at) <= .011001 for x, _, _ in part)
+                     and all(max(axis) - min(axis) > .1 for axis in list(zip(*part))[1:]))
+        contacts = set()
+        for x, y, z in diagonal:
+            dy, dz = CHORD_YZ - abs(y), CHORD_YZ - abs(z)
+            gaps = [math.hypot(dy, dz) - .025]
+            if plane != 1500:
+                gaps.extend(math.hypot(x - at, d) - .011 for d in (dy, dz))
+            assert min(gaps) == pytest.approx(0, abs=1e-9)
+            contacts.add(gaps.index(min(gaps)))
+        assert contacts == ({0} if plane == 1500 else {0, 1, 2})
 
 
 def test_measured_receivers_and_independent_frame_insets(fixture_catalog, assert_closed_and_outwards):

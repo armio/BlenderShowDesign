@@ -58,8 +58,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "diagonal_spans", "cross_positions", "first_diagonal", "section_braces", "first_section_brace",
-                  "section_directions", "end_fitting", "bend_radius", "weight", "power")
+                  "opposed_panel_offset", "diagonal_spans", "cross_positions", "first_diagonal", "section_braces",
+                  "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -590,7 +590,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if product.end_fitting is not None:
             _check_end_fitting(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
-        if product.panel_run is not None:
+        if product.panel_run is not None or product.opposed_panel_offset is not None:
             _check_panel_run(subject, product, frames)
         if product.diagonal_spans:
             _check_diagonal_spans(subject, product, frames)
@@ -767,7 +767,16 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
 
 def _check_panel_run(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:
     """The centred diagonals may cross panel boundaries but must fit between the end frames."""
-    run, nodes = product.panel_run, product.panel_nodes
+    run, nodes, offset = product.panel_run, product.panel_nodes, product.opposed_panel_offset
+    if offset is not None:
+        if product.series.diagonal_faces != "all-opposed":
+            subject.error('opposed_panel_offset needs diagonal_faces = "all-opposed"')
+        if not math.isfinite(offset):
+            subject.error("opposed_panel_offset must be a finite number")
+            offset = None
+        if run is None:
+            subject.error("opposed_panel_offset needs panel_run")
+            return
     if product.series.diagonal_run is not None:
         subject.error("panel_run cannot be used with diagonal_run")
     if not nodes:
@@ -779,11 +788,17 @@ def _check_panel_run(subject: _Subject, product: Product, frames: tuple[float, f
         return
     # The first and last centres bound all the others as the nodes are ordered.
     start, end = (nodes[0] + nodes[1] - run) / 2, (nodes[-2] + nodes[-1] + run) / 2
+    # Only the bottom and +Y face move, so keep the extremes of both pairs.
+    field = "panel_run"
+    if offset is not None:
+        start += min(0, offset)
+        end += max(0, offset)
+        field = "panel_run with opposed_panel_offset"
     if frames is not None:
         if start < frames[0] - _SLACK or end > frames[1] + _SLACK:
-            subject.error("panel_run must lie between the end frames")
+            subject.error(f"{field} must lie between the end frames")
     elif _usable(product.length) and (start < -_SLACK or end > product.length.value + _SLACK):
-        subject.error("panel_run extends past the end of the straight")
+        subject.error(f"{field} extends past the end of the straight")
 
 
 def _check_section_braces(subject: _Subject, product: Product) -> None:

@@ -590,6 +590,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
+    (BOX, NAME_C3, "opposed_panel_offset = 0", "opposed_panel_offset", "junction"),
     (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
@@ -1684,6 +1685,47 @@ def test_a_panel_run_cannot_reach_past_the_end_of_a_straight(mutate, tmp_path):
     assert _said(catalog) == [("test.boxb.2000", "panel_run extends past the end of the straight")]
 
 
+OPPOSED = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-opposed"')
+OPPOSED_FIELDS = NODE_FIELDS.replace(NODES, "panel_nodes = [150, 1000, 1850]") + "\npanel_run = 800"
+
+
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("frames,limit", [(True, 45), (False, 175)])
+def test_opposed_panel_offset_keeps_both_pairs_of_faces_inside_the_ends(mutate, tmp_path, sign, frames, limit):
+    # The centred axes reach 175 and 1825 mm. The measured frames sit 130 mm from each end.
+    edits = [OPPOSED, (BOXB, PANELS, "")]
+    if frames:
+        edits.append(MEASURED)
+    for step in (0, .1):
+        line = f"{OPPOSED_FIELDS}\nopposed_panel_offset = {sign * (limit + step)}"
+        cat = mutate(tmp_path / str(step), *edits, (BOXB, NAME_2M, line))
+        if step:
+            reason = "must lie between the end frames" if frames else "extends past the end of the straight"
+            assert any(reason in message for _, message in _said(cat))
+        else:
+            assert validate(cat) == []
+
+
+def test_opposed_panel_offset_cannot_move_the_original_pair_clear_of_a_frame(mutate, tmp_path):
+    # The first axis starts at 125 mm on top but at 135 mm underneath. The frame is at 130 mm.
+    line = OPPOSED_FIELDS.replace("1000", "900") + "\nopposed_panel_offset = 10"
+    cat = mutate(tmp_path, OPPOSED, MEASURED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == [("test.boxb.2000", "panel_run with opposed_panel_offset must lie between the end frames")]
+
+
+@pytest.mark.parametrize("value,run,opposed,reason", [
+    ("nan", True, True, "must be a finite number"), ("-inf", True, True, "must be a finite number"),
+    ("true", True, True, "has the wrong type"), ('"5"', True, True, "has the wrong type"),
+    (0, False, True, "needs panel_run"), (0, True, False, 'needs diagonal_faces = "all-opposed"'),
+])
+def test_opposed_panel_offset_needs_a_measured_run_on_opposite_faces(
+        mutate, tmp_path, value, run, opposed, reason):
+    line = f"{OPPOSED_FIELDS if run else NODE_FIELDS}\nopposed_panel_offset = {value}"
+    edits = [OPPOSED] if opposed else []
+    cat = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+    assert _said(cat) == [("test.boxb.2000", f"opposed_panel_offset {reason}")]
+
+
 @pytest.mark.parametrize("value,extra,valid", [
     ('["up", "up"]', "", True), ('["down", "up"]', "", True),
     ('["up", "up"]', '\nfirst_section_brace = "up"', False),
@@ -1725,11 +1767,13 @@ def test_panel_nodes_can_give_unequal_panels_but_not_with_a_series_inset(mutate,
 
 
 @pytest.mark.parametrize("key", ["not_published", "not_recorded"])
-def test_panel_nodes_can_be_listed_only_when_absent(mutate, tmp_path, key):
-    listed = NODE_FIELDS + f'\n{key} = ["panel_nodes"]'
-    for name, line in (("absent", listed.replace(NODES, "")), ("given", listed)):
-        catalog = mutate(tmp_path / name, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
-        error = ("test.boxb.2000", f"panel_nodes is recorded and also listed in {key}")
+@pytest.mark.parametrize("fields,fact", [(NODE_FIELDS, NODES), (OPPOSED_FIELDS, "opposed_panel_offset = 0")])
+def test_panel_measurements_can_be_listed_only_when_absent(mutate, tmp_path, key, fields, fact):
+    field = fact.split()[0]
+    listed = fields.replace(fact, "") + f'\n{key} = ["{field}"]'
+    for name, line in (("absent", listed), ("given", listed + "\n" + fact)):
+        catalog = mutate(tmp_path / name, OPPOSED, (BOXB, PANELS, ""), (BOXB, NAME_2M, line))
+        error = ("test.boxb.2000", f"{field} is recorded and also listed in {key}")
         assert _said(catalog) == ([] if name == "absent" else [error])
 
 
