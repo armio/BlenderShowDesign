@@ -64,8 +64,9 @@ the repository, with the Python of one of the environments below, or, for
 | `build --release --out <folder>` | build the Blender asset library |
 | `package --out <folder>` | zip the add-on and the release library for download |
 
-A product is set to `status = "approved"` only after the owner has reviewed its
-contact sheet. `approve` then records it.
+A product is set to `status = "approved"` only after the
+[model accuracy check](CONTRIBUTING.md#model-accuracy) and the owner's review
+of the contact sheet. `approve` then records it.
 
 To install the downloads and use the add-on, see
 [docs/install.md](docs/install.md).

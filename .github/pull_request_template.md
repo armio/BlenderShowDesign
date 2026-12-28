@@ -23,7 +23,21 @@ the browser), and any warning that stays, with the reason:
 - [ ] No ID is renamed or reused.
 - [ ] My new or changed products are `draft` with a reason; `catalog/approved.json` is untouched.
 - [ ] `validate` passes and `docs/coverage.md` is written again, or I say above why not.
-- [ ] I have compared the contact sheet with the maker's document, or I say above that I could not draw it.
+
+## Model accuracy
+
+For records and generator changes, follow the [model accuracy check](https://github.com/armio/BlenderShowDesign/blob/main/CONTRIBUTING.md#model-accuracy).
+List the affected part numbers, source pages or views and any differences.
+Include generated close-ups where needed. For corrections show the same
+view before and after. Link to the maker's documents without attaching them.
+
+- [ ] I checked each standard model's dimensions and connection positions against the drawing.
+- [ ] I compared the end, side, top and angled views, including plate outlines, holes, returns and bracing.
+- [ ] I regenerated the affected sheets and checked the simple mesh and plan symbol for size and orientation.
+- [ ] I listed estimates, missing views and outstanding checks. Each unverified or mismatched product stays `draft` with a specific reason.
+
+If you cannot run Blender, leave the unfinished checks open and say which
+ones a maintainer needs to do.
 
 ## For code
 
