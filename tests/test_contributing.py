@@ -15,7 +15,8 @@ from bsd_library.validate import validate
 ROOT = Path(__file__).parents[1]
 REFERENCE = ROOT / "docs/catalog-format.md"
 FORMS = sorted(p for p in (ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml") if p.name != "config.yml")
-PAGES = [ROOT / "CONTRIBUTING.md", REFERENCE, ROOT / "README.md", ROOT / ".github/pull_request_template.md",
+PAGES = [ROOT / "CONTRIBUTING.md", REFERENCE, ROOT / "README.md", ROOT / "docs/roadmap.md",
+         ROOT / ".github/pull_request_template.md",
          *sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml"))]
 # A link to a file of this repository by its address on the default branch.
 _ON_GITHUB = "https://github.com/armio/BlenderShowDesign/blob/main/"

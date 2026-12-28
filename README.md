@@ -1,8 +1,35 @@
 # BlenderShowDesign
 
-An open stage-gear asset library for Blender and a small add-on. A plain-text
-catalog of published gear facts is the source; the tooling builds the assets
-from it. Supported: Blender 5.2 LTS, tested on 5.3 as well.
+**The mission: close the gap between Blender and Vectorworks for live show
+design and production, with open tools.**
+
+Blender gives a show designer the model and the renders, then stops. Vectorworks
+Spotlight carries a show further, because an object in it is a piece of gear: it
+has a 3D model, a plan symbol and data. Gear lists, drawings and file exchange
+are all read from those objects.
+
+This project brings that way of working to Blender. It starts with a complete,
+open library of stage gear, because everything else reads from it.
+
+## Development plan
+
+| Stage | What it gives you | State |
+|-------|-------------------|-------|
+| 1. Gear library | real products to drag into a scene, each with a model to size, a plan symbol and its published data | in progress |
+| 2. Paperwork | gear lists, weights for each truss and hang point, power totals, patch, and gear lists for rental systems | planned |
+| 3. Drawings | plan, elevation and section sheets to scale, with symbols and labels, as PDF and DXF | planned |
+| 4. Exchange | MVR and GDTF in and out, working alongside BlenderDMX | planned |
+
+The library grows one brand at a time, the most used brands first, and truss
+comes before all other gear. There is no release yet. The
+[roadmap](docs/roadmap.md) says what comes next and what finishes each step, and
+the [coverage page](docs/coverage.md) shows what is in the library so far.
+
+## What is here today
+
+A plain-text catalog of published gear facts, the tooling that builds the Blender
+assets from it, and a small add-on. Supported: Blender 5.2 LTS, tested on 5.3 as
+well.
 
 ## The catalog
 
@@ -54,4 +81,5 @@ To see what needs doing, look at the
 ## Licences
 
 Code is GPL-3.0-or-later. Catalog data and generated assets are CC0-1.0. See
-[NOTICE.md](NOTICE.md).
+[NOTICE.md](NOTICE.md). The project is not affiliated with the Blender Foundation,
+Vectorworks or any maker of gear.
