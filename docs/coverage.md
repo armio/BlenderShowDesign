@@ -7,7 +7,7 @@
 | 1 | Tomcat | 2 | 11 | 0 | 16 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
-| 4 | James Thomas Engineering | 2 | 0 | 0 | 5 |
+| 4 | James Thomas Engineering | 2 | 0 | 0 | 6 |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
@@ -85,6 +85,7 @@ Draft products:
 - `jte.gp12.b0702`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
 - `jte.gp12.b0703`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
 - `jte.gp18.b0600`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp18.b0601`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
 
 Not published by the maker:
 

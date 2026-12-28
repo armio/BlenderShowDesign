@@ -85,3 +85,19 @@ status = "draft"
 status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "The p. 11 perspective fits the 10 ft section using the end chord and bolt patterns as references. Counted ten diagonals on each side, first descending. The visible top tubes line up with bends 3 and 7. The near chord hides the bottom tubes. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp18.b0601"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["B0601"]
+length = { mm = 2438.4, published = "8‘", source = "sheet", page = "11, standard lengths and weights" }
+weight = { kg = 23.814, published = "52.5 lbs", source = "sheet", page = "11, standard lengths and weights" }
+brace_panels = 8
+first_diagonal = "down"
+panel_nodes = [60.8, 350.4, 640, 929.6, 1219.2, 1508.8, 1798.4, 2088, 2377.6]
+panel_run = 286.3
+status = "draft"
+status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "The p. 11 plan spans about 1023 pixels at 192 pixels per 457.2 mm, matching 8 ft. It places the two cross tubes at bends 2 and 6. Eight equal panels between the frame backs give 289.6 mm pitch. Extending the side diagonal edges to a rise of 254 mm gives runs of 285.7 to 286.8 mm. Centre the mean 286.3 mm run in each panel. Tube sizes agree with web. Omit welds, markings and loose hardware."
