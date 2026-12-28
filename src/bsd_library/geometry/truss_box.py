@@ -63,7 +63,7 @@ def generate_straight(product: Product) -> Generated:
     estimated = []
     panels = product.brace_panels
     if panels is None:
-        if series.cross_tubes in ("paired-every-second", "paired-every-third"):
+        if series.cross_tubes in ("paired-every-second", "paired-every-third", "paired-every-fourth"):
             pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
             panels = _paired_panels(span, pitch, 2 * z, chord_od, brace_od, cross[0])
         elif series.brace_pitch is None:
@@ -149,6 +149,10 @@ def generate_straight(product: Product) -> Generated:
         # Index zero is bend 1. Count every third bend outwards from the middle.
         first = (panels // 2 - 1) % 3
         top, bottom = top[first::3], bottom[first::3]
+    elif series.cross_tubes == "paired-every-fourth":
+        # Centre a four-panel gap on the midpoint, skipping the end frames.
+        first = (panels // 2 - 2 - 1) % 4
+        top, bottom = top[first::4], bottom[first::4]
 
     # A face without diagonals has its uprights already.
     top_uprights, uprights = [], []

@@ -314,6 +314,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         pin_hole=table.quantity("pin_hole", "mm"),
         pin_exit=table.quantity("pin_exit", "mm"),
         bolt_centres=table.quantity("bolt_centres", "mm"),
+        bolt_centres_vertical=table.quantity("bolt_centres_vertical", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),

@@ -54,7 +54,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
                  *_CHAMFERED_END, *_RECEIVER,
-                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
+                 "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "first_diagonal", "section_braces", "first_section_brace", "section_directions", "weight", "power")
@@ -226,6 +226,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     for name in (*CHAMFERED_END_SIZES, *RECEIVER_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
+    _check_quantity(subject, series, "bolt_centres_vertical", series.bolt_centres_vertical)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
@@ -285,7 +286,7 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    layouts = ("alternating", "paired-every-second", "paired-every-third")
+    layouts = ("alternating", "paired-every-second", "paired-every-third", "paired-every-fourth")
     _check_choice(subject, "cross_tubes", series.cross_tubes, layouts)
     if series.cross_tubes in layouts:
         if series.diagonal_faces != "sides":
@@ -332,6 +333,8 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
+    if series.bolt_centres_vertical is not None and (series.end_plate_bars != "sides" or series.end_plate_inset is None):
+        subject.error("bolt_centres_vertical needs chamfered side plates")
     if any(getattr(series, name) is not None for name in _CHAMFERED_END):
         _check_chamfered_end(subject, series)
         return
@@ -371,6 +374,8 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
         subject.error("chamfered end plates cannot have end_plate_recess")
     _check_choice(subject, "end_frame_alignment", series.end_frame_alignment, _REFERENCES)
     sizes = (*CHAMFERED_END_SIZES, "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "chord_od", "chord_wall")
+    if series.bolt_centres_vertical is not None:
+        sizes += ("bolt_centres_vertical",)
     if horizontal and series.end_plate_return is None:
         sizes = tuple(name for name in sizes if name != "end_plate_return")
     for name in (*sizes, "end_frame_alignment"):
@@ -417,8 +422,10 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     if series.end_plate_return and lip + rise > limit + _SLACK:
         subject.error("the return extends beyond end_plate_chamfer")
     clear = ((lip, min(outer, frame_y)), (0, rise))
-    centres, hole = series.bolt_centres.value, series.bolt_hole.value
-    if centres + hole / math.sqrt(2) >= limit - _SLACK or not hole_fits((centres / 2, centres / 2), hole, clear):
+    vertical = series.bolt_centres_vertical or series.bolt_centres
+    centre = (series.bolt_centres.value / 2, vertical.value / 2)
+    hole = series.bolt_hole.value
+    if sum(centre) + hole / math.sqrt(2) >= limit - _SLACK or not hole_fits(centre, hole, clear):
         subject.error("the bolt holes must clear the plate edges, returns and end frame")
 
 
@@ -512,8 +519,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
         if product.first_diagonal is not None and series.diagonal_faces != "sides":
             subject.error('first_diagonal needs diagonal_faces = "sides"')
-        if series.cross_tubes == "paired-every-third" and product.brace_panels and product.brace_panels % 2:
-            subject.error("paired-every-third needs an even brace_panels count")
+        if series.cross_tubes in ("paired-every-third", "paired-every-fourth") and product.brace_panels:
+            if product.brace_panels % 2:
+                subject.error(f"{series.cross_tubes} needs an even brace_panels count")
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:
             subject.error("brace_inset must be less than half the length")
@@ -564,8 +572,10 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes holds a place outside the length")
     elif not all(a < b for a, b in pairwise(nodes)):
         subject.error("panel_nodes must be strictly increasing")
-    if product.series.brace_inset is not None:
-        subject.error("panel_nodes cannot be used with brace_inset")
+    inset = product.series.brace_inset
+    if _usable(inset) and _usable(length):
+        if abs(nodes[0] - inset.value) > _SLACK or abs(length.value - nodes[-1] - inset.value) > _SLACK:
+            subject.error("panel_nodes must agree with brace_inset at both ends")
     if not (product.notes or "").strip():
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 

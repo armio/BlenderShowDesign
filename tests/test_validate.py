@@ -716,6 +716,7 @@ def test_brace_verticals_of_another_type_is_an_error(mutate, tmp_path, value):
 SIDES = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides"')
 ALTERNATING = 'cross_tubes = "alternating"'
 EVERY_THIRD = 'cross_tubes = "paired-every-third"'
+EVERY_FOURTH = 'cross_tubes = "paired-every-fourth"'
 
 
 def _first_diagonal(value):
@@ -729,6 +730,13 @@ def test_first_diagonal_with_each_cross_tube_arrangement(mutate, tmp_path, first
     assert _said(mutate(tmp_path / "alternating", *edits, _added(ALTERNATING))) == []
     assert _said(mutate(tmp_path / "every-second", *edits, _added('cross_tubes = "paired-every-second"'))) == []
     assert _said(mutate(tmp_path / "every-third", *edits, _added(EVERY_THIRD))) == []
+    assert _said(mutate(tmp_path / "every-fourth", *edits, _added(EVERY_FOURTH))) == []
+
+
+def test_cross_pairs_with_a_central_gap_need_even_panels(mutate, tmp_path):
+    odd = mutate(tmp_path, SIDES, _added(EVERY_FOURTH), (BOXB, PANELS, ""),
+                 (BOXB, NAME_2M, NAME_2M + "\nbrace_panels = 7"))
+    assert _said(odd) == [("test.boxb.2000", "paired-every-fourth needs an even brace_panels count")]
 
 
 def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, tmp_path):
@@ -743,7 +751,7 @@ def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, 
 
 @pytest.mark.parametrize("faces", ['diagonal_faces = "all"', 'diagonal_faces = "all-opposed"',
                                    'diagonal_faces = "top-bottom"', ""])
-@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD])
+@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD, EVERY_FOURTH])
 def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces, layout):
     catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
     assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
@@ -753,7 +761,7 @@ def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, fa
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third"),
+                                                     "paired-every-second, paired-every-third, paired-every-fourth"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -1064,6 +1072,36 @@ def test_chamfered_plates_are_read_and_fit_a_rectangular_section(mutate, tmp_pat
         assert (figure.value, figure.unit, figure.estimated) == (mm, "mm", True)
 
 
+def test_vertical_bolt_centres_are_independent_on_wide_side_plates(mutate, tmp_path):
+    wider = (BOXB, 'width  = { mm = 300.0, published = "300 mm"', 'width  = { mm = 440.0, published = "440 mm"')
+    catalog = mutate(tmp_path, wider, _added(*_chamfered(bolt_centres=310, bolt_centres_vertical=174)))
+    assert _said(catalog) == []
+    pitch = _series_b(catalog).bolt_centres_vertical
+    assert (pitch.value, pitch.unit, pitch.estimated) == (174, "mm", True)
+
+
+@pytest.mark.parametrize("bars", ["plain", "top-bottom"])
+def test_vertical_bolt_centres_need_chamfered_side_plates(mutate, tmp_path, bars):
+    if bars == "plain":
+        lines = [PLATE, *_bars("sides"), *_figures(bolt_centres=250, bolt_hole=16)]
+    else:
+        lines = _chamfered(bars=bars)
+    assert _plate_said(mutate, tmp_path, *lines, *_figures(bolt_centres_vertical=150)) == [
+        ("test.boxb", "bolt_centres_vertical needs chamfered side plates")]
+
+
+@pytest.mark.parametrize("across, vertical, fits", [
+    (150, 233.9, True), (150, 234, False),  # top frame
+    (234, 150, False), (130, 150, False),   # side frame and inner return
+    (170, 219, True), (170, 220, False),    # 45 degree cut
+    (170, 16, False),                       # the two holes meet
+])
+def test_rectangular_hole_pattern_must_clear_edges_and_frame(mutate, tmp_path, across, vertical, fits):
+    said = _plate_said(mutate, tmp_path, *_chamfered(bolt_centres=across, bolt_centres_vertical=vertical))
+    assert said == ([] if fits else [
+        ("test.boxb", "the bolt holes must clear the plate edges, returns and end frame")])
+
+
 def test_chamfered_plates_use_the_outside_size_for_measurements_between_chords(mutate, tmp_path):
     lines = _chamfered(end_plate_height=314, bolt_centres=220)
     assert _said(mutate(tmp_path, CENTRES, _added(*lines))) == []
@@ -1079,7 +1117,7 @@ def test_chamfered_plates_need_the_whole_group(mutate, tmp_path, name):
     assert ("test.boxb", f"chamfered end plates need {name}") in _said(mutate(tmp_path, *edits, _added(*lines)))
 
 
-@pytest.mark.parametrize("name", END_SIZES)
+@pytest.mark.parametrize("name", [*END_SIZES, "bolt_centres_vertical"])
 def test_chamfered_end_sizes_must_be_positive_and_finite(mutate, tmp_path, name):
     assert _plate_said(mutate, tmp_path, *_chamfered(**{name: "nan"})) == [
         ("test.boxb", f"{name} must be a finite number above zero")]
@@ -1419,12 +1457,15 @@ def test_panel_nodes_bound_each_panel_inside_the_length(mutate, tmp_path, old, n
     assert _said(catalog) == [("test.boxb.2000", message)]
 
 
-def test_panel_nodes_can_give_unequal_panels_but_not_with_a_series_inset(mutate, tmp_path):
+def test_measured_panel_nodes_must_match_the_series_inset_at_each_end(mutate, tmp_path):
     product = (BOXB, NAME_2M, NODE_FIELDS)
     assert validate(mutate(tmp_path / "alone", (BOXB, PANELS, ""), product)) == []
     inset = 'brace_inset = { mm = 25, estimated = true, basis = "scaled" }'
-    catalog = mutate(tmp_path / "both", (BOXB, PANELS, inset), product)
-    assert _said(catalog) == [("test.boxb.2000", "panel_nodes cannot be used with brace_inset")]
+    for end, nodes in [("start", "[24, 760, 1975]"), ("end", "[25, 760, 1974.5]"), ("both", "[25, 760, 1975]")]:
+        fields = NODE_FIELDS.replace(NODES, "panel_nodes = " + nodes)
+        catalog = mutate(tmp_path / end, (BOXB, PANELS, inset), (BOXB, NAME_2M, fields))
+        expected = [] if end == "both" else [("test.boxb.2000", "panel_nodes must agree with brace_inset at both ends")]
+        assert _said(catalog) == expected
 
 
 @pytest.mark.parametrize("key", ["not_published", "not_recorded"])
