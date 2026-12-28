@@ -9,7 +9,7 @@ Help is welcome from anyone who knows stage gear.
 | report a wrong figure | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml) | a GitHub account |
 | ask for a product or series | [fill in the form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml) | a GitHub account |
 | add or correct a record | [Add a series](#add-a-series) or [Correct a record](#correct-a-record) | a GitHub account; to run the checks yourself, git and Python |
-| change the add-on or the tooling | [Change the code](#change-the-code) | git, Python and Blender's Python module |
+| change the add-on or the tooling | [Change the code](#change-the-code) | git, uv and bash |
 
 For a fault in the add-on or the tooling, use
 [this form](https://github.com/armio/BlenderShowDesign/issues/new?template=problem.yml).
@@ -35,7 +35,9 @@ Check your record against this list.
 - A product you enter is a `draft`, with a reason. `checked` means that a second
   reader has held every figure against the source. Only the owner sets
   `approved`, after looking at the contact sheet. Do not edit
-  `catalog/approved.json`.
+  `catalog/approved.json` and do not run the `approve` command, even where a
+  message of `validate` names it. If you see `approved but not recorded`, set
+  `status` back to `draft`.
 - You may use any tool to prepare a contribution. Before you open the pull
   request, you have looked at every figure in the source yourself.
 
@@ -47,10 +49,23 @@ box truss gets a model today, so for other gear, ask with the form first.
 
 The example below adds an invented series, `example.sq333`. Use your own names.
 
+### Before you start: see that nobody else is at it
+
+[docs/coverage.md](docs/coverage.md) shows what is entered. The
+[open issues](https://github.com/armio/BlenderShowDesign/issues) and
+[pull requests](https://github.com/armio/BlenderShowDesign/pulls) show what is
+wanted and in work: search both for the brand and the series. If there is no
+issue, open one with
+[the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml)
+and answer that you will enter it yourself. If there is one, write in it that you
+are working on it. If you stop, say so there.
+
 ### 1. Set up, once
 
-You need [git](https://git-scm.com/) and Python 3.13. This is enough to enter
-and check records. It does not need Blender.
+You need [git](https://git-scm.com/) and Python 3.13, not older and not newer:
+Blender's module in step 5 is made for 3.13 only. See whether you have it with
+`python3.13 --version`. This is enough to enter and check records. It does not
+need Blender.
 
 Fork the repository on GitHub with the **Fork** button. Then, with your GitHub
 name in place of `YOUR-NAME`:
@@ -58,19 +73,28 @@ name in place of `YOUR-NAME`:
 ```sh
 git clone https://github.com/YOUR-NAME/BlenderShowDesign.git
 cd BlenderShowDesign
-python3 -m venv .venv
+python3.13 -m venv .venv
 .venv/bin/python -m pip install -e .
 git checkout -b add-example-sq333
 ```
 
-The commands here are for Linux and macOS. On Windows, type
-`.venv\Scripts\python` where you see `.venv/bin/python`.
+The commands here are for Linux and macOS. On Windows, make the environment
+with `py -3.13 -m venv .venv`, and type `.venv\Scripts\python` where you see
+`.venv/bin/python`.
 
 ### 2. Find the maker's documents
 
-Use the maker's own public data sheets, manuals and product pages. For each,
-note the title, the edition, the address and the day you read it. Do not save
-them into the repository.
+Use the maker's own data sheets, manuals and product pages. A document counts if
+anyone can get it at no cost, openly or after a free registration, with no
+confidentiality terms. One that needs a dealer account or a non-disclosure
+agreement does not count. For each, note the title, the edition, the address and
+the day you read it. Do not save them into the repository.
+
+Not a source: a dealer's own figures, a forum, another library, or a piece you
+measured or weighed yourself. If only a dealer hosts a maker's document, ask
+with the form first. A printed catalogue that is not online cannot be entered,
+because every source needs an `https://` address that a second reader can open.
+Tell us about it with the form; do not invent an address.
 
 ### 3. Write the file
 
@@ -147,7 +171,8 @@ sheet, update the coverage page, open a pull request. Say which document shows
 the right figure.
 
 A product that is `checked` goes back to `draft`, with a `status_reason`,
-because the new figure has had no second reader.
+because the new figure has had no second reader. Raise `rev` only for a product
+that has been approved.
 
 ### A product that is approved
 
@@ -175,22 +200,23 @@ rests on it, and `validate` names them all. If the right figure is in a newer
 document, add it as a new `[[source]]` with its own `key` and leave the old one
 as it is. Then only the figures you move to it change.
 
-A product that is no longer sold gets `discontinued = true`, in the same way. A
-product is never deleted or renamed once approved.
+A product that is no longer sold gets `discontinued = true`, in the same way. An
+approved product is never deleted, and its ID never changes.
 
 ## Change the code
 
 Open an issue first if the change is large.
 
 You need git, [uv](https://docs.astral.sh/uv/) and bash, which runs the scripts
-in `tools/`. Each of the two environments takes about 1 GB.
+in `tools/`. The scripts are for Linux and macOS; on Windows, use WSL. Each of
+the two environments takes about 1 GB.
 
 ```sh
 tools/setup_venvs.sh   # create .venv-bl52 and .venv-bl53
 tools/test.sh          # run the tests on both Blender versions
 ```
 
-- Write the test first. See it fail, then make it pass.
+- Write the test first: every change comes with a test that fails without it.
 - Both Blender versions, 5.2 LTS and 5.3, must pass.
 - Tests use invented products (`test.*`, `other.*`) and invented figures. No
   real maker's figure goes into a test.
@@ -203,16 +229,23 @@ tools/test.sh          # run the tests on both Blender versions
 
 ## What happens to a pull request
 
+Every change goes through a pull request. Nobody pushes to main.
+
 1. The checks run: the tests on both Blender versions, `validate`, the coverage
    page and a trial build. If this is your first contribution, a maintainer may
    have to start them.
-2. A second reader holds every figure against the source. A product that passes
-   becomes `checked`.
+2. A second reader holds every figure against the source. A maintainer sets a
+   product that passes to `checked`, and merges.
 3. The owner looks at the contact sheet.
 4. The owner approves the products that are right, and records them.
-5. Approved products are in the next release.
+5. Approved products that have a model go into the next release.
 
 No time is promised for any of these steps.
+
+The owner is the owner of this repository on GitHub. The maintainers are the
+owner and those who may merge here. You can help as a second reader: hold the
+figures of someone else's pull request against its source, and write in it what
+you found.
 
 ## Licences
 

@@ -14,16 +14,17 @@ invented product, see
 
 ## Commands
 
-Run each command as `python -m bsd_library <command>`, with the Python of one of
-the environments below, from the top folder of the repository. In the order they
-are used:
+Run each command as `python -m bsd_library <command>`, from the top folder of
+the repository, with the Python of one of the environments below, or, for
+`validate`, `check-sources` and `coverage`, of the small one in
+[CONTRIBUTING.md](CONTRIBUTING.md#1-set-up-once). In the order they are used:
 
 | Command | What it does |
 |---------|--------------|
 | `validate` | check every catalog entry |
 | `check-sources` | check that every source address still answers |
 | `contact-sheet --out docs/contact-sheets` | draw a page of every product of each series, to check them |
-| `approve` | record what the owner has approved |
+| `approve` | record what the owner has approved (the owner runs this) |
 | `coverage --out docs/coverage.md` | write the page of what each brand has and lacks |
 | `build --release --out <folder>` | build the Blender asset library |
 | `package --out <folder>` | zip the add-on and the release library for download |

@@ -101,7 +101,7 @@ chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds
 | `published` | the figure exactly as the maker prints it | unless estimated | text: a number and a unit |
 | `published_alt` | a second figure the maker prints for the same thing | no | text: a number and a unit |
 | `source` | the `key` of the document | unless estimated | text |
-| `page` | where in the document | unless estimated | text, in quotes: `"1"` |
+| `page` | where in the document | unless estimated | text, in quotes: `"1"`; for a web page, the heading or part number where the figure stands |
 | `estimated` | the value is not the maker's figure | if so | `true`; `false` when left out |
 | `basis` | what an estimate rests on | if estimated | text |
 
@@ -113,9 +113,15 @@ An estimated quantity has no `published` or `published_alt`.
 `lb`, `lbs` and `W`. Leave out words such as "approx".
 
 **The SI value must agree with the text.** `published` may differ from the value
-by 0.05 mm, 0.005 kg or 0.5 W at most. `published_alt` is often rounded by the
-maker. It must be within one step of its last printed digit, and you get a
-warning if it is more than half a step away.
+by 0.05 mm, 0.005 kg or 0.5 W at most. Convert with 1 in = 25.4 mm,
+1 ft = 304.8 mm and 1 lb = 0.45359237 kg, and write kilograms with three
+decimals: `100 lbs` is `45.359`. If `validate` says that the value does not
+match the published figure, work it out again with these numbers; do not change
+the published text.
+
+`published_alt` is often rounded by the maker. It must be less than one step of
+its last printed digit away, and you get a warning if it is more than half a
+step away.
 
 ## `[series]`
 
@@ -142,13 +148,13 @@ round both.
 | `chord_wall` | wall of a chord | warns, for a box | quantity in `mm` |
 | `brace_od` | diameter of a brace | yes, for a box | quantity in `mm` |
 | `brace_wall` | wall of a brace | no | quantity in `mm` |
-| `brace_pitch` | length of one brace panel | no | quantity in `mm` |
+| `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `sides` or `top-bottom` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
-| `end_plate_bars` | the plate is bars, not a ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
+| `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
 | `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
 | `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
@@ -166,7 +172,7 @@ All of these are needed.
 | `title` | the title of the document | text |
 | `edition` | edition or date printed on it | text; `"undated"` if it has none |
 | `retrieved` | the day you read it | `"YYYY-MM-DD"` |
-| `access` | can anyone read it | `open` or `registration` |
+| `access` | can anyone read it | `open`, or `registration` for a free registration open to anyone |
 
 ## `[[product]]`
 
@@ -180,12 +186,12 @@ All of these are needed.
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
-| `brace_panels` | number of brace panels | warns, box straight | whole number, 1 or more |
+| `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two) | warns, box straight | whole number, 1 or more |
 | `section_braces` | places of braces inside the truss, from the start end | no, straight only | list of numbers in mm, inside the length |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
 | `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
-| `status_reason` | why it is a draft | give one on every draft; see [What is missing](#what-is-missing) | text |
+| `status_reason` | why it is a draft | give one on every draft; `validate` asks for it only where a [missing fact](#what-is-missing) needs it, and otherwise the coverage page says `no reason given` | text |
 | `rev` | revision of the record | yes | whole number, 1 or more |
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -194,6 +200,14 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels` or `section_braces`.
+
+**The axes of a corner block.** Look at the block from above as the maker draws
+it: `+x` is right, `+y` is up the page, `+z` is towards you. Say in `notes`
+which drawing you followed. If a block has a connection on one side of an axis
+and none on the opposite side, its centre is usually not in the middle of the
+printed size. Then give both `extent` values of that axis, as in the corner
+block of
+[`box.toml`](../tests/fixtures/catalog/truss/test/box.toml).
 
 ## What is missing
 
@@ -214,8 +228,10 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `diagonal_faces` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
-product is a `draft` with a `status_reason`. So a piece with no published weight
-stays a draft. A fact cannot be both given and listed.
+product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and
+`weight` the name must stand in the list of the product itself; the list of the
+series does not excuse them. So a piece with no published weight stays a draft.
+A fact cannot be both given and listed.
 
 ## Status and revision
 

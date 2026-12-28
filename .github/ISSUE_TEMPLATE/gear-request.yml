@@ -4,7 +4,7 @@ labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: "Do not attach maker files or load tables, and give no private stock or prices. A link is enough."
+      value: "Do not attach maker files or load tables, and give no private stock, prices or client data. A link is enough."
   - type: input
     id: brand
     attributes:
@@ -28,11 +28,20 @@ body:
     id: documents
     attributes:
       label: Address of the maker's public documents
+      description: If you found none, write "not found".
     validations:
       required: true
   - type: input
     id: use
     attributes:
       label: What you need it for, in one line
+      description: The kind of work, without naming a client or a show.
     validations:
       required: true
+  - type: dropdown
+    id: enter
+    attributes:
+      label: Will you enter it yourself?
+      options:
+        - "No"
+        - "Yes, I am working on it"

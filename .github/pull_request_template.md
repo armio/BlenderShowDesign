@@ -8,6 +8,11 @@ Sources used (title, edition, address, day read):
 
 What was estimated, and how:
 
+For a correction, the document that shows the right figure:
+
+What I could not run (contact sheet, coverage page, everything because I work in
+the browser), and any warning that stays, with the reason:
+
 - [ ] I have looked at every figure in the source myself.
 - [ ] Every fact is one the maker publishes, with its source.
 - [ ] Nothing of the maker's is copied: no wording, drawing, picture, logo or file.
@@ -15,11 +20,12 @@ What was estimated, and how:
 - [ ] No private stock, prices or client data.
 - [ ] No ID is renamed or reused.
 - [ ] My new or changed products are `draft` with a reason; `catalog/approved.json` is untouched.
-- [ ] `validate` passes and `docs/coverage.md` is written again.
+- [ ] `validate` passes and `docs/coverage.md` is written again, or I say above why not.
+- [ ] I have compared the contact sheet with the maker's document, or I say above that I could not draw it.
 
 ## For code
 
-- [ ] The tests came first, with invented products and figures.
+- [ ] The change has a test that fails without it, with invented products and figures.
 - [ ] `tools/test.sh` passes on both Blender versions, 5.2 and 5.3.
 - [ ] No new dependency.
 

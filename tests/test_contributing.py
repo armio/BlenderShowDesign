@@ -1,5 +1,6 @@
 """The instructions for contributors keep up with the code."""
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -17,6 +18,8 @@ PAGES = [ROOT / "CONTRIBUTING.md", REFERENCE, ROOT / "README.md", ROOT / ".githu
          *sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml"))]
 # A link to a file of this repository by its address on the default branch.
 _ON_GITHUB = "https://github.com/armio/BlenderShowDesign/blob/main/"
+# The labels that exist in the repository.
+_LABELS = {"bug", "enhancement", "documentation", "question", "good first issue", "help wanted"}
 
 
 def _loader_keys(monkeypatch) -> dict[str, set[str]]:
@@ -129,18 +132,44 @@ def test_starter_file_passes_as_it_stands(tmp_path):
     assert size_errors(generate(catalog.products[0])) == []
 
 
+def _anchors(page: Path) -> set[str]:
+    """The anchors GitHub gives the headings of a Markdown page."""
+    # A "#" in a block of code starts a comment, not a heading.
+    text = re.sub(r"^```.*?^```", "", page.read_text(encoding="utf-8"), flags=re.MULTILINE | re.DOTALL)
+    return {re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+            for heading in re.findall(r"^#+ (.+)$", text, re.MULTILINE)}
+
+
 @pytest.mark.parametrize("page", PAGES, ids=lambda page: page.name)
 def test_relative_links_lead_to_files(page):
     text = page.read_text(encoding="utf-8")
     targets = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(rf"{re.escape(_ON_GITHUB)}[^\s)>\"]+", text)
     for target in targets:
         if target.startswith(_ON_GITHUB):
-            path = ROOT / target.removeprefix(_ON_GITHUB).partition("#")[0]
-        elif re.match(r"[a-z]+:|#", target):
+            name, _, anchor = target.removeprefix(_ON_GITHUB).partition("#")
+            path = ROOT / name
+        elif re.match(r"[a-z]+:", target):
             continue
         else:
-            path = page.parent / target.partition("#")[0]
+            name, _, anchor = target.partition("#")
+            path = page.parent / name if name else page
         assert path.exists(), f"{page.name}: {target} leads nowhere"
+        if anchor:
+            assert anchor in _anchors(path), f"{page.name}: {target} names no heading"
+    for form in re.findall(r"issues/new\?template=([\w.-]+)", text):
+        assert (ROOT / ".github/ISSUE_TEMPLATE" / form).exists(), f"{page.name}: no issue form {form}"
+
+
+@pytest.mark.parametrize("form", FORMS, ids=lambda form: form.name)
+def test_issue_form_uses_what_github_knows(form):
+    # Read as lines, so that this much is checked where no YAML parser is installed.
+    text = form.read_text(encoding="utf-8")
+    labels = json.loads(re.search(r"^labels: (\[.*\])$", text, re.MULTILINE)[1])
+    assert labels and set(labels) <= _LABELS
+    types = re.findall(r"^  - type: (.+)$", text, re.MULTILINE)
+    assert types and set(types) <= {"markdown", "input", "textarea", "dropdown", "checkboxes"}
+    ids = re.findall(r"^    id: (.+)$", text, re.MULTILINE)
+    assert len(ids) == len(set(ids)) == len(types) - types.count("markdown")
 
 
 @pytest.mark.parametrize("form", FORMS, ids=lambda form: form.name)
@@ -149,8 +178,7 @@ def test_issue_form_parses(form):
     yaml = pytest.importorskip("yaml")
     data = yaml.safe_load(form.read_text(encoding="utf-8"))
     assert data["name"] and data["description"] and data["body"]
-    assert set(data["labels"]) <= {"bug", "enhancement", "documentation", "question", "good first issue",
-                                   "help wanted"}
+    assert set(data["labels"]) <= _LABELS
     ids = [item["id"] for item in data["body"] if item["type"] != "markdown"]
     assert len(ids) == len(set(ids))
     assert all(item["attributes"]["label"] for item in data["body"] if item["type"] != "markdown")

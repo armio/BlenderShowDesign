@@ -4,7 +4,7 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: "Do not attach maker files or load tables, and give no private stock or prices. A link and a page number are enough."
+      value: "Do not attach maker files or load tables, and give no private stock, prices or client data. A link and a page number are enough."
   - type: input
     id: product
     attributes:
@@ -28,6 +28,6 @@ body:
     id: source
     attributes:
       label: Where the maker prints it
-      description: Document, page and address.
+      description: Document, edition or date, page and address.
     validations:
       required: true
