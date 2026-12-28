@@ -486,6 +486,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
+         'receiver_rings = 2\n'
+         'receiver_length = { mm = 80, estimated = true, basis = "walk" }\n'
+         'receiver_bore = { mm = 36, estimated = true, basis = "walk" }\n'
+         'pin_offset = { mm = 48, estimated = true, basis = "walk" }\n'
+         'pin_hole = { mm = 9, estimated = true, basis = "walk" }\n'
+         'receiver_od = { mm = 46, estimated = true, basis = "walk" }\n'
+         'pin_exit = { mm = 7, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
@@ -494,6 +501,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
+         'panel_run = 381.2\nsection_directions = ["down"]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -523,6 +531,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
+        "Series.receiver_rings": "receiver_rings: 2",
+        "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
+        "Series.receiver_bore": "receiver_bore: 36 mm, estimated, basis: walk",
+        "Series.pin_offset": "pin_offset: 48 mm, estimated, basis: walk",
+        "Series.pin_hole": "pin_hole: 9 mm, estimated, basis: walk",
+        "Series.receiver_od": "receiver_od: 46 mm, estimated, basis: walk",
+        "Series.pin_exit": "pin_exit: 7 mm, estimated, basis: walk",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
@@ -536,6 +551,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
+        "Product.panel_run": "panel_run: 381.2 mm",
+        "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
         "Product.weight": "weight: 20 kg", "Product.power": "power: 150 W", "Product.status": "status: approved",
@@ -582,6 +599,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     words = {
         "brace_panels": "number of brace panels",
         "panel_nodes": "positions of the brace panel boundaries",
+        "panel_run": "distance each panel diagonal runs along the truss",
+        "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",
         "brace_od": "brace diameter",
@@ -600,6 +619,14 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
         "end_frame_alignment": "alignment of the end frame",
+        "receiver_rings": "number of identification rings on the receiver",
+        "receiver_profile": "shape of the receiver and its identification rings",
+        "receiver_length": "length of the receiver",
+        "receiver_bore": "diameter of the receiver opening",
+        "pin_offset": "distance from the end to the pin centre",
+        "receiver_od": "outside diameter of the receiver",
+        "pin_hole": "diameter of the pin hole at the entrance",
+        "pin_exit": "diameter of the pin hole at the exit",
         "bolt_centres": "distance between bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",
@@ -786,6 +813,15 @@ def test_the_key_begins_with_what_a_straights_symbol_shows(fixture_catalog, tmp_
         "axes. In its plan symbol, seen from above, +x points right and +y up the page, and +z points out of the page, "
         "towards you. A line from the centre to an edge marks a connection on that side. A diamond at the centre marks "
         "a connection on +z or -z.")
+
+
+def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, receiver_rings=1)
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    shown = key(render_contact_sheet(series, [record], {}, {}))
+    assert "top tubes of the end frames" in shown
+    assert "receiver details" in shown
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):

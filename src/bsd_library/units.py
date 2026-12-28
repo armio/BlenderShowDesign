@@ -60,6 +60,10 @@ def _parse(published: str) -> tuple[float, float, str]:
         feet, inches = match.groups()
         value, step = _number(inches, published)
         return int(feet.replace(",", "")) * MM_PER_FT + value * MM_PER_IN, step * MM_PER_IN, "mm"
+    # A single comma with two decimal places cannot be a thousands separator.
+    # Keep both digits for resolution(), including a trailing zero.
+    if re.fullmatch(rf"\d+,\d{{2}} *(?:{_UNIT})", published, re.ASCII):
+        published = published.replace(",", ".")
     if match := _SIMPLE.fullmatch(published):
         number, name = match.groups()
         value, step = _number(number, published)

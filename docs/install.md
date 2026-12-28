@@ -61,20 +61,29 @@ arrives with Pack:
   also fit around cross tubes of the same diameter as the chords. Plates
   may stand vertically or run across the top and bottom. Where present,
   rear flanges follow their inner edges. Small edge radii are omitted.
+
+  The standard mesh of a straight with welded receivers also has open
+  chords. Each receiver has a tapered bore, one or two recessed bands and
+  a pin hole running diagonally inwards. The bore taper, ring profiles and
+  shoulder are approximate. Loose connectors, pins and clips are omitted.
+  The plan shows the top tube of each end frame. Snapping uses the nominal
+  length and places the end faces together. It omits any assembly gap.
+
   All other tubes are solid with closed ends. The simple mesh always uses
   solid chords.
 
   The panel boundaries can start further in than the end frames when the
   record gives a brace inset. Otherwise they start at the frame centres.
   Panels are evenly spaced unless the record gives individual panel
-  boundaries. Side diagonals start by
-  rising unless the record gives a downward start. On a series with alternating
+  boundaries. With opposed diagonals the first brace rises on one side
+  and falls on the other. Otherwise both sides start by rising unless
+  the record gives a downward start. On a series with alternating
   cross tubes, each tube joins the two peaks or the two valleys at that point.
   Other series have pairs of cross tubes at every bend, every second bend
   from the start, or every third bend counting outwards from a pair in the
   middle. The plan symbol shows only the top tubes. A diagonal runs from corner to
-  corner of its panel unless the record gives a shorter run, which is centred
-  in the panel. Braces inside the truss are drawn only where the record
+  corner of its panel unless the record gives a run centred in the panel.
+  A measured run can extend into the next panel at the chord axis. Braces inside the truss are drawn only where the record
   gives their places, and the bracing of a corner block is not drawn at all.
   Connection plates are drawn where the record gives a plate thickness, and the
   frame stands behind them. The plate is a ring or two bars, with holes where

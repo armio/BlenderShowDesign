@@ -16,7 +16,7 @@ from bsd_library.geometry import TWO_BARS, bars_along, section_outside
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, not_published_names
+from bsd_library.props import CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_SIZES, not_published_names
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -36,11 +36,12 @@ _MAX_REV = 2**31 - 1
 
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
 _REFERENCES = ("outside", "centres")
-_DIAGONAL_FACES = ("all", "sides", "top-bottom")
+_DIAGONAL_FACES = ("all", "all-opposed", "sides", "top-bottom")
 _PLATE_BARS = ("all", *TWO_BARS)
 # What a series may only record of a plate that it records.
 _OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole")
 _CHAMFERED_END = (*CHAMFERED_END_SIZES, "end_frame_alignment")
+_RECEIVER = (*RECEIVER_SIZES, "receiver_rings")
 _KINDS = ("straight", "junction")
 _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
@@ -52,11 +53,11 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END,
+                 *_CHAMFERED_END, *_RECEIVER,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
                  "diagonal_faces", "cross_tubes", "load_document")
-_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "first_diagonal",
-                  "section_braces", "first_section_brace", "weight", "power")
+_PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
+                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -222,7 +223,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in CHAMFERED_END_SIZES:
+    for name in (*CHAMFERED_END_SIZES, *RECEIVER_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -231,6 +232,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
     _check_section(subject, series)
     _check_plate(subject, series)
+    if any(getattr(series, name) is not None for name in _RECEIVER):
+        _check_receivers(subject, series)
     _check_cross(subject, series)
 
     for source in series.sources.values():
@@ -291,6 +294,39 @@ def _check_cross(subject: _Subject, series: Series) -> None:
             subject.error("cross_tubes cannot be used with brace_verticals")
         if series.diagonal_run is not None and series.cross_tubes != "paired-every-third":
             subject.error("cross_tubes cannot be used with diagonal_run")
+
+
+def _check_receivers(subject: _Subject, series: Series) -> None:
+    """A receiver fits the chord and leaves room for a pin between the rings and the rear bevel."""
+    if series.end_plate is not None:
+        subject.error("receivers cannot be used with end_plate")
+    if series.receiver_rings is not None and series.receiver_rings not in (1, 2):
+        subject.error("receiver_rings must be 1 or 2")
+    sizes = (*RECEIVER_SIZES, "chord_od", "chord_wall", "brace_od")
+    for name in (*sizes, "receiver_rings"):
+        if getattr(series, name) is None:
+            subject.error(f"receivers need {name}")
+    if not all(_usable(getattr(series, name)) for name in sizes):
+        return
+
+    chord, wall = series.chord_od.value, series.chord_wall.value
+    bore, outer = series.receiver_bore.value, series.receiver_od.value
+    if 2 * wall >= chord:
+        subject.error("chord_wall must be less than half of chord_od")
+    elif bore > chord - 2 * wall + _SLACK:
+        subject.error("receiver_bore exceeds the inside diameter of the chord")
+    if outer <= bore or outer > chord + _SLACK:
+        subject.error("receiver_od must exceed receiver_bore and be no larger than chord_od")
+    if series.brace_od.value > chord + _SLACK:
+        subject.error("brace_od is larger than chord_od")
+
+    length, offset, hole = series.receiver_length.value, series.pin_offset.value, series.pin_hole.value
+    if hole > bore / 2 + _SLACK:
+        subject.error("pin_hole exceeds half of receiver_bore")
+    if series.pin_exit.value > hole + _SLACK:
+        subject.error("pin_exit exceeds pin_hole")
+    if offset - hole / 2 <= 0.35 * length + _SLACK or offset + hole / 2 >= 0.9 * length - _SLACK:
+        subject.error("pin_offset must keep the entire pin hole between 35% and 90% of receiver_length")
 
 
 def _check_plate(subject: _Subject, series: Series) -> None:
@@ -484,6 +520,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
         _check_section_braces(subject, product)
+        if series.receiver_rings is not None:
+            _check_receiver_frames(subject, product)
+        if product.panel_run is not None:
+            _check_panel_run(subject, product)
 
     size = product.size or {}
     extent = product.extent or {}
@@ -498,6 +538,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
     if product.kind == "junction":
         if series.end_plate_chamfer is not None:
             subject.error("chamfered end plates are only for straights")
+        if series.receiver_rings is not None:
+            subject.error("receivers are only for straights")
         if product.ways:
             _check_ways(subject, product.ways)
         _check_extents(subject, size, extent)
@@ -528,11 +570,60 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 
 
+def _check_receiver_frames(subject: _Subject, product: Product) -> None:
+    """The first and last section braces locate the end frames behind the two receivers."""
+    series, places = product.series, product.section_braces
+    if len(places) < 2 or not all(a < b for a, b in pairwise(places)):
+        subject.error("section_braces needs at least two strictly increasing positions for receivers")
+        return
+    cross = series.cross_od or series.brace_od
+    if not all(_usable(q) for q in (product.length, series.receiver_length, cross)):
+        return
+    start, end = places[0], places[-1]
+    inset = min(start, product.length.value - end)
+    if inset < series.receiver_length.value + cross.value / 2 - _SLACK:
+        subject.error("section_braces must leave room for the receivers and half the frame tube diameter")
+    if end - start <= cross.value + _SLACK:
+        subject.error("section_braces must leave a gap between the end frames")
+    if _usable(series.brace_inset) and series.brace_inset.value < max(start, product.length.value - end) - _SLACK:
+        subject.error("brace_inset must keep the panels between the end frames")
+    if any(x < start - _SLACK or x > end + _SLACK for x in product.panel_nodes):
+        subject.error("panel_nodes must lie between the end frames")
+
+
+def _check_panel_run(subject: _Subject, product: Product) -> None:
+    """The centred diagonals may cross panel boundaries but must fit between the end frames."""
+    run, nodes = product.panel_run, product.panel_nodes
+    if product.series.diagonal_run is not None:
+        subject.error("panel_run cannot be used with diagonal_run")
+    if not nodes:
+        subject.error("panel_run needs panel_nodes")
+    if not _is_size(run):
+        subject.error("panel_run must be a finite number above zero")
+        return
+    if len(nodes) < 2:
+        return
+    # The first and last centres bound all the others as the nodes are ordered.
+    start, end = (nodes[0] + nodes[1] - run) / 2, (nodes[-2] + nodes[-1] + run) / 2
+    if product.series.receiver_rings is not None and len(product.section_braces) >= 2:
+        if start < product.section_braces[0] - _SLACK or end > product.section_braces[-1] + _SLACK:
+            subject.error("panel_run must lie between the end frames")
+    elif _usable(product.length) and (start < -_SLACK or end > product.length.value + _SLACK):
+        subject.error("panel_run extends past the end of the straight")
+
+
 def _check_section_braces(subject: _Subject, product: Product) -> None:
     """The braces inside a straight are between its ends."""
     _check_choice(subject, "first_section_brace", product.first_section_brace, ("up", "down"))
     if product.first_section_brace is not None and not product.section_braces:
         subject.error("first_section_brace needs section_braces")
+    if product.section_directions:
+        if product.first_section_brace is not None:
+            subject.error("section_directions cannot be used with first_section_brace")
+        if len(product.section_directions) != len(product.section_braces):
+            subject.error("section_directions needs one direction per section_braces position")
+        if any(direction not in ("up", "down") for direction in product.section_directions):
+            subject.error("section_directions must contain only 'up' or 'down'")
     length = product.length
     # Written as "not within" so that a place of nan is an error too.
     if _usable(length) and not all(0 < place < length.value for place in product.section_braces):
