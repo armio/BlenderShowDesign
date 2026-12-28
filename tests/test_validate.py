@@ -639,6 +639,14 @@ def test_a_series_id_starts_with_its_brand_id(mutate, tmp_path, ident):
     assert (ident, "series ID does not start with its brand_id 'test'") in _said(catalog)
 
 
+@pytest.mark.parametrize("ident", ["test.", "test.Box", "test.box.2", "test.box_2", "test.box 2"])
+def test_a_series_id_is_checked_even_without_products(mutate, fixtures_dir, tmp_path, ident):
+    text = (fixtures_dir / BOXB).read_text(encoding="utf-8")
+    header = text.partition("[[product]]")[0].replace('id = "test.boxb"', f'id = "{ident}"')
+    catalog = mutate(tmp_path, (BOXB, text, header))
+    assert _said(catalog) == [(ident, "series ID is not brand.series in lowercase letters, digits and hyphens")]
+
+
 @pytest.mark.parametrize("field,line", [
     ("chord_wall", 'chord_wall = { mm = 3.0, estimated = true, basis = "scaled from the end view, ds p1" }'),
     ("diagonal_faces", 'diagonal_faces = "all"'),

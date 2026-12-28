@@ -187,8 +187,12 @@ def _check_names(subject: _Subject, series: Series) -> None:
     if series.connection_system and not _SLUG.fullmatch(series.connection_system):
         subject.error(f"connection_system {series.connection_system!r} is not lowercase letters, digits and hyphens")
     brand_id = series.brand_id
-    if series.id is not None and brand_id and _SLUG.fullmatch(brand_id) and not series.id.startswith(f"{brand_id}."):
-        subject.error(f"series ID does not start with its brand_id {brand_id!r}")
+    if series.id is not None and brand_id and _SLUG.fullmatch(brand_id):
+        prefix, dot, suffix = series.id.partition(".")
+        if not dot or prefix != brand_id:
+            subject.error(f"series ID does not start with its brand_id {brand_id!r}")
+        elif not _SLUG.fullmatch(suffix):
+            subject.error("series ID is not brand.series in lowercase letters, digits and hyphens")
     for field in ("brand", "name"):
         value = getattr(series, field)
         if _check_named(subject, field, value) and any(
