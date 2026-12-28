@@ -103,3 +103,16 @@ status = "draft"
 status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "The side view on p. 10 spans about 823 pixels at 167.2 pixels per foot, near 1500 mm. This is closest to the 5 ft item. Use the printed 5 ft length and distribute the six descending then rising panels between the frame backs. The plan shows one centre cross tube. Its partner below is inferred. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp12.b0703"
+kind = "straight"
+name = "2 ft 6 in straight"
+part_numbers = ["B0703"]
+length = { mm = 762, published = "2‘ 6“", source = "sheet", page = "10, standard lengths and weights" }
+weight = { kg = 10.886, published = "24 lbs", source = "sheet", page = "10, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No length-specific drawing. Estimate two panels per side from the pitch on the 10 ft item. Assume the same rising start and one pair of cross tubes at the centre. Tube sizes agree with web. Omit welds, markings and loose hardware."
