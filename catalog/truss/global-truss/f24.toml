@@ -174,6 +174,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-250"
+url = "https://www.globaltruss.com/sq-f24-250"
+title = "SQ-F24-250, SKU F240092"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad250"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10885/SQ-F24-250.dwg"
+title = "SQ-F24-250, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -311,3 +327,19 @@ pin_hole = { mm = 6.78636, estimated = true, source = "cad215", basis = "Fitted 
 pin_exit = { mm = 5.93864, estimated = true, source = "cad215", basis = "Diameter of the fitted cone at the inward surface." }
 receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
 receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-250"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["SQ-F24-250", "F240092"]
+length = { mm = 2500, published = "2.5 m", published_alt = "8.20 ft", source = "web", page = "SQ-F24-250" }
+weight = { kg = 7.72, published = "7.72 kg", published_alt = "17 lbs", source = "web", page = "SQ-F24-250" }
+brace_panels = 16
+first_diagonal = "up"
+panel_nodes = [64.945, 229.354, 375.14, 520.947, 666.754, 812.56, 958.367, 1104.173, 1249.98, 1395.787, 1541.593, 1687.4, 1833.207, 1979.013, 2124.82, 2270.606, 2435.054]
+bend_radius = { mm = 10, estimated = true, source = "cad250", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad250. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
