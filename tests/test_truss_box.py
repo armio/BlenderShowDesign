@@ -403,11 +403,14 @@ def test_cross_pairs_every_third_bend_from_the_middle(fixture_catalog, panels, b
     assert "brace_panels" not in g.estimated
 
 
-@pytest.mark.parametrize("panels,bends", [
-    (2, []), (4, []), (6, [1, 5]), (8, [2, 6]), (10, [3, 7]), (14, [1, 5, 9, 13]),
+@pytest.mark.parametrize("panels,gap,centre", [
+    (2, [], [1]), (4, [], [2]), (6, [1, 5], [3]), (8, [2, 6], [2, 4, 6]),
+    (10, [3, 7], [3, 5, 7]), (14, [1, 5, 9, 13], [3, 5, 7, 9, 11]),
 ])
-def test_cross_pairs_flank_the_middle_by_two_panels(fixture_catalog, panels, bends):
-    p = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes="paired-every-fourth")
+@pytest.mark.parametrize("layout", ["paired-every-fourth", "paired-from-centre"])
+def test_cross_pairs_around_the_middle(fixture_catalog, layout, panels, gap, centre):
+    bends = gap if layout == "paired-every-fourth" else centre
+    p = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes=layout)
     g = generate_straight(dataclasses.replace(p, brace_panels=panels))
     nodes, lines = _nodes(panels), _brace_lines(g.standard)
     for i, x in enumerate(nodes[1:-1], 1):

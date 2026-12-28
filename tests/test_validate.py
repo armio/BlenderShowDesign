@@ -717,6 +717,7 @@ SIDES = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides"')
 ALTERNATING = 'cross_tubes = "alternating"'
 EVERY_THIRD = 'cross_tubes = "paired-every-third"'
 EVERY_FOURTH = 'cross_tubes = "paired-every-fourth"'
+FROM_CENTRE = 'cross_tubes = "paired-from-centre"'
 
 
 def _first_diagonal(value):
@@ -731,12 +732,14 @@ def test_first_diagonal_with_each_cross_tube_arrangement(mutate, tmp_path, first
     assert _said(mutate(tmp_path / "every-second", *edits, _added('cross_tubes = "paired-every-second"'))) == []
     assert _said(mutate(tmp_path / "every-third", *edits, _added(EVERY_THIRD))) == []
     assert _said(mutate(tmp_path / "every-fourth", *edits, _added(EVERY_FOURTH))) == []
+    assert _said(mutate(tmp_path / "from-centre", *edits, _added(FROM_CENTRE))) == []
 
 
-def test_cross_pairs_with_a_central_gap_need_even_panels(mutate, tmp_path):
-    odd = mutate(tmp_path, SIDES, _added(EVERY_FOURTH), (BOXB, PANELS, ""),
+@pytest.mark.parametrize("layout", ["paired-every-fourth", "paired-from-centre"])
+def test_symmetric_cross_pairs_need_even_panels(mutate, tmp_path, layout):
+    odd = mutate(tmp_path, SIDES, _added(f'cross_tubes = "{layout}"'), (BOXB, PANELS, ""),
                  (BOXB, NAME_2M, NAME_2M + "\nbrace_panels = 7"))
-    assert _said(odd) == [("test.boxb.2000", "paired-every-fourth needs an even brace_panels count")]
+    assert _said(odd) == [("test.boxb.2000", f"{layout} needs an even brace_panels count")]
 
 
 def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, tmp_path):
@@ -751,7 +754,8 @@ def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, 
 
 @pytest.mark.parametrize("faces", ['diagonal_faces = "all"', 'diagonal_faces = "all-opposed"',
                                    'diagonal_faces = "top-bottom"', ""])
-@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD, EVERY_FOURTH])
+@pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD, EVERY_FOURTH,
+                                    FROM_CENTRE])
 def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, faces, layout):
     catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
     assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
@@ -761,7 +765,8 @@ def test_cross_tubes_and_first_diagonal_need_side_diagonals(mutate, tmp_path, fa
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third, paired-every-fourth"),
+                                                     "paired-every-second, paired-every-third, paired-every-fourth, "
+                                                     "paired-from-centre"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
