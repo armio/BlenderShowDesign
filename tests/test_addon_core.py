@@ -37,6 +37,15 @@ def test_summary_totals_and_survives_bad_data():           # Review Focus 1 and 
     assert (s.count, s.other, s.weight_kg, s.power_w, s.without_weight, s.uncounted) == (3, 2, 40.0, 100.0, 1, 0)
 
 
+def test_summary_totals_are_the_same_in_either_order():
+    pieces = [{"bsd_id": "test.box.a", "bsd_weight_kg": 1.1, "bsd_power_w": 2.0},
+              {"bsd_id": "test.box.b", "bsd_weight_kg": 2.1, "bsd_power_w": 3.1},
+              {"bsd_id": "test.box.c", "bsd_weight_kg": 3.115, "bsd_power_w": 1.05}]
+    forward = summarise(pieces)
+    assert forward == summarise(reversed(pieces))
+    assert (forward.weight_kg, forward.power_w) == (6.315, 6.15)
+
+
 def test_inspector_rows_survive_bad_data():                # Review Focus 4
     rows = inspector_rows({"bsd_id": "a.b.c", "bsd_weight_kg": "heavy", "bsd_sources": "[{broken", "bsd_part_numbers": "[]"}, None, True)
     assert any(r.label == "Weight" and r.value == "unreadable" and r.alert for r in rows)

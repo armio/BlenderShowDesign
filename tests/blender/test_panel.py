@@ -436,6 +436,17 @@ def test_summary_panel_says_that_no_weight_is_recorded(bpy, addon, blend, weight
     assert not any("kg" in entry[1] for entry in log)
 
 
+def test_summary_panel_rounds_halves_up_after_adding_the_pieces(bpy, addon, blend):
+    pieces = [place(blend, NAME) for _ in range(3)]
+    for obj in pieces:
+        obj["bsd_weight_kg"] = 2.105
+        obj["bsd_power_w"] = 1.15
+    select_only(*pieces)
+    labels = draw(draw_summary, bpy).labels()
+    assert "Weight: 6.32 kg (13.9 lb)" in labels
+    assert "Power: 3.5 W" in labels
+
+
 def test_summary_panel_totals_what_has_a_weight_and_alerts_for_the_rest(bpy, addon, blend):
     weighed, unweighed = place(blend, NAME), place(blend, NAME)
     del unweighed["bsd_weight_kg"]

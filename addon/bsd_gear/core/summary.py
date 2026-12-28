@@ -3,7 +3,7 @@
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 
 from .props import is_gear, read_float
 
@@ -15,8 +15,9 @@ _REPEATING_MODIFIERS = {"ARRAY", "MIRROR", "NODES"}
 _REPEATING_INSTANCES = {"VERTS", "FACES"}
 # A scale this close to 1 is float noise.
 _SCALE_NOISE = 0.0001
-# Digits enough to round the largest float that there is to a few decimals.
-_DIGITS = 400
+# A float's shortest text can reach 309 digits before the point or 324 after it.
+# Keep both ends of that range in a sum, with room for repeated pieces.
+_DIGITS = 700
 
 
 @dataclass(frozen=True)
@@ -33,7 +34,10 @@ class Summary:
 def summarise(objs: Iterable) -> Summary:
     """The totals of `objs`: Blender objects, or anything with `.get`."""
     count = other = without_weight = uncounted = scaled = 0
-    weight_kg = power_w = 0.0
+    # Add the same decimal figures that _rounded reads. A float sum can fall
+    # just short of a half depending on the order of the pieces.
+    totals = Context(prec=_DIGITS)
+    weight_kg = power_w = Decimal(0)
     # Whether each collection seen so far holds gear, so that its many instances are not each searched.
     holding: dict = {}
     for obj in objs:
@@ -44,13 +48,15 @@ def summarise(objs: Iterable) -> Summary:
             if weight is None:
                 without_weight += 1
             else:
-                weight_kg += weight
-            power_w += read_positive(obj, "bsd_power_w") or 0.0
+                weight_kg = totals.add(weight_kg, Decimal(repr(weight)))
+            power = read_positive(obj, "bsd_power_w")
+            if power is not None:
+                power_w = totals.add(power_w, Decimal(repr(power)))
             scaled += is_scaled(obj)
         else:
             other += 1
         uncounted += _may_be_more(obj, gear, holding)
-    return Summary(count, other, weight_kg, power_w, without_weight, uncounted, scaled)
+    return Summary(count, other, float(weight_kg), float(power_w), without_weight, uncounted, scaled)
 
 
 def is_scaled(obj) -> bool:
