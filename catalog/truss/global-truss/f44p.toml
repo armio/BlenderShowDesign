@@ -132,6 +132,14 @@ edition = "Stand: 28.12.2026"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f44025p-b"
+url = "https://globaltruss.de/detail/9b8bf0ae1baf4ba3ad0562b64eb53d65/datasheet"
+title = "F44025P-B · F44 P 25cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f44p.f44025p"
 kind = "straight"
@@ -145,3 +153,17 @@ status = "draft"
 status_reason = "Check the unbraced frame and the socket against a current part. Verify both finish weights."
 rev = 1
 notes = "Counted two perimeter frames and no diagonals in Global Truss F44P-025 Straight.dwg. The report starts at 50 cm. Assumed the same connection hardware. Recorded F44025P-B separately. Its hardware table gives 3,50 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44025p-b"
+kind = "straight"
+name = "25 cm straight, Stage Black"
+part_numbers = ["F44025P-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f44025p-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.5, published = "3,50 kg", source = "f44025p-b", page = "1, Hardware" }
+brace_panels = 0
+finish = "Stage Black"
+status = "draft"
+status_reason = "Check the unbraced frame and the socket against a current part. Verify both finish weights."
+rev = 1
+notes = "Counted two perimeter frames and no diagonals in Global Truss F44P-025-B Straight__DWG.dwg. The report starts at 50 cm. Assumed the same connection hardware. Recorded F44025P separately. Its hardware table gives 5,73 kg despite identical outer geometry."
