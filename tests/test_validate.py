@@ -1800,6 +1800,11 @@ def test_zero_panels_exclude_other_bracing(mutate, tmp_path, field, value):
     assert any(field in msg for _, msg in _said(catalog))
 
 
+def test_zero_panels_allow_diagonals_across_the_end_frames(mutate, tmp_path):
+    line = (BOXB, NAME_2M, f'{UNBRACED}\nsection_braces = [130, 1870]\nfirst_section_brace = "up"')
+    assert validate(mutate(tmp_path, MEASURED, (BOXB, PANELS, ""), line)) == []
+
+
 def test_frame_inset_requires_receivers_and_clearance_on_every_straight(mutate, tmp_path):
     plain = mutate(tmp_path / "plain", _added(*_figures(frame_inset=125)))
     assert _said(plain) == [("test.boxb", "frame_inset needs receivers")]

@@ -649,8 +649,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         subject.error(f"rev is above {_MAX_REV}")
     if product.brace_panels == 0 and product.kind == "straight" and series.receiver_rings is not None:
         if not (product.notes or "").strip():
-            subject.error("brace_panels = 0 needs notes that say where the unbraced layout is shown")
-        for field in ("first_diagonal", "section_braces", "cross_positions"):
+            subject.error("brace_panels = 0 needs notes that say where the faces without panels are shown")
+        for field in ("first_diagonal", "cross_positions"):
             if getattr(product, field):
                 subject.error(f"brace_panels = 0 cannot be used with {field}")
     elif product.brace_panels is not None and product.brace_panels < 1:
@@ -811,6 +811,8 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         start, end = series.frame_inset.value, product.length.value - series.frame_inset.value
         if any(x < start - _SLACK or x > end + _SLACK for x in places):
             subject.error("section_braces must lie between the end frames")
+        elif product.brace_panels == 0 and any(min(abs(x - start), abs(x - end)) > _SLACK for x in places):
+            subject.error("section_braces must coincide with an end frame when brace_panels = 0")
     else:
         if len(places) < 2:
             subject.error("section_braces needs at least two positions for receivers without frame_inset")

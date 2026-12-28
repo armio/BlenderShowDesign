@@ -326,7 +326,7 @@ All of these are needed.
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated |
 | `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
-| `brace_panels` | count the diagonals on one face from end to end (a V is two panels). Say in `notes` where you counted them | warns, box straight | whole number, 1 or more, or 0 for an unbraced receiver piece |
+| `brace_panels` | count the diagonals on one face from end to end (a V is two panels). Say in `notes` where you counted them | warns, box straight | whole number, 1 or more, or 0 for a receiver piece without lengthwise panels |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `notes` and a recorded or explicitly unpublished panel count | at least two numbers in mm, one more than the panel count, strictly increasing and strictly inside the length |
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
@@ -450,9 +450,12 @@ the other. Use `brace_inset` to move the panel boundaries without moving
 the end frames. The panels divide the remaining length equally.
 
 Use `brace_panels = 0` only when the drawing shows a straight with receivers,
-four chords and just the two perimeter frames. Give `frame_inset` and cite
-the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `opposite_spans`, `diagonal_spans`
-and `section_braces`. There are no cross tubes between the frames.
+four chords and no diagonals along its length. Give `frame_inset` and cite
+the view in `notes`. Omit `first_diagonal`, `panel_nodes`, `opposite_spans`
+and `diagonal_spans`. There are no cross tubes between the frames.
+If a diagonal crosses the opening of either end frame, give its position
+in `section_braces`. For example, on a 210 mm spacer with frames 67.5 mm
+from the ends, use `section_braces = [67.5, 142.5]` for a brace at each end.
 
 For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs

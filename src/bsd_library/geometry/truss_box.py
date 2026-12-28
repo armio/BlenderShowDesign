@@ -107,7 +107,7 @@ def generate_straight(product: Product) -> Generated:
     estimated.append("frame_layout")
 
     if panels == 0:
-        # A short receiver piece may have just the two perimeter frames.
+        # Section braces can still cross the end frames of a short spacer.
         nodes = []
     elif product.panel_nodes:
         nodes = [mm / 1000 for mm in product.panel_nodes]
@@ -280,7 +280,9 @@ def generate_straight(product: Product) -> Generated:
             braces.append(fitted_tube((x, side, z), (x, -side, -z), brace_od, 48, 0.0, pair))
             continue
         a, b = (x, side, z), (x, -side, -z)
-        frame = receivers and x in frames
+        # Subtracting an inset from the length can round differently
+        # from converting the same section station directly to metres.
+        frame = receivers and any(math.isclose(x, at, abs_tol=1e-12) for at in frames)
         if frame or x in top_stations or x in bottom_stations:
             # On an alternating layout the unsupported end stays seated
             # against the chord. Only the other end needs a second cut.

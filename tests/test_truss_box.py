@@ -1493,6 +1493,22 @@ def _smooth_receivers(catalog):
                    receiver_inner_profile=((0, 16), (16, 13), (84, 13)), diagonal_faces="all-rotated")
 
 
+def test_section_diagonals_on_a_spacer_do_not_add_panels(fixture_catalog, assert_closed_and_outwards):
+    p = _smooth_receivers(fixture_catalog)
+    p = dataclasses.replace(p, length=_mm(p, 232), brace_panels=0)
+    g = generate_straight(dataclasses.replace(p, section_braces=(81, 151), first_section_brace="up"))
+    assert_closed_and_outwards(g.standard)
+    assert g.symbol == generate_straight(p).symbol
+    parts = _parts(g.standard)
+    assert len(parts) == 14
+    across = [part for part in parts if all(0 < x < .232 for x, _, _ in part)
+              and max(y for _, y, _ in part) > 0 > min(y for _, y, _ in part)
+              and max(z for _, _, z in part) > 0 > min(z for _, _, z in part)]
+    assert len(across) == 2
+    for part in across:
+        assert all(y * z > 0 if x < .116 else y * z < 0 for x, y, z in part)
+
+
 def test_zero_panels_leave_just_the_chords_and_end_frames(fixture_catalog, assert_closed_and_outwards):
     p = _smooth_receivers(fixture_catalog)
     g = generate_straight(dataclasses.replace(p, length=_mm(p, 232), brace_panels=0))
