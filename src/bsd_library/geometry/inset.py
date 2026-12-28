@@ -40,7 +40,7 @@ def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> 
 
 
 def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
-                cross_radius: float = 0.0) -> MeshData:
+                cross_radius: float = 0.0, frames: Span | None = None, frame_radius: float = 0.0) -> MeshData:
     """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
@@ -53,6 +53,15 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
             angle = math.tau * i / sides
             across = diameter / 2 * math.cos(angle)
             along = sign * math.sqrt(max(0.0, radius**2 - across**2))
+            if frames and slope > 0 and abs(across) <= frame_radius:
+                # The outer diagonal can meet the end frame before reaching
+                # the chord. Move each rim point along its generator until it
+                # also clears the frame cylinder at this transverse offset.
+                frame = frames[0] if sign > 0 else frames[1]
+                offset = diameter / 2 * math.sin(angle)
+                gap = math.sqrt(frame_radius**2 - across**2)
+                limit = (gap + sign * (frame - x + scale * offset)) / slope
+                along = sign * max(sign * along, limit)
             if cross_radius:
                 # A section diagonal at a cross pair meets two cylinders.
                 # Follow the brace until it clears both the chord and the

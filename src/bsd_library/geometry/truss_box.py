@@ -144,7 +144,7 @@ def generate_straight(product: Product) -> Generated:
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
-    top_start = y if rotated and descending else -y
+    top_start = y if descending and (rotated or diagonals == "all") else -y
     bottom_start = -top_start if opposed else top_start
     left_start = z if descending or diagonals == "all-opposed" else -z
     right_start = -left_start if opposed else left_start
@@ -183,8 +183,14 @@ def generate_straight(product: Product) -> Generated:
     side_size = brace if sides_have_diagonals else cross
     groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size))
 
+    # On a measured face, panel boundaries can coincide with frame axes.
+    trim = frames if series.frame_inset and product.panel_nodes else None
+
     def member(p0, p1, size):
         if fitted:
+            # Sample the crease where the end saddle changes from chord to frame.
+            if trim and (p0[0] in frames or p0[0] == nodes[0] or p1[0] == nodes[-1]):
+                return fitted_tube(p0, p1, size[0], 64, chord_od / 2, frames=trim, frame_radius=cross[0] / 2)
             return fitted_tube(p0, p1, *size, chord_od / 2)
         return tube(p0, p1, *size)
 

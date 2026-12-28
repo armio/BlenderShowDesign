@@ -572,8 +572,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
 
     if product.kind == "straight":
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
-        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all-rotated"):
-            subject.error('first_diagonal needs diagonal_faces = "sides" or "all-rotated"')
+        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all", "all-rotated"):
+            subject.error('first_diagonal needs diagonal_faces = "sides", "all" or "all-rotated"')
         if series.cross_tubes == "paired-every-third" and product.brace_panels and product.brace_panels % 2:
             subject.error("paired-every-third needs an even brace_panels count")
         inset = series.brace_inset

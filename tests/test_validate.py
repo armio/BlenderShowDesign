@@ -749,8 +749,14 @@ def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, 
 @pytest.mark.parametrize("layout", [ALTERNATING, 'cross_tubes = "paired-every-second"', EVERY_THIRD])
 def test_cross_tubes_and_first_diagonal_reject_other_faces(mutate, tmp_path, faces, layout):
     catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
-    assert _said(catalog) == [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"'),
-                              ("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides" or "all-rotated"')]
+    expected = [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"')]
+    if faces != 'diagonal_faces = "all"':
+        expected.append(("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides", "all" or "all-rotated"'))
+    assert _said(catalog) == expected
+
+
+def test_all_faces_can_start_down(mutate, tmp_path):
+    assert _said(mutate(tmp_path, _first_diagonal('"down"'))) == []
 
 
 @pytest.mark.parametrize("edit,ident,message", [

@@ -981,6 +981,45 @@ def test_measured_panel_nodes_position_diagonals_uprights_cross_tubes_and_plan(f
     assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([.79, 2.21])
 
 
+@pytest.mark.parametrize("nodes,cross_od", [((90, 350, 680, 980), None), ((90, 420, 700, 985, 1250), 30)])
+@pytest.mark.parametrize("first,start", [("down", .155), ("up", -.155)])
+def test_measured_diagonals_follow_all_four_faces_and_clear_both_frames(
+        fixture_catalog, assert_closed_and_outwards, nodes, cross_od, first, start):
+    p = _sized(_product(fixture_catalog), 360, 360)
+    p = _series(p, diagonal_faces="all", frame_inset=_mm(p, 90), receiver_rings=1,
+                cross_od=_mm(p, cross_od) if cross_od else None,
+                receiver_length=_mm(p, 44), receiver_od=_mm(p, 48), receiver_bore=_mm(p, 34),
+                pin_hole=_mm(p, 12), pin_exit=_mm(p, 10), pin_offset=_mm(p, 27))
+    p = dataclasses.replace(p, length=_mm(p, nodes[-1] + 90), first_diagonal=first,
+                            brace_panels=len(nodes) - 1, panel_nodes=nodes)
+    g = generate_straight(p)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    xs = [x / 1000 for x in nodes]
+    ends = [start * (-1)**i for i in range(len(xs))]
+    assert [x for x, _ in g.symbol[3]] == pytest.approx(xs)
+    assert [y for _, y in g.symbol[3]] == pytest.approx(ends)
+
+    parts = _parts(g.standard)
+    for i, (a, b) in enumerate(zip(xs, xs[1:])):
+        diagonals = [part for part in parts if all(a < x < b for x, _, _ in part)]
+        assert len(diagonals) == 4
+        # On top and bottom the changing coordinate is Y, on both sides it is Z.
+        for (across, fixed), centre in itertools.product(((1, 2), (2, 1)), (-.155, .155)):
+            brace, = [part for part in diagonals if all(abs(v[fixed] - centre) < .013 for v in part)]
+            for j in (i, i + 1):
+                rim = [v for v in brace if abs(v[0] - xs[j]) < (b - a) / 2]
+                assert rim
+                chord = [math.hypot(v[across] - ends[j], v[fixed] - centre) for v in rim]
+                if j in (0, len(xs) - 1):
+                    # The rim vertices touch both cylinders and stay out of their interiors.
+                    frame = [math.hypot(v[0] - xs[j], v[fixed] - centre) for v in rim]
+                    assert min(frame) == pytest.approx((cross_od or 25) / 2000)
+                    assert min(chord) == pytest.approx(.025)
+                else:
+                    assert chord == pytest.approx([.025] * len(rim))
+
+
 @pytest.mark.parametrize("positions", [(), (640, 2330)])
 def test_side_spans_are_independent_of_the_recorded_cross_pairs(fixture_catalog, positions):
     p = _series(_product(fixture_catalog), diagonal_faces="sides")
