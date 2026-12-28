@@ -50,6 +50,7 @@ def test_repeated_source_key_keeps_the_first(mutate, tmp_path):
 
 def test_a_catalog_file_in_the_wrong_place_is_an_error_naming_it(mutate, tmp_path):
     mutate(tmp_path)
+    (tmp_path / "rankings.toml").unlink()  # On Windows and macOS, Rankings.toml would be written into it.
     wrong = ["truss/tomcat.toml", "truss/test/sub/x.toml", "truss/test/UPPER.TOML", "x.toml", "Rankings.toml",
              "truss/rankings.toml"]
     for name in wrong:

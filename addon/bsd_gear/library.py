@@ -75,7 +75,8 @@ def fetch_mesh(library_root: Path, entry: dict, name: str) -> bpy.types.Mesh | N
     """
     file = library_root / entry["file"]
     try:
-        if not file.resolve().is_relative_to(library_root.resolve()):
+        # Windows resolves a path with a NUL in it, and Blender would load the part before the NUL.
+        if "\0" in entry["file"] or not file.resolve().is_relative_to(library_root.resolve()):
             return None
     except (OSError, ValueError):
         return None
