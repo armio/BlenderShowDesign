@@ -923,8 +923,8 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
 def _check_opposite_spans(subject: _Subject, product: Product, series: Series,
                           frames: tuple[float, float] | None) -> None:
     """The bottom and +Y faces follow the same panels, with their own endpoints."""
-    if series.diagonal_faces != "all":
-        subject.error('opposite_spans needs diagonal_faces = "all"')
+    if series.diagonal_faces not in ("all", "all-rotated"):
+        subject.error('opposite_spans needs diagonal_faces = "all" or "all-rotated"')
     if series.frame_inset is None:
         subject.error("opposite_spans needs frame_inset")
     if not product.panel_nodes:

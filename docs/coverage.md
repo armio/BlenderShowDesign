@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 11 | 0 | 0 | 86 |
+| 3 | Global Truss | 11 | 0 | 0 | 87 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -135,6 +135,7 @@ Draft products:
 - `global-truss.f34p.f34500p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f44.f44025`: Confirm the identical listed weights of F44025 and F44050 and the estimated socket shape.
 - `global-truss.f44.f44050`: Confirm the identical listed weights of F44025 and F44050 and the estimated socket shape.
+- `global-truss.f44.f44100`: Check the two shifted brace pairs and confirm the welded socket and pin location.
 - `global-truss.f44p.f44025p`: Check the unbraced frame and the socket against a current part. Verify both finish weights.
 - `global-truss.f44p.f44025p-b`: Check the unbraced frame and the socket against a current part. Verify both finish weights.
 - `global-truss.f44p.f44050p`: Verify the pin location and welded receiver profile on a physical F44P.
