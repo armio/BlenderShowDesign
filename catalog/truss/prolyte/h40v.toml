@@ -234,3 +234,20 @@ status = "draft"
 status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
 rev = 1
 notes = "Counted and measured on the 339 mm chord grid in symbols 111050210.stp and drawings H40V-L300.dwg. All four faces have equal runs. Measured end frames at 60 and 2940 mm."
+
+[[product]]
+id = "prolyte.h40v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["H40V-L400", "111050222"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "H40V-L400, item 111050222" }
+weight = { kg = 26.800, published = "26,80 kg", published_alt = "59.08 lbs", source = "web", page = "H40V-L400, item 111050222" }
+brace_panels = 11
+panel_nodes = [84.632, 432.881, 781.13, 1129.378, 1477.627, 1825.876, 2174.124, 2522.373, 2870.622, 3218.87, 3567.119, 3915.368]
+panel_run = 339.0
+section_braces = [60.0, 1477.627, 2522.373, 3940.0]
+section_directions = ["up", "down", "up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050222.stp and drawings H40V-L400.dwg. All four faces have equal runs. Measured end frames at 60 and 3940 mm. On the +Y, +Z chord the two pin axes in the symbols are about 82.85 degrees from +Y. Follow the 45 degree pattern in the sheet end view and the other six holes. Verify on a physical piece."
