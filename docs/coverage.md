@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 1 | 11 | 0 | 3 |
+| 1 | Tomcat | 2 | 11 | 0 | 16 |
 | 2 | Tyler Truss | not started |  |  |  |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -19,12 +19,31 @@
 
 Draft products:
 
+- `tomcat.ld12-guardian-plus.1212-024g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-030g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-036g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-048g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-060g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-072g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-096g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-120g-plus`: Waiting for a second reader.
+- `tomcat.ld12-guardian-plus.1212-c2g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c3g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c4g-plus`: The drawing gives two dimensions. The height perpendicular to the drawing is missing.
+- `tomcat.ld12-guardian-plus.1212-c5g-plus`: The data sheet gives no dimensions or drawing to identify the closed face.
+- `tomcat.ld12-guardian-plus.1212-c6g-plus`: The data sheet gives no dimensions for this block.
 - `tomcat.ld12-plated.1212-144b`: The data sheet prints no total weight for this length.
 - `tomcat.ld12-plated.1212-c5b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
 
 Not published by the maker:
 
+- `tomcat.ld12-guardian-plus.1212-030g-plus`: brace_panels
+- `tomcat.ld12-guardian-plus.1212-c2g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c3g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c4g-plus`: size
+- `tomcat.ld12-guardian-plus.1212-c5g-plus`: size, ways
+- `tomcat.ld12-guardian-plus.1212-c6g-plus`: size
 - `tomcat.ld12-plated.1212-144b`: weight
 
 Published by the maker but not recorded:
