@@ -135,6 +135,22 @@ edition = "June 2022 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-4111-1250-page"
+url = "https://www.globaltruss.com/sq-4111-1250"
+title = "SQ-4111-1250, SKU F340183"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-4111-1250"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10956/F34-SQ-4111-1250.pdf"
+title = "F34 SQ-4111-1250, dimensioned drawing"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34.sq-4109"
 kind = "straight"
@@ -202,3 +218,21 @@ status = "draft"
 status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
 rev = 1
 notes = "Counted the panels on SQ-4110 p. 1. Estimated the brace axes from the elevation using the 1000 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view. Use the 2 mm wall from web. The item page drops one m from the wall unit."
+
+[[product]]
+id = "global-truss.f34.sq-4111-1250"
+kind = "straight"
+name = "1.25 m straight"
+part_numbers = ["SQ-4111-1250", "F340183"]
+length = { mm = 1250, published = "1250 mm", source = "sq-4111-1250", page = "1, elevation" }
+weight = { kg = 9.08, published = "9.08 kg", published_alt = "20 lbs", source = "web", page = "SQ-4111-1250" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [
+    [92.2, 390.5], [373.7, 626.6], [623.4, 876.5],
+    [859.5, 1157.8],
+]
+status = "draft"
+status_reason = "Verify the brace positions and the shared receiver profile against a current piece."
+rev = 1
+notes = "Counted the panels on SQ-4111-1250 p. 1. Estimated the brace axes from the elevation using the 1250 mm overall length and 240 mm chord spacing. Checked the four faces against the perspective view."
