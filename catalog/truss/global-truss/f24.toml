@@ -158,6 +158,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-f24-215"
+url = "https://www.globaltruss.com/sq-f24-215"
+title = "SQ-F24-215, SKU F240066"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad215"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10811/SQ-F24-215.dwg"
+title = "SQ-F24-215, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f24.sq-f24-50"
 kind = "straight"
@@ -266,3 +282,32 @@ status = "draft"
 status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
 rev = 1
 notes = "Counted the spans on all faces in cad200. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-215"
+kind = "straight"
+name = "2.15 m straight"
+part_numbers = ["SQ-F24-215", "F240066"]
+length = { mm = 2150, published = "2.15 m", published_alt = "7.05 ft", source = "web", page = "SQ-F24-215" }
+weight = { kg = 7.26, published = "7.26 kg", published_alt = "16 lbs", source = "web", page = "SQ-F24-215" }
+brace_panels = 13
+first_diagonal = "down"
+panel_nodes = [91.448, 241.546, 393.546, 545.546, 697.546, 849.546, 1001.546, 1153.546, 1305.546, 1454.176, 1606.176, 1758.176, 1910.176, 2062.176]
+bend_radius = { mm = 14, estimated = true, source = "cad215", basis = "Measured the centreline radius of the bends around the 10 mm inner radius of the 8 mm rod." }
+end_bend = true
+status = "draft"
+status_reason = "Confirm this length uses the smaller receiver and verify the bend centres."
+rev = 1
+notes = "Counted the spans on all faces in cad215. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The two pieces in the DWG duplicate one span near 1380 mm. Counted it once. The last turn ends parallel to the chord at 2062.176 mm. The 31 mm chord bore and smaller socket in this drawing determine the fitting below."
+
+[product.end_fitting]
+chord_wall = { mm = 2, published = "2 mm", source = "web", page = "Tubes" }
+frame_inset = { mm = 44, estimated = true, source = "cad215", basis = "Frame axes 44 mm inside both faces." }
+receiver_length = { mm = 30.5, estimated = true, source = "cad215", basis = "The shoulder starts at 28.8 mm and meets the tube at 30.5 mm." }
+receiver_od = { mm = 34.45, estimated = true, source = "cad215", basis = "The land radius in axial section is 17.225 mm." }
+receiver_bore = { mm = 30.4, estimated = true, source = "cad215", basis = "The 15.2 mm mouth radius narrows to 12.5 mm over 12.25 mm." }
+pin_offset = { mm = 17, estimated = true, source = "cad215", basis = "The radial pin axis crosses the chord axis 17 mm from the face." }
+pin_hole = { mm = 6.78636, estimated = true, source = "cad215", basis = "Fitted a cone through the opening edges. The larger opening faces outwards." }
+pin_exit = { mm = 5.93864, estimated = true, source = "cad215", basis = "Diameter of the fitted cone at the inward surface." }
+receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
+receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
