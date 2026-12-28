@@ -286,7 +286,7 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    layouts = ("alternating", "paired-every-second", "paired-every-third", "paired-every-fourth")
+    layouts = ("alternating", "paired-every-second", "paired-every-third", "paired-every-fourth", "paired-from-centre")
     _check_choice(subject, "cross_tubes", series.cross_tubes, layouts)
     if series.cross_tubes in layouts:
         if series.diagonal_faces != "sides":
@@ -519,8 +519,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
         if product.first_diagonal is not None and series.diagonal_faces != "sides":
             subject.error('first_diagonal needs diagonal_faces = "sides"')
-        if series.cross_tubes in ("paired-every-third", "paired-every-fourth") and product.brace_panels:
-            if product.brace_panels % 2:
+        if series.cross_tubes in ("paired-every-third", "paired-every-fourth", "paired-from-centre"):
+            if product.brace_panels and product.brace_panels % 2:
                 subject.error(f"{series.cross_tubes} needs an even brace_panels count")
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:

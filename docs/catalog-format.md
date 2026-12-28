@@ -158,7 +158,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `sides` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second`, `paired-every-third` or `paired-every-fourth` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `diagonal_faces = "sides"` | `alternating`, `paired-every-second`, `paired-every-third`, `paired-every-fourth` or `paired-from-centre` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames | no | quantity in `mm`, not above `chord_od` |
@@ -300,6 +300,10 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   centred on the middle bend and repeat every four bends towards each
   end. This needs an even panel count. Ten panels give pairs at bends 3
   and 7, eight at 2 and 6. Four or fewer have no interior pairs.
+- With `cross_tubes = "paired-from-centre"`, put a pair at the middle
+  bend and every second bend from there. Leave out additional pairs at
+  the first and last bends. This needs an even number of panels. Eight
+  panels give pairs at 2, 4 and 6. Two, four or six give only the centre pair.
 
 For any paired pattern without a recorded `brace_panels`, the model
 estimates the nearest whole number of panel pairs, at least one, rounding
