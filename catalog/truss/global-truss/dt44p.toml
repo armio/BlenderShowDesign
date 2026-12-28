@@ -1,0 +1,96 @@
+schema = 1
+
+[series]
+id = "global-truss.dt44p"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT44P Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt44p"
+connection_system_published = "DT44P"
+joint_hardware = "One conical coupler, two tapered pins and two R-clips per chord (loads, S0.0)"
+cross_section_reference = "outside"
+width = { mm = 400, published = "400 mm", source = "web", page = "External dimension" }
+height = { mm = 400, published = "400 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 3, published = "3 mm", source = "web", page = "Tubes" }
+brace_od = { mm = 25, estimated = true, source = "cad1", basis = "All seven product DWGs have 12.5 mm radius web and frame tubes. The lines in S0.0 scale to about 25 mm against the 400 mm section. Web and loads label them 20 mm and the product pages give 25.4 mm." }
+brace_wall = { mm = 2.5, estimated = true, source = "cad1", basis = "All seven solid models have 20 mm inside and 25 mm outside diameters. Web gives 20 × 3 mm and loads gives 20 × 2 mm. Follow the measured pair and flag it for confirmation." }
+diagonal_faces = "all"
+frame_inset = { mm = 80, estimated = true, source = "cad1", basis = "The transverse axes on each face lie 80 mm from both ends in all seven product drawings. No diagonal crosses the open end." }
+receiver_rings = 2
+receiver_length = { mm = 50, estimated = true, source = "cad1", basis = "Measured from the face to the chord joint. All seven drawings show a 50 mm shoulder and a further 30 mm inside the chord." }
+receiver_od = { mm = 50, estimated = true, source = "cad1", basis = "The land around the pin matches the outside of the chord. The 47 mm lip opens to this diameter over 1.5 mm." }
+receiver_bore = { mm = 37, estimated = true, source = "cad1", basis = "Measured 18.5 mm radius at the face, tapering through a rounded transition to a 15.15 mm throat. The insert extends 30 mm into the chord." }
+pin_offset = { mm = 23.23, estimated = true, source = "cad1", basis = "The pin axis crosses the chord axis 23.23 mm behind the face and points towards the section centre at 45 degrees." }
+pin_hole = { mm = 12.119, estimated = true, source = "cad1", basis = "The large opening faces out. A 1.5 degree half angle adds 2.619 mm to the small diameter across the 50 mm chord." }
+pin_exit = { mm = 9.5, estimated = true, source = "cad1", basis = "Measured the cone at the inward surface on the pin axis." }
+# Distances from the face and radii in mm, estimated from axial sections in cad1.
+# Sample both 6 mm radius grooves and their rounded ridge. Combine the insert and tube
+# into a single wall behind the shoulder. The 45.8 mm shank in the DWGs
+# overlaps the 44 mm chord bore. Omit the hidden overlap and rear chamfer.
+receiver_outer_profile = [
+    [0, 23.5], [1.5, 25.0], [2.5, 24.541], [3.5, 24.283],
+    [4.493, 24.2], [5.6, 24.303], [6.673, 24.61], [7.7, 24.903],
+    [8.747, 25.0], [9.8, 24.902], [10.82, 24.61], [11.9, 24.302],
+    [13, 24.2], [14, 24.284], [15, 24.543], [15.993, 25.0],
+    [46.363, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.937, 17.3], [11.209, 15.21],
+    [11.506, 15.165], [11.807, 15.15], [80, 15.15],
+]
+load_document = { source = "loads", page = "2, S0.0" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# The product-specific DWGs supply the panel geometry. Use one continuous
+# zigzag on each of the four faces. The 3.5 m sheet and CAD agree on eight
+# panels but differ on the direction of the first diagonal in plan.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt44p-square-truss/straight-segments-2"
+title = "DT44P Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/2/0/2024-07-16_submittal_dt44p_load_span_tables_global_truss.pdf"
+title = "DT44P Load Span Tables, submittal 24.149.02D"
+edition = "16 July 2024"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4161p"
+url = "https://www.globaltruss.com/dt-4161p"
+title = "DT-4161P, SKU DT440001"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad1"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12188/DT-4161P.dwg"
+title = "DT-4161P, individual DWG linked on the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt44p.dt-4161p"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["DT-4161P", "DT440001"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web", page = "DT-4161P" }
+weight = { kg = 7.26, published = "7.26 kg", published_alt = "16 lbs", source = "web", page = "DT-4161P" }
+brace_panels = 1
+first_diagonal = "down"
+panel_nodes = [94.999, 405.001]
+status = "draft"
+status_reason = "Verify the brace diameter and wall, the measured layout and the insert fit against a current part."
+rev = 1
+notes = "Counted diagonals on all four faces of DT-4161P in cad1. Estimated panel boundaries from the intersections of the brace and chord axes on the 350 mm grid. Used the 25 × 2.5 mm tubes measured in the solids because web, loads and the item page disagree. Used the 500 mm straight at the origin, excluding separate demonstration parts."

@@ -83,7 +83,8 @@ arrives with Pack:
   The panel boundaries can start further in than the end frames when the
   series gives a brace inset.
   The record can also give individual panel
-  boundaries. With opposed diagonals the first brace rises on one side
+  boundaries. When opposite faces match, the first brace can rise
+  or fall on both sides. With opposed diagonals it rises on one side
   and falls on the other. With rotated diagonals the zigzag repeats in
   quarter turns around the truss. Each diagonal can have its own measured
   span, with gaps or overlaps along the chord. On straights with diagonals

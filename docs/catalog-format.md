@@ -285,7 +285,7 @@ All of these are needed.
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides` or `all-rotated` | `up` or `down` |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -308,6 +308,12 @@ or `first_section_brace`.
 diagonal falls on the −y side and rises on the +y side. The top starts at
 −y and the bottom at +y. From the side or above, each pair of opposite
 faces projects as an X. Count the diagonals on just one face.
+
+**Matching faces.** With `diagonal_faces = "all"`, opposite faces line up
+in projection. The first diagonal rises on both sides and runs from −y
+to +y on top and underneath. Set `first_diagonal = "down"` to reverse
+all four. With `frame_inset` and `panel_nodes`, the end diagonals are
+trimmed to both the chord and the frame.
 
 **Rotated faces.** With `diagonal_faces = "all-rotated"`, the zigzag on
 the −y face repeats in quarter turns around x. The first diagonal rises
