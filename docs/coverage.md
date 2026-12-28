@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 9 | 0 | 0 | 77 |
+| 3 | Global Truss | 9 | 0 | 0 | 78 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -71,6 +71,7 @@ Draft products:
 - `global-truss.dt-gp.dt-gp8`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
 - `global-truss.dt34p-spacers.sq-2921p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
 - `global-truss.dt34p-spacers.sq-2922p`: Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table.
+- `global-truss.dt34p-spacers.sq-2923p`: Check the conflicting pounds on the item page and confirm the chord wall.
 - `global-truss.dt34p.dt-4109p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt34p.dt-4110p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.
 - `global-truss.dt34p.dt-4111p`: No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight.

@@ -92,6 +92,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "sq-2923p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13036/SQ-2923P.dwg"
+title = "DT34P SQ-2923P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item23"
+url = "https://www.globaltruss.com/sq-2923p"
+title = "SQ-2923P, SKU F341574"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.dt34p-spacers.sq-2921p"
 kind = "straight"
@@ -121,3 +137,18 @@ status = "draft"
 status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
 rev = 1
 notes = "SQ-2922P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2923p"
+kind = "straight"
+name = "230 mm spacer"
+part_numbers = ["SQ-2923P", "F341574"]
+length = { mm = 230, published = "230mm", published_alt = "0.75ft", source = "web", page = "SQ-2923P" }
+weight = { kg = 4.99, published = "4.99kg", published_alt = "11lbs", source = "web", page = "SQ-2923P" }
+brace_panels = 0
+section_braces = [67.5, 162.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the conflicting pounds on the item page and confirm the chord wall."
+rev = 1
+notes = "SQ-2923P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes. The item page gives 10.89 lb, also printed on SQ-2922P. The table gives 11 lb. Both sources give 4.99 kg."
