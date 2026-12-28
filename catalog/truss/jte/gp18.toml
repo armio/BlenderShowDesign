@@ -101,3 +101,16 @@ status = "draft"
 status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "The p. 11 plan spans about 1023 pixels at 192 pixels per 457.2 mm, matching 8 ft. It places the two cross tubes at bends 2 and 6. Eight equal panels between the frame backs give 289.6 mm pitch. Extending the side diagonal edges to a rise of 254 mm gives runs of 285.7 to 286.8 mm. Centre the mean 286.3 mm run in each panel. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp18.b0602"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["B0602"]
+length = { mm = 1524, published = "5‘", source = "sheet", page = "11, standard lengths and weights" }
+weight = { kg = 17.010, published = "37.5 lbs", source = "sheet", page = "11, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No dedicated drawing. The pitch on B0600 suggests four panels on each side. A four-panel centre gap puts the pairs at the end frames, leaving no intermediate tubes. The start direction uses the default. Turning the section half a turn about its length gives the descending start of B0600. Tube sizes agree with web. Omit welds, markings and loose hardware."
