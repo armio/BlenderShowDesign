@@ -48,8 +48,11 @@ _WORDS = {
     "chord_od": "chord diameter",
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
+    "first_diagonal": "direction of the first diagonal",
+    "cross_tubes": "arrangement of cross tubes",
     "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
     "end_plate_bar": "width of the connection plate's bars",
+    "end_plate_recess": "recess at the ends of the side bars",
     "bolt_centres": "distance between bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
@@ -129,11 +132,12 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"):
+                 "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole", "cross_od", "diagonal_run"):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
     for name, value in (("diagonal_faces", series.diagonal_faces),
+                        ("cross_tubes", series.cross_tubes),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
                         ("end_plate_bars", series.end_plate_bars),
                         ("joint_hardware", series.joint_hardware),
@@ -230,6 +234,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines += [(f"extent {face}: {_figure(q)}", q.estimated) for face, q in product.extent.items()]
     if product.brace_panels is not None:
         lines.append((f"brace_panels: {product.brace_panels}", False))
+    if product.first_diagonal:
+        lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.section_braces:
         places = ", ".join(f"{place:g} mm" for place in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", False))

@@ -357,6 +357,49 @@ def _rounded(lines):
     return [tuple(tuple(round(c, 6) for c in point) for point in line) for line in lines]
 
 
+@pytest.mark.parametrize("first, sign", [("up", 1), ("down", -1)])
+@pytest.mark.parametrize("panels", [1, 4, 5])
+def test_cross_tubes_alternate_at_the_side_diagonal_nodes(fixture_catalog, first, sign, panels):
+    product = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes="alternating")
+    g = generate_straight(dataclasses.replace(product, first_diagonal=first, brace_panels=panels))
+    nodes, s = _nodes(panels), CHORD_YZ
+    lines = _brace_lines(g.standard)
+    assert _segment((nodes[0], -s, -sign * s), (nodes[1], -s, sign * s)) in lines
+    top = []
+    for i, x in enumerate(nodes[1:-1]):
+        z = sign * s * (-1) ** i
+        assert _segment((x, -s, z), (x, s, z)) in lines
+        assert _segment((x, -s, -z), (x, s, -z)) not in lines
+        if z > 0:
+            top.append(x)
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx(top)
+
+
+def test_recessed_bars_follow_the_chords_and_leave_the_bolt_holes_open(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plated = _plated(product, bar=80.0, centres=180.0, hole=16.0, end_plate_bars="sides")
+    plain = generate_straight(plated)
+    g = generate_straight(_series(plated, end_plate_recess=_quantity(product, 15.0)))
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert (g.connections, g.simple, g.symbol) == (plain.connections, plain.simple, plain.symbol)
+    frames = _box_shells(g.standard)
+    assert ((0.01, -0.125, 0.125), (0.035, 0.125, 0.15)) in frames
+    assert ((2.965, 0.14, -0.125), (2.99, 0.15, 0.125)) in frames
+    assert ((2.965, 0.07, -0.125), (2.99, 0.08, 0.125)) in frames
+    for x0, x1 in PLATE_ENDS:
+        end = 0 if x0 == 0 else 3
+        face = {(round(abs(y), 6), round(abs(z), 6)) for x, y, z in g.standard.vertices if x == end}
+        assert (0.15, 0.15) not in face
+        assert (0.125, 0.15) in face and (0.15, 0.125) in face
+        assert (0.07, 0.135) in face
+        arc = [(y, z) for y, z in face if z > 0.135]
+        assert len(arc) >= 5
+        assert all(math.hypot(y - 0.125, z - 0.125) == pytest.approx(0.025, abs=1e-6) for y, z in arc)
+        for y, z in itertools.product((-0.09, 0.09), repeat=2):
+            assert len(_hole_vertices(g.standard, x0, x1, y, z)) == 32
+
+
 def test_side_bars_are_two_bars_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
     g = generate_straight(_plated(_product(fixture_catalog), bar=80.0, end_plate_bars="sides"))
     bars = [((-0.15, -0.15), (-0.07, 0.15)), ((0.07, -0.15), (0.15, 0.15))]

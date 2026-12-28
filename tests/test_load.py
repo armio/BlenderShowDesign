@@ -69,11 +69,13 @@ def test_the_facts_of_a_plate_are_read(mutate, tmp_path):
 end_plate = { mm = 10.0, published = "10 mm", source = "ds", page = "1" }
 end_plate_bars = "sides"
 end_plate_bar = { mm = 80.0, published = "80 mm", source = "ds", page = "1" }
+end_plate_recess = { mm = 9.0, published = "9 mm", source = "ds", page = "1" }
 bolt_centres = { mm = 180.0, published = "180 mm", source = "ds", page = "1" }
 bolt_hole = { mm = 16.0, estimated = true, basis = "drawn" }
 cross_od = { mm = 40.0, published = "40 mm", source = "ds", page = "1" }"""))
     series = next(s for s in cat.series if s.id == "test.box")
     assert series.end_plate_bars == "sides"
+    assert (series.end_plate_recess.value, series.end_plate_recess.unit) == (9.0, "mm")
     assert (series.end_plate_bar.value, series.bolt_centres.value, series.bolt_hole.value) == (80.0, 180.0, 16.0)
     assert series.cross_od.value == 40.0
     assert series.bolt_hole.estimated and series.bolt_hole.basis == "drawn"
@@ -83,8 +85,8 @@ cross_od = { mm = 40.0, published = "40 mm", source = "ds", page = "1" }"""))
 
 def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog):
     for series in fixture_catalog.series:
-        assert (series.end_plate_bars, series.end_plate_bar, series.bolt_centres, series.bolt_hole,
-                series.cross_od) == (None,) * 5
+        assert (series.end_plate_bars, series.end_plate_bar, series.end_plate_recess, series.bolt_centres,
+                series.bolt_hole, series.cross_od) == (None,) * 6
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
@@ -97,6 +99,16 @@ def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
 
 
 NAME_3M = 'name = "3 m straight"'
+
+
+def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'diagonal_faces = "all"', 'diagonal_faces = "sides"\ncross_tubes = "alternating"'),
+                 (BOX, NAME_3M, f'{NAME_3M}\nfirst_diagonal = "down"'))
+    assert cat.problems == () and cat.raw_keys == {}
+    assert {s.id: s.cross_tubes for s in cat.series} == {
+        "other.box": None, "test.box": "alternating", "test.boxb": None}
+    first = {p.id: p.first_diagonal for p in cat.products}
+    assert first.pop("test.box.3000") == "down" and set(first.values()) == {None}
 
 
 def test_the_places_of_braces_inside_a_truss_are_read_as_numbers(mutate, tmp_path):
