@@ -125,6 +125,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f54150"
+url = "https://globaltruss.de/detail/751deb1a3aad4eff9dd5223ec73e4b2c/datasheet"
+title = "F54150 · F54 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f54.f54050"
 kind = "straight"
@@ -158,3 +166,20 @@ status = "draft"
 status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
 rev = 1
 notes = "Counted 2 diagonals per face and one 45 degree brace in each end frame on report p. 26. Measured all four webs and both frames in Global Truss F54-100 Straight__DWG.dwg."
+
+[[product]]
+id = "global-truss.f54.f54150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F54150"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f54150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 26.2, published = "26,20 kg", source = "f54150", page = "1, Hardware" }
+brace_panels = 3
+first_diagonal = "down"
+panel_nodes = [117.7, 539.23, 960.76, 1382.29]
+section_braces = [95, 1405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 3 diagonals per face and one 45 degree brace in each end frame on report p. 27. Measured all four webs and both frames in Global Truss F54-150 Straight__DWG.dwg. Followed the elevation and DWG chord cut of 1358.8 mm. The parts list prints 358.8 mm. The last web axis measures 1382.29 mm."
