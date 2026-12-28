@@ -76,3 +76,16 @@ status = "draft"
 status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
 rev = 1
 notes = "The p. 10 perspective fits a 10 ft section when the two end patterns are aligned. Counted ten rising then falling panels on each side. The three visible top cross tubes align with bends 2, 5 and 8. The near chord hides the underside. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp12.b0701"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["B0701"]
+length = { mm = 2438.4, published = "8‘", source = "sheet", page = "10, standard lengths and weights" }
+weight = { kg = 20.865, published = "46 lbs", source = "sheet", page = "10, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No length-specific drawing. Estimate eight panels per side from the pitch on the 10 ft item. Assume the same rising start and cross pairs every third bend from the centre, at bends 1, 4 and 7. Tube sizes agree with web. Omit welds, markings and loose hardware."
