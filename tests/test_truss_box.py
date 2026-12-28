@@ -459,6 +459,25 @@ def test_recessed_bars_follow_the_chords_and_leave_the_bolt_holes_open(assert_cl
             assert len(_hole_vertices(g.standard, x0, x1, y, z)) == 32
 
 
+@pytest.mark.parametrize("deep", [12.0, 40.0])
+def test_the_inner_returns_of_a_recessed_bar_can_have_their_own_depth(
+        assert_closed_and_outwards, fixture_catalog, deep):
+    product = _product(fixture_catalog)
+    plated = _series(_plated(product, bar=80.0, centres=180.0, hole=16.0, end_plate_bars="sides"),
+                     end_plate_recess=_quantity(product, 15.0))
+    before, after = generate_straight(plated), generate_straight(_series(plated, end_plate_return=_mm(product, deep)))
+    assert size_errors(after) == []
+    assert_closed_and_outwards(after.standard)
+    assert (after.connections, after.simple, after.symbol) == (before.connections, before.simple, before.symbol)
+    x = deep / 1000
+    # Only the flat strips behind the inner edges change. The outer strips and the members across stay.
+    assert set(_box_shells(before.standard)) - set(_box_shells(after.standard)) == {
+        ((x0, y, -0.125), (x1, y + 0.01, 0.125)) for x0, x1 in ((0.01, 0.035), (2.965, 2.99)) for y in (-0.08, 0.07)}
+    assert set(_box_shells(after.standard)) - set(_box_shells(before.standard)) == {
+        ((x0, y, -0.125), (x1, y + 0.01, 0.125))
+        for x0, x1 in ((0.01, round(0.01 + x, 6)), (round(2.99 - x, 6), 2.99)) for y in (-0.08, 0.07)}
+
+
 def test_side_bars_are_two_bars_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
     g = generate_straight(_plated(_product(fixture_catalog), bar=80.0, end_plate_bars="sides"))
     bars = [((-0.15, -0.15), (-0.07, 0.15)), ((0.07, -0.15), (0.15, 0.15))]

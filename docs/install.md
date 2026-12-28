@@ -135,7 +135,8 @@ arrives with Pack:
   bars follow the round ends of the chords and step down towards the opening.
   On these straights, flat returns along the sides and rectangular members
   across the opening replace the round end frame. Their depth is estimated
-  from the cross tube diameter. The plan symbol keeps the bar footprints.
+  from the cross tube diameter. The returns at the inner edges have their own
+  depth where the record gives one. The plan symbol keeps the bar footprints.
   Bars without a recess or chamfer are rectangular. Welds and bolts are omitted.
   The chords of a model stop behind a plate
   that covers their ends. In a corner block every tube of the model

@@ -105,6 +105,7 @@ def generate_straight(product: Product) -> Generated:
         # The flat returns stand behind the plate, between the chords. The top
         # and bottom members bridge the opening behind the recessed ledges.
         depth = min(cross[0], length / 2 - thickness)
+        inner_depth = depth if series.end_plate_return is None else series.end_plate_return.value / 1000
         half, rise = width / 2, height / 2
         inner = half - plate_bar(series)
         wall = min(thickness, chord_od / 2)
@@ -112,12 +113,14 @@ def generate_straight(product: Product) -> Generated:
             centre = series.bolt_centres.value / 2000
             radius = series.bolt_hole.value / 2000
             wall = min(wall, half - centre - radius, centre - radius - inner)
-        for x0, x1 in ((thickness, thickness + depth), (length - thickness - depth, length - thickness)):
+        for near in (True, False):
+            x0, x1 = (thickness, thickness + depth) if near else (length - thickness - depth, length - thickness)
+            in0, in1 = (x0, x0 + inner_depth) if near else (x1 - inner_depth, x1)
             end_parts.extend((
                 box((x0, -half, -z), (x1, wall - half, z)),
                 box((x0, half - wall, -z), (x1, half, z)),
-                box((x0, -inner - wall, -z), (x1, -inner, z)),
-                box((x0, inner, -z), (x1, inner + wall, z)),
+                box((in0, -inner - wall, -z), (in1, -inner, z)),
+                box((in0, inner, -z), (in1, inner + wall, z)),
                 box((x0, -y, z), (x1, y, rise)),
                 box((x0, -y, -rise), (x1, y, -z)),
             ))
