@@ -1327,6 +1327,24 @@ FITTING = [*_figures(frame_inset=102, chord_wall=2.4, receiver_length=72, receiv
            "receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]"]
 
 
+def test_measured_pitch_is_distinct_from_the_published_outside_dimension(mutate, tmp_path):
+    def series(pitch):
+        return _added(*_receivers(frame_inset=110), *_figures(chord_pitch=pitch))
+
+    cat = mutate(tmp_path / "valid", series(249))
+    assert validate(cat) == []
+    assert _series_b(cat).chord_pitch.estimated and _series_b(cat).chord_pitch.value == 249
+    for i, edits in enumerate([
+        [_added(*_figures(chord_pitch=249))],
+        [series(249), (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"')],
+        [series(249), (BOXB, 'height = { mm = 300.0', 'height = { mm = 290.0')],
+    ]):
+        cat = mutate(tmp_path / str(i), *edits)
+        assert any(msg.startswith("chord_pitch needs") for _, msg in _said(cat))
+    close = mutate(tmp_path / "close", series(49))
+    assert any("chords would overlap" in msg for _, msg in _said(close))
+
+
 def _fitting(lines=FITTING):
     return (BOXB, NAME_2M, "\n".join([NAME_2M, *("end_fitting." + line for line in lines)]))
 
@@ -1692,6 +1710,34 @@ def test_empty_cross_positions_are_a_recorded_fact(mutate, tmp_path, key):
         ("test.boxb.2000", f"cross_positions is recorded and also listed in {key}")]
 
 
+UNBRACED = f'{NAME_2M}\nbrace_panels = 0\nnotes = "Only two end frames in the drawing, ds p. 1"'
+
+
+def test_zero_panels_need_receivers_with_a_frame_inset_and_notes(mutate, tmp_path):
+    short = (BOXB, 'mm = 2000.0, published = "2 m"', 'mm = 320, published = "320 mm"')
+    edits = [short, (BOXB, PANELS, "")]
+    line = (BOXB, NAME_2M, UNBRACED)
+    assert validate(mutate(tmp_path / "ok", *edits, MEASURED, line)) == []
+    blank = (BOXB, NAME_2M, f'{NAME_2M}\nbrace_panels = 0\nnotes = " "')
+    assert any("notes" in msg for _, msg in _said(mutate(tmp_path / "blank", *edits, MEASURED, blank)))
+    missing = mutate(tmp_path / "missing", *edits, _added(*_receivers()), line)
+    assert any("needs frame_inset" in msg for _, msg in _said(missing))
+    negative = (BOXB, NAME_2M, UNBRACED.replace("panels = 0", "panels = -1"))
+    assert _said(mutate(tmp_path / "negative", *edits, MEASURED, negative)) == [
+        ("test.boxb.2000", "brace_panels is below 1")]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("first_diagonal", '"up"'), ("panel_nodes", "[1000]"), ("diagonal_spans", "[[130, 1870]]"),
+    ("section_braces", "[1000]"), ("cross_positions", "[1000]"),
+])
+def test_zero_panels_exclude_other_bracing(mutate, tmp_path, field, value):
+    faces = SIDES if field == "cross_positions" else ROTATED
+    line = (BOXB, NAME_2M, f"{UNBRACED}\n{field} = {value}")
+    catalog = mutate(tmp_path, faces, MEASURED, (BOXB, PANELS, ""), line)
+    assert any(field in msg for _, msg in _said(catalog))
+
+
 def test_frame_inset_requires_receivers_and_clearance_on_every_straight(mutate, tmp_path):
     plain = mutate(tmp_path / "plain", _added(*_figures(frame_inset=125)))
     assert _said(plain) == [("test.boxb", "frame_inset needs receivers")]
@@ -1936,3 +1982,29 @@ def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tm
     assert _plate_said(mutate, tmp_path / "fits", *_chamfered(**flat, bolt_centres=111)) == []
     said = _plate_said(mutate, tmp_path / "touch", *_chamfered(**flat, bolt_centres=110))
     assert len(said) == 1 and "bolt holes" in said[0][1]
+
+
+def test_receiver_inner_profile_can_step_down_behind_the_pin(mutate, tmp_path):
+    inner = "receiver_inner_profile = [[0, 18], [18.7, 14], [29.3, 14], [29.3, 13], [106, 13]]"
+    cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), OUTER_PROFILE, inner))
+    assert validate(cat) == []
+
+
+@pytest.mark.parametrize("tail", [
+    "[29.29, 14], [29.29, 13], [106, 13]",  # inside the pin clearance
+    "[45, 13], [45, 12], [106, 12]",  # sloping wall at the pin
+    "[45, 14], [45, 14], [106, 14]",  # duplicate point
+    "[45, 14], [45, 15], [106, 15]",  # step outwards
+    "[45, 14], [45, 13], [106, 12]",  # sloping tail
+    "[45, 14], [45, 13], [65, 13], [65, 12], [106, 12]",  # two steps
+])
+def test_receiver_inner_profile_needs_one_step_and_a_flat_tail(mutate, tmp_path, tail):
+    inner = f"receiver_inner_profile = [[0, 18], [18.7, 14], {tail}]"
+    cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), OUTER_PROFILE, inner))
+    assert any(message.startswith("receiver_inner_profile ") for _, message in _said(cat))
+
+
+def test_receiver_outer_profile_cannot_repeat_a_distance_after_the_pin(mutate, tmp_path):
+    outer = "receiver_outer_profile = [[0, 23], [50, 23], [50, 21], [80, 21]]"
+    cat = mutate(tmp_path, FRAMES, _added(*_receivers(pin_offset=24), outer, INNER_PROFILE))
+    assert any(message.startswith("receiver_outer_profile ") for _, message in _said(cat))

@@ -13,7 +13,7 @@
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
 | 9 | Prolyte | 7 | 0 | 0 | 81 |
-| 10 | Trusst | not started |  |  |  |
+| 10 | Trusst | 1 | 0 | 0 | 1 |
 
 ### Tomcat
 
@@ -297,6 +297,20 @@ Not published by the maker:
 - `prolyte.s52sv`: finishes
 - `prolyte.s52v`: finishes
 - `prolyte.x30v`: finishes
+
+Published by the maker but not recorded:
+
+- none
+
+### Trusst
+
+Draft products:
+
+- `trusst.ct290.ct290-402s`: Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length.
+
+Not published by the maker:
+
+- `trusst.ct290`: finishes, section_braces, first_section_brace
 
 Published by the maker but not recorded:
 

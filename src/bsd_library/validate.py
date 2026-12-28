@@ -57,7 +57,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
-                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset",
+                 "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
                   "opposed_panel_offset", "diagonal_spans", "cross_positions", "first_diagonal", "section_braces",
@@ -235,6 +235,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
     _check_quantity(subject, series, "frame_inset", series.frame_inset)
+    _check_quantity(subject, series, "chord_pitch", series.chord_pitch)
     _check_quantity(subject, series, "frame_post_inset", series.frame_post_inset)
     _check_quantity(subject, series, "section_brace_span", series.section_brace_span)
     if series.frame_post_inset is not None or series.section_brace_span is not None:
@@ -284,6 +285,13 @@ def _check_section(subject: _Subject, series: Series) -> None:
     width, height, chord = series.width, series.height, series.chord_od
     if series.profile != "box" or not all(q is not None and _is_size(q.value) for q in (width, height, chord)):
         return
+    if series.chord_pitch is not None:
+        if series.receiver_rings is None or series.cross_section_reference != "outside" or width.value != height.value:
+            subject.error("chord_pitch needs a square outside size and receivers")
+        # The published section and the measured chord spacing must each fit.
+        _check_chords_fit(subject, "nominal width", width.value, chord.value)
+        if not _usable(series.chord_pitch):
+            return
     # Without it nothing says whether width and height are outside sizes.
     if series.cross_section_reference not in _REFERENCES:
         return
@@ -394,8 +402,14 @@ def _check_receiver_profiles(subject: _Subject, series: Series, collar: bool) ->
     ordered = True
     for name in RECEIVER_PROFILES:
         profile = getattr(series, name)
+        # A square internal shoulder has two radii at one distance. The
+        # smaller bore then continues unchanged to the back of the insert.
+        step = (name == "receiver_inner_profile" and len(profile) >= 4
+                and profile[-3][0] == profile[-2][0] >= offset + clearance - _SLACK
+                and profile[-3][1] > profile[-2][1] == profile[-1][1])
+        samples = profile[:-2] + profile[-1:] if step else profile
         if len(profile) < 2 or profile[0][0] != 0 or not all(
-                a < b and math.isfinite(b) for (a, _), (b, _) in pairwise(profile)):
+                a < b and math.isfinite(b) for (a, _), (b, _) in pairwise(samples)):
             subject.error(f"{name} needs at least two strictly increasing finite distances starting at zero")
             ordered = False
             continue
@@ -416,7 +430,7 @@ def _check_receiver_profiles(subject: _Subject, series: Series, collar: bool) ->
                 subject.error("receiver_inner_profile radii must start at half receiver_bore and clear the pin")
             if collar and any(x > length and r >= chord for x, r in profile):
                 subject.error("receiver_inner_profile must stay inside the chord behind the collar")
-            band = radius
+            band = profile[-3][1] if step else radius
         if not any(a <= offset - clearance + _SLACK and b >= offset + clearance - _SLACK and r == s == band
                    for (a, r), (b, s) in pairwise(profile)):
             subject.error(f"{name} needs a flat band covering the pin hole and 1% of receiver_length on each side")
@@ -630,7 +644,13 @@ def _check_product(subject: _Subject, product: Product) -> None:
         subject.error("rev is below 1")
     if product.rev is not None and product.rev > _MAX_REV:
         subject.error(f"rev is above {_MAX_REV}")
-    if product.brace_panels is not None and product.brace_panels < 1:
+    if product.brace_panels == 0 and product.kind == "straight" and series.receiver_rings is not None:
+        if not (product.notes or "").strip():
+            subject.error("brace_panels = 0 needs notes that say where the unbraced layout is shown")
+        for field in ("first_diagonal", "section_braces", "cross_positions"):
+            if getattr(product, field):
+                subject.error(f"brace_panels = 0 cannot be used with {field}")
+    elif product.brace_panels is not None and product.brace_panels < 1:
         subject.error("brace_panels is below 1")
 
     for field in OTHER_KIND_FIELDS.get(product.kind, ()):
@@ -729,6 +749,8 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
             subject.error("panel_nodes needs brace_panels")
         elif len(nodes) < 2:
             subject.error("panel_nodes needs at least two places to estimate a count")
+    elif product.brace_panels == 0:
+        subject.error("brace_panels = 0 cannot be used with panel_nodes")
     elif len(nodes) != product.brace_panels + 1:
         subject.error("panel_nodes needs one more place than brace_panels")
     if _usable(length) and not all(0 < place < length.value for place in nodes):
@@ -758,6 +780,9 @@ def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> N
 
 def _check_receiver_frames(subject: _Subject, product: Product, series: Series) -> tuple[float, float] | None:
     """Return the frame positions given by the inset or by the outermost section braces."""
+    if product.brace_panels == 0 and series.frame_inset is None:
+        subject.error("brace_panels = 0 needs frame_inset")
+        return None
     places = product.section_braces
     if not all(a < b for a, b in pairwise(places)):
         subject.error("section_braces must be strictly increasing for receivers")

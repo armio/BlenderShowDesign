@@ -106,7 +106,10 @@ def generate_straight(product: Product) -> Generated:
     # The end frames, the pattern of the bracing and the sizes of the other members are assumed.
     estimated.append("frame_layout")
 
-    if product.panel_nodes:
+    if panels == 0:
+        # A short receiver piece may have just the two perimeter frames.
+        nodes = []
+    elif product.panel_nodes:
         nodes = [mm / 1000 for mm in product.panel_nodes]
         estimated.append("panel_nodes")
     else:
@@ -311,7 +314,7 @@ def generate_straight(product: Product) -> Generated:
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
     if bent_plan is not None:
         top_lines = [bent_plan]
-    elif top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
+    elif top and top_has_diagonals and all(end == start for (_, end), (start, _) in zip(top, top[1:])):
         # The diagonals join end to end, so they draw as one zigzag.
         top_lines = [tuple(p[:2] for p in (top[0][0], *(end for _, end in top)))]
     else:
