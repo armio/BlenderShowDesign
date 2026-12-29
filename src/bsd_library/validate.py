@@ -19,7 +19,7 @@ from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES,
-                               OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
+                               GUSSET_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -59,7 +59,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
-                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, "frame_edge_radius",
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  *FORK_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
@@ -230,7 +230,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES, *FORK_SIZES):
+    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -246,6 +246,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_quantity(subject, series, name, getattr(series, name))
     if any(q is not None for q in (series.centre_frame_setback, series.section_brace_rise, series.cross_wall)):
         _check_centre_frame(subject, series)
+    if any(getattr(series, name) is not None for name in GUSSET_SIZES):
+        _check_gussets(subject, series)
     if any(getattr(series, name) is not None for name in FRAME_PLATE_SIZES):
         _check_frame_plates(subject, series)
     elif series.frame_edge_radius is not None:
@@ -256,7 +258,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_fork(subject, series)
     elif series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
-    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical",))
+    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical", "horizontal"))
     if series.pin_layout is not None and series.receiver_rings is None:
         subject.error("pin_layout needs receivers")
     if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
@@ -417,6 +419,30 @@ def _check_fork_layout(subject: _Subject, product: Product) -> tuple[float, floa
         if not left[1] < x < right[0]:
             subject.error("cross_positions must separate successive plan_spans")
     return start, end
+
+
+def _check_gussets(subject: _Subject, series: Series) -> None:
+    """Fit a right triangle between each pair of perpendicular frame tubes."""
+    if series.corner_gusset_leg is None or series.corner_gusset_thickness is None:
+        subject.error("corner_gusset_leg and corner_gusset_thickness must be given together")
+    if series.profile != "box" or series.receiver_rings is None or series.frame_inset is None or series.cross_od is None:
+        subject.error("corner gussets need a box with receivers, frame_inset and cross_od")
+    for name in ("frame_plate_thickness", "frame_post_inset", "centre_frame_setback"):
+        if getattr(series, name) is not None:
+            subject.error(f"corner gussets cannot be used with {name}")
+    required = (*GUSSET_SIZES, "cross_od", "chord_od", "width", "height")
+    if not all(_usable(getattr(series, name)) for name in required):
+        return
+    tube, chord = series.cross_od.value, series.chord_od.value
+    # The two rails meet at 45 degrees. Their inside seam must clear
+    # the chord and leave a flat seat for the corner of the gusset.
+    if chord >= math.sqrt(2) * tube - _SLACK:
+        subject.error("corner gussets need chord_od below sqrt(2) times cross_od")
+    if series.corner_gusset_thickness.value >= tube - _SLACK:
+        subject.error("corner_gusset_thickness must be less than cross_od")
+    pitch = min(section_outside(series)) * 1000 - chord
+    if 2 * series.corner_gusset_leg.value + tube >= pitch - _SLACK:
+        subject.error("corner_gusset_leg must leave a gap between adjacent gussets")
 
 
 def _check_frame_plates(subject: _Subject, series: Series) -> None:
@@ -853,6 +879,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
+        if series.corner_gusset_leg is not None and product.section_braces:
+            subject.error("corner gussets cannot be used with section_braces")
         if series.frame_plate_thickness is not None or product.frame_centres:
             _check_measured_frames(subject, product, series)
         if product.end_fitting is not None:

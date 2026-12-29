@@ -5,9 +5,9 @@ import math
 from ..model import Series
 from .mesh import MeshData
 
-_SIDES = 48
-_STEP = math.tau / _SIDES
-_QUARTER = _SIDES // 4
+CHORD_SIDES = 48
+_STEP = math.tau / CHORD_SIDES
+_QUARTER = CHORD_SIDES // 4
 
 
 def _pin_radius(radius, angle, outer, large, small, outside):
@@ -52,8 +52,10 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
     large, small = series.pin_hole.value / 2000, series.pin_exit.value / 2000
     outside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_outer_profile]
     inside_profile = [(x / 1000, r / 1000) for x, r in series.receiver_inner_profile]
-    if series.pin_layout == "top-vertical":
-        phase = math.pi / 2 if z > 0 else (0 if y > 0 else math.pi)
+    if series.pin_layout == "top-vertical" and z > 0:
+        phase = math.pi / 2
+    elif series.pin_layout in ("top-vertical", "horizontal"):
+        phase = 0 if y > 0 else math.pi
     else:
         phase = math.atan2(math.copysign(1, z), math.copysign(1, y))
     vertices, faces = [], []
@@ -90,7 +92,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
             return len(vertices) - 1
 
         def ring(x, r):
-            return [point(x, r, i * _STEP) for i in range(_SIDES)]
+            return [point(x, r, i * _STEP) for i in range(CHORD_SIDES)]
 
         def profile(*places):
             rings = [ring(x, r) for x, r in places]
@@ -106,7 +108,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
             # Divide the band at the pin axis. The two holes face opposite ways.
             half = _QUARTER // 2
             # The centres of the windows are empty. Only make vertices on the sides.
-            middle = {i % _SIDES: point(centre, size(centre), i * _STEP)
+            middle = {i % CHORD_SIDES: point(centre, size(centre), i * _STEP)
                       for lo in (half, half + 2 * _QUARTER) for i in range(lo, lo + _QUARTER + 1)}
             rows = [ring(start, size(start)), middle, ring(stop, size(stop))]
             holes = []
@@ -114,7 +116,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
                 lo, hi = axis - half, axis + half
                 for a, b in zip(rows, rows[1:]):
                     for i in range(hi, hi + _QUARTER):
-                        j = (i + 1) % _SIDES
+                        j = (i + 1) % CHORD_SIDES
                         faces.append((a[i], a[j], b[j], b[i]))
 
                 # Travel around a 90 degree window, then around the same pin
@@ -122,7 +124,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
                 border = [(start, i) for i in range(lo, hi + 1)] + [(centre, hi)]
                 border += [(stop, i) for i in range(hi, lo - 1, -1)] + [(centre, lo)]
                 grid = {start: rows[0], centre: middle, stop: rows[2]}
-                window = [grid[x][i % _SIDES] for x, i in border]
+                window = [grid[x][i % CHORD_SIDES] for x, i in border]
                 # Subdivide in angle as well as x. A single flat span from
                 # the corners to the hole would cut deep into the cylinder.
                 targets = []

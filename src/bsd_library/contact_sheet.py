@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, RECEIVER_PROFILES,
+from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, RECEIVER_PROFILES,
                     RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
@@ -112,6 +112,8 @@ _WORDS = {
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
+    "corner_gusset_leg": "length of each equal leg of the triangular corner gussets",
+    "corner_gusset_thickness": "thickness of the corner gussets along the truss",
     "frame_plate_thickness": "thickness of each end frame plate",
     "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
     "frame_opening_width": "width of the opening in the frame plate",
@@ -202,6 +204,10 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.corner_gusset_leg is not None:
+        key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
+               "The lines across the ends mark the top tubes of the end frames. "
+               "The triangular corner gussets and receiver details appear only in the standard model.")
     elif series.frame_plate_thickness is not None:
         key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
                "The narrow rectangles across the ends mark the frame plates. "
@@ -216,7 +222,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES, *FRAME_PLATE_SIZES, "frame_edge_radius",
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES, *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)

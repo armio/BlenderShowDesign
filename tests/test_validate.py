@@ -1533,6 +1533,44 @@ def test_receiver_bore_and_pin_holes_fit(mutate, tmp_path, changes, field):
     assert any(ident == "test.boxb" and message.startswith(field) for ident, message in _said(catalog))
 
 
+def _gussets(**changes):
+    sizes = dict(cross_od=40, frame_inset=130, corner_gusset_leg=93, corner_gusset_thickness=3.5)
+    sizes.update(changes)
+    return _added(*_receivers(), 'pin_layout = "horizontal"',
+                  *_figures(**{k: v for k, v in sizes.items() if v is not None}))
+
+
+def test_gussets_and_horizontal_pins_on_tubular_frames(mutate, tmp_path):
+    cat = mutate(tmp_path, _gussets())
+    assert validate(cat) == []
+    series = next(s for s in cat.series if s.id == "test.boxb")
+    assert series.pin_layout == "horizontal"
+    assert series.corner_gusset_leg.value == 93
+    assert series.corner_gusset_thickness.value == 3.5
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    (dict(corner_gusset_leg=None), "must be given together"),
+    (dict(corner_gusset_thickness=None), "must be given together"),
+    (dict(frame_inset=None), "frame_inset and cross_od"),
+    (dict(cross_od=None), "frame_inset and cross_od"),
+    (dict(cross_od=35), "chord_od below sqrt(2)"),
+    (dict(corner_gusset_leg=105), "gap between adjacent gussets"),
+    (dict(corner_gusset_thickness=40), "less than cross_od"),
+    (dict(frame_plate_thickness=5), "cannot be used with frame_plate_thickness"),
+    (dict(frame_post_inset=5), "cannot be used with frame_post_inset"),
+    (dict(centre_frame_setback=5), "cannot be used with centre_frame_setback"),
+])
+def test_gussets_need_two_fitted_frame_tubes_and_room(mutate, tmp_path, change, reason):
+    result = _said(mutate(tmp_path, _gussets(**change)))
+    assert any(reason in message for _, message in result)
+
+
+def test_gussets_exclude_section_diagonals(mutate, tmp_path):
+    result = _said(mutate(tmp_path, _gussets(), FRAMES))
+    assert any("corner gussets cannot be used with section_braces" in message for _, message in result)
+
+
 PIN_LAYOUT = 'pin_layout = "top-vertical"'
 
 

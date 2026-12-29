@@ -67,6 +67,8 @@ class Series:
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
     frame_inset: Quantity | None = field(default=None, kw_only=True)
+    corner_gusset_leg: Quantity | None = field(default=None, kw_only=True)
+    corner_gusset_thickness: Quantity | None = field(default=None, kw_only=True)
     frame_plate_thickness: Quantity | None = field(default=None, kw_only=True)
     frame_plate_size: Quantity | None = field(default=None, kw_only=True)
     frame_opening_width: Quantity | None = field(default=None, kw_only=True)

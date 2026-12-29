@@ -1,0 +1,232 @@
+schema = 1
+
+[series]
+id = "prolyte.s66r"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S66R Rectangular"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-s66r"
+connection_system_published = "CCS7"
+joint_hardware = "CCS7-700 conical couplers, CCS7-703 tapered pins and CCS7-705 R-springs (brochure p. 88, manual p. 7, figure 1)"
+cross_section_reference = "centres"
+width = { mm = 420, published = "420 mm", source = "sheet", page = "1, end view" }
+height = { mm = 610, published = "610 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 50, published = "50 mm", source = "s66", page = "7, table 1, S66R main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "s66", page = "7, table 1, S66R 50x4" }
+brace_od = { mm = 30, published = "30 mm", source = "s66", page = "7, table 1, S66R diagonals" }
+brace_wall = { mm = 3, published = "3 mm", source = "s66", page = "7, table 1, S66R 30x3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 48.3, estimated = true, source = "drawings", basis = "Transverse tubes measure 24.15 mm in radius in each DWG. The posts measure about 24.151 mm. Use one diameter for the frames and intermediate cross tubes." }
+frame_inset = { mm = 104.15, estimated = true, source = "drawings", basis = "All four tube axes in each end frame are 104.15 mm from the nearest joint face in every DWG. There are no diagonals across the section." }
+corner_gusset_leg = { mm = 100, estimated = true, source = "drawings", basis = "Each frame has four right triangles. In every DWG both legs run from 24.15 to 124.15 mm inwards from the nearest chord axis, along the inside of the frame tubes." }
+corner_gusset_thickness = { mm = 5, estimated = true, source = "drawings", basis = "Measured the two faces of each gusset at 101.65 and 106.65 mm from the nearest end, centred on the frame." }
+pin_layout = "horizontal"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "Each DWG places the tube seam 70 mm from the joint face. The shoulder at 66.3 mm has a 24.403 mm radius before the bevel to 22 mm." }
+receiver_od = { mm = 60, estimated = true, source = "sheet", basis = "The end view on p. 1 gives 480 by 670 mm overall on 420 by 610 mm centres. Use the dimensioned envelope. The DWGs give 58.8 mm collars. The sheet side view scales to one shallow band from 4 to 14 mm with about 0.5 mm relief." }
+receiver_bore = { mm = 46, estimated = true, source = "sheet", basis = "On p. 1 the mouth spans 3.982 PDF points at 36.407 points per 420 mm in the end view. The DWGs omit the bore. Estimate the seat from the mating CCS7-700 and the separate CCS7-751 socket on brochure p. 88." }
+pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "Measured all eight transverse pin axes from the nearest face in every DWG. The sheet end view shows horizontal pins on all four chords, entering from the outside as in manual p. 17, figure 9." }
+pin_hole = { mm = 17, estimated = true, source = "sheet", basis = "The larger opening in the side view on p. 1 spans 1.212 points at 43.558 points per 610 mm. Brochure p. 88 gives a 17 mm CCS7-703 pin. The DWGs simplify the hole to a 10 mm cylinder." }
+pin_exit = { mm = 14, estimated = true, source = "sheet", basis = "The smaller outline spans 1.003 points on the same side view. Assume a linear taper and omit the small countersinks." }
+
+# Axial positions and radii in mm. Estimate 0.1 mm breaks at the band
+# and shoulder, and a 0.5 mm bevel into the seat. The 105 mm CCS7-700
+# scales to about 45 mm across the middle. The 80 mm bolt-on CCS7-751
+# scales to a 39.3 mm seat about 13 mm past its lip. Its back differs.
+# Interpret the 1.706 point concentric circle in the sheet end view as
+# a 20 mm passage. The pins are drawn separately. No welded cutaway
+# confirms this interpretation or the step, placed 60 mm in to clear
+# the 52.5 mm half coupler. Estimate the insert depth from the 135 mm
+# shank in ccs7_example 111110061.stp. Omit its hidden radial clearance.
+receiver_outer_profile = [[0, 30], [4, 30], [4.1, 29.5], [13.9, 29.5], [14, 30], [66.2, 30], [66.3, 24.403], [70, 22]]
+receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# Rotate the DWGs 90 degrees about +X. Project each side brace axis to
+# the chord axes. Set each inner node on the measured cross tube axis
+# and centre the first and last panels over their measured diagonals.
+# Cross tubes alternate from the bottom. Both sides start down.
+# The sheet and S66 manual p. 8 list L174 and L326, with no matching
+# web rows or DWGs. L350 appears on the web and in the DWG package.
+# The STEP link labelled S66R supplies S66V files with other item numbers.
+# Use only the S66R DWGs for the layout of each length.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/rectangular-truss/s66r-l100-rectangle-66-length-100-cm"
+title = "S66R Rectangular Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/b86bd1c5-b080-4300-858d-83490bc710bc/Product-Data-Sheet-S66R.pdf.aspx"
+title = "S66R Rectangular Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S66R.zip.aspx?lang=en-US"
+title = "S66R drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "s66"
+url = "https://www.prolyte.com/getmedia/505b4dab-f1a7-4a30-a268-754f42c34251/10Prolyte_Trusses_S66_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "S66R-V Truss user manual, Part 2, product-specific instructions"
+edition = "DN00173 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS7, printed p. 88 (PDF page 86)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "ccs7_example"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, 111110061.stp, comparison of CCS7 insert depths"
+edition = "7 September 2015 (file header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "step"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S66V-(1).zip.aspx?lang=en-US"
+title = "STEP archive linked for S66R, contains S66V files"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.s66r.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["S66R-L100", "111110149"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "S66R-L100, item 111110149" }
+weight = { kg = 16.35, published = "16,35 kg", published_alt = "36.05 lbs", source = "web", page = "S66R-L100, item 111110149" }
+brace_panels = 2
+panel_nodes = [154.122125, 500.0, 845.877875]
+panel_run = 284.447672
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 2 panels on each side of S66R-L100.dwg and one intermediate cross tube on the bottom. Frame axes at 104.15 and 895.85 mm. Omitted the secondary 6 mm hole with a flared outer opening at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["S66R-L150", "111110153"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "S66R-L150, item 111110153" }
+weight = { kg = 21.98, published = "21,98 kg", published_alt = "48.46 lbs", source = "web", page = "S66R-L150, item 111110153" }
+brace_panels = 4
+panel_nodes = [153.800717, 451.900358, 750.0, 1048.099642, 1346.199283]
+panel_run = 234.157062
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 4 panels on each side of S66R-L150.dwg and 3 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 1395.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["S66R-L200", "111110156"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "S66R-L200, item 111110156" }
+weight = { kg = 27.65, published = "27,65 kg", published_alt = "60.96 lbs", source = "web", page = "S66R-L200, item 111110156" }
+brace_panels = 6
+panel_nodes = [146.929339, 431.286226, 715.643113, 1000.0, 1284.356887, 1568.713774, 1853.070661]
+panel_run = 234.157062
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 6 panels on each side of S66R-L200.dwg and 5 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 1895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["S66R-L250", "111110159"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "S66R-L250, item 111110159" }
+weight = { kg = 31.07, published = "31,07 kg", published_alt = "68.50 lbs", source = "web", page = "S66R-L250, item 111110159" }
+brace_panels = 6
+panel_nodes = [146.370979, 514.247319, 882.12366, 1250.0, 1617.87634, 1985.752681, 2353.629021]
+panel_run = 324.342753
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 6 panels on each side of S66R-L250.dwg and 5 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2395.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["S66R-L300", "111110162"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "S66R-L300, item 111110162" }
+weight = { kg = 36.65, published = "36,65 kg", published_alt = "80.80 lbs", source = "web", page = "S66R-L300, item 111110162" }
+brace_panels = 8
+panel_nodes = [149.940611, 487.455458, 824.970305, 1162.485153, 1500.0, 1837.514847, 2175.029695, 2512.544542, 2850.059389]
+panel_run = 284.447672
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 8 panels on each side of S66R-L300.dwg and 7 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l350"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["S66R-L350", "111110167"]
+length = { mm = 3500, published = "3,50 m", published_alt = "11,48 ft", source = "web", page = "S66R-L350, item 111110167" }
+weight = { kg = 42.37, published = "42,37 kg", published_alt = "93.41 lbs", source = "web", page = "S66R-L350, item 111110167" }
+brace_panels = 10
+panel_nodes = [141.984716, 463.587772, 785.190829, 1106.793886, 1428.396943, 1750.0, 2071.603057, 2393.206114, 2714.809171, 3036.412228, 3358.015284]
+panel_run = 284.447672
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 10 panels on each side of S66R-L350.dwg and 9 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 3395.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end. The web row and DWG agree on 3.50 m although the sheet and S66 manual omit this size."
+
+[[product]]
+id = "prolyte.s66r.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["S66R-L400", "111110168"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "S66R-L400, item 111110168" }
+weight = { kg = 47.79, published = "47,79 kg", published_alt = "105.36 lbs", source = "web", page = "S66R-L400, item 111110168" }
+brace_panels = 12
+panel_nodes = [158.231596, 465.192996, 772.154397, 1079.115798, 1386.077199, 1693.038599, 2000.0, 2306.961401, 2613.922801, 2920.884202, 3227.845603, 3534.807004, 3841.768404]
+panel_run = 234.157062
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 12 panels on each side of S66R-L400.dwg and 11 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 3895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."

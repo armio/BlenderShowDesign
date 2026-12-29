@@ -336,6 +336,8 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
         frame_inset=table.quantity("frame_inset", "mm"),
+        corner_gusset_leg=table.quantity("corner_gusset_leg", "mm"),
+        corner_gusset_thickness=table.quantity("corner_gusset_thickness", "mm"),
         frame_plate_thickness=table.quantity("frame_plate_thickness", "mm"),
         frame_plate_size=table.quantity("frame_plate_size", "mm"),
         frame_opening_width=table.quantity("frame_opening_width", "mm"),
