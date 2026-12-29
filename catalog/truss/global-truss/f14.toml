@@ -106,6 +106,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f14020"
+url = "https://globaltruss.de/detail/119dbfe7652e493fb8df46dd5848d233/datasheet"
+title = "F14020 · F14 20cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f14020-b"
+url = "https://globaltruss.de/detail/a8c49df735a14f499b3aa572e837785f/datasheet"
+title = "F14020-B · F14 20cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f14.f14050"
 kind = "straight"
@@ -121,3 +137,19 @@ status = "draft"
 status_reason = "Check the pin taper and the estimated socket bore against physical hardware."
 rev = 1
 notes = "Both F14050 finishes have identical geometry. Measured 5 panels per face between rod end contacts and bend peaks in Global Truss F14-050 Straight.dwg and its black counterpart. Used the swept bends on a 78.2 mm pitch. The overlapping straight extensions in the CAD continue into the chords. Report p. 22 lists 0.42 kg. Used the current Hardware weight shared by both finishes."
+
+[[product]]
+id = "global-truss.f14.f14020"
+kind = "straight"
+name = "20 cm straight"
+part_numbers = ["F14020", "F14020-B"]
+length = { mm = 200, published = "200 mm", published_alt = "20 cm", source = "f14020", page = "1, Hardware and Traversenlänge" }
+not_published = ["weight"]
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [52.0397, 99.9999, 147.9603]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Measured the centreline arcs between successive runs in both F14020 drawings. Report p. 22 shows R10 on F14050." }
+status = "draft"
+status_reason = "Confirm net weight, pin taper and socket bore. Outside the 0.5 to 3 m certificate range."
+rev = 1
+notes = "Both F14020 finishes have identical geometry. Measured 2 panels per face between rod end contacts and bend peaks in Global Truss F14-020 Straight.dwg and its black counterpart. Both hardware tables omit net weight. The DWG Weight_Metric field reads 1,00 while the listed shipping weight is 0,73 kg. Left net mass open. The silver DWG Weight field also reads 0."
