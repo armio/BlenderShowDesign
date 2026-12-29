@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 12 | 0 | 0 | 114 |
+| 9 | Prolyte | 12 | 0 | 0 | 115 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -421,6 +421,7 @@ Draft products:
 - `prolyte.s40t.l050`: Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver.
 - `prolyte.s40t.l100`: Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver.
 - `prolyte.s40t.l150`: Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver.
+- `prolyte.s40t.l200`: Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver.
 - `prolyte.s52sv.l060`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
 - `prolyte.s52sv.l080`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
 - `prolyte.s52sv.l100`: Verify the 60 mm collar against the 58.8 mm symbol and check the CCS7 bore, band and pin taper.
