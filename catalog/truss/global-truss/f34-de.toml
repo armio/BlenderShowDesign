@@ -229,6 +229,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34060"
+url = "https://globaltruss.de/detail/5968ebf304af471383c3477d8fecdba9/datasheet"
+title = "F34060 · F34 60cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -397,3 +405,19 @@ status = "draft"
 status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-080 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.1564 mm and the planes by 0.1188 mm. The DWG gives 7,20 kg. Used the Hardware table. This is lighter than the 700 mm piece in the same catalogue."
+
+[[product]]
+id = "global-truss.f34-de.f34060"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["F34060"]
+finish = "Aluminium"
+length = { mm = 600, published = "600 mm", published_alt = "60 cm", source = "f34060", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.3, published = "5,30 kg", source = "f34060", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [95, 300, 505]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-060 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.2744 mm and the planes by 0.2399 mm. The DWG gives 6,40 kg. Used the Hardware table."
