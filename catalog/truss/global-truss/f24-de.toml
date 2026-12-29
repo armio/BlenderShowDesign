@@ -190,6 +190,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24200"
+url = "https://globaltruss.de/detail/2bfa686dd4e94bc4a1b69af6b35d1420/datasheet"
+title = "F24200 · F24 200cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -337,3 +345,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-150 Straight.dwg. Counted 9 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F24200"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f24200", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.1, published = "6,10 kg", source = "f24200", page = "1, Hardware" }
+brace_panels = 13
+first_diagonal = "up"
+panel_nodes = [64.6346, 195.9205, 341.6724, 487.8263, 633.9801, 780.134, 926.2878, 1072.4417, 1218.5955, 1364.7494, 1510.9032, 1657.0571, 1802.809, 1934.0949]
+frame_centres = [46.8648, 1951.8648]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24200. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-200 Straight.dwg. Counted 13 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. Measured peaks vary by up to 0.75 mm from the 71 mm tangent position. The DWG pin offsets are 17.380 and 14.429 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
