@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
+# Insert cap sizes shared by a series or given per straight.
+INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
@@ -23,7 +25,9 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                                   "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
-                                  "section_directions", "end_fitting", "insert_cap_layout", "bend_radius", "end_bend")}
+                                  "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
+                                  "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
+                                  "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
@@ -35,7 +39,6 @@ FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening
                      "frame_corner_radius")
 END_INSERT_SIZES = ("end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
-INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
@@ -163,7 +166,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
-    quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius")]
+    quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
+                                                             *INSERT_CAP_SIZES, "insert_cap_inner_diameter")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}

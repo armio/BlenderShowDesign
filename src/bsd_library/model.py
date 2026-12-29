@@ -147,7 +147,14 @@ class Product:
     end_bend: bool = field(default=False, kw_only=True)
     # A complete set of measured receiver sizes and profiles for this straight.
     end_fitting: dict[str, Quantity | tuple[tuple[float, float], ...]] | None = field(default=None, kw_only=True)
+    # Sizes specific to this straight in place of common series sizes.
+    insert_cap_offset: Quantity | None = field(default=None, kw_only=True)
+    insert_cap_diameter: Quantity | None = field(default=None, kw_only=True)
     insert_cap_layout: str | None = field(default=None, kw_only=True)
+    # A slotted insert cap has an annular face, an angular gap and a bevel, both angles in degrees.
+    insert_cap_inner_diameter: Quantity | None = field(default=None, kw_only=True)
+    insert_cap_slot_angle: float | None = field(default=None, kw_only=True)
+    insert_cap_bevel_angle: float | None = field(default=None, kw_only=True)
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
@@ -179,10 +186,11 @@ class Product:
 
 
 def effective_series(product: Product) -> Series:
-    """Use this straight's measured end fitting where it differs from the rest of the series."""
-    if product.end_fitting:
-        return replace(product.series, **product.end_fitting)
-    return product.series
+    """Use this straight's end fitting or insert cap sizes where they vary within the series."""
+    series = replace(product.series, **product.end_fitting) if product.end_fitting else product.series
+    if product.insert_cap_offset is not None or product.insert_cap_diameter is not None:
+        return replace(series, insert_cap_offset=product.insert_cap_offset, insert_cap_diameter=product.insert_cap_diameter)
+    return series
 
 
 @dataclass(frozen=True)

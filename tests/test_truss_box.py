@@ -1883,3 +1883,39 @@ def test_three_braced_faces_and_offset_lower_rails(fixture_catalog, assert_close
                 assert min(distances) == pytest.approx(0, abs=1e-9)
                 contact.add(distances.index(min(distances)))
             assert contact == ({0, 1} if sign > 0 else {0, 1, 2})
+
+@pytest.mark.parametrize(("outer", "inner", "opening", "bevel"), [
+    (9, 6, 14.4, 15), (19, 12, 60, 20), (4, 2, 22, 12),
+    # The tapered rim meets a chord crease at its widest point.
+    (50 * (math.sin(math.pi / 24) - (1 - math.cos(math.pi / 24)) * math.tan(math.pi / 12)), 4, 12, 15),
+])
+def test_slotted_cap_returns_to_the_chord_and_opens_inward(fixture_catalog, assert_closed_and_outwards,
+                                                          outer, inner, opening, bevel):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=1, receiver_length=_mm(p, 74), receiver_od=_mm(p, 50),
+                receiver_bore=_mm(p, 36), pin_hole=_mm(p, 14), pin_exit=_mm(p, 12), pin_offset=_mm(p, 38),
+                pin_layout="horizontal", frame_inset=_mm(p, 145))
+    p = dataclasses.replace(p, insert_cap_layout="horizontal", insert_cap_offset=_mm(p, 105),
+                            insert_cap_diameter=_mm(p, outer), insert_cap_inner_diameter=_mm(p, inner),
+                            insert_cap_slot_angle=opening, insert_cap_bevel_angle=bevel)
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert {"insert_cap_slot_angle", "insert_cap_bevel_angle"} <= set(g.estimated)
+    chords = [part for part in _parts(g.standard) if any(x == 0 for x, _, _ in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        cz = math.copysign(CHORD_YZ, chord[0][2])
+        for centre, sign in ((.105, 1), (2.895, -1)):
+            for diameter in (inner, outer):
+                angles = [math.atan2(z - cz, sign * (x - centre)) for x, y, z in chord
+                          if abs(abs(y) - .15) < 1e-9 and abs(math.hypot(x - centre, z - cz) - diameter / 2000) < 1e-9
+                          and abs(z - cz) > 1e-9]
+                assert len(angles) >= 40
+                assert min(a for a in angles if a > 0) == pytest.approx(math.radians(opening / 2))
+                assert max(a for a in angles if a < 0) == pytest.approx(-math.radians(opening / 2))
+            depth = outer / 2000 * math.tan(math.pi / 48)
+            # The bevel flares away from its face towards the underlying tube.
+            assert any(abs(x - centre) < 1e-9 and abs(y) < .15 - depth / 2 and
+                       abs(abs(z - cz) - outer / 2000 - (.15 - abs(y)) * math.tan(math.radians(bevel))) < 1e-9
+                       for x, y, z in chord)

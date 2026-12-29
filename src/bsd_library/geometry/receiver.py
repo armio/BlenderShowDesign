@@ -3,6 +3,7 @@
 import math
 
 from ..model import Series
+from .insert_cap import slotted_cap_band
 from .mesh import MeshData
 
 CHORD_SIDES = 48
@@ -98,7 +99,8 @@ def _cap_band(first, last, axis, radius, offset, cap, point, faces):
         faces.append((first[j], first[k], last[k], last[j]))
 
 
-def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout: str | None = None) -> MeshData:
+def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout: str | None = None,
+                   slot: tuple[float, float, float] | None = None) -> MeshData:
     """One continuous hollow wall with the larger pin opening facing outwards."""
     radius = series.chord_od.value / 2000
     inside = radius - series.chord_wall.value / 1000
@@ -163,7 +165,10 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
             angle = math.copysign(math.pi / 2, z) if vertical else (0 if y > 0 else math.pi)
             axis = round((angle - phase) / _STEP)
             end_ring = ring(min(offset + 2 * cap, (offset + cap + length / 2) / 2), radius)
-            _cap_band(start_ring, end_ring, axis, radius, offset, cap, point, faces)
+            if slot:
+                slotted_cap_band(start_ring, end_ring, axis, radius, offset, cap, slot, point, faces)
+            else:
+                _cap_band(start_ring, end_ring, axis, radius, offset, cap, point, faces)
             return end_ring
 
         def profile(*places):
