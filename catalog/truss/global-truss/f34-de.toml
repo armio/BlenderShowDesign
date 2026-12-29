@@ -189,6 +189,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34040"
+url = "https://globaltruss.de/detail/894b82922cc546ddb97aff2395257b20/datasheet"
+title = "F34040 · F34 40cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -277,3 +285,19 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-025 Straight.dwg. Projected the single diagonal on each face to the chord axes. F34025-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
+
+[[product]]
+id = "global-truss.f34-de.f34040"
+kind = "straight"
+name = "40 cm straight"
+part_numbers = ["F34040"]
+finish = "Aluminium"
+length = { mm = 400, published = "400 mm", published_alt = "40 cm", source = "f34040", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.3, published = "4,30 kg", source = "f34040", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "down"
+panel_nodes = [100.0697, 299.9303]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-040 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range."
