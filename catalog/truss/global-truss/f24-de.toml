@@ -166,6 +166,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24075"
+url = "https://globaltruss.de/detail/c5629a85fb72491a9bfc74b963641dc0/datasheet"
+title = "F24075 · F24 75cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -263,3 +271,19 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-050 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The measured peak is 71.51 mm from centre. Used 71 mm for tangency. The listed weight is below the two shorter pieces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["F24075"]
+length = { mm = 750, published = "750 mm", published_alt = "75 cm", source = "f24075", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.0, published = "4 kg", source = "f24075", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+panel_nodes = [61, 218, 375, 532, 689]
+bend_radius = { mm = 10.445, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24075. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-075 Straight.dwg. Counted 4 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The three measured bends per face align on a 157 mm pitch. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
