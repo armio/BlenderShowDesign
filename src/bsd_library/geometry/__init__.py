@@ -74,8 +74,8 @@ def joint_turns(series: Series) -> int:
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     """
-    if series.cross_tubes in ("ladder", "top-ladder"):
-        # The rung face must continue on the same side of the mast.
+    if series.cross_tubes in ("ladder", "top-ladder", "alternating-frames"):
+        # The rung face must continue on the same side of the assembly.
         return 1
     if series.pin_layout in ("top-vertical", "upper-diagonal"):
         # A half turn would change the pin axes at the mating face.

@@ -421,6 +421,8 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         plate_corner_cut=table.quantity("plate_corner_cut", "mm"),
         plate_edge_radius=table.quantity("plate_edge_radius", "mm"),
         bolt_edge_radius=table.quantity("bolt_edge_radius", "mm"),
+        corner_plate_offset=table.quantity("corner_plate_offset", "mm"),
+        corner_plate_radius=table.quantity("corner_plate_radius", "mm"),
         internal_frames=table.take("internal_frames", _numbers) or (),
         castors=table.take("castors", lambda values: _spans(values, 3)) or (),
         castor_diameter=table.quantity("castor_diameter", "mm"),

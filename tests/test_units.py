@@ -85,3 +85,11 @@ def test_pound_mass_keeps_the_printed_resolution():
     assert resolution("19.520 lbmass") == pytest.approx(.00045359237)
     with pytest.raises(UnitError):
         to_si("19.520 lbf")
+
+
+def test_inch_tube_wall_with_a_leading_decimal_point():
+    assert to_si('.135"') == to_si('0.135"')
+    assert resolution('.135"') == pytest.approx(.0254)
+    for text in ('.', '. in', '..7"', '-.125"', ' .125"'):
+        with pytest.raises(UnitError):
+            to_si(text)
