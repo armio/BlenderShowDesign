@@ -1,0 +1,110 @@
+schema = 1
+
+[series]
+id = "prolyte.e20v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "E20V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs4-e20v"
+connection_system_published = "CCS4"
+joint_hardware = "CCS4-400 couplers, CCS4-403 tapered pins and CCS6-605 R-springs (brochure p. 85, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 222, published = "222 mm", source = "sheet", page = "1, end view" }
+height = { mm = 222, published = "222 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 32, published = "32 mm", source = "e20", page = "6, table 1, E20V main tubes" }
+chord_wall = { mm = 1.5, published = "1.5 mm", source = "e20", page = "6, table 1, 32x1.5" }
+brace_od = { mm = 10, published = "10 mm", source = "e20", page = "6, table 1, E20V braces" }
+brace_wall = { mm = 1, published = "1 mm", source = "e20", page = "6, table 1, 10x1" }
+diagonal_faces = "all-opposed"
+frame_inset = { mm = 45, estimated = true, source = "drawings", basis = "All eight perimeter tube axes are 45 mm from their nearest end face in each length drawing. No internal section diagonals appear." }
+receiver_rings = 1
+receiver_length = { mm = 30, estimated = true, source = "sheet", basis = "Scale the top view on p. 1 against the 190 mm pitch (16.96 PDF points). The seam is 2.674 points from the face, with a 1 mm bevel. One shallow band spans about 1.5 to 11 mm from the face." }
+receiver_od = { mm = 32, estimated = true, source = "sheet", basis = "The lip and the flat around the pin sit flush with the 32 mm tube in the top view. The recess scales to about 0.22 mm deep." }
+receiver_bore = { mm = 27.45, estimated = true, source = "brochure", basis = "On p. 85, scale the CCS4-451 section by its 32 mm diameter and 48 mm length. Assume the same 27.45 mm mouth, 26.98 mm behind the edge bevel and 23.09 mm at 9.55 mm depth on the welded part. The mating CCS4-400 profile and photo support this scale. Omit the bolt-on base and assume a hidden shoulder at 35 mm." }
+pin_offset = { mm = 17, estimated = true, source = "drawings", basis = "The eight holes meet the chord axes 17 mm from the nearest face along the corner bisectors. The sheet top view agrees." }
+pin_hole = { mm = 9, estimated = true, source = "sheet", basis = "The larger opening spans 0.802 points at 16.96 points per 190 mm on p. 1. The CCS4-403 pin is marked 9 mm on brochure p. 85. Use the larger opening outside per manual p. 17, figure 9. The DWGs simplify the hole to a 5 mm cylinder and omit the bore." }
+pin_exit = { mm = 7.34, estimated = true, source = "sheet", basis = "The smaller outline spans about 0.655 points at the same scale. This agrees with the CCS4-451 exit on brochure p. 85. Assume a linear taper and omit the small countersinks." }
+# Axial positions and radii in mm. Allow 0.1 mm transitions at the band.
+receiver_outer_profile = [[0, 16], [1.5, 16], [1.6, 15.78], [10.9, 15.78], [11, 16], [29, 16], [30, 15]]
+receiver_inner_profile = [[0, 13.725], [0.23, 13.49], [9.55, 11.545], [35, 11.545]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# The sheet and E20 manual give 6060 T66. The web table says T5.
+# Each DWG uses 190 mm centres in both directions. Project the web
+# axes to the chord axes, average the four face runs and keep the
+# panel centres on their measured pitch. Adjacent ends need not meet.
+# The first diagonal descends on -Y and -Z and rises on +Y and +Z.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/e20v-l100-square-20-length-100-cm"
+title = "E20V Square Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/d08469c0-96a6-4fac-bf33-ee4599b0ddb0/Product-Data-Sheet-E20V.pdf.aspx"
+title = "E20V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/E20V-(1).zip.aspx?lang=en-US"
+title = "E20V drawing symbols, DWG files by part number"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "e20"
+url = "https://www.prolyte.com/getmedia/2a5abe23-4dd6-477c-afd0-409f93adf64e/4Prolyte_Trusses_E20_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "E20 Truss user manual, Part 2, product-specific instructions"
+edition = "DN00165 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS4, printed p. 85 (PDF page 83)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "coupler"
+url = "https://www.prolyte.com/products/aluminium-truss/accessories/couplers/ccs4/ccs4-400-coupler"
+title = "CCS4-400 Coupler, description and photograph"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.e20v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["E20V-L100", "111020081"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "E20V-L100, item 111020081" }
+weight = { kg = 2.40, published = "2,40 kg", published_alt = "5.29 lbs", source = "web", page = "E20V-L100, item 111020081" }
+brace_panels = 6
+panel_nodes = [61.63986, 207.75991, 353.87995, 500.0, 646.12005, 792.24009, 938.36014]
+panel_run = 133.03943
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 6 panels per face in E20V-L100.dwg. Frame axes at 45 and 955 mm. The common run and centred pitch reproduce all four sets of projected endpoints within 0.0003 mm."
