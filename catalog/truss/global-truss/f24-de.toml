@@ -158,6 +158,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24050"
+url = "https://globaltruss.de/detail/767661ea1c5f423286351f43618db08b/datasheet"
+title = "F24050 · F24 50cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -238,3 +246,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-500 Straight.dwg. Counted 33 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 4759.788 mm lies 70.811 mm from centre in the drawing. Seated the rod at 71 mm. The older rod-frame drawing on report p. 30 gives 12.11 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F24050"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f24050", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.1, published = "2,10 kg", source = "f24050", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [78.4615, 250.9, 423.3385]
+frame_centres = [47.5, 452.5]
+bend_radius = { mm = 9.929, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24050. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-050 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The measured peak is 71.51 mm from centre. Used 71 mm for tangency. The listed weight is below the two shorter pieces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
