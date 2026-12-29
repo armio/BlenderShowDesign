@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 15 | 0 | 0 | 149 |
+| 3 | Global Truss | 15 | 0 | 0 | 150 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -97,6 +97,7 @@ Draft products:
 - `global-truss.f14.f14040`: Confirm net weight, pin taper and socket bore. Outside the 0.5 to 3 m certificate range.
 - `global-truss.f14.f14050`: Check the pin taper and the estimated socket bore against physical hardware.
 - `global-truss.f14.f14100`: Check the pin taper and the estimated socket bore against physical hardware.
+- `global-truss.f14.f14150`: Check the pin taper and the estimated socket bore against physical hardware.
 - `global-truss.f24-de.f24025`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24040`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24050`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
