@@ -2128,3 +2128,30 @@ def test_cutback_leaves_short_flats_at_the_saddle_on_both_sides_of_the_frame(ass
         assert min(math.dist(corner, p) for p in rail.vertices) < 1e-12
         outer = (.18, sy * (.29 + radius), sz * (.41 - cutback))
         assert min(math.dist(outer, p) for p in rail.vertices) < 1e-12
+
+
+def test_castors_share_an_open_tie_only_where_specified(assert_closed_and_outwards):
+    from bsd_library.geometry.castor import assemblies
+
+    wheels = ((240, -130, 10), (720, -100, 0), (720, 100, 180))
+    args = (wheels, .084, .27, -.385, .026, .0215, .0203)
+    stub, (solid, simple, lines) = assemblies(*args)
+    same, (tie, low, plan) = assemblies(*args, wall=.0038)
+    assert same == stub
+    assert (simple, lines) == (low, plan)
+    assert_closed_and_outwards(tie)
+    assert len(_parts(tie)) == 1
+    # The bore breaks through each shoulder. Check the inner and outer
+    # edges of both openings, then the exposed stems between the flats.
+    def present(point, mesh):
+        return any(math.dist(point, v) < 1e-8 for v in mesh.vertices)
+
+    for side in (-1, 1):
+        for sign in (-1, 1):
+            for radius in (.0177, .0215):
+                rim = (.72, side * .2497, -.385 + sign * radius)
+                assert present(rim, tie)
+                assert present(rim, solid) == (radius == .0215)
+            stem = (.72, side * (.1 + .084 * .1096966), -.385 + sign * .084 * .1915)
+            assert present(stem, tie)
+            assert not present(stem, solid)

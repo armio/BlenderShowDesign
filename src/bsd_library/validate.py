@@ -66,7 +66,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                  "rolling_height", "frame_cutback", "plan_spans", "side_offsets",
+                  "castor_tie_wall", "rolling_height", "frame_cutback",
+                  "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
@@ -1005,6 +1006,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             if any(_usable(q) and 2 * product.frame_cutback.value >= q.value for q in (series.chord_od, series.cross_od)):
                 subject.error("frame_cutback must be less than both the chord and frame tube radii")
         ties = _check_castors(subject, product, series, frames)
+        if product.castor_tie_wall is not None:
+            _check_castor_tie(subject, product, series, ties)
         if paired_faces:
             _check_face_spans(subject, product, frames, "separate plan braces")
             _check_plan_clearance(subject, product, series, frames, ties)
@@ -1019,6 +1022,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "bend_radius", product.bend_radius)
     _check_quantity(subject, series, "frame_cutback", product.frame_cutback)
     _check_quantity(subject, series, "castor_diameter", product.castor_diameter)
+    _check_quantity(subject, series, "castor_tie_wall", product.castor_tie_wall)
     _check_quantity(subject, series, "rolling_height", product.rolling_height, may_estimate=False)
     for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
         _check_quantity(subject, series, name, getattr(product, name))
@@ -1499,6 +1503,29 @@ def _check_castors(subject: _Subject, product: Product, series: Series,
             subject.error("castor supports must clear each other")
             break
     return ties
+
+
+def _check_castor_tie(subject: _Subject, product: Product, series: Series, ties: set[float]) -> None:
+    """A hollow tie has to meet both mounting bosses and open at the flat chord cuts."""
+    wall = product.castor_tie_wall
+    if not wall.estimated:
+        subject.error("castor_tie_wall must be estimated")
+    if not ties:
+        subject.error("castor_tie_wall needs opposite castors at the same x")
+        return
+    sizes = (wall, product.castor_diameter, product.frame_cutback, series.chord_od, series.cross_od)
+    if not all(_usable(q) for q in sizes):
+        return
+    diameter = product.castor_diameter.value
+    inner = series.cross_od.value / 2 - wall.value
+    # Enclose the boss but keep the tube bore inside the stem edge at the flat.
+    limit = math.hypot(castor.BOSS_FLAT, castor.STEM_RADIUS) * diameter
+    if not castor.BOSS_RADIUS * diameter + _SLACK < inner < limit - _SLACK:
+        subject.error("castor_tie_wall must leave room for the mounting boss")
+        return
+    chord, cut = series.chord_od.value / 2, product.frame_cutback.value
+    if cut < chord and inner <= math.sqrt((chord - cut) * (chord + cut)) + 0.01:
+        subject.error("castor_tie_wall must leave an opening at the chord exceeding 0.01 mm")
 
 
 def _axis_distance(x: float, y: float, a: float, b: float, low: float, high: float) -> float:

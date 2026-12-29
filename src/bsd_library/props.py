@@ -24,7 +24,8 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "rolling_height", "frame_cutback", "plan_spans", "side_offsets",
+                                  "castor_tie_wall", "rolling_height", "frame_cutback",
+                                  "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -171,7 +172,8 @@ def estimated_quantities(product: "Product") -> set[str]:
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
-                                                             *INSERT_PIN_SIZES, "castor_diameter", "rolling_height",
+                                                             *INSERT_PIN_SIZES, "castor_diameter",
+                                                             "castor_tie_wall", "rolling_height",
                                                              "frame_cutback")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]

@@ -559,6 +559,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'castors = [[326, -92.7, -4.625], [825, 93, 174]]\n'
          'frame_cutback = { mm = 14, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
+         'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
          'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
          'side_offsets = [[2.5, 0], [0, -2.5]]\n'
          'plan_spans = [[173.5, 633], [715, 1082]]\n'
@@ -660,6 +661,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.castors": "castors: (326 mm, -92.7 mm, -4.625°), (825 mm, 93 mm, 174°)",
         "Product.frame_cutback": "frame_cutback: 14 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
+        "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
@@ -701,7 +703,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
-    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "frame_cutback"):
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback"):
         assert expected[f"Product.{field}"] in marked(svg)
     assert "rolling_height:" not in marked(svg)
     assert shown.count("end_bend:") == 1
@@ -750,6 +752,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "castors": "castor positions, directions, mounting details and single joining orientation",
         "frame_cutback": "distance from each chord axis to the frame tube cut",
         "castor_diameter": "wheel diameter",
+        "castor_tie_wall": "wall thickness of the full-width castor tie",
         "rolling_height": "overall height including castors",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",

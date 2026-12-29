@@ -173,6 +173,7 @@ class Product:
     # Pivot x from the start and y from the centreline (mm), then yaw in degrees.
     castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)
     castor_diameter: Quantity | None = field(default=None, kw_only=True)
+    castor_tie_wall: Quantity | None = field(default=None, kw_only=True)
     rolling_height: Quantity | None = field(default=None, kw_only=True)
     # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)

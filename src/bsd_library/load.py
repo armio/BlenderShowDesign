@@ -419,6 +419,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         internal_frames=table.take("internal_frames", _numbers) or (),
         castors=table.take("castors", lambda values: _spans(values, 3)) or (),
         castor_diameter=table.quantity("castor_diameter", "mm"),
+        castor_tie_wall=table.quantity("castor_tie_wall", "mm"),
         rolling_height=table.quantity("rolling_height", "mm"),
         plan_spans=table.take("plan_spans", _spans) or (),
         side_offsets=table.take("side_offsets", _spans) or (),

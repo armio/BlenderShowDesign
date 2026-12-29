@@ -62,6 +62,7 @@ _WORDS = {
     "castors": "castor positions, directions, mounting details and single joining orientation",
     "frame_cutback": "distance from each chord axis to the frame tube cut",
     "castor_diameter": "wheel diameter",
+    "castor_tie_wall": "wall thickness of the full-width castor tie",
     "rolling_height": "overall height including castors",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
@@ -373,7 +374,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
-    for name in ("rolling_height", "castor_diameter", "frame_cutback"):
+    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "frame_cutback"):
         quantity = getattr(product, name)
         if quantity is not None:
             lines.append(_line(name, quantity, ""))

@@ -15,6 +15,7 @@ AXLE_DROP = 1.0715
 TRAIL = .41
 TURNTABLE_RADIUS = .419
 BOSS_RADIUS = .2
+STEM_RADIUS = .1096966
 BOSS_TOP = .2915
 STEM_TOP = .4406
 OVERHANG = .5
@@ -179,7 +180,7 @@ def _roller(shell, pivot, angle, boss):
 
 
 # Where the boss flat meets the arm, in wheel diameters.
-_BOSS_FLAT = .1915
+BOSS_FLAT = .1915
 
 
 def _arm_samples(shell, radius, chord, cutback):
@@ -189,7 +190,7 @@ def _arm_samples(shell, radius, chord, cutback):
     positive tube height, and on the boss it gives one transverse offset.
     """
     step = math.tau / shell.chord_sides
-    cuts = {0., radius, BOSS_RADIUS, math.sqrt(radius**2 - _BOSS_FLAT**2)}
+    cuts = {0., radius, BOSS_RADIUS, math.sqrt(radius**2 - BOSS_FLAT**2)}
     for i in range(shell.chord_sides // 4):
         a = (i + .5) * step
         start, stop = chord * math.sin(i * step), chord * math.sin((i + 1) * step)
@@ -217,7 +218,67 @@ def _saddle(shell, chord, height, cutback):
     return max(cutback, reach)
 
 
-def _support(shell, pivots, half_pitch, chord, radius, cutback):
+def _width(radius, x):
+    return math.sqrt(max(0., radius**2 - x**2))
+
+
+def _tie_profiles(shell, samples, radius, bore, chord, cutback):
+    """Match the two saddle profiles by height so each rim strip lies on
+    one chord facet or the flat shoulder. Include the stem tangencies.
+    """
+    inside = set(_arm_samples(shell, bore, chord, cutback))
+    inside.update(STEM_RADIUS * math.sin(i * math.tau / shell.sides)
+                  for i in range(1, shell.sides // 4))
+    inside.add(STEM_RADIUS)
+    # Preserve the original abscissae at both boss and stem tangencies.
+    outer = {round(_width(radius, x), 12): x for x in samples}
+    inner = {round(_width(bore, x), 12): x for x in inside}
+    for h, x in list(inner.items()):
+        outer.setdefault(h, _width(radius, _width(bore, x)))
+    for h, x in outer.items():
+        if h < bore:
+            inner.setdefault(h, _width(bore, _width(radius, x)))
+    return sorted(outer.values()), sorted(inner.values())
+
+
+def _inside(shell, samples, pivots, half_pitch, bore, chord, cutback):
+    """Line the shared tie around both through stems and their boss flats."""
+    point = shell.point
+    grid = [-x for x in reversed(samples[1:])] + samples
+
+    def row(x, sign):
+        h = _width(bore, x)
+        limit = half_pitch - _saddle(shell, chord, h, cutback)
+        t, s = _width(BOSS_RADIUS, x), _width(STEM_RADIUS, x)
+        flat = min(h, BOSS_FLAT)
+        cuts = [point(x, -limit, sign * h)]
+        for y in pivots:
+            cuts.extend(point(x, y + offset, sign * level) for offset, level in (
+                (-t, h), (-t, flat), (-s, flat), (s, flat), (t, flat), (t, h)))
+        cuts.append(point(x, limit, sign * h))
+        return cuts
+
+    for a, b in pairwise(grid):
+        for sign in (-1, 1):
+            first, last = row(a, sign), row(b, sign)
+            for i, (u, v) in enumerate(pairwise(first)):
+                # Walk the bore, boss step and flat, skipping the stem.
+                if i % 6 != 3:
+                    shell.face(u, last[i], last[i + 1], v, reverse=sign > 0)
+        if abs((a + b) / 2) < STEM_RADIUS:
+            for y in pivots:
+                for side in (-1, 1):
+                    def edge(x):
+                        z = min(_width(bore, x), BOSS_FLAT)
+                        offset = y + side * _width(STEM_RADIUS, x)
+                        return point(x, offset, -z), point(x, offset, z)
+
+                    low, high = edge(a)
+                    bottom, top = edge(b)
+                    shell.face(low, bottom, top, high, reverse=side > 0)
+
+
+def _support(shell, pivots, half_pitch, chord, radius, cutback, bore):
     """Saddle either a stub or a continuous cross tube with two pivots.
 
     Cut the upper and lower walls at each boss. Outside the intersection
@@ -225,6 +286,10 @@ def _support(shell, pivots, half_pitch, chord, radius, cutback):
     """
     centres = tuple(pivots)
     samples = _arm_samples(shell, radius, chord, cutback)
+    if bore:
+        samples, inside = _tie_profiles(shell, samples, radius, bore, chord, cutback)
+        _inside(shell, inside, pivots, half_pitch, bore, chord, cutback)
+    first_rim = len(samples) - len(inside) if bore else len(samples)
     grid = [-x for x in reversed(samples[1:])] + samples
     point = shell.point
 
@@ -252,28 +317,36 @@ def _support(shell, pivots, half_pitch, chord, radius, cutback):
             for i, (u, v) in enumerate(pairwise(first)):
                 # Odd intervals lie within the width of a boss.
                 if i % 2:
-                    if height((a + b) / 2) > _BOSS_FLAT:
+                    if height((a + b) / 2) > BOSS_FLAT:
                         continue
                     if abs((a + b) / 2) < BOSS_RADIUS:
                         y = centres[i // 2]
                         s, t = half_boss(a), half_boss(b)
-                        z = sign * _BOSS_FLAT
+                        z = sign * BOSS_FLAT
                         shell.face(point(a, y - s, z), point(b, y - t, z),
                                    point(b, y + t, z), point(a, y + s, z), reverse=sign > 0)
                 shell.face(u, last[i], last[i + 1], v, reverse=sign < 0)
 
-        for a, b in pairwise(samples):
+        for i, (a, b) in enumerate(pairwise(samples)):
             for side, (ya, yb) in zip((-1, 1), zip(limits(a), limits(b))):
                 ha, hb = sign * height(a), sign * height(b)
-                shell.face(point(-a, ya, ha), point(a, ya, ha), point(b, yb, hb), point(-b, yb, hb),
-                           reverse=sign != side)
+                if i < first_rim:
+                    # Split the edge at the crown of the opening.
+                    crown = [point(0., yb, hb)] if i + 1 == first_rim else []
+                    shell.face(point(-a, ya, ha), point(a, ya, ha), point(b, yb, hb), *crown,
+                               point(-b, yb, hb), reverse=sign != side)
+                else:
+                    u, v = inside[i - first_rim:i - first_rim + 2]
+                    for left, right, end, start in ((-a, -u, -v, -b), (u, a, b, v)):
+                        shell.face(point(left, ya, ha), point(right, ya, ha), point(end, yb, hb),
+                                   point(start, yb, hb), reverse=sign != side)
 
     # Walk counterclockwise about each vertical pivot, starting at -X.
     xs = [x for x in grid if abs(x) <= BOSS_RADIUS]
     loop = [(x, -half_boss(x)) for x in xs] + [(x, half_boss(x)) for x in reversed(xs[1:-1])]
     for pivot, yaw in pivots.items():
         for sign in (-1, 1):
-            rim = [point(x, pivot + y, sign * max(height(x), _BOSS_FLAT)) for x, y in loop]
+            rim = [point(x, pivot + y, sign * max(height(x), BOSS_FLAT)) for x, y in loop]
             end = [point(x, pivot + y, sign * BOSS_TOP) for x, y in loop]
             shell.join(rim, end, reverse=sign < 0)
             if sign < 0:
@@ -281,14 +354,14 @@ def _support(shell, pivots, half_pitch, chord, radius, cutback):
             elif shell.simple:
                 shell.face(*end)
             else:
-                for r, h in ((.12, BOSS_TOP), (.12, .3165), (.1096966, .3165), (.1096966, STEM_TOP)):
+                for r, h in ((.12, BOSS_TOP), (.12, .3165), (STEM_RADIUS, .3165), (STEM_RADIUS, STEM_TOP)):
                     ring = [point(r * x / BOSS_RADIUS, pivot + r * y / BOSS_RADIUS, h) for x, y in loop]
                     shell.join(end, ring)
                     end = ring
                 shell.face(*end)
 
 
-def assemblies(placements, diameter, y, z, chord, arm, cutback):
+def assemblies(placements, diameter, y, z, chord, arm, cutback, wall=0.):
     """Yield the standard mesh, simple parts and plan lines for each support.
 
     Work in wheel diameters until the final placement in metres. A pair
@@ -300,7 +373,8 @@ def assemblies(placements, diameter, y, z, chord, arm, cutback):
     for x, pivots in stations.items():
         def build(simple):
             shell = _Shell(simple)
-            _support(shell, pivots, y / diameter, chord / diameter, arm / diameter, cutback / diameter)
+            bore = (arm - wall) / diameter if wall and len(pivots) == 2 and not simple else 0.
+            _support(shell, pivots, y / diameter, chord / diameter, arm / diameter, cutback / diameter, bore)
             return MeshData(tuple((x + u * diameter, v * diameter, z + h * diameter)
                                   for u, v, h in shell.vertices), tuple(shell.faces))
 

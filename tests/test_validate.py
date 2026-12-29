@@ -602,6 +602,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, 'frame_cutback = { mm = 18, estimated = true, basis = "drawing" }', "frame_cutback", "junction"),
     (BOX, NAME_C3, "castors = [[81, -74, 13]]", "castors", "junction"),
     (BOX, NAME_C3, 'castor_diameter = { mm = 76, estimated = true, basis = "drawing" }', "castor_diameter", "junction"),
+    (BOX, NAME_C3, 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "cut" }', "castor_tie_wall", "junction"),
     (BOX, NAME_C3, 'rolling_height = { mm = 395, published = "395 mm", source = "ds", page = "3" }',
      "rolling_height", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
@@ -2029,6 +2030,39 @@ def test_castors_on_short_arms_or_a_shared_bottom_tie(mutate, tmp_path, middle):
     assert p.castors[0] == (323, -86, 7.625) and len(p.castors) == (6 if middle == "tie" else 4)
     assert p.internal_frames == ((997,) if middle == "frame" else ())
     assert bool(p.bottom_spans) == (middle == "tie")
+
+
+def _tie_wall():
+    field = 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "section view" }'
+    return BOXB, NAME_2M, f'{NAME_2M}\n{field}'
+
+
+def test_castor_tie_wall_opens_the_shared_tube(mutate, tmp_path):
+    cat = mutate(tmp_path, *_wheeled("tie"), _tie_wall(), (BOXB, "mm = 18.125", "mm = 19.5"))
+    assert validate(cat) == []
+    p = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert p.castor_tie_wall.value == 3.6 and p.castor_tie_wall.estimated
+
+
+@pytest.mark.parametrize("changes", [_plan_braces(), _wheeled(), _wheeled("frame")])
+def test_castor_tie_wall_needs_a_pair_on_one_tube(mutate, tmp_path, changes):
+    cat = mutate(tmp_path, *changes, _tie_wall())
+    assert any("castor_tie_wall needs opposite castors at the same x" in m for _, m in _said(cat))
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("mm = 3.6", "mm = 0", "must be a finite"),
+    ("mm = 3.6", "mm = nan", "must be a finite"),
+    ('estimated = true, basis = "section view"', 'published = "3.6 mm", source = "ds", page = "3"',
+     "must be estimated"),
+    ("mm = 3.6", "mm = 4.8", "must leave room for the mounting boss"),
+    ("mm = 3.6", "mm = 2.9", "must leave room for the mounting boss"),
+    ("mm = 19.5", "mm = 18.125", "must leave an opening at the chord"),
+    ("mm = 19.5", "mm = 18.875", "must leave an opening at the chord"),
+])
+def test_castor_tie_wall_must_fit_the_boss_and_chord(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_wheeled("tie"), _tie_wall(), (BOXB, "mm = 18.125", "mm = 19.5"), (BOXB, old, new))
+    assert any(f"castor_tie_wall {why}" in m for _, m in _said(cat))
 
 
 @pytest.mark.parametrize("old,new,why", [

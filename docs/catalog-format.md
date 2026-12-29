@@ -460,6 +460,7 @@ All of these are needed.
 | `frame_cutback` | distance from each chord axis to the flat cut on the frame tube | with gusseted frames only, required with `castors` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames from the start end | optional on castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | estimated quantity in `mm` |
+| `castor_tie_wall` | wall thickness of the full-width castor tie | optional with paired castors at the same x | estimated quantity in `mm` |
 | `rolling_height` | overall height from the floor to the top of the chords or enlarged collars | with `castors` | published quantity in `mm` |
 | `castors` | swivel pivot positions and wheel directions | with `castor_diameter` and `rolling_height` | one estimated `[x, y, yaw]` triple per wheel, in mm, mm and degrees |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
@@ -486,7 +487,8 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `rolling_height`, `castors`, `plan_spans`, `side_offsets`, `diagonal_directions`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
+`plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
@@ -668,6 +670,14 @@ between pivot and chord axis. Check that the wider turntable also
 clears the chord. Keep the arms clear of the frames and
 the side and bottom diagonals.
 
+If the drawing shows a hollow tie shared by opposite pivots, give
+`castor_tie_wall` for that length. This opens the full-width tie only.
+The inside radius r is half `cross_od` minus `castor_tie_wall`.
+To fit the mounting boss and its stem, keep r strictly between
+0.2 D and D × √(0.1915² + 0.1096966²). To leave an opening at each
+chord, r must exceed √(R² − C²) by more than 0.01 mm, where R is
+the chord radius and C is `frame_cutback`.
+
 Give `internal_frames` only for complete frames between the ends.
 Each adds two posts and two ties without gussets. When the lower
 diagonals have different positions from the upper ones, give all
@@ -838,7 +848,8 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `rolling_height`, `castors`, `plan_spans`, `side_offsets`, `diagonal_directions`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
+`plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 

@@ -521,7 +521,8 @@ def test_only_recorded_castor_and_frame_details_change_the_fingerprint(product, 
     assert fingerprint(product) == original
     for name, value in (("castors", ((276, -85.5, 11),)), ("internal_frames", (948,)),
                         ("bottom_spans", ((338, 652),)), ("rolling_height", product.series.height),
-                        ("castor_diameter", product.series.chord_wall), ("frame_cutback", product.series.chord_wall)):
+                        ("castor_diameter", product.series.chord_wall), ("castor_tie_wall", product.series.chord_wall),
+                        ("frame_cutback", product.series.chord_wall)):
         assert fingerprint(dataclasses.replace(product, **{name: value})) != original
 
 

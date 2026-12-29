@@ -490,8 +490,11 @@ def generate_straight(product: Product) -> Generated:
         turns = 1
         estimated.append("castors")
         lo = (lo[0], lo[1], hi[2] - product.rolling_height.value / 1000)
+        tie_wall = product.castor_tie_wall
+        if tie_wall:
+            estimated.append("castor_tie_wall")
         mounts = assemblies(product.castors, product.castor_diameter.value / 1000, y, -z,
-                            chord_od / 2, cross[0] / 2, cutback)
+                            chord_od / 2, cross[0] / 2, cutback, tie_wall.value / 1000 if tie_wall else 0.)
         for assembly, simplified, plan in mounts:
             end_parts.append(assembly)
             simple.append(simplified)
