@@ -226,6 +226,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34075pl"
+url = "https://globaltruss.de/detail/f646c69fa9e34bcdbd4bbbf5f253882e/datasheet"
+title = "F34075PL · F34 PL 75cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34075pl-b"
+url = "https://globaltruss.de/detail/b22cb262cd94454886beba881be11e1d/datasheet"
+title = "F34075PL-B · F34 PL 75cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -377,3 +393,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-071 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. Centred the 0.031 mm shifts in the chord and web grids. Both sides then meet at 355 mm like the horizontal pair. The two end diagonals are parallel. F34071PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34075pl"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["F34075PL", "F34075PL-B"]
+length = { mm = 750, published = "750 mm", published_alt = "75 cm", source = "f34075pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.0, published = "7 kg", source = "f34075pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [75, 375, 675]
+section_braces = [60, 690]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-075 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34075PL-B matches the silver geometry and hardware weight."
