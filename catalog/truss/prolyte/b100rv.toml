@@ -1,0 +1,150 @@
+schema = 1
+
+[series]
+id = "prolyte.b100rv"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "B100RV Rectangular"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-b100rv"
+connection_system_published = "CCS7"
+joint_hardware = "CCS7-700 conical couplers, CCS7-703 tapered pins and CCS7-705 R-springs (brochure p. 88, manual p. 7, figure 1)"
+cross_section_reference = "centres"
+width = { mm = 520, published = "520 mm", source = "b100", page = "7, table 1, centre to centre" }
+height = { mm = 950, published = "950 mm", source = "b100", page = "7, table 1, centre to centre" }
+chord_od = { mm = 60, published = "60 mm", source = "b100", page = "7, table 1, main chord 60x6" }
+chord_wall = { mm = 6, published = "6 mm", source = "b100", page = "7, table 1, main chord 60x6" }
+brace_od = { mm = 48, published = "48 mm", source = "b100", page = "7, table 1, diagonals 48x3" }
+brace_wall = { mm = 3, published = "3 mm", source = "b100", page = "7, table 1, diagonals 48x3" }
+diagonal_faces = "all"
+plan_brace_od = { mm = 30, estimated = true, source = "drawings", basis = "The top and bottom diagonals have a 15 mm radius in the DWGs and matching STEP files. Table 1 groups all diagonals under 48x3. Apply that nominal size only to the sides, which measure about 48.3 mm across. Neither solid shows the wall of the 30 mm tubes." }
+cross_od = { mm = 48.3, estimated = true, source = "drawings", basis = "Measured a 24.15 mm radius on the posts and ties of both end frames in each DWG." }
+frame_inset = { mm = 104.15, estimated = true, source = "drawings", basis = "The four tube axes in each end frame lie 104.15 mm from the nearest joint face in the DWG and STEP files." }
+corner_gusset_leg = { mm = 100, estimated = true, source = "drawings", basis = "The four right triangles per end frame extend from 24.15 to 124.15 mm inwards from the chord axis along both frame tubes." }
+corner_gusset_thickness = { mm = 5, estimated = true, source = "drawings", basis = "The two faces of each gusset lie 101.65 and 106.65 mm from the nearest end, centred on the frame." }
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "Each DWG places eight split ends 92 mm from the nearest joint face on the outward sides of the chords, parallel to the pin axes." }
+insert_cap_diameter = { mm = 8.92820323, estimated = true, source = "drawings", basis = "The planar face of each split end extends 4.464101615 mm from the axis. The chord surface closes the centre. Only the outward detail is visible in the solids." }
+pin_layout = "horizontal"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "In each DWG the 36 degree bevel runs from a 29.4 mm radius at 63.94392 mm to a 25 mm radius at the tube joint 70 mm from the face." }
+receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "The DWG and STEP collars measure 29.4 mm in radius. The bare chords set the 580 by 1010 mm envelope on sheet p. 1. The side view shows one band omitted in the solids." }
+receiver_bore = { mm = 46, estimated = true, source = "sheet", basis = "In the end view on p. 1 the mouth spans 3.912 points inside a 5.102 point circle. Scaling that outer circle to the nominal 60 mm gives 46 mm. The 520 mm centre pitch scales slightly differently. The drawing solids omit the bore." }
+pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "Measured all eight pin axes from the nearest end face in each DWG. All four chords have horizontal pins, as in the sheet end view. Assume entry from outside as in manual p. 17, figure 9." }
+pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703 pin on p. 88. The DWG and STEP holes are straight 10 mm cylinders. The single circle on sheet p. 1 spans 1.382 points, about 15.5 mm at the scale of the 70 mm collar." }
+pin_exit = { mm = 14, estimated = true, source = "s66r", basis = "The S66R CCS7 side view on p. 1 shows two diameters in a 1.003 to 1.212 ratio. Estimate a similar 14 mm exit for the 17 mm pin entrance. Assume linear taper and omit any countersinks." }
+
+# Axial positions and radii in mm. The band edges in the sheet side
+# view lie 0.209 and 1.255 points from the face on a 6.275 point collar.
+# Estimate 0.5 mm relief with 0.1 mm breaks. Use the square DWG rim.
+# The CCS7-700 waist on brochure p. 88 scales to about 45 mm. Take
+# the seat radius of 19.65 mm about 13 mm past the lip from the
+# separate CCS7-751 socket and allow a 0.5 mm entry bevel. Interpret
+# the 1.870 point circle inside the 5.102 point outline as a 22 mm
+# passage. Estimate a step 60 mm in to clear half the 105 mm coupler
+# and use the 135 mm insert depth of ccs7_example 111110061.stp.
+# The B100RV drawings do not confirm the seat or internal fixing.
+receiver_outer_profile = [[0, 29.4], [2.3, 29.4], [2.4, 28.9], [13.9, 28.9], [14, 29.4], [63.94392, 29.4], [70, 25]]
+receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 11], [135, 11]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "plan_brace_wall", "section_braces", "first_section_brace"]
+
+# Rotate the drawing 90 degrees about +X, then centre the section.
+# Extend each diagonal axis to the chord axes. Opposite faces match.
+# The DWG suffix identifies the article, so check it against the STEP
+# item number and actual overall length before mapping to a web code.
+# The sheet and B100RV manual p. 8 also list L160 and L320. Neither
+# has a current item row and matching solid in these archives.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/rectangular-truss/b100rv-l100-rectangle-100-length-100-cm"
+title = "B100RV Rectangular Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/9d5c6f80-7ace-4382-bc05-338331241d91/Product-Data-Sheet-B100RV.pdf.aspx"
+title = "B100RV Rectangular Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/B100RV-(1).zip.aspx?lang=en-US"
+title = "B100RV drawing symbols, DWG files by article suffix"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "step"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/B100RV-(2).zip.aspx?lang=en-US"
+title = "B100RV drawing symbols, STEP files by item number"
+edition = "11 May 2015 (111110008 and 111110010 file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "b100"
+url = "https://www.prolyte.com/getmedia/314e6435-6c9b-41f5-a909-f6df393957ae/13Prolyte_Trusses_B100_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "B100RV Truss user manual, Part 2, product-specific instructions"
+edition = "DN00176 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS7, printed p. 88 (PDF page 86)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "ccs7_example"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, 111110061.stp, comparison of CCS7 insert depths"
+edition = "7 September 2015 (file header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "s66r"
+url = "https://www.prolyte.com/getmedia/b86bd1c5-b080-4300-858d-83490bc710bc/Product-Data-Sheet-S66R.pdf.aspx"
+title = "S66R Rectangular Serie Truss, comparison of CCS7 pin openings"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.b100rv.l074"
+kind = "straight"
+name = "74 cm straight"
+part_numbers = ["B100RV-L074", "111110008"]
+length = { mm = 740, published = "0,74 m", published_alt = "2,43 ft", source = "web", page = "B100RV-L074, item 111110008" }
+weight = { kg = 21.40, published = "21,40 kg", published_alt = "47.18 lbs", source = "web", page = "B100RV-L074, item 111110008" }
+brace_panels = 1
+diagonal_spans = [[182.892524, 557.107476]]
+top_spans = [[151.834096, 588.165904]]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L008.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors."
+rev = 1
+notes = "B100RV-L008.dwg and 111110008.stp both span 740 mm. Each shows one diagonal per face and gusseted end frames at 104.15 and 635.85 mm. The side diagonals rise along X and both 30 mm diagonals run from negative to positive Y. The slot edges lie 7.2 degrees either side of the direction towards midspan, giving an estimated 14.4 degree gap. The outer cone widens about 0.268 mm per mm of depth, giving an estimated 15 degree bevel. The web and sheet describe standard castors and the sheet shows 1137 mm overall with them. Both solids for this item omit the wheels and mounts, so model the bare 1010 mm height."
