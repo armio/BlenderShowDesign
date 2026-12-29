@@ -324,7 +324,7 @@ def _check_bays(subject: _Subject, series: Series) -> None:
             subject.error("frame_every is below 2")
         if series.brace_verticals:
             subject.error("brace_verticals is not used with frame_every")
-        for name in ("diagonal_run", "cross_tubes", "receiver_rings"):
+        for name in ("diagonal_run", "cross_tubes", "receiver_rings", "brace_inset"):
             if getattr(series, name) is not None:
                 subject.error(f"{name} is not used with frame_every")
     for name in ("bay_top_od", "bay_bottom_od"):
@@ -369,6 +369,9 @@ def _check_receivers(subject: _Subject, series: Series) -> None:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
+    bars, inner, centres = series.end_plate_bars, series.bolt_centres_inner, series.bolt_centres
+    if inner is not None and bars != CORNERS:
+        subject.error('bolt_centres_inner needs end_plate_bars = "corners"')
     chamfered = [name for name in _CHAMFERED_END if getattr(series, name) is not None]
     if series.end_plate_recess is not None and chamfered == ["end_plate_return"]:
         chamfered = []  # Recessed bars can have inner returns of their own depth.
@@ -381,11 +384,8 @@ def _check_plate(subject: _Subject, series: Series) -> None:
                 subject.error(f"{name} needs end_plate")
     if series.bolt_hole is not None and series.bolt_centres is None:
         subject.error("bolt_hole needs bolt_centres")
-    bars, inner, centres = series.end_plate_bars, series.bolt_centres_inner, series.bolt_centres
     if bars == CORNERS and series.end_plate_bar is None:
         subject.error('end_plate_bars = "corners" needs end_plate_bar')
-    if inner is not None and bars != CORNERS:
-        subject.error('bolt_centres_inner needs end_plate_bars = "corners"')
     if inner is not None and centres is None:
         subject.error("bolt_centres_inner needs bolt_centres")
     if _usable(inner) and _usable(centres) and inner.value >= centres.value - _SLACK:
@@ -673,6 +673,9 @@ def _check_receiver_frames(subject: _Subject, product: Product) -> None:
 def _check_panel_run(subject: _Subject, product: Product) -> None:
     """The centred diagonals may cross panel boundaries but must fit between the end frames."""
     run, nodes = product.panel_run, product.panel_nodes
+    if product.series.frame_every is not None:
+        subject.error("panel_run is not used with frame_every")
+        return
     if product.series.diagonal_run is not None:
         subject.error("panel_run cannot be used with diagonal_run")
     if not nodes:
@@ -723,9 +726,9 @@ def _check_panels(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes is not used with frame_every")
         return
 
-    length, foot, plate, inset = product.length, series.diagonal_foot, series.end_plate, series.brace_inset
+    length, foot, plate, depth = product.length, series.diagonal_foot, series.end_plate, series.end_frame_depth
     cross = series.brace_od if series.cross_od is None else series.cross_od
-    if not all(map(_usable, (length, cross))) or not all(q is None or _usable(q) for q in (plate, inset)):
+    if not all(map(_usable, (length, cross))) or not all(q is None or _usable(q) for q in (plate, depth)):
         return
     if panels is None:
         # The sizes that the estimate reads.
@@ -738,13 +741,48 @@ def _check_panels(subject: _Subject, product: Product) -> None:
         if not all(map(_usable, read)):
             return
         panels = panel_count(product)
-    # The panels start at the end frames unless the record says where.
-    start = frame_inset(series) * 1000 if inset is None else inset.value
-    panel = (length.value - 2 * start) / panels
+    panel = (length.value - 2 * frame_inset(series) * 1000) / panels
     if panel <= cross.value + _SLACK:
         subject.error("a panel is no longer than a cross tube is thick")
+    else:
+        _check_bay_clearances(subject, series, panels, panel, cross.value)
     if _usable(foot) and foot.value >= panel - _SLACK:
         subject.error("diagonal_foot leaves no diagonal in a panel")
+
+
+def _check_bay_clearances(subject: _Subject, series: Series, panels: int, panel: float, cross: float) -> None:
+    """The members inside the bays and the full frames stand clear of each other and of the end frames."""
+    every = series.frame_every
+    # Only a series with diagonals on the sides has members inside a bay drawn.
+    members = []
+    if series.diagonal_faces == "sides":
+        members = [q.value for q in (series.bay_top_od, series.bay_bottom_od) if _usable(q)]
+    # The panels start half an end frame's depth in from its inner side. A frame is a cross tube deep unless the
+    # record says otherwise.
+    deep = cross if series.end_frame_depth is None else series.end_frame_depth.value
+    # An end frame flush with the outside, narrower than half a chord, starts this far above the axis of a tube
+    # across the truss. A tube of radius r is then only sqrt(r**2 - above**2) thick towards it.
+    above = 0.0
+    chord, width = series.chord_od, series.end_frame_width
+    if series.end_frame_alignment == "outside" and _usable(chord) and _usable(width):
+        above = max(0.0, chord.value / 2 - width.value)
+
+    def meets_end_frame(distance: float, od: float) -> bool:
+        """Whether a tube of diameter `od`, so far from the centre of the end frame, runs into it."""
+        radius = od / 2
+        within = deep / 2 + math.sqrt(max(0.0, radius**2 - above**2)) + _SLACK
+        return radius >= above - _SLACK and distance <= within
+
+    # The first full frame inside the straight, if there are two bays or more.
+    full_frame = every < panels
+    if any(meets_end_frame(panel, od) for od in members):
+        subject.error("a member inside a bay runs into the end frame")
+    elif members and every > 2 and panel <= max(members) + _SLACK:
+        subject.error("a member inside a bay runs into the next one")
+    elif members and full_frame and panel <= (cross + max(members)) / 2 + _SLACK:
+        subject.error("a member inside a bay runs into a full frame")
+    elif full_frame and meets_end_frame(every * panel, cross):
+        subject.error("a full frame runs into the end frame")
 
 
 def _check_frame_fits(subject: _Subject, product: Product) -> None:

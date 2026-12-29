@@ -930,20 +930,6 @@ def test_frames_divide_a_straight_into_bays_of_peaked_diagonals(assert_closed_an
     assert _rounded(g.symbol[3:]) == _lines_across(0.76, 1.5, 2.24)
 
 
-def test_bays_start_at_the_brace_inset_and_leave_the_end_frames(assert_closed_and_outwards, fixture_catalog):
-    product = _bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0, brace_inset=100.0)
-    g = generate_straight(product)
-    spans = ((0.1, 0.8), (0.8, 1.5), (1.5, 2.2), (2.2, 2.9))
-    assert _tubes(g.standard) == collections.Counter(
-        _chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04) + _diagonals(("left", "right"), spans))
-    assert_closed_and_outwards(g.standard)
-    down = generate_straight(dataclasses.replace(product, first_diagonal="down"))
-    turned = [(_segment((x0, *FACES_YZ[face][1 - i % 2]), (x1, *FACES_YZ[face][i % 2])), BRACE_SIDES, 0.025)
-              for face in ("left", "right") for i, (x0, x1) in enumerate(spans)]
-    assert _tubes(down.standard) == collections.Counter(
-        _chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04) + turned)
-
-
 def test_a_bay_without_its_members_and_its_foot_has_the_diagonals_alone(fixture_catalog):
     g = generate_straight(_bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0))
     expected = _chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04) + _diagonals(("left", "right"), PEAKS)

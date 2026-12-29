@@ -1592,10 +1592,149 @@ def test_other_layouts_of_the_bracing_are_not_used_with_frames(mutate, tmp_path)
         "panel_nodes is not used with frame_every"]
 
 
-def test_the_panels_of_a_bay_start_at_the_brace_inset(mutate, tmp_path):
-    # (2000 - 2 * 460) / 40 = 27 mm and (2000 - 2 * 510) / 40 = 24.5 mm; the brace is 25 mm.
-    assert _bays_said(mutate, tmp_path / "fits", *_figures(brace_inset=460.0), panels=40) == []
-    assert _bays_said(mutate, tmp_path / "thin", *_figures(brace_inset=510.0), panels=40) == [THIN_PANEL]
+def test_a_brace_inset_is_not_used_with_frames(mutate, tmp_path):
+    assert _bays_said(mutate, tmp_path, *_figures(brace_inset=100.0), panels=4) == [
+        "brace_inset is not used with frame_every"]
+
+
+def test_a_panel_run_is_not_used_with_frames(mutate, tmp_path):
+    run = (BOXB, NAME_2M, f"{NAME_2M}\npanel_run = 300")
+    assert _bays_said(mutate, tmp_path / "alone", edits=(run,)) == ["panel_run is not used with frame_every"]
+    nodes = (BOXB, "brace_panels = 2",
+             'brace_panels = 2\npanel_nodes = [25, 760, 1975]\npanel_run = 300\nnotes = "Measured."')
+    assert _bays_said(mutate, tmp_path / "nodes", panels=2, edits=(nodes,)) == [
+        "panel_nodes is not used with frame_every", "panel_run is not used with frame_every"]
+
+
+IN_THE_END_FRAME = "a member inside a bay runs into the end frame"
+
+
+def test_a_member_inside_a_bay_stands_clear_of_a_deep_end_frame(mutate, tmp_path):
+    # An end frame 90 mm deep behind 10 mm plates, so the first node is 55 mm in and a panel is 1890 / panels.
+    deep = _chamfered(end_frame_depth=90)
+
+    def said(folder, panels, **members):
+        return _bays_said(mutate, tmp_path / folder, *deep, *_figures(**members), panels=panels)
+
+    for name in BAY_SIZES[:2]:
+        # 1890 / 34 = 55.6 mm clears (90 + 15) / 2 = 52.5 mm; 1890 / 36 is just that, so the two touch.
+        assert said(f"{name}-34", 34, **{name: 15.0}) == []
+        assert said(f"{name}-36", 36, **{name: 15.0}) == [IN_THE_END_FRAME]
+    # The thicker of the two members decides: (90 + 25) / 2 = 57.5 mm.
+    assert said("two", 34, bay_top_od=15.0, bay_bottom_od=25.0) == [IN_THE_END_FRAME]
+    # Without a member inside a bay nothing stands there.
+    assert said("none", 36) == []
+
+
+def test_a_member_inside_a_bay_stands_clear_of_a_thinner_cross_tube(mutate, tmp_path):
+    # The cross tube is the 25 mm of the brace; the member is 40 mm: (25 + 40) / 2 = 32.5 mm.
+    member = _figures(bay_top_od=40.0)
+    assert _bays_said(mutate, tmp_path / "clear", *member, panels=60) == []                  # 32.9 mm
+    assert _bays_said(mutate, tmp_path / "over", *member, panels=62) == [IN_THE_END_FRAME]   # 31.9 mm
+
+
+def _framed(mutate, folder, panels, alignment="outside", depth=90, width=25, every=2, **figures):
+    """What is said for chamfered ends on boxb.toml. An outside frame narrower than half the 50 mm chord stands
+    wholly above the axis of a member across the top."""
+    ends = _chamfered(alignment, end_plate_inset=8, end_plate_chamfer=62, end_frame_depth=depth,
+                      end_frame_width=width)
+    return _bays_said(mutate, folder, *ends, *_figures(**figures), panels=panels, every=every)
+
+
+def test_a_narrow_outside_end_frame_is_cleared_by_a_thin_member(mutate, tmp_path):
+    # A frame 12 mm wide reaches down to 25 - 12 = 13 mm above the axis: a member of 20 mm stays under it, although
+    # its panel of 1890 / 36 = 52.5 mm is below (90 + 20) / 2 = 55 mm. Centred on the chords the two meet.
+    member = dict(width=12, bay_top_od=20.0)
+    assert _framed(mutate, tmp_path / "outside", 36, **member) == []
+    assert _framed(mutate, tmp_path / "centres", 36, "centres", **member) == [IN_THE_END_FRAME]
+
+
+def test_only_the_flank_of_a_member_faces_a_narrow_outside_end_frame(mutate, tmp_path):
+    # 20 mm wide, so 5 mm above the axis, where a member of 30 mm is sqrt(15**2 - 5**2) = 14.1 mm thick each way:
+    # 89 / 2 + 14.1 = 58.6 mm. Its panel of 1891 / 32 = 59.1 mm is clear; 1891 / 34 = 55.6 mm is not.
+    member = dict(depth=89, width=20, bay_top_od=30.0)
+    assert _framed(mutate, tmp_path / "clear", 32, **member) == []
+    assert _framed(mutate, tmp_path / "over", 34, **member) == [IN_THE_END_FRAME]
+
+
+FRAME_IN_THE_END_FRAME = "a full frame runs into the end frame"
+
+
+def test_a_full_frame_stands_clear_of_a_deep_end_frame(mutate, tmp_path):
+    # An end frame 150 mm deep and cross tubes of 15 mm: the first full frame, two panels in, must be more than
+    # (150 + 15) / 2 = 82.5 mm from the centre of the end frame. 2 * 1830 / 44 = 83.2 mm; 2 * 1830 / 46 = 79.6 mm.
+    frame = dict(depth=150, cross_od=15.0)
+    assert _framed(mutate, tmp_path / "clear", 44, **frame) == []
+    assert _framed(mutate, tmp_path / "over", 46, **frame) == [FRAME_IN_THE_END_FRAME]
+    # One bay has no full frame inside it.
+    assert _framed(mutate, tmp_path / "one-bay", 46, every=46, **frame) == []
+    # A narrow outside frame stands above a tube as thin as this.
+    assert _framed(mutate, tmp_path / "narrow", 46, width=12, **frame) == []
+
+
+def test_a_tube_that_just_touches_a_narrow_outside_end_frame_is_refused(mutate, tmp_path):
+    # 15 mm wide, so 10 mm above the axis: a tube of 20 mm touches the lower edge of the frame along a line.
+    def said(folder, panels, **figures):
+        return _framed(mutate, tmp_path / folder, panels, width=15, **figures)
+
+    assert said("touch", 46, bay_top_od=20.0) == [IN_THE_END_FRAME]
+    assert said("over", 46, bay_top_od=20.02) == [IN_THE_END_FRAME]
+    assert said("under", 46, bay_top_od=19.98) == []
+    assert said("far", 40, bay_top_od=20.0) == []                       # 1890 / 40 = 47.25 mm, past the frame.
+    # A full frame: 2 * 1830 / 80 = 45.75 mm from the centre of an end frame 150 mm deep.
+    assert said("frame", 80, depth=150, cross_od=20.0) == [FRAME_IN_THE_END_FRAME]
+
+
+def test_a_thin_member_passes_under_a_narrow_outside_end_frame(mutate, tmp_path):
+    # 12 mm wide, so 13 mm above the axis: the panel of 1890 / 46 = 41.1 mm is under half the frame's depth.
+    assert _framed(mutate, tmp_path, 46, width=12, bay_top_od=20.0) == []
+
+
+def test_an_end_frame_wider_than_half_a_chord_reaches_the_axis(mutate, tmp_path):
+    assert _framed(mutate, tmp_path, 36, width=40, bay_top_od=20.0) == [IN_THE_END_FRAME]
+
+
+def test_a_member_in_a_single_bay_has_no_full_frame_to_clear(mutate, tmp_path):
+    # One bay of two panels of (92.8 - 2 * 15) / 2 = 31.4 mm: past (10 + 48) / 2 = 29 mm at the end frame, and
+    # under the 31.5 mm that a full frame would need.
+    short = (BOXB, 'mm = 2000.0, published = "2 m"', 'mm = 92.8, published = "92.8 mm"')
+    ends = _chamfered(end_plate_inset=8, end_plate_chamfer=62, end_frame_depth=10, end_frame_width=25)
+    sizes = _figures(cross_od=15.0, bay_top_od=48.0)
+    assert _bays_said(mutate, tmp_path, *ends, *sizes, panels=2, edits=(short,)) == []
+
+
+def test_an_unusable_end_frame_depth_is_said_once_with_frames(mutate, tmp_path):
+    said = _framed(mutate, tmp_path, 36, depth="inf", bay_top_od=20.0)
+    assert said == ["end_frame_depth must be a finite number above zero"]
+
+
+TWO_MEMBERS = "a member inside a bay runs into the next one"
+
+
+def test_two_members_inside_a_bay_stand_clear_of_each_other(mutate, tmp_path):
+    # Members of 40 mm and panels of 1975 / 48 = 41.1 mm and 1975 / 51 = 38.7 mm.
+    member = _figures(bay_top_od=40.0)
+    assert _bays_said(mutate, tmp_path / "clear", *member, every=3, panels=48) == []
+    assert _bays_said(mutate, tmp_path / "over", *member, every=3, panels=51) == [TWO_MEMBERS]
+    # A bay of two panels holds one member.
+    assert _bays_said(mutate, tmp_path / "one", *member, panels=52) == []
+
+
+IN_A_FULL_FRAME = "a member inside a bay runs into a full frame"
+
+
+def test_a_member_inside_a_bay_stands_clear_of_a_full_frame(mutate, tmp_path):
+    # The end frame is only 10 mm deep, the cross tube 15 mm and the member 48 mm: the end frame needs panels above
+    # (10 + 48) / 2 = 29 mm, a full frame inside the straight above (15 + 48) / 2 = 31.5 mm.
+    sizes = dict(depth=10, cross_od=15.0, bay_top_od=48.0)
+    assert _framed(mutate, tmp_path / "clear", 62, **sizes) == []                          # 1970 / 62 = 31.8 mm
+    assert _framed(mutate, tmp_path / "over", 64, **sizes) == [IN_A_FULL_FRAME]            # 30.8 mm
+
+
+def test_a_panel_thinner_than_a_cross_tube_is_said_once_with_a_member(mutate, tmp_path):
+    # 1975 / 80 = 24.7 mm, under the 25 mm of the cross tube and into the end frame and the next node too.
+    said = _bays_said(mutate, tmp_path, *_figures(bay_top_od=40.0), every=4, panels=80)
+    assert said == [THIN_PANEL]
 
 
 @pytest.mark.parametrize("name", BAY_SIZES)
@@ -1612,6 +1751,17 @@ def test_a_fact_of_a_bay_needs_frame_every(mutate, tmp_path, name):
 def test_a_bay_member_needs_a_top_and_bottom_without_diagonals(mutate, tmp_path, name, edits):
     said = _bays_said(mutate, tmp_path, *_figures(**{name: 40.0}), sides=False, edits=edits)
     assert said == [f'{name} needs diagonal_faces = "sides"']
+
+
+@pytest.mark.parametrize("edits", [
+    (),
+    ((BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "top-bottom"'),),
+    (NO_DIAGONALS,),
+], ids=["all", "top-bottom", "absent"])
+def test_a_bay_member_that_is_not_drawn_runs_into_nothing(mutate, tmp_path, edits):
+    # Panels of 31.9 mm, where a drawn member of 40 mm would reach the end frame.
+    said = _bays_said(mutate, tmp_path, *_figures(bay_top_od=40.0), sides=False, panels=62, edits=edits)
+    assert said == ['bay_top_od needs diagonal_faces = "sides"']
 
 
 @pytest.mark.parametrize("name", BAY_SIZES[:2])
@@ -1820,6 +1970,13 @@ def test_what_a_plate_of_corner_parts_needs(mutate, tmp_path):
         "bolt_hole needs bolt_centres", "bolt_centres_inner needs bolt_centres"]
     assert _corner_said(mutate, tmp_path / "neither", bolt_centres=None, bolt_hole=None) == [
         "bolt_centres_inner needs bolt_centres"]
+
+
+@pytest.mark.parametrize("bars", ["sides", "top-bottom"])
+def test_inner_bolt_holes_are_refused_with_a_chamfered_plate(mutate, tmp_path, bars):
+    lines = [*_chamfered(bars=bars), *_figures(bolt_centres_inner=140.0)]
+    assert _plate_said(mutate, tmp_path, *lines) == [
+        ("test.boxb", 'bolt_centres_inner needs end_plate_bars = "corners"')]
 
 
 NOT_SMALLER = "bolt_centres_inner is not smaller than bolt_centres"

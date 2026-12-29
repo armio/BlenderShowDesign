@@ -205,7 +205,9 @@ def _holed_bar(
         for v, v_span in zip(places[1], zip(cuts[1], cuts[1][1:])))
 
 
-def _cell(axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float, round_holes: bool) -> MeshData:
+def _cell(
+    axis: int, span: Span, rect: Rect, centre: tuple[float, float], diameter: float, round_holes: bool
+) -> MeshData:
     """A closed part filling `rect` between the places `span` on `axis`, with a round hole through it."""
     (u0, u1), (v0, v1) = rect
     cu, cv = centre
