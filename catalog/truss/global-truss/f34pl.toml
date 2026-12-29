@@ -138,6 +138,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34023pl"
+url = "https://globaltruss.de/detail/f82b59e672394617b9e250ba767d987a/datasheet"
+title = "F34023PL · F34 PL 23cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -184,3 +192,19 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-022 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34023pl"
+kind = "straight"
+name = "23 cm straight"
+part_numbers = ["F34023PL"]
+finish = "Aluminium"
+length = { mm = 230, published = "230 mm", published_alt = "23 cm", source = "f34023pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.7, published = "2,70 kg", source = "f34023pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 170]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-023 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
