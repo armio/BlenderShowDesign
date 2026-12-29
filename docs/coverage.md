@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 5 | 0 | 0 | 18 |
+| 2 | Tyler Truss | 5 | 0 | 0 | 19 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -54,6 +54,7 @@ Draft products:
 - `tyler.standard16-bolt.826120p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb.
 - `tyler.tmax16-bolt.822060`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
 - `tyler.tmax16-bolt.822096`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
+- `tyler.tmax16-bolt.822120`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
 
 Not published by the maker:
 

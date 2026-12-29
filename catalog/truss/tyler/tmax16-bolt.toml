@@ -138,3 +138,22 @@ status = "draft"
 status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
 rev = 1
 notes = "Cut96 shows 16.583 in to the first edge and 15.208 in pitch. Fit five alternating ties beginning on top at 17.5833 in. At 3.6 points per inch the six side runs measure 13.42 to 13.48 in. Estimate 13.44 in. Web gives 71.5 lb and cat 71.4 lb. Use the title-block mass."
+
+[[product]]
+id = "tyler.tmax16-bolt.822120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["822120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1" }
+weight = { kg = 38.749, published = "85.428 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 426.24375, 792.1625, 1158.08125, 1524.0, 1889.91875, 2255.8375, 2621.75625, 2987.675]
+panel_run = 341.376
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The top tie shoulders in plan extend about 0.35 to 0.40 in beyond the inner chord tangent. Estimate flats 5/8 in from each chord axis. Assume the hidden bottom shoulders match." }
+corner_plate_offset = { mm = 26.2636, estimated = true, source = "cut120", basis = "The short diagonal intercepts each outer edge about 10.62 points from the projected corner at 4.8 points per inch. Subtract two 0.375 in extensions past the chord axes and divide by the square root of two for about 1.034 in." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The two outlines at the short diagonal differ by 1.26 points along the edge at 4.8 points per inch. Estimate a 3/16 in front radius normal to both diagonal edges. Confirm the profile." }
+status = "draft"
+status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
+rev = 1
+notes = "Cut120 shows 15.785 in to the first edge and 14.410 in pitch. Fit seven alternating ties beginning on top at 16.78125 in with a 14.40625 in pitch. At 2.88 points per inch the eight side runs measure 13.42 to 13.49 in. Estimate 13.44 in. The 15.750 in (400.1 mm) vertical dimension starts inside the upper chord. Both projections scale to 16 in outside, matching cut60 and cut96. Confirm the datum. Web and cat give 85.5 lb. Use the title-block mass."
