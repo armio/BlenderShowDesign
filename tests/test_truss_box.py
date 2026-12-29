@@ -2,12 +2,13 @@ import collections
 import dataclasses
 import itertools
 import math
+import random
 
 import pytest
 
-from bsd_library.geometry import generate, joint_turns, rectangle, size_errors
-from bsd_library.geometry.mesh import MeshData, bounds, digest
-from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, generate_straight
+from bsd_library.geometry import frame_inset, generate, joint_turns, panel_count, rectangle, size_errors
+from bsd_library.geometry.mesh import CORNERS_OF_SECTION, MeshData, _beside, bounds, corner_plate, digest, long_edge_depth
+from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, _distance, generate_straight
 
 
 def _product(catalog):
@@ -289,8 +290,8 @@ def _quantity(product, value):
     return dataclasses.replace(product.series.brace_od, value=value)
 
 
-def _box_shells(mesh):
-    """The bounding box of every closed part of `mesh` that has the eight corners of a box."""
+def _shells(mesh):
+    """The vertices of `mesh` in groups that are joined through its faces."""
     part = list(range(len(mesh.vertices)))
 
     def root(i):
@@ -304,9 +305,14 @@ def _box_shells(mesh):
     shells = collections.defaultdict(list)
     for i, vertex in enumerate(mesh.vertices):
         shells[root(i)].append(vertex)
+    return list(shells.values())
+
+
+def _box_shells(mesh):
+    """The bounding box of every closed part of `mesh` that has the eight corners of a box."""
     return sorted(
         tuple(tuple(round(end(axis), 6) for axis in zip(*points)) for end in (min, max))
-        for points in shells.values() if len(points) == 8)
+        for points in _shells(mesh) if len(points) == 8)
 
 
 def test_end_plate_draws_a_flat_ring_at_each_end_of_a_straight(assert_closed_and_outwards, fixture_catalog):
@@ -839,6 +845,392 @@ def test_section_braces_cross_the_inside_of_the_truss(assert_closed_and_outwards
         (_segment((2.0, -s, s), (2.0, s, -s)), BRACE_SIDES, 0.025),
         (_segment((1.0, s, s), (1.0, -s, -s)), BRACE_SIDES, 0.025)])
 
+
+# Bays between full frames.
+
+@pytest.mark.parametrize(("ident", "standard", "simple"), [
+    ("other.box.2000", "c6be08fd", "bf2d634e"),
+    ("test.box.1000", "d747ea1e", "6ce549cd"),
+    ("test.box.3000", "94a73547", "21c71be6"),
+    ("test.box.c3", "b9e700e9", "8da19c42"),
+    ("test.boxb.2000", "c6be08fd", "bf2d634e"),
+    ("every fact", "7c8ca859", "21c71be6"),
+])
+def test_records_without_frames_build_what_they_built_before(fixture_catalog, ident, standard, simple):
+    if ident == "every fact":
+        product = _product(fixture_catalog)
+        sizes = {name: _quantity(product, value) for name, value in
+                 (("end_plate", 10.0), ("end_plate_bar", 80.0), ("cross_od", 40.0), ("diagonal_run", 250.0))}
+        record = dataclasses.replace(
+            _series(product, diagonal_faces="sides", brace_verticals=True, **sizes), brace_panels=6)
+    else:
+        record = next(p for p in fixture_catalog.products if p.id == ident)
+    g = generate(record)
+    assert (digest(g.standard), digest(g.simple)) == (standard, simple)
+
+
+def test_the_lines_across_keep_the_order_of_the_nodes_without_frames(fixture_catalog):
+    # Plates of 600 mm on a straight of 1 m: its two insets are longer than it is, so the nodes run backwards.
+    product = next(p for p in fixture_catalog.products if p.id == "test.box.1000")
+    record = dataclasses.replace(
+        _series(product, diagonal_faces="sides", end_plate=_quantity(product, 600.0)), brace_panels=3)
+    assert _rounded(generate_straight(record).symbol[3:5]) == _lines_across(0.5375, 0.4625)
+
+
+def _bays(product, every, panels, **changes):
+    """`product` with a frame at every `every`-th node, `panels` panels, and these changes of its series; a number is mm."""
+    changes = {name: value if isinstance(value, str) else _quantity(product, value) for name, value in changes.items()}
+    return dataclasses.replace(_series(product, frame_every=every, **changes), brace_panels=panels)
+
+
+def _across(face, x):
+    low, high = FACES_YZ[face]
+    return _segment((x, *low), (x, *high))
+
+
+def _framed(xs, sides, od):
+    """The tubes of a full frame at each of `xs`."""
+    return [(_across(face, x), sides, od) for x in xs for face in FACES_YZ]
+
+
+def _diagonals(faces, spans):
+    """The diagonals of `faces`, one for each (x0, x1) of `spans`."""
+    return [(_segment((x0, *FACES_YZ[face][i % 2]), (x1, *FACES_YZ[face][1 - i % 2])), BRACE_SIDES, 0.025)
+            for face in faces for i, (x0, x1) in enumerate(spans)]
+
+
+def _chords(x0=0.0, x1=3.0):
+    return [(line, CHORD_SIDES, 0.05) for line in _chord_lines(x0, x1)]
+
+
+def _lines_across(*xs):
+    """The lines of the plan symbol straight across at each of `xs`."""
+    return _rounded([((x, -CHORD_YZ), (x, CHORD_YZ)) for x in xs])
+
+
+# The diagonals of four panels with frames at every second node and a cross tube of 40 mm.
+PEAKS = ((0.02, 0.76), (0.76, 1.50), (1.50, 2.24), (2.24, 2.98))
+PEAKS_WITH_A_FOOT = ((0.08, 0.76), (0.76, 1.44), (1.56, 2.24), (2.24, 2.92))
+
+
+def test_frames_divide_a_straight_into_bays_of_peaked_diagonals(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(_bays(product, 2, 4, diagonal_faces="sides", cross_od=40.0, diagonal_foot=60.0,
+                                bay_top_od=20.0, bay_bottom_od=40.0))
+    expected = (_chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04)
+                + _diagonals(("left", "right"), PEAKS_WITH_A_FOOT)
+                + [(_across("top", x), BRACE_SIDES, 0.02) for x in (0.76, 2.24)]
+                + [(_across("bottom", x), CHORD_SIDES, 0.04) for x in (0.76, 2.24)])
+    assert len(expected) == 28 and _tubes(g.standard) == collections.Counter(expected)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert g.estimated == ("frame_layout",)
+    assert (g.simple, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert _rounded(g.symbol[3:]) == _lines_across(0.76, 1.5, 2.24)
+
+
+def test_a_bay_without_its_members_and_its_foot_has_the_diagonals_alone(fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0))
+    expected = _chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04) + _diagonals(("left", "right"), PEAKS)
+    assert len(expected) == 24 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:]) == _lines_across(1.5)
+
+
+def test_frames_are_as_thick_as_the_braces_without_cross_od(fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", bay_bottom_od=40.0))
+    spans = ((0.0125, 0.75625), (0.75625, 1.5), (1.5, 2.24375), (2.24375, 2.9875))
+    expected = (_chords() + _framed((0.0125, 1.5, 2.9875), BRACE_SIDES, 0.025) + _diagonals(("left", "right"), spans)
+                + [(_across("bottom", x), CHORD_SIDES, 0.04) for x in (0.75625, 2.24375)])
+    assert len(expected) == 26 and _tubes(g.standard) == collections.Counter(expected)
+    assert len(g.symbol) == 4
+
+
+def test_bays_of_three_panels_behind_plates(assert_closed_and_outwards, fixture_catalog):
+    g = generate_straight(_bays(_product(fixture_catalog), 3, 6, diagonal_faces="sides", end_plate=10.0,
+                                cross_od=40.0, diagonal_foot=50.0, bay_top_od=20.0))
+    spans = ((0.08, 0.52), (0.52, 1.01), (1.01, 1.45), (1.55, 1.99), (1.99, 2.48), (2.48, 2.92))
+    expected = (_chords(0.01, 2.99) + _framed((0.03, 1.50, 2.97), CHORD_SIDES, 0.04)
+                + _diagonals(("left", "right"), spans)
+                + [(_across("top", x), BRACE_SIDES, 0.02) for x in (0.52, 1.01, 1.99, 2.48)])
+    assert len(expected) == 32 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:8]) == _lines_across(0.52, 1.01, 1.5, 1.99, 2.48)
+    assert len(g.symbol) == 10
+    assert_closed_and_outwards(g.standard)
+
+
+@pytest.mark.parametrize("foot", [None, 60.0])
+def test_frames_cross_faces_with_diagonals(fixture_catalog, foot):
+    product = _product(fixture_catalog)
+    feet = {} if foot is None else {"diagonal_foot": foot}
+    symbols = []
+    for diagonal_faces, faces, count in (("all", tuple(FACES_YZ), 32), ("top-bottom", ("top", "bottom"), 24)):
+        g = generate_straight(_bays(product, 2, 4, diagonal_faces=diagonal_faces, cross_od=40.0, **feet))
+        expected = (_chords() + _framed((0.02, 1.50, 2.98), CHORD_SIDES, 0.04)
+                    + _diagonals(faces, PEAKS if foot is None else PEAKS_WITH_A_FOOT))
+        assert len(expected) == count and _tubes(g.standard) == collections.Counter(expected)
+        symbols.append(g.symbol)
+        plated = generate_straight(
+            _bays(product, 2, 4, diagonal_faces=diagonal_faces, cross_od=40.0, end_plate=10.0))
+        assert len(plated.symbol) == 7
+        assert _rounded(plated.symbol[3:5]) == _rounded(
+            [((0.03, -0.125), (0.765, 0.125), (1.5, -0.125), (2.235, 0.125), (2.97, -0.125))]) + _lines_across(1.5)
+        assert _rounded(plated.symbol[5:]) == _rounded(
+            [rectangle(x0, -0.15, x1, 0.15) for x0, x1 in PLATE_ENDS])
+    assert symbols[0] == symbols[1]
+    if foot is None:
+        lines = _rounded([((0.02, -0.125), (0.76, 0.125), (1.5, -0.125), (2.24, 0.125), (2.98, -0.125))])
+    else:
+        lines = _rounded([((0.08, -0.125), (0.76, 0.125)), ((0.76, 0.125), (1.44, -0.125)),
+                          ((1.56, -0.125), (2.24, 0.125)), ((2.24, 0.125), (2.92, -0.125))])
+    assert _rounded(symbols[0][3:]) == lines + _lines_across(1.5)
+
+
+def test_one_bay_has_no_inner_frame_and_keeps_its_zigzag(fixture_catalog):
+    g = generate_straight(
+        _bays(_product(fixture_catalog), 4, 4, diagonal_faces="all", cross_od=40.0, diagonal_foot=60.0))
+    spans = ((0.08, 0.76), (0.76, 1.50), (1.50, 2.24), (2.24, 2.92))
+    expected = _chords() + _framed((0.02, 2.98), CHORD_SIDES, 0.04) + _diagonals(tuple(FACES_YZ), spans)
+    assert len(expected) == 28 and _tubes(g.standard) == collections.Counter(expected)
+    assert _rounded(g.symbol[3:]) == _rounded(
+        [((0.08, -0.125), (0.76, 0.125), (1.5, -0.125), (2.24, 0.125), (2.92, -0.125))])
+
+
+@pytest.mark.parametrize(("ident", "every", "pitch", "panels"), [
+    ("test.box.3000", 2, None, 10),
+    ("test.box.3000", 3, None, 9),
+    ("test.box.3000", 4, None, 8),          # 2.5 bays round to 2
+    ("test.box.3000", 7, None, 7),
+    ("test.box.3000", 12, None, 12),
+    ("test.box.1000", 2, None, 4),          # 1.5 bays round to 2
+    ("test.box.1000", 7, None, 7),          # 0.43 bays round to 0, and one bay is the least
+    ("test.box.3000", 3, 400.0, 9),
+    ("test.box.3000", 3, 500.0, 6),
+])
+def test_estimated_panels_fill_whole_bays(fixture_catalog, ident, every, pitch, panels):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    changes = {} if pitch is None else {"brace_pitch": pitch}
+    record = _bays(product, every, None, diagonal_faces="all", **changes)
+    g = generate_straight(record)
+    assert len(g.symbol[3]) - 1 == panels == panel_count(record)
+    assert g.estimated == ("brace_panels", "frame_layout")
+    assert len(g.symbol) == 4 + panels // every - 1
+
+
+@pytest.mark.parametrize(("name", "face"), [("bay_top_od", "top"), ("bay_bottom_od", "bottom")])
+@pytest.mark.parametrize(("mm", "sides"), [(24.0, 8), (25.0, 8), (25.0000005, 8), (25.1, 12), (40.0, 12)])
+def test_a_bay_member_thicker_than_a_brace_has_the_sides_of_a_chord(fixture_catalog, name, face, mm, sides):
+    g = generate_straight(
+        _bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0, **{name: mm}))
+    line = _across(face, 0.76)
+    assert [key[1:] for key in _tubes(g.standard).elements() if key[0] == line] == [(sides, round(mm / 1000, 6))]
+
+
+@pytest.mark.parametrize("diagonal_faces", ["all", "sides"])
+def test_the_keys_of_a_bay_do_nothing_without_frames(fixture_catalog, diagonal_faces):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_series(product, diagonal_faces=diagonal_faces))
+    g = generate_straight(_series(
+        product, diagonal_faces=diagonal_faces, bay_top_od=_quantity(product, 20.0),
+        bay_bottom_od=_quantity(product, 40.0), diagonal_foot=_quantity(product, 60.0)))
+    assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
+
+
+def test_frame_inset_is_the_plate_and_half_a_cross_tube(fixture_catalog):
+    product = _product(fixture_catalog)
+    plate, cross = _quantity(product, 10.0), _quantity(product, 50.0)
+    for changes, inset in (({}, 0.0125), ({"end_plate": plate}, 0.0225), ({"cross_od": cross}, 0.025),
+                           ({"end_plate": plate, "cross_od": cross}, 0.035)):
+        assert frame_inset(_series(product, **changes).series) == pytest.approx(inset, abs=1e-12)
+    assert frame_inset(_inset_product(fixture_catalog).series) == pytest.approx(0.034, abs=1e-12)
+
+
+@pytest.mark.parametrize(("ident", "every", "panels", "pitch", "reference", "count"), [
+    ("test.box.3000", None, None, None, "outside", 10),
+    ("test.box.1000", None, None, None, "outside", 3),
+    ("test.box.3000", None, None, 400.0, "outside", 8),     # 7.5 goes up
+    ("test.box.3000", None, None, None, "centres", 9),      # the section is 350 mm high
+    ("test.box.3000", 2, None, None, "centres", 8),         # 4.5 bays round to 4
+    ("test.box.3000", None, 6, 400.0, "outside", 6),
+    ("test.box.3000", 4, 6, None, "outside", 6),            # a recorded number is not rounded
+])
+def test_panel_count_is_the_recorded_number_or_the_estimate(
+        fixture_catalog, ident, every, panels, pitch, reference, count):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    changes = {} if pitch is None else {"brace_pitch": pitch}
+    assert panel_count(_bays(product, every, panels, cross_section_reference=reference, **changes)) == count
+
+
+def test_a_block_and_the_braces_inside_do_not_change_with_frames(fixture_catalog):
+    corner = next(p for p in fixture_catalog.products if p.id == "test.box.c3")
+    framed = _series(corner, frame_every=2, bay_top_od=_quantity(corner, 20.0),
+                     bay_bottom_od=_quantity(corner, 40.0), diagonal_foot=_quantity(corner, 60.0))
+    assert generate(framed) == generate(corner)
+
+    record = _bays(_product(fixture_catalog), 2, 4, diagonal_faces="sides", cross_od=40.0)
+    plain = generate_straight(record)
+    g = generate_straight(dataclasses.replace(record, section_braces=(1000.0,)))
+    s = CHORD_YZ
+    brace = (_segment((1.0, -s, s), (1.0, s, -s)), BRACE_SIDES, 0.025)
+    assert _tubes(g.standard) == _tubes(plain.standard) + collections.Counter([brace])
+    assert sum(_tubes(g.standard).values()) == 25
+    assert g.estimated == ("frame_layout", "section_braces")
+
+
+def test_a_top_with_diagonals_has_no_members_inside_a_bay(fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(_bays(product, 2, 4, diagonal_faces="all"))
+    g = generate_straight(_bays(product, 2, 4, diagonal_faces="all", bay_top_od=20.0, bay_bottom_od=40.0))
+    assert (g.standard, g.symbol) == (plain.standard, plain.symbol)
+
+
+# A plate of four corner parts.
+
+@pytest.mark.parametrize(("ident", "bars", "standard", "simple"), [
+    ("test.box.3000", None, "cf3833a3", "21c71be6"),
+    ("test.box.3000", "all", "cf3833a3", "21c71be6"),
+    ("test.box.3000", "sides", "8fe86b31", "21c71be6"),
+    ("test.box.3000", "top-bottom", "aceda42f", "21c71be6"),
+    ("test.box.c3", None, "1dce64b1", "8da19c42"),
+    ("test.box.c3", "all", "1dce64b1", "8da19c42"),
+    ("test.box.c3", "sides", "43fb5d9e", "8da19c42"),
+    ("test.box.c3", "top-bottom", "6738dbf2", "8da19c42"),
+])
+def test_other_plates_build_these_meshes(fixture_catalog, ident, bars, standard, simple):
+    product = next(p for p in fixture_catalog.products if p.id == ident)
+    changes = {} if bars is None else {"end_plate_bars": bars}
+    g = generate(_plated(product, bar=80.0, centres=180.0, hole=16.0, **changes))
+    assert (digest(g.standard), digest(g.simple)) == (standard, simple)
+
+
+def _cornered(product, reach=140.0, centres=180.0, inner=140.0, hole=16.0, **changes):
+    """`product` with a 10 mm plate of four corner parts and these sizes in millimetres; None leaves one out.
+
+    It records no chord wall, so its tubes are closed, unless `changes` gives one."""
+    sizes = {} if inner is None else {"bolt_centres_inner": _quantity(product, inner)}
+    changes = {"chord_wall": None, **changes}
+    return _plated(product, bar=reach, centres=centres, hole=hole, end_plate_bars="corners", **sizes, **changes)
+
+
+def _no_holes(product, **changes):
+    return _cornered(product, centres=None, inner=None, hole=None, **changes)
+
+
+# The four parts of each end in (y, z), on the 300 mm square section with a reach of 140 mm.
+CORNER_BOXES = [((-0.125, -0.125), (-0.01, -0.01)), ((-0.125, 0.01), (-0.01, 0.125)),
+                ((0.01, -0.125), (0.125, -0.01)), ((0.01, 0.01), (0.125, 0.125))]
+
+
+def test_corner_parts_stand_at_each_end_of_a_straight_and_its_chords_run_through(
+        assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    plain = generate_straight(product)
+    g = generate_straight(_no_holes(product))
+    tubes = _tubes(g.standard)
+    assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(0.0, 3.0)] == [1] * 4
+    assert sum(count for (_, sides, _), count in tubes.items() if sides == CHORD_SIDES) == 4
+    assert _box_shells(g.standard) == sorted(
+        ((x0, *lo), (x1, *hi)) for x0, x1 in PLATE_ENDS for lo, hi in CORNER_BOXES)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert (g.simple, g.estimated, g.connections, g.expected_lo, g.expected_hi) == (
+        plain.simple, plain.estimated, plain.connections, plain.expected_lo, plain.expected_hi)
+    assert g.symbol[3][0][0] == pytest.approx(0.0225, abs=1e-9)
+
+
+@pytest.mark.parametrize("reach", [70.0, 140.0, 150.0])
+def test_the_chords_run_through_whatever_the_reach_of_a_part(fixture_catalog, reach):
+    g = generate_straight(_no_holes(_product(fixture_catalog), reach=reach))
+    tubes = _tubes(g.standard)
+    assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(0.0, 3.0)] == [1] * 4
+
+
+def test_a_corner_part_has_two_holes_in_a_level_row(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    solid = generate_straight(_no_holes(product))
+    g = generate_straight(_cornered(product))
+    for x0, x1 in PLATE_ENDS:
+        for y in (-0.09, -0.07, 0.07, 0.09):
+            for z in (-0.09, 0.09):
+                assert len(_hole_vertices(g.standard, x0, x1, y, z)) == 16
+        for y in (-0.09, 0.09):
+            for z in (-0.07, 0.07):
+                assert _hole_vertices(g.standard, x0, x1, y, z) == []
+    removed = 16 * 2 * math.sqrt(2) * 0.008 ** 2 * 0.010
+    assert _volume(solid.standard) - _volume(g.standard) == pytest.approx(removed, rel=0, abs=1e-11)
+    assert g.symbol == solid.symbol
+    assert_closed_and_outwards(g.standard)
+
+
+def test_the_plan_symbol_draws_two_marks_at_each_end(fixture_catalog):
+    g = generate_straight(_cornered(_product(fixture_catalog)))
+    assert _rounded(g.symbol[4:]) == _rounded(
+        rectangle(x0, y0, x1, y1) for x0, x1 in ((0.0, 0.01), (2.99, 3.0))
+        for y0, y1 in ((-0.125, -0.01), (0.01, 0.125)))
+
+
+def test_the_marks_of_corner_parts_follow_the_width_of_the_section(fixture_catalog):
+    product = _product(fixture_catalog)
+    # A mark runs from a chord's centre line, 25 mm in from the side, to the reach of 120 mm from that side.
+    for width, height, spans in ((300.0, 260.0, ((-0.125, -0.03), (0.03, 0.125))),
+                                 (260.0, 300.0, ((-0.105, -0.01), (0.01, 0.105)))):
+        g = generate_straight(_no_holes(_sized(product, width, height), reach=120.0))
+        assert _rounded(g.symbol[4:6]) == _rounded(rectangle(0.0, y0, 0.01, y1) for y0, y1 in spans)
+
+
+def test_corner_parts_join_at_four_turns_on_a_square_section(fixture_catalog):
+    product = _product(fixture_catalog)
+    for width, height, turns in ((300.0, 300.0, 4), (300.0, 260.0, 2)):
+        record = _cornered(_sized(product, width, height))
+        assert joint_turns(record.series) == turns
+        assert [c.turns for c in generate_straight(record).connections] == [turns, turns]
+    g = generate_straight(_no_holes(_sized(product, 300.0, 260.0), reach=120.0))
+    boxes = [((-0.125, -0.105), (-0.03, -0.01)), ((-0.125, 0.01), (-0.03, 0.105)),
+             ((0.03, -0.105), (0.125, -0.01)), ((0.03, 0.01), (0.125, 0.105))]
+    assert _box_shells(g.standard)[:4] == [((0.0, *lo), (0.01, *hi)) for lo, hi in boxes]
+
+
+def test_corner_parts_stand_on_the_outside_section_of_a_series_recorded_between_centres(fixture_catalog):
+    product = _product(fixture_catalog)
+    outside = generate_straight(_cornered(product))
+    centres = generate_straight(_cornered(_sized(product, 250.0, 250.0, "centres")))
+    assert _box_shells(generate_straight(_no_holes(_sized(product, 250.0, 250.0, "centres"))).standard) == _box_shells(
+        generate_straight(_no_holes(product)).standard)
+    assert (centres.standard.faces, centres.symbol[4:]) == (outside.standard.faces, outside.symbol[4:])
+
+
+# One solid for each bar and each corner part.
+
+@pytest.mark.parametrize(("plate", "pieces", "turns", "across"), [
+    ({"bar": 80.0, "end_plate_bars": "sides"}, 56, 2, ((-0.15, -0.07), (0.07, 0.15))),
+    ({"bar": 140.0, "inner": 140.0, "end_plate_bars": "corners"}, 60, 4, ((-0.125, -0.01), (0.01, 0.125))),
+], ids=["two-bars", "corner-parts"])
+def test_a_straight_has_one_solid_for_each_bar_and_corner_part(
+        assert_closed_and_outwards, fixture_catalog, plate, pieces, turns, across):
+    plate = dict(plate)
+    inner = plate.pop("inner", None)
+    sizes = {} if inner is None else {"bolt_centres_inner": _quantity(_product(fixture_catalog), inner)}
+    product = _product(fixture_catalog)
+    record = _plated(product, centres=180.0, hole=16.0, **plate, **sizes)
+    g = generate_straight(record)
+    assert_closed_and_outwards(g.standard)
+    assert bounds(g.standard) == (pytest.approx(g.expected_lo, abs=1e-9), pytest.approx(g.expected_hi, abs=1e-9))
+    plain = generate_straight(_series(product))
+    assert (len(_shells(plain.standard)), len(_shells(g.standard))) == (52, pieces)
+    assert digest(g.simple) == "21c71be6"
+    assert g.expected_lo == pytest.approx((0, -0.15, -0.15), abs=1e-9)
+    assert g.expected_hi == pytest.approx((3, 0.15, 0.15), abs=1e-9)
+    assert g.estimated == ("brace_panels", "frame_layout")
+    assert [(c.name, c.turns) for c in g.connections] == [("end_a", turns), ("end_b", turns)]
+    assert [x for c in g.connections for x in c.pos] == pytest.approx([0, 0, 0, 3, 0, 0], abs=1e-9)
+    zigzag = [(0.0225 + i * 0.2955, 0.125 if i % 2 else -0.125) for i in range(11)]
+    expected = [rectangle(0, -0.15, 3, 0.15), ((0, -0.1), (3, -0.1)), ((0, 0.1), (3, 0.1)), zigzag]
+    expected += [rectangle(x0, low, x1, high) for x0, x1 in PLATE_ENDS for low, high in across]
+    assert [[c for point in line for c in point] for line in g.symbol] == [
+        pytest.approx([c for point in line for c in point], abs=1e-9) for line in expected]
+
+
 # Inset side plates with chamfered outer corners and exposed chord ends.
 
 def _inset_product(catalog, alignment="outside"):
@@ -1073,3 +1465,184 @@ def test_receivers_have_open_mouths_and_radial_pin_holes(
     edges = {tuple(sorted((a, b))) for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])}
     parts = _parts(g.standard)
     assert len(g.standard.vertices) - len(edges) + len(g.standard.faces) == 2 * len(parts) - 2 * 5 * 4
+
+
+# The strips behind corner parts. Invented: 10 mm plate, strips 30 mm behind it, on the 300 mm section, reach 140 mm.
+
+# The bore of a 50 mm chord with a 3 mm wall, within the flats of its forty sides.
+BORE = 0.022 * math.cos(math.pi / 40)
+# The long edge of a part runs 115 * sqrt(2) mm between the chord axis lines; its ends are cut at 45 degrees.
+STRIP_AREA = 0.010 * (0.115 * math.sqrt(2) - 0.010)
+
+
+def _stripped(product, deep=30.0, reach=140.0, **sizes):
+    sizes = {"inner": 150.0, "chord_wall": product.series.chord_wall, **sizes}
+    return _cornered(product, reach=reach, end_plate_return=_mm(product, deep), **sizes)
+
+
+def _faces_are_single(mesh):
+    """No face lies on another one."""
+    seen = collections.Counter(frozenset(tuple(round(c, 7) for c in mesh.vertices[i]) for i in f) for f in mesh.faces)
+    return set(seen.values()) == {1}
+
+
+def test_a_strip_stands_behind_the_long_edge_of_each_corner_part(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    flat = generate_straight(_cornered(product, inner=150.0, chord_wall=product.series.chord_wall))
+    g = generate_straight(_stripped(product))
+    assert_closed_and_outwards(g.standard)
+    assert _faces_are_single(g.standard)
+    # Plate part and strip are one solid, so there are no more pieces than without the strips.
+    assert len(_shells(g.standard)) == len(_shells(flat.standard))
+    assert _volume(g.standard) - _volume(flat.standard) == pytest.approx(8 * STRIP_AREA * 0.030, rel=0, abs=1e-11)
+    assert (g.symbol, g.simple, g.connections, g.estimated) == (
+        flat.symbol, flat.simple, flat.connections, flat.estimated)
+    assert size_errors(g) == []
+    inner = 0.15 - (0.165 - 0.010 * math.sqrt(2) - 0.025)
+    for x0, deep in ((0.0, 0.040), (3.0, 2.960)):
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            found = {(round(y * sy, 6), round(z * sz, 6)) for x, y, z in g.standard.vertices
+                     if abs(x - deep) < 1e-9 and y * sy > 0 and z * sz > 0}
+            # The strip keeps the part's ends, and is as thick as the plate inwards of the long edge.
+            expected = {(0.01, 0.125), (0.125, 0.01), (round(inner, 6), 0.125), (0.125, round(inner, 6))}
+            assert expected <= found
+
+
+@pytest.mark.parametrize("sizes", [{}, {"centres": None, "inner": None, "hole": None}, {"inner": None}])
+def test_the_strips_weld_whatever_holes_the_parts_have(assert_closed_and_outwards, fixture_catalog, sizes):
+    product = _product(fixture_catalog)
+    g = generate_straight(_stripped(product, **sizes))
+    assert_closed_and_outwards(g.standard)
+    assert _faces_are_single(g.standard)
+
+
+def test_two_holes_a_part_and_a_strip_weld_whatever_the_figures(assert_closed_and_outwards, fixture_catalog):
+    # The two holed cells of a part hold their own copies of the point where their cut meets the strip, and the two
+    # often differ by a rounding step. Invented figures, all with room for two holes and a strip of 25 mm.
+    product = _product(fixture_catalog)
+    invented = random.Random(1)
+    for _ in range(200):
+        reach = round(invented.uniform(138.0, 146.0), 1)
+        centres = round(invented.uniform(178.0, 192.0), 1)
+        inner = round(centres - invented.uniform(30.0, 45.0), 1)
+        g = generate_straight(_stripped(product, deep=25.0, reach=reach, centres=centres, inner=inner,
+                                        hole=12.0))
+        assert_closed_and_outwards(g.standard)
+        assert _faces_are_single(g.standard)
+        # No edge of no length.
+        assert all(math.dist(g.standard.vertices[a], g.standard.vertices[b]) > 1e-9
+                   for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])), (reach, centres, inner)
+
+
+def test_a_cut_strip_stays_flush_with_the_long_edge(assert_closed_and_outwards, fixture_catalog):
+    # Cut off at a tube that lies under the strip's end, along y and then along z.
+    for across in (0, 1):
+        cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                                  back=0.030, tube=(across, (-0.125, 0.125), 0.025)))
+        for mesh, corner in zip(cells, CORNERS_OF_SECTION):
+            assert_closed_and_outwards(mesh)
+            behind = [(y, z) for x, y, z in mesh.vertices if x > 0.010 + 1e-9]
+            depths = [long_edge_depth(point, corner, 0.3, 0.3, 0.05, 0.14) for point in behind]
+            # Every point behind the plate is on the strip's visible face or on its hidden one.
+            assert all(abs(d) < 1e-9 or abs(d - 0.010) < 1e-9 for d in depths)
+
+
+def test_a_strip_is_cut_round_the_tube_past_its_centre_line(fixture_catalog):
+    # The tube of radius 25 mm lies against the plate: its centre line is 35 mm deep, and the strip ends 50 mm deep.
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                         back=0.040, tube=(0, (-0.125, 0.125), 0.025))
+    vertices = next(iter(cells)).vertices
+    for depth in (0.035, 0.050):
+        half = math.sqrt(0.025**2 - (depth - 0.035)**2)
+        assert max(abs(y) for x, y, z in vertices if abs(x - depth) < 1e-9) == pytest.approx(0.125 - half, abs=1e-9)
+
+
+def test_a_strip_never_reaches_past_its_part_towards_a_tube_further_out():
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.2, -0.2), (1.0, 0.2, 0.2), 1,
+                         back=0.030, tube=(0, (-0.175, 0.175), 0.025))
+    for mesh in cells:
+        assert max(max(abs(y), abs(z)) for _, y, z in mesh.vertices) == pytest.approx(0.125, abs=1e-12)
+
+
+def test_strips_are_cut_off_at_the_box(assert_closed_and_outwards):
+    # A box narrower than the parts and shallower than the strips; validation refuses this for a block.
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.1, -0.15), (0.025, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert min(y for _, y, _ in mesh.vertices) >= -0.1 - 1e-12
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.025, abs=1e-12)
+
+
+def test_no_strip_is_drawn_where_the_box_ends_within_the_plate(assert_closed_and_outwards):
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (0.006, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.006, abs=1e-12)
+
+
+def test_a_part_that_lies_wholly_within_a_plate_thickness_of_its_long_edge_is_drawn(assert_closed_and_outwards):
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.07, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.040, abs=1e-12)
+
+
+def test_a_part_that_ends_at_the_box_leaves_no_strip_of_no_area():
+    # The box keeps of the lower left part only its end on the inner line of the band.
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, 0.0, 0.0), (1.0, 0.15, 0.15), 1, back=0.030)
+    assert len(list(cells)) == 1
+
+
+def test_an_outline_cut_down_to_a_line_is_nothing():
+    # Three points of the outline lie on the cut and the rest beyond it: points enough for an outline, but no area.
+    outline = ((0.0, -1.0), (2.0, -1.0), (2.0, 0.0), (1.0, 0.0), (0.0, 0.0))
+    assert _beside(outline, lambda point: point[1]) == ()
+
+
+def test_the_uprights_are_among_the_members_held_clear_of_the_strips(fixture_catalog):
+    product = _product(fixture_catalog)
+    product = dataclasses.replace(
+        product, brace_panels=4, series=dataclasses.replace(product.series, brace_verticals=True))
+    drawn = []
+    generate_straight(_stripped(product), drawn)
+    across = [(p0, p1) for p0, p1, _ in drawn if p0[0] == p1[0]]
+    # Three inner nodes, four faces.
+    assert len(across) == 12
+
+
+def test_corner_parts_show_open_chords_where_the_wall_is_recorded(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog):
+    product = _product(fixture_catalog)
+    # Cross tubes of their own size, so that the end frames have their own number of sides.
+    g = generate_straight(_stripped(product, cross_od=_mm(product, 40.0)))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    for y, z in itertools.product((-0.125, 0.125), repeat=2):
+        assert_bore_clear(g.standard, 0, (y, z), BORE)
+        for x in (0.0, 3.0):
+            for radius in (0.025, 0.022):
+                ring = [v for v in g.standard.vertices
+                        if abs(v[0] - x) < 1e-9 and abs(math.hypot(v[1] - y, v[2] - z) - radius) < 1e-9]
+                assert len(ring) >= 40
+    sides = collections.Counter(len(part) for part in _parts(g.standard))
+    # Four chords of two rings of 40 each way, the end frames of 24 sides and the diagonals of 16.
+    assert (sides[160], sides[48], sides[32]) == (4, 8, 40)
+
+
+def test_corner_parts_without_a_wall_keep_closed_tubes(fixture_catalog):
+    product = _product(fixture_catalog)
+    g = generate_straight(_no_holes(product))
+    tubes = _tubes(g.standard)
+    assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(0.0, 3.0)] == [1] * 4
+
+
+def test_a_member_that_lies_wholly_inside_a_strip_is_no_distance_from_it():
+    outline = ((0.0, 0.0), (0.02, 0.0), (0.02, 0.02), (0.0, 0.02))
+    # Every point of the member is 5 mm or more from the sides of the outline, and inside it.
+    assert _distance((0.01, 0.005, 0.01), (0.02, 0.015, 0.01), (0.0, 0.03), outline) == 0.0

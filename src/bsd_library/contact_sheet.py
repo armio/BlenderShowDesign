@@ -7,10 +7,11 @@ from decimal import Decimal
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
-from .geometry import TWO_BARS, Generated
+from .geometry import CORNERS, TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names
+from .props import (BAY_SIZES, CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, not_published_names,
+                    not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -42,6 +43,12 @@ _KEY_PLATES = (" A heavier or double outline at an edge marks a connection plate
 _KEY_PLATE_BARS = (" A connection plate is two bars. On a side of the block they are drawn at that edge as seen from "
                    "above: a short mark at each end of the edge where the bars stand upright, one long mark where they "
                    "lie across. A plate on +z or -z is drawn as its two bars, seen face on.")
+# In its place for a series whose plate is four corner parts.
+_KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a "
+                      "block and at the end of a straight they are drawn as seen from above: two marks along that "
+                      "edge, one for each corner seen there, each as long as a whole part is along the edge. The "
+                      "outline of a small block can cut a mark short or leave it out. A plate on +z or -z is drawn as "
+                      "its four parts, seen face on.")
 # The names of the marked line in plain words; a name without them is printed as it is.
 _WORDS = {
     "brace_panels": "number of brace panels",
@@ -75,9 +82,13 @@ _WORDS = {
     "pin_hole": "diameter of the pin hole at the entrance",
     "pin_exit": "diameter of the pin hole at the exit",
     "bolt_centres": "distance between bolt hole centres",
+    "bolt_centres_inner": "distance between inner bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
+    "bay_top_od": "diameter of the members across the top inside a bay",
+    "bay_bottom_od": "diameter of the members across the bottom inside a bay",
+    "diagonal_foot": "distance of a diagonal's foot from a frame",
     "brace_inset": "distance from each end to the brace panels",
     "extent": "extent (see its lines)",
     "extent_default": "centre taken as the middle where no extent is given",
@@ -88,6 +99,11 @@ _WORDS = {
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
 # The words for a plate that is two bars, whose shape is not simplified to a ring.
 _WORDS_TWO_BARS = _WORDS | {"end_plate": "connection plate thickness"}
+# The words for a plate that is four corner parts.
+_WORDS_CORNERS = _WORDS_TWO_BARS | {
+    "end_plate_bar": "reach of a corner part of the connection plate",
+    "end_plate_return": "depth of the strips behind the corner parts",
+}
 _WORDS_HORIZONTAL = _WORDS_TWO_BARS | {
     "end_plate_inset": "inset of the horizontal bars",
     "end_plate_height": "span of the horizontal bars",
@@ -148,7 +164,12 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
         for s in series.sources.values()
     ]
     lines += [(text, 12, is_marked) for text, is_marked in _series_facts(series)]
-    plates = _KEY_PLATE_BARS if series.end_plate_bars in TWO_BARS else _KEY_PLATES
+    if series.end_plate_bars == CORNERS:
+        plates = _KEY_PLATE_CORNERS
+    elif series.end_plate_bars in TWO_BARS:
+        plates = _KEY_PLATE_BARS
+    else:
+        plates = _KEY_PLATES
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings else _KEY + plates
@@ -161,14 +182,15 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset"):
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_inner",
+                 "bolt_hole", *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
     for name, value in (("diagonal_faces", series.diagonal_faces),
                         ("cross_tubes", series.cross_tubes),
                         ("brace_verticals", "yes" if series.brace_verticals else ""),
+                        ("frame_every", series.frame_every),
                         ("end_plate_bars", series.end_plate_bars),
                         ("end_frame_alignment", series.end_frame_alignment),
                         ("receiver_rings", series.receiver_rings),
@@ -260,6 +282,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines.append(f"part numbers: {', '.join(product.part_numbers) or 'none'}")
     if product.kind == "junction" and product.ways:
         lines.append(f"ways: {', '.join(product.ways)}")
+    if product.kind == "junction" and product.through:
+        lines.append(f"through: {product.through}")
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
@@ -326,9 +350,13 @@ def _line(name: str, quantity: Quantity | None, missing: str) -> tuple[str, bool
 def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
-    estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
-    if product.series.end_plate_bars == "top-bottom":
+    bars = product.series.end_plate_bars
+    if bars == CORNERS:
+        estimated_words = _WORDS_CORNERS
+    elif bars == "top-bottom":
         estimated_words = _WORDS_HORIZONTAL
+    else:
+        estimated_words = _WORDS_TWO_BARS if bars in TWO_BARS else _WORDS
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

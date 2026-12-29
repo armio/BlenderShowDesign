@@ -65,6 +65,12 @@ class Series:
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
     diagonal_run: Quantity | None = None
+    # None and not 0 or False: the approval fingerprint leaves out only what is None.
+    frame_every: int | None = None
+    bay_top_od: Quantity | None = None
+    bay_bottom_od: Quantity | None = None
+    diagonal_foot: Quantity | None = None
+    bolt_centres_inner: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
     end_plate_recess: Quantity | None = None
     end_plate_inset: Quantity | None = None
@@ -113,6 +119,8 @@ class Product:
     notes: str | None
     # Facts the maker prints a figure for and the record leaves out; `notes` says why.
     not_recorded: tuple[str, ...] = ()
+    # The tubes of a block along this axis run through from face to face.
+    through: str | None = None
 
 
 @dataclass(frozen=True)

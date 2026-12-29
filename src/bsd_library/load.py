@@ -326,6 +326,11 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
+        frame_every=table.take("frame_every", _whole),
+        bay_top_od=table.quantity("bay_top_od", "mm"),
+        bay_bottom_od=table.quantity("bay_bottom_od", "mm"),
+        diagonal_foot=table.quantity("diagonal_foot", "mm"),
+        bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
     )
     table.close()
@@ -373,6 +378,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         not_published=table.take("not_published", _texts, ()),
         notes=table.take("notes", _text),
         not_recorded=table.take("not_recorded", _texts, ()),
+        through=table.take("through", _text),
     )
     table.close()
     return product

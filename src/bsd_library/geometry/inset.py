@@ -7,27 +7,37 @@ from ..model import Series
 from .mesh import MeshData, Span, Vec3, box, sleeve
 
 
-def open_chord(y: float, z: float, length: float, radius: float, wall: float) -> MeshData:
-    """The wall runs all the way through the chord, including the two exposed rims."""
+def open_chord(
+    u: float, v: float, end: float, radius: float, wall: float, *, start: float = 0.0, axis: int = 0
+) -> MeshData:
+    """A chord along `axis` from `start` to `end`, its centre line at `u` and `v` on the other two axes.
+
+    The wall runs all the way through the chord, including the two exposed rims.
+    """
     def circle(r):
-        return [(y + r * math.cos(i * math.tau / 40), z + r * math.sin(i * math.tau / 40)) for i in range(40)]
+        return [(u + r * math.cos(i * math.tau / 40), v + r * math.sin(i * math.tau / 40)) for i in range(40)]
 
-    return sleeve(0, (0.0, length), circle(radius), circle(radius - wall))
+    return sleeve(axis, (start, end), circle(radius), circle(radius - wall))
 
 
-def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float) -> MeshData:
-    """A brace between two chord axes. Cut both ends to the chords so the bore stays open."""
+def fitted_tube(
+    p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float, cut: tuple[bool, bool] = (True, True)
+) -> MeshData:
+    """A brace between two chord axes. Cut both ends to the chords so the bore stays open.
+
+    The chords run along x. An end that `cut` leaves out is flat, at its point.
+    """
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
     # In the end view (u, v) points along the brace and (v, -u) across it.
     u, v = dy / span, dz / span
     slope, scale = dx / span, math.dist(p0, p1) / span
     vertices = []
-    for (x, y, z), sign in ((p0, 1), (p1, -1)):
+    for (x, y, z), sign, fitted in ((p0, 1, cut[0]), (p1, -1, cut[1])):
         for i in range(sides):
             angle = math.tau * i / sides
             across = diameter / 2 * math.cos(angle)
-            along = sign * math.sqrt(max(0.0, radius**2 - across**2))
+            along = sign * math.sqrt(max(0.0, radius**2 - across**2)) if fitted else 0.0
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 

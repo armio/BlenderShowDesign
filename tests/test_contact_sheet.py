@@ -494,11 +494,17 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'receiver_od = { mm = 46, estimated = true, basis = "walk" }\n'
          'pin_exit = { mm = 7, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres_inner = { mm = 141.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
-         'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }'),
+         'frame_every = 3\n'
+         'bay_top_od = { mm = 21.0, estimated = true, basis = "walk" }\n'
+         'bay_bottom_od = { mm = 42.0, estimated = true, basis = "walk" }\n'
+         'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }\n'
+         'brace_inset = { mm = 62.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
+        (box, 'name = "3 way corner"', 'name = "3 way corner"\nthrough = "x"'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
@@ -538,16 +544,21 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.pin_hole": "pin_hole: 9 mm, estimated, basis: walk",
         "Series.receiver_od": "receiver_od: 46 mm, estimated, basis: walk",
         "Series.pin_exit": "pin_exit: 7 mm, estimated, basis: walk",
+        "Series.bolt_centres_inner": "bolt_centres_inner: 141 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
-        "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
+        "Series.brace_inset": "brace_inset: 62 mm, estimated, basis: walk",
+        "Series.frame_every": "frame_every: 3",
+        "Series.bay_top_od": "bay_top_od: 21 mm", "Series.bay_bottom_od": "bay_bottom_od: 42 mm",
+        "Series.diagonal_foot": "diagonal_foot: 61 mm",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
-        "Product.ways": "ways: +x, -x, +y", "Product.brace_panels": "brace_panels: 7",
+        "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x",
+        "Product.brace_panels": "brace_panels: 7",
         "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
@@ -929,6 +940,107 @@ def test_every_sheet_says_that_models_are_simplified_straight_before_the_key(fix
     sizes = {t.get("font-size") for t in ET.fromstring(svg).findall(f"{SVG}text")
              if t.text.startswith(("Every model", "Key: "))}
     assert sizes == {"12"} and "Every model" not in marked(svg)
+
+
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+
+
+def test_the_facts_of_bays_have_their_lines_in_order(fixture_catalog):
+    record = next(s for s in fixture_catalog.series if s.id == "test.box")
+    guess = dataclasses.replace(record.chord_wall, value=40.0, basis="drawn")
+    series = dataclasses.replace(record, cross_od=guess, diagonal_run=guess, frame_every=2, brace_verticals=True,
+                                 end_plate_bars="sides", **{name: guess for name in BAY_SIZES})
+    shown = texts(render_contact_sheet(series, [], {}, {}))
+    at = shown.index("diagonal_run: 40 mm, estimated, basis: drawn")
+    assert shown[at + 1:at + 8] == [
+        "bay_top_od: 40 mm, estimated, basis: drawn", "bay_bottom_od: 40 mm, estimated, basis: drawn",
+        "diagonal_foot: 40 mm, estimated, basis: drawn",
+        "diagonal_faces: all", "brace_verticals: yes", "frame_every: 2", "end_plate_bars: sides"]
+    assert not any(text.startswith("frame_every") for text in texts(render_contact_sheet(record, [], {}, {})))
+
+
+def test_the_estimated_sizes_of_a_bay_mark_a_straight_in_plain_words(fixture_catalog, tmp_path):
+    plain, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(plain, diagonal_faces="sides", frame_every=2,
+                                 **{name: dataclasses.replace(plain.chord_wall, value=40.0) for name in BAY_SIZES})
+    corner, straight = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.c3", "test.box.3000"))
+    assert cell_marks(series, straight, {}) == (
+        "! Not published: number of brace panels; estimated: diameter of the members across the bottom inside a bay, "
+        "diameter of the members across the top inside a bay, chord wall, distance of a diagonal's foot from a frame")
+    assert cell_marks(series, corner, {}) == "! estimated: chord wall, extent (see its lines)"
+    assert key(render_contact_sheet(series, products, {}, {})) == key(render_contact_sheet(plain, products, {}, {}))
+
+
+def test_the_through_axis_is_printed_after_the_ways(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    corner, straight = (one(products, ident) for ident in ("test.box.c3", "test.box.3000"))
+
+    def shown(record):
+        return lines_of(cells(render_contact_sheet(series, [record], {}, {}))[record.id])
+
+    plain = shown(corner)
+    marked_lines = shown(dataclasses.replace(corner, through="x"))
+    at = marked_lines.index("ways: +x, -x, +y")
+    assert marked_lines[at + 1] == "through: x"
+    assert marked_lines[:at + 1] + marked_lines[at + 2:] == plain
+    assert not any(line.startswith("through") for line in plain + shown(straight))
+
+
+def test_a_through_axis_is_printed_for_a_block_alone_and_not_marked(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    straight = dataclasses.replace(one(products, "test.box.3000"), through="x")
+    corner = dataclasses.replace(one(products, "test.box.c3"), through="x")
+    svg = render_contact_sheet(series, [straight, corner], {}, {})
+    assert texts(svg).count("through: x") == 1 and "through" not in marked(svg)
+
+
+def test_inner_holes_that_are_not_published_are_named_in_words(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, not_published=("bolt_centres_inner",))
+    record = dataclasses.replace(one(products, "test.box.3000"), series=series)
+    assert cell_marks(series, record, {}).startswith("! Not published: distance between inner bolt hole centres;")
+
+
+def test_the_lines_and_words_of_a_plate_of_corner_parts(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    guess = dataclasses.replace(series.chord_wall, value=12.0, basis="drawn")
+    series = dataclasses.replace(series, end_plate=guess, end_plate_bar=guess, bolt_centres=guess,
+                                 bolt_centres_inner=guess, bolt_hole=guess, end_plate_bars="corners")
+    shown = texts(render_contact_sheet(series, [], {}, {}))
+    at = shown.index("bolt_centres: 12 mm, estimated, basis: drawn")
+    assert shown[at + 1:at + 3] == ["bolt_centres_inner: 12 mm, estimated, basis: drawn",
+                                    "bolt_hole: 12 mm, estimated, basis: drawn"]
+    assert "end_plate_bars: corners" in shown
+    straight, corner = (dataclasses.replace(one(products, ident), series=series)
+                        for ident in ("test.box.3000", "test.box.c3"))
+    plate = ("distance between bolt hole centres, distance between inner bolt hole centres, bolt hole diameter, "
+             "chord wall, connection plate thickness, reach of a corner part of the connection plate")
+    assert cell_marks(series, straight, {}) == f"! Not published: number of brace panels; estimated: {plate}"
+    assert cell_marks(series, corner, {}) == f"! estimated: {plate}, extent (see its lines)"
+    # The strips behind the corner parts are a fact of blocks as well.
+    series = dataclasses.replace(series, end_plate_return=guess)
+    for ident in ("test.box.3000", "test.box.c3"):
+        marked = cell_marks(series, dataclasses.replace(one(products, ident), series=series), {})
+        assert "depth of the strips behind the corner parts" in marked and "returns" not in marked
+
+
+KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a block "
+                     "and at the end of a straight they are drawn as seen from above: two marks along that edge, one for "
+                     "each corner seen there, each as long as a whole part is along the edge. The outline of a small "
+                     "block can cut a mark short or leave it out. A plate on +z or -z is drawn as its four parts, seen "
+                     "face on.")
+
+
+def test_the_key_tells_of_corner_parts(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, end_plate=series.chord_wall, end_plate_bars="corners")
+    shown = key(render_contact_sheet(series, products, {}, {}))
+    diamond = "A diamond at the centre marks a connection on +z or -z."
+    assert shown.endswith(diamond + KEY_PLATE_CORNERS)
+    assert "A connection plate is two bars" not in shown and "A heavier or double outline" not in shown
+    series = dataclasses.replace(series, end_plate=None)
+    assert key(render_contact_sheet(series, products, {}, {})).endswith(diamond)
 
 
 def test_horizontal_plate_estimates_describe_the_bar_span(fixture_catalog, tmp_path):
