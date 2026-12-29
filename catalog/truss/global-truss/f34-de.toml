@@ -413,6 +413,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34050"
+url = "https://globaltruss.de/detail/4447769e352f44fa9758f85676513060/datasheet"
+title = "F34050 · F34 50cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34050-b"
+url = "https://globaltruss.de/detail/0b0276ce909645bf85ee7642e34b3819/datasheet"
+title = "F34050-B · F34 50cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -845,3 +861,18 @@ status = "draft"
 status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
 rev = 1
 notes = "Measured 2 diagonals per face in Global Truss F34-075 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. The two 295 mm runs meet at x = 375 mm on the chord axis. Report pp. 25 and 26 cover 500 and 1000 mm. Used the individual 750 mm DWG for both frames and all eight diagonals."
+
+[[product]]
+id = "global-truss.f34-de.f34050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F34050", "F34050-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f34050", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.9, published = "4,90 kg", source = "f34050", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+diagonal_spans = [[105.11325, 243.67731], [256.32269, 394.88675]]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 2 diagonals per face in Global Truss F34-050 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Projected the 60 degree braces to the chord axes. The 12.64538 mm gap between projected ends gives 18.4 mm between tube edges at the chord surface. The gap to each frame is 18 mm, matching report p. 25. F34050-B has the same measured layout and Hardware mass."
