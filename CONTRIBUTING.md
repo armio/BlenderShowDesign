@@ -93,9 +93,7 @@ Ask it for the record, not for a 3D file. The project draws every model from the
 record, so a mesh that a tool made cannot be used. Give it this page, the
 [description of the format](docs/catalog-format.md) and the maker's documents.
 [Tomcat's Light Duty 12 in](catalog/truss/tomcat/ld12-plated.toml) shows what a
-full record looks like. Its plates are drawn simpler than the maker's: it was
-approved before the [model accuracy check](#model-accuracy) was written. Do not
-take it as the standard for the shape.
+full record looks like.
 
 What it writes is your contribution. That the tool has checked its own work does
 not count as your check. Before you open the pull request:

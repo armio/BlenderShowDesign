@@ -176,11 +176,11 @@ ways = ["+x", "-y"]
 size = { x = { mm = 539.75, published = '21.25"', published_alt = "539.8 mm", source = "ds", page = "1" }, y = { mm = 530.35, published = '20.88"', source = "ds", page = "1" }, z = { mm = 520.7, published = "20.5 in", published_alt = "520.7 mm", source = "web", page = "TC 2020-C2B" } }
 extent = { "+y" = { mm = 260.35, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so +y is half of the 20.5 in frame" }, "-y" = { mm = 270.0, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed 20.88 in" } }
 through = "x"
+side_braces = [{ side = "+y", low = -202.0, high = 202.0 }]
 weight = { kg = 16.329, published = "36 lbs", published_alt = "17 kg", source = "ds", page = "1" }
-status = "draft"
-status_reason = "The picture shows one diagonal brace; the generator cannot draw braces in a block."
+status = "checked"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The picture shows one diagonal brace, in a side without a plate; the model draws none."
+notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The one diagonal brace, in a side without a plate, was measured on that picture with a fitted camera: 25.5 mm across, its axis in the plane of the tubes' axes."
 
 [[product]]
 id = "tomcat.md20-plated.2020-c3b"
@@ -191,11 +191,11 @@ ways = ["+x", "-x", "-y"]
 size = { x = { mm = 539.75, published = '21.25"', published_alt = "539.8 mm", source = "ds", page = "1" }, y = { mm = 530.35, published = '20.88"', source = "ds", page = "1" }, z = { mm = 520.7, published = "20.5 in", published_alt = "520.7 mm", source = "web", page = "TC 2020-C3B" } }
 extent = { "+y" = { mm = 260.35, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so +y is half of the 20.5 in frame" }, "-y" = { mm = 270.0, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed 20.88 in" } }
 through = "x"
+side_braces = [{ side = "+y", low = 202.0, high = -202.0 }, { side = "-y", low = 202.0, high = -202.0 }]
 weight = { kg = 19.504, published = "43 lbs", published_alt = "20 kg", source = "ds", page = "1" }
-status = "draft"
-status_reason = "The picture shows two diagonal braces; the generator cannot draw braces in a block."
+status = "checked"
 rev = 1
-notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The picture shows two diagonal braces, one in the side without a plate and one behind the plate parts of another; the model draws none."
+notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The two diagonal braces, one in the side without a plate and one behind the plate parts of another, were measured on that picture with a fitted camera: 25.5 mm across, their axes in the planes of the tubes' axes."
 
 [[product]]
 id = "tomcat.md20-plated.2020-c4b"
