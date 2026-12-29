@@ -18,8 +18,8 @@ from bsd_library.geometry.truss_box import CROSS_STATION_TOLERANCE_MM
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
-from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, OTHER_KIND_FIELDS,
-                               RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
+from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FRAME_PLATE_SIZES,
+                               OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -59,10 +59,10 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
-                 "cross_wall", "centre_frame_setback", "section_brace_rise", "load_document")
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans",
-                  "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "section_braces",
+                  "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
@@ -229,7 +229,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES):
+    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -244,6 +244,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_quantity(subject, series, name, getattr(series, name))
     if any(q is not None for q in (series.centre_frame_setback, series.section_brace_rise, series.cross_wall)):
         _check_centre_frame(subject, series)
+    if any(getattr(series, name) is not None for name in FRAME_PLATE_SIZES):
+        _check_frame_plates(subject, series)
     if series.frame_post_inset is not None or series.section_brace_span is not None:
         _check_frame_posts(subject, series)
     if series.frame_inset is not None and series.receiver_rings is None:
@@ -328,6 +330,40 @@ def _check_cross(subject: _Subject, series: Series) -> None:
             subject.error("cross_tubes cannot be used with brace_verticals")
         if series.diagonal_run is not None and series.cross_tubes != "paired-every-third":
             subject.error("cross_tubes cannot be used with diagonal_run")
+
+
+def _check_frame_plates(subject: _Subject, series: Series) -> None:
+    """A plate around the four chords replaces the four tubes of each end frame."""
+    for name in FRAME_PLATE_SIZES:
+        if getattr(series, name) is None:
+            subject.error(f"frame plates need {name}")
+    if series.receiver_rings is None or series.frame_inset is None:
+        subject.error("frame plates need receivers and frame_inset")
+    if series.diagonal_faces != "all-rotated":
+        subject.error('frame plates need diagonal_faces = "all-rotated"')
+    for name in ("frame_post_inset", "section_brace_span", "centre_frame_setback", "cross_tubes",
+                 "cross_od", "diagonal_run", "brace_inset", "brace_pitch"):
+        if getattr(series, name) is not None:
+            subject.error(f"frame plates cannot be used with {name}")
+    if series.brace_verticals:
+        subject.error("frame plates cannot be used with brace_verticals")
+    required = (*FRAME_PLATE_SIZES, "width", "height", "chord_od")
+    if not all(_usable(getattr(series, name)) for name in required):
+        return
+    chord = series.chord_od.value
+    pitch = section_outside(series)[0] * 1000 - chord
+    if series.profile != "box" or series.width.value != series.height.value or pitch <= chord + _SLACK:
+        subject.error("frame plates need a square box with space between the chords")
+        return
+    # The chords cut through the corners. Beyond this diagonal limit a
+    # tip of the square would stand outside the corresponding notch.
+    if not pitch - _SLACK <= series.frame_plate_size.value < pitch + chord / math.sqrt(2) - _SLACK:
+        subject.error("frame_plate_size must reach the chord centres and keep the corners inside the chords")
+    width, height = series.frame_opening_width.value, series.frame_opening_height.value
+    if max(width, height) >= pitch - chord - _SLACK:
+        subject.error("frame_opening_width and frame_opening_height must fit inside the clear gap between chords")
+    if series.frame_corner_radius.value * 2 >= min(width, height) - _SLACK:
+        subject.error("frame_corner_radius must be less than half of each opening dimension")
 
 
 def _check_frame_posts(subject: _Subject, series: Series) -> None:
@@ -717,6 +753,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
+        if product.frame_centres and series.frame_plate_thickness is None:
+            subject.error("frame_centres needs frame plates")
+        if series.frame_plate_thickness is not None:
+            _check_frame_plate_layout(subject, product)
         if product.end_fitting is not None:
             _check_end_fitting(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
@@ -858,6 +898,42 @@ def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> N
         _check_receivers(subject, series)
 
 
+def _check_frame_plate_layout(subject: _Subject, product: Product) -> None:
+    if not product.panel_nodes:
+        subject.error("frame plates need panel_nodes")
+    for name in ("section_braces", "opposite_spans", "diagonal_spans", "panel_run", "end_fitting"):
+        if getattr(product, name) not in (None, ()):
+            subject.error(f"frame plates cannot be used with {name}")
+    if product.frame_centres:
+        if not (product.notes or "").strip():
+            subject.error("frame_centres needs notes that explain the measured positions")
+        positions = product.frame_centres
+        if len(positions) != 2 or not all(map(math.isfinite, positions)) or positions[0] >= positions[1]:
+            subject.error("frame_centres needs two strictly increasing finite positions")
+
+
+def _check_plate_clearance(subject: _Subject, product: Product, series: Series, start: float, end: float) -> None:
+    """Keep the full width of the end cuts clear of the plates."""
+    nodes = product.panel_nodes
+    if len(nodes) < 2 or not all(_usable(q) for q in (series.brace_od, series.width, series.height, series.chord_od)):
+        return
+    half = series.frame_plate_thickness.value / 2
+    radius = series.brace_od.value / 2
+    near = far = radius
+    if _usable(product.bend_radius):
+        # A bent rod's free ends are located at the chord surfaces. The
+        # tangent to the first bend is steeper than the line to its centre.
+        # Projecting the radius with that shallower slope allows for the
+        # full inclined cut. A terminal bend stops at its own station.
+        rise = section_outside(series)[0] * 1000 - 2 * series.chord_od.value - radius - product.bend_radius.value
+        if rise <= 0:
+            return
+        near = radius * math.hypot(1, (nodes[1] - nodes[0]) / rise)
+        far = 0 if product.end_bend else radius * math.hypot(1, (nodes[-1] - nodes[-2]) / rise)
+    if nodes[0] - near <= start + half + _SLACK or nodes[-1] + far >= end - half - _SLACK:
+        subject.error("panel_nodes must leave the end cuts clear of both frame plates")
+
+
 def _check_receiver_frames(subject: _Subject, product: Product, series: Series) -> tuple[float, float] | None:
     """Return the frame positions given by the inset or by the outermost section braces."""
     centre = series.centre_frame_setback is not None
@@ -868,7 +944,8 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
     if not all(a < b for a, b in pairwise(places)):
         subject.error("section_braces must be strictly increasing for receivers")
         return None
-    cross = series.cross_od or series.brace_od
+    plate = series.frame_plate_thickness
+    cross = plate or series.cross_od or series.brace_od
     if not all(_usable(q) for q in (product.length, series.receiver_length, cross)):
         return None
     if series.receiver_inner_profile and series.receiver_inner_profile[-1][0] >= product.length.value / 2:
@@ -887,6 +964,11 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
             return None
         field = "frame_inset"
         start, end = series.frame_inset.value, product.length.value - series.frame_inset.value
+        if plate is not None and product.frame_centres:
+            if len(product.frame_centres) != 2:
+                return None
+            field = "frame_centres"
+            start, end = product.frame_centres
         if any(x < start - _SLACK or x > end + _SLACK for x in places):
             subject.error("section_braces must lie between the end frames")
         elif product.brace_panels == 0 and any(min(abs(x - start), abs(x - end)) > _SLACK for x in places):
@@ -910,7 +992,11 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         stations = sorted([*bends, *places])
         if any(b - a < cross.value - _SLACK for a, b in pairwise(stations)):
             subject.error("section_braces and panel_nodes must leave room for each pair of cross tubes")
-    if inset < series.receiver_length.value + cross.value / 2 - _SLACK:
+    if plate is not None:
+        if inset <= series.receiver_length.value + plate.value / 2 + _SLACK:
+            subject.error(f"{field} must leave both frame plates clear of the receivers")
+        _check_plate_clearance(subject, product, series, start, end)
+    elif inset < series.receiver_length.value + cross.value / 2 - _SLACK:
         subject.error(f"{field} must leave room for the receivers and half the frame tube diameter")
     if end - start <= cross.value + _SLACK:
         subject.error(f"{field} must leave a gap between the end frames")

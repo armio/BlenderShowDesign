@@ -67,6 +67,11 @@ class Series:
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
     frame_inset: Quantity | None = field(default=None, kw_only=True)
+    frame_plate_thickness: Quantity | None = field(default=None, kw_only=True)
+    frame_plate_size: Quantity | None = field(default=None, kw_only=True)
+    frame_opening_width: Quantity | None = field(default=None, kw_only=True)
+    frame_opening_height: Quantity | None = field(default=None, kw_only=True)
+    frame_corner_radius: Quantity | None = field(default=None, kw_only=True)
     chord_pitch: Quantity | None = field(default=None, kw_only=True)
     frame_post_inset: Quantity | None = field(default=None, kw_only=True)
     section_brace_span: Quantity | None = field(default=None, kw_only=True)
@@ -111,6 +116,8 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
+    # Measured positions of the two plate centres in mm from the start end.
+    frame_centres: tuple[float, ...] = field(default=(), kw_only=True)
     # All panel boundaries, including the first and last, in mm from the start end.
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)
     # Independent boundaries for the top and bottom faces of a matching pair.

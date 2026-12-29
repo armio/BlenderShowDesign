@@ -173,6 +173,11 @@ round both.
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
+| `frame_plate_thickness` | thickness of each end frame plate along x | all five frame plate dimensions together | quantity in `mm` |
+| `frame_plate_size` | side of the square blank before the four chord notches | with `frame_plate_thickness` | quantity in `mm` |
+| `frame_opening_width` | width of the centred opening along y | with `frame_plate_thickness` | quantity in `mm` |
+| `frame_opening_height` | height of the centred opening along z | with `frame_plate_thickness` | quantity in `mm` |
+| `frame_corner_radius` | inside radius at each corner of the opening | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
 | `cross_wall` | wall thickness of the frame tubes | on a single mitred centre frame | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
@@ -259,10 +264,27 @@ the model measures `chord_pitch + chord_od` across the chords.
 Use `frame_inset` to locate both end frames independently of any section
 braces. Otherwise give at least two `section_braces` positions. The first
 and last locate the frames. List positions in strictly increasing order.
-Allow at least half a frame tube diameter beyond each receiver to the
-frame centre and more than one diameter between centres. The diameter is
+For tubular frames, allow at least half a frame tube diameter beyond
+each receiver to the frame centre and more than one diameter between
+centres. The diameter is
 `cross_od` or, if absent, `brace_od`. Keep section braces, panel boundaries
 and measured runs or spans within the two frame centres.
+
+For a square receiver series with a plate at each end frame, give all
+five frame plate dimensions and `frame_inset`. The pitch between chord
+axes must exceed the chord diameter. The plate must be at least as wide
+as the pitch and narrower than the pitch plus the chord diameter divided
+by √2. This keeps each outer corner within its chord notch. Both opening
+dimensions must be smaller than the clear gap between chords. The corner
+radius must be less than half the smaller opening dimension.
+
+Use `diagonal_faces = "all-rotated"` and measured `panel_nodes`. For bent
+rods, give `bend_radius` and, where present, `end_bend`. Omit frame posts,
+cross tubes and section braces. Keep both faces of each plate clear of
+the receivers and the web ends. If a piece differs from the series inset,
+record the two plate centres as distances from the start end. For example,
+`frame_centres = [48.1728, 201.1728]` on a 250 mm piece puts the second
+centre 48.8272 mm from the far end. Explain the measurements in `notes`.
 
 Where the vertical posts stand closer to the joint than the horizontal
 tubes, use `frame_post_inset` and `section_brace_span` together. Give
@@ -344,6 +366,7 @@ All of these are needed.
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
+| `frame_centres` | estimated positions of the plate centres along x from the start end, overriding `frame_inset` | optional with frame plates and `notes` | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -355,12 +378,12 @@ All of these are needed.
 | `discontinued` | the maker no longer sells it | no | `true` or `false` |
 | `not_published` | what the maker does not publish | no | list of names |
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
-| `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
+| `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans`, `frame_centres` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `first_top_diagonal`, `section_braces`, `section_directions`
+`cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
@@ -541,7 +564,7 @@ Never guess a figure. Say that it is missing.
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `first_top_diagonal`, `section_braces`, `section_directions`,
+`cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
@@ -555,7 +578,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
-`chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
+`frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,
+`frame_corner_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
 `centre_frame_setback`, `section_brace_rise`
 and `load_document`.
 

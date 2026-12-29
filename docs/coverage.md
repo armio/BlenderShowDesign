@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 13 | 0 | 0 | 131 |
+| 3 | Global Truss | 14 | 0 | 0 | 144 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -92,6 +92,19 @@ Draft products:
 - `global-truss.dt44p.dt-4165p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4166p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4167p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
+- `global-truss.f24-de.f24025`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24040`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24050`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24075`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24100`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24150`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24200`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24250`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24300`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24350`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24400`: Check the socket section and pin taper against current German hardware.
+- `global-truss.f24-de.f24450`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24500`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24.sq-f24-100`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
 - `global-truss.f24.sq-f24-150`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
 - `global-truss.f24.sq-f24-200`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
@@ -208,6 +221,7 @@ Not published by the maker:
 - `global-truss.dt34p.dt-4114p`: brace_panels, first_diagonal
 - `global-truss.dt44p`: finishes, section_braces, first_section_brace
 - `global-truss.f24`: finishes, brace_wall, section_braces, first_section_brace, load_document
+- `global-truss.f24-de`: brace_wall, section_braces, first_section_brace
 - `global-truss.f34`: finishes, section_braces, first_section_brace
 - `global-truss.f34p`: section_braces, first_section_brace
 - `global-truss.f34p-short`: section_braces, first_section_brace, load_document
