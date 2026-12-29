@@ -442,6 +442,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34065pl"
+url = "https://globaltruss.de/detail/0e4801d30dd84ad09a2ccc1387c97174/datasheet"
+title = "F34065PL · F34 PL 65cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view065"
+url = "https://globaltruss.de/F34-PL-65cm/F34065PL"
+title = "F34065PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -860,3 +876,22 @@ status = "draft"
 status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
 rev = 1
 notes = "Counted two panels on the F34060PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. Centred the two runs and used the 75 mm end offsets shared by the 550 and 750 mm drawings. The web images of those reference parts place the braces further in."
+
+[[product]]
+id = "global-truss.f34pl.f34065pl"
+kind = "straight"
+name = "65 cm straight"
+part_numbers = ["F34065PL"]
+finish = "Aluminium"
+length = { mm = 650, published = "650 mm", published_alt = "65 cm", source = "f34065pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.6, published = "5,60 kg", source = "f34065pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [75, 325, 575]
+section_braces = [60, 590]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
+rev = 1
+notes = "Counted two panels on the F34065PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. Centred the two runs and used the 75 mm end offsets shared by the 550 and 750 mm drawings. The web images of those reference parts place the braces further in."
