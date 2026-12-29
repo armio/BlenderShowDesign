@@ -135,6 +135,7 @@ name = "74 cm straight"
 part_numbers = ["B100RV-L074", "111110008"]
 length = { mm = 740, published = "0,74 m", published_alt = "2,43 ft", source = "web", page = "B100RV-L074, item 111110008" }
 weight = { kg = 21.40, published = "21,40 kg", published_alt = "47.18 lbs", source = "web", page = "B100RV-L074, item 111110008" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L008.dwg and 111110008.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline." }
 brace_panels = 1
 diagonal_spans = [[182.892524, 557.107476]]
 top_spans = [[151.834096, 588.165904]]
