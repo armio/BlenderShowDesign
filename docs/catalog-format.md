@@ -213,6 +213,7 @@ round both.
 | `stack_hole_pitch` | distance between the stacking plate hole centres | with stacked forks | quantity in `mm` |
 | `stack_hole` | diameter of each stacking plate hole | with stacked forks | quantity in `mm` |
 | `stack_countersink` | outside diameter of the stacking plate countersink | with stacked forks | quantity in `mm` |
+| `stack_sink_depth` | depth from the top face to the bottom of the taper | with stacked forks | quantity in `mm` |
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
@@ -266,7 +267,7 @@ the four rails and the X of each end frame. Record `frame_inset` inwards
 from the pin. Explain all measurements in `notes`.
 
 **Horizontal forks with stacking blocks.** For a square box measured
-outside the chords, give every size from `tongue_root` to `stack_countersink`.
+outside the chords, give every size from `tongue_root` to `stack_sink_depth`.
 Also give the fork fields above except `fork_fillet` and `fork_inner_floor`.
 Here `fork_outer_floor` measures the recess on top of each fork. The lower
 cheek has a plain bore. The root radius may reach half the slot width.
@@ -292,7 +293,7 @@ the nearest pin. The seat is one plate thickness above the lower chord
 tangent at its underside. The block fits the chords above and below.
 Measure the lip outwards from the chord centre and the foot downwards
 from the lower saddle centre. Locate two holes across the seat at the block
-centre. The Standard model uses a 90 degree countersink above a straight
+centre. The Standard model uses the measured taper above a straight
 bore that stops at the block surface. Explain the fit in the record.
 
 **Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
@@ -1012,7 +1013,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `tongue_root`, `tongue_root_radius`, `tongue_nose_radius`, `gusset_setback`, `gusset_width`,
 `gusset_plate`, `stack_inset`, `stack_width`, `stack_depth`, `stack_plate`,
 `stack_bevel`, `stack_lip`, `stack_foot`,
-`stack_hole_pitch`, `stack_hole`, `stack_countersink`,
+`stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

@@ -81,6 +81,7 @@ _WORDS = {
     "stack_hole_pitch": "distance between the stacking plate hole centres",
     "stack_hole": "diameter of each stacking plate hole",
     "stack_countersink": "outside diameter of the stacking plate countersink",
+    "stack_sink_depth": "depth of the stacking plate countersink",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
     "fork_reach": "distance from the pin centre to the fitting tip",

@@ -20,7 +20,8 @@ def stacked(mutate, tmp_path):
                  tongue_nose_radius=9.5, frame_inset=96, cross_od=60, cross_wall=4,
                  gusset_setback=30, gusset_width=52, gusset_plate=7,
                  stack_width=56, stack_depth=51, stack_plate=7, stack_lip=2, stack_foot=18,
-                 stack_bevel=8, stack_inset=160, stack_hole_pitch=150, stack_hole=10, stack_countersink=20)
+                 stack_bevel=8, stack_inset=160, stack_hole_pitch=150, stack_hole=10, stack_countersink=20,
+                 stack_sink_depth=6)
     dimensions = "\n".join(f'{k} = {{ mm = {v}, estimated = true, basis = "measured on ds p1" }}'
                            for k, v in sizes.items())
     path = "truss/test/boxb.toml"
@@ -96,7 +97,7 @@ def test_staggered_ties_and_section_diagonals_follow_separate_stations(stacked):
 
 @pytest.mark.parametrize("name,value", [
     ("stack_width", None), ("stack_depth", 15), ("stack_inset", 135), ("stack_foot", 48),
-    ("stack_hole_pitch", 190), ("stack_hole", 24), ("stack_countersink", 25),
+    ("stack_hole_pitch", 190), ("stack_hole", 24), ("stack_countersink", 60), ("stack_sink_depth", 7),
     ("stack_lip", 32), ("stack_bevel", 105), ("stack_plate", None), ("gusset_setback", 27),
     ("gusset_width", 96), ("gusset_plate", 43), ("cross_wall", 32), ("cross_od", 48),
     ("fork_slot", 15), ("fork_pin", 39), ("fork_root_radius", 11), ("fork_outer_floor", 28),

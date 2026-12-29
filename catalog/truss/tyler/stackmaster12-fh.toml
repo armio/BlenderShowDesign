@@ -46,7 +46,8 @@ stack_lip = { mm = 1.5875, estimated = true, source = "cad60", basis = "The oute
 stack_foot = { mm = 15.875, estimated = true, source = "cad60", basis = "The lower saddle has a 1 in radius centred 7.125 in below the axis of the section. The base is 7.750 in down." }
 stack_hole_pitch = { mm = 152.4, estimated = true, source = "cut60", basis = "In plan, centre the paired marks at the block midpoint, 3 in either side. Across the three sheets the measured offsets are 2.975 to 3.036 in. No holes in the DWG seats." }
 stack_hole = { mm = 9.525, estimated = true, source = "cut60", basis = "Inner marks scale to .38 to .41 in across the plans. Fit 3/8 in openings through the seat only. Leave the black UHMW intact." }
-stack_countersink = { mm = 19.05, estimated = true, source = "cut60", basis = "Outer rings scale to .76 to .79 in. Use a 3/4 in rim and assume a 90 degree countersink. The isometric shows no raised head. Profile and depth need confirmation." }
+stack_countersink = { mm = 19.8374, estimated = true, source = "seat205", basis = "Outer rings scale to .76 to .79 in on the plans. Use .781 in as on the quarter inch plate of the larger Stackmaster. The isometric shows no raised head." }
+stack_sink_depth = { mm = 5.9436, estimated = true, source = "seat205", basis = "The 20.5 in series has a different block. Estimate the same .234 in taper depth for a .781 to .375 in recess, about 82 degrees included. Confirm profile and depth on the 12 in model." }
 load_document = { source = "cut60", page = "1" }
 
 # Cat pp. 9 and 25 give the connection, finishes, masses and order codes.
@@ -74,6 +75,14 @@ key = "web"
 url = "https://tylertruss.com/product/stackmaster-12x12/"
 title = "Stackmaster 12x12"
 edition = "product page, undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "seat205"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-560-cad/"
+title = "Stackmaster 20.5x20.5 (60) CAD, plate comparison only"
+edition = "DWG, undated"
 retrieved = "2026-12-29"
 access = "open"
 

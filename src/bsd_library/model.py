@@ -122,6 +122,7 @@ class Series:
     stack_hole_pitch: Quantity | None = field(default=None, kw_only=True)
     stack_hole: Quantity | None = field(default=None, kw_only=True)
     stack_countersink: Quantity | None = field(default=None, kw_only=True)
+    stack_sink_depth: Quantity | None = field(default=None, kw_only=True)
     fork_shank: Quantity | None = field(default=None, kw_only=True)
     plan_brace_od: Quantity | None = field(default=None, kw_only=True)
     plan_brace_wall: Quantity | None = field(default=None, kw_only=True)

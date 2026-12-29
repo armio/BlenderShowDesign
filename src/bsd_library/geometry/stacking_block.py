@@ -95,7 +95,7 @@ def _recesses(series, x, half, seam, vertices, faces):
     u = half * d
     for y, low, high in ((-centre, -far, -near), (centre, near, far)):
         rim = circle(y, mouth, top)
-        throat = circle(y, bore, top - (mouth - bore))
+        throat = circle(y, bore, top - series.stack_sink_depth.value / 1000)
         bottom = circle(y, bore, seam)
         faces.append(bottom)
         for ring, inner in ((rim, throat), (throat, bottom)):

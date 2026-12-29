@@ -15,7 +15,7 @@ def block_series(fixture_catalog):
     series = next(s for s in fixture_catalog.series if s.id == "test.boxb")
     sizes = dict(height=280, chord_od=60, stack_width=56, stack_depth=51, stack_plate=7,
                  stack_lip=2, stack_foot=18, stack_bevel=8,
-                 stack_hole_pitch=150, stack_hole=10, stack_countersink=20)
+                 stack_hole_pitch=150, stack_hole=10, stack_countersink=20, stack_sink_depth=6)
     return replace(series, **{k: replace(series.width, value=v) for k, v in sizes.items()})
 
 
@@ -50,7 +50,7 @@ def test_two_blind_countersinks_have_a_taper_straight_sides_and_clear_mouths(
     assert len(set(mesh.vertices)) == len(mesh.vertices)
     assert len(mesh.vertices) - sum(map(len, mesh.faces)) // 2 + len(mesh.faces) == 2
     for centre in (-pitch / 2000, pitch / 2000):
-        for level, radius in ((-.126, .010), (-.131, .005), (-.133, .005)):
+        for level, radius in ((-.126, .010), (-.132, .005), (-.133, .005)):
             ring = [(x, y) for x, y, z in mesh.vertices if math.isclose(z, level)
                     and math.isclose(math.hypot(x - .42, y - centre), radius)]
             assert len(ring) == 32

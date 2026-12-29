@@ -488,8 +488,10 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             subject.error("stack_bevel must keep the stack_plate clear of both chords and leave a flat")
         pitch, hole = series.stack_hole_pitch.value, series.stack_hole.value
         rim = series.stack_countersink.value
-        if not hole < rim < hole + 2 * plate:
-            subject.error("stack_hole and stack_countersink must leave a straight bore through part of stack_plate")
+        if hole >= rim:
+            subject.error("stack_hole must be smaller than stack_countersink")
+        if series.stack_sink_depth.value >= plate:
+            subject.error("stack_sink_depth must leave a straight bore through part of stack_plate")
         if rim >= min(pitch, series.stack_width.value, 2 * (half - seat - series.stack_bevel.value) - pitch):
             subject.error("stack_hole_pitch and stack_countersink must leave two separate openings on the flat seat")
     if series.stack_depth.value <= series.stack_foot.value + radius:

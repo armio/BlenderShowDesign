@@ -482,7 +482,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 tongue_root=34, tongue_root_radius=12, tongue_nose_radius=9,
                 gusset_setback=26, gusset_width=39, gusset_plate=7, stack_inset=138,
                 stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
-                stack_hole_pitch=130, stack_hole=8, stack_countersink=16)
+                stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -794,6 +794,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "stack_hole_pitch": "distance between the stacking plate hole centres",
         "stack_hole": "diameter of each stacking plate hole",
         "stack_countersink": "outside diameter of the stacking plate countersink",
+        "stack_sink_depth": "depth of the stacking plate countersink",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
