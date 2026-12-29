@@ -1,0 +1,56 @@
+# Changelog
+
+## 0.1.0
+
+The first release. It has two downloads: the add-on and the library.
+
+### The add-on
+
+It is in the **Show Design** tab of the sidebar of the 3D Viewport.
+
+- **Inspector** shows what is recorded about the active piece.
+- The finish buttons set a finish on the selected pieces that are offered in it.
+  The look of a piece does not change.
+- The button in the **Load document** row opens the maker's document in the web
+  browser.
+- **Selection Summary** counts the selected pieces and totals their weight and
+  power.
+- **Connect** moves each selected piece onto the nearest open end that matches,
+  of a piece that is not selected.
+- **Allow mismatch** lets Connect snap to an end that does not match, with a
+  warning.
+- **Standard** gives the selected pieces the full model, and **Simple** gives
+  them the simple model. Both need the library installed.
+- **Refresh Selected** brings the selected pieces up to the newest version in
+  the installed library, without moving them.
+- **Refresh All** does the same for all pieces in the scene.
+
+### The library
+
+21 approved Tomcat truss products:
+
+- Light Duty 12 in Plated: straights of 2, 2.5, 3, 4, 5, 6, 8 and 10 ft, and the
+  2 way, 3 way and 4 way corners.
+- Medium Duty 20.5 in Plated: straights of 2, 3, 4, 5, 6, 8 and 10 ft, and the
+  2 way, 3 way and 4 way corners.
+
+Approved means that the project owner reviewed the record. It says nothing about
+whether a piece is safe to use.
+
+### Blender versions
+
+Blender 5.2 or newer. Tested on 5.2 LTS and 5.3.
+
+### How to install
+
+See [docs/install.md](https://github.com/armio/BlenderShowDesign/blob/v0.1.0/docs/install.md).
+
+### Limits
+
+- The library and the add-on give no load figures and no judgement on rigging.
+  Weights are totals of catalog figures. A qualified person must check any
+  rigging.
+- The pieces are simplified models. [docs/install.md](https://github.com/armio/BlenderShowDesign/blob/v0.1.0/docs/install.md)
+  says what is left out or estimated, and has the other limits of this version.
+- The two files were tested with scripts, without a screen. Those tests did not
+  include a real drag from the Asset Browser.

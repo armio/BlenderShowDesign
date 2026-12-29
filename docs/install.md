@@ -288,7 +288,8 @@ arrives with Pack:
   from its end, a bar is as thick from corner to corner as the round tube of the
   full model and stands nowhere outside it, so a chord can look thinner. A
   corner block is a plain box, so corner blocks with different connections look
-  alike. The inspector's **Connections** row tells them apart.
+  alike. The inspector's **Connections** row tells them apart. Both need the
+  library installed.
 - **Refresh Selected** and **Refresh All** bring pieces up to the newest
   version in the installed library, without moving them.
 
@@ -310,9 +311,9 @@ switch detail or refresh.
   Nodes or with a particle system.
 - Connect does not remove animation. A piece with location keyframes moves
   back at the next frame change. Remove the keyframes before you connect it.
-- Connect moves each selected piece on its own, onto the nearest open end of a
-  piece that is not selected. Pieces selected together are not joined to each
-  other. Select only the piece or pieces you want moved. Selecting two pieces of
+- Connect moves each selected piece on its own, onto the nearest open end that
+  matches, of a piece that is not selected. Pieces selected together are not
+  joined to each other. Select only the piece or pieces you want moved. Selecting two pieces of
   a chain that is already joined can pull it apart. **Undo** brings it back.
 - The add-on cannot change a piece that was linked, or linked and given a
   library override. Make it local first, with **Object > Relations > Make
