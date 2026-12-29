@@ -165,6 +165,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34024"
+url = "https://globaltruss.de/detail/a165a98cbee94a6cbd08e36e5d151eac/datasheet"
+title = "F34024 · F34 24cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -224,3 +232,17 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-023 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34024"
+kind = "straight"
+name = "24 cm straight"
+part_numbers = ["F34024"]
+finish = "Aluminium"
+length = { mm = 240, published = "240 mm", published_alt = "24 cm", source = "f34024", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.8, published = "2,80 kg", source = "f34024", page = "1, Hardware" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-024 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range. The DWG Weight field reads 10,43. Weight_Metric and the Hardware table agree on 2.80 kg."
