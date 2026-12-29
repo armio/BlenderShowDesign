@@ -80,7 +80,7 @@
 <text x="10" y="482" font-size="12" fill="#000000">section: 520.7 x 520.7 mm (see the series)</text>
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 2</text>
 <text x="10" y="514" font-size="12" fill="#000000">weight: 17.237 kg (38 lbs, 18 kg) [ds p. 1]</text>
-<text x="10" y="530" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="530" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="546" font-size="12" fill="#000000">notes: Product page weight per foot: 17.11</text>
 <text x="10" y="562" font-size="12" fill="#000000">lbs/ft, not used to work out a total (34.2 lbs</text>
 <text x="10" y="578" font-size="12" fill="#000000">for this length); bays and brace panels counted</text>
@@ -164,7 +164,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 2</text>
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 317.5 mm from the start end</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 19.504 kg (43 lbs, 20 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 12.973</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft, not used to work out a total (38.9 lbs</text>
 <text x="10" y="594" font-size="12" fill="#000000">for this length); bays, brace panels and the</text>
@@ -206,7 +206,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 4</text>
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 469.9 mm from the start end</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 24.948 kg (55 lbs, 25 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 13.5</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft, not used to work out a total (54.0 lbs</text>
 <text x="10" y="594" font-size="12" fill="#000000">for this length); bays, brace panels and the</text>
@@ -248,7 +248,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 4</text>
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 622.3 mm from the start end</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 27.669 kg (61 lbs, 28 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 11.03</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft, not used to work out a total (55.2 lbs</text>
 <text x="10" y="594" font-size="12" fill="#000000">for this length); bays, brace panels and the</text>
@@ -290,7 +290,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 4</text>
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 774.7 mm from the start end</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 29.03 kg (64 lbs, 30 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 9.848</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft, not used to work out a total (59.1 lbs</text>
 <text x="10" y="594" font-size="12" fill="#000000">for this length); bays, brace panels and the</text>
@@ -335,7 +335,7 @@
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 684.8 mm, 1753.6 mm from the</text>
 <text x="10" y="530" font-size="12" fill="#000000">start end</text>
 <text x="10" y="546" font-size="12" fill="#000000">weight: 34.473 kg (76 lbs, 35 kg) [ds p. 1]</text>
-<text x="10" y="562" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="562" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="578" font-size="12" fill="#000000">notes: Product page weight per foot: 9.499</text>
 <text x="10" y="594" font-size="12" fill="#000000">lbs/ft, not used to work out a total; bays,</text>
 <text x="10" y="610" font-size="12" fill="#000000">brace panels and the places of the two braces</text>
@@ -380,7 +380,7 @@
 <text x="10" y="514" font-size="12" fill="#000000">section_braces: 888 mm, 2160 mm from the start</text>
 <text x="10" y="530" font-size="12" fill="#000000">end</text>
 <text x="10" y="546" font-size="12" fill="#000000">weight: 41.73 kg (92 lbs, 42 kg) [ds p. 1]</text>
-<text x="10" y="562" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="562" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="578" font-size="12" fill="#000000">notes: Product page weight per foot: 8.394</text>
 <text x="10" y="594" font-size="12" fill="#000000">lbs/ft, not used to work out a total (83.9 lbs</text>
 <text x="10" y="610" font-size="12" fill="#000000">for this length); bays counted on the data</text>
@@ -589,7 +589,7 @@
 <text x="10" y="530" font-size="12" fill="#000000">z: 520.7 mm (20.5 in, 520.7 mm) [web p. TC</text>
 <text x="10" y="546" font-size="12" fill="#000000">2020-C4B]</text>
 <text x="10" y="562" font-size="12" fill="#000000">weight: 23.133 kg (51 lbs, 24 kg) [ds p. 1]</text>
-<text x="10" y="578" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="578" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="594" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="610" font-size="12" fill="#000000">sheet draws (the maker builds others to order),</text>
 <text x="10" y="626" font-size="12" fill="#000000">with the through tubes along x seen on that</text>
