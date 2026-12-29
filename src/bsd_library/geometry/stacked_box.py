@@ -128,7 +128,8 @@ def _side_brace(start, end, diameter, radius, ties):
 def _foot_plan(series, frames, half, radius, circle):
     offset = series.stack_offset.value / 1000
     width = series.stack_width.value / (1000 * math.sqrt(2))
-    edge = math.sqrt(radius**2 - (radius - series.stack_plate.value / 500)**2)
+    edge = (radius if series.stack_block_hole is not None else
+            math.sqrt(radius**2 - (radius - series.stack_plate.value / 500)**2))
     a, b = 2 * offset - width - edge, 2 * offset + width - edge
     for x, direction in zip(frames, (1, -1)):
         for sy in (-1, 1):
@@ -138,8 +139,9 @@ def _foot_plan(series, frames, half, radius, circle):
                 r = size.value / 2000
                 yield tuple((x + direction * offset + r * du, sy * (half - offset) + r * dv)
                             for du, dv in (*circle, circle[0]))
-    for y in (-radius, radius):
-        yield ((frames[0], y), (frames[1], y))
+    if series.backbone_od is not None:
+        for y in (-radius, radius):
+            yield ((frames[0], y), (frames[1], y))
 
 
 def _plan(series, half, radius, length, frames, ties, blocks):
@@ -179,13 +181,20 @@ def generate_stacked_box(product: Product) -> Generated:
     ties = [x / 1000 for x in product.cross_positions]
     parts = list(_chords(product, length, half, False))
     simple = list(_chords(product, length, half, True))
-    paired = series.stack_offset is not None
+    paired = series.backbone_od is not None
     blocks = ()
-    if paired:
+    if series.stack_offset is not None:
         for x, direction in zip(frames, (1, -1)):
             for sy in (-1, 1):
                 parts.append(corner_foot(series, x, direction, sy, False))
                 simple.append(corner_foot(series, x, direction, sy, True))
+    else:
+        setback = series.stack_inset.value / 1000
+        blocks = setback, length - setback
+        for x in blocks:
+            parts.append(stacking_block(series, x, False))
+            simple.append(stacking_block(series, x, True))
+    if paired:
         for x in ties:
             for z in (-half, half):
                 parts.append(cross_tube(x, half, z, radius, radius, chord_sides=_SIDES))
@@ -193,12 +202,6 @@ def generate_stacked_box(product: Product) -> Generated:
         for a, b in zip(stations, stations[1:]):
             parts.append(_rail(a, b, -half, radius))
         simple.append(tube((inset, 0., -half), (length - inset, 0., -half), 2 * radius, 16))
-    else:
-        setback = series.stack_inset.value / 1000
-        blocks = setback, length - setback
-        for x in blocks:
-            parts.append(stacking_block(series, x, False))
-            simple.append(stacking_block(series, x, True))
     for x, sign in zip(frames, (-1, 1)):
         frame, _ = corner_frame(x, half, radius, 0., _SIDES)
         parts.append(frame)
@@ -211,7 +214,8 @@ def generate_stacked_box(product: Product) -> Generated:
         if i and not paired:
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
         for y in (-half, half):
-            parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius, ties if paired else ()))
+            parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
+                                     ties if series.stack_offset is not None else ()))
         z = -z
     z = -half if product.first_section_brace == "up" else half
     for place in product.section_braces:

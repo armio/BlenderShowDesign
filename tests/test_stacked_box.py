@@ -223,3 +223,57 @@ def test_stacked_sizes_and_machining_clearances(stacked, name, value):
 def test_mixed_fork_layout_requires_separate_stations(stacked, name, value):
     part = replace(_part(stacked), **{name: value})
     assert any(name in e for e in _errors(stacked, part))
+
+
+@pytest.fixture
+def short_feet(stacked):
+    part = _part(stacked)
+    def mm(value):
+        return replace(part.series.chord_od, value=value, published=f"{value} mm")
+
+    series = replace(part.series, width=mm(460), height=mm(460), stack_inset=None, stack_hole_pitch=None,
+                     stack_bevel=None, stack_foot=None, stack_lip=None, stack_offset=mm(54),
+                     stack_depth=mm(33), stack_block_hole=replace(part.series.stack_hole, value=12),
+                     stack_saddle_drop=mm(8))
+    return replace(part, series=series)
+
+
+def test_four_feet_on_a_box_with_staggered_ties_and_no_lower_rail(stacked, short_feet, assert_closed_and_outwards):
+    assert _errors(stacked, short_feet) == []
+    gen = generate(short_feet)
+    assert not size_errors(gen)
+    assert "section_braces" in gen.estimated
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.23, -.263))
+        assert hi == pytest.approx((2.028, .23, .23))
+    assert ((.096, -.03), (1.904, -.03)) not in gen.symbol
+    for x in (.15, 1.85):
+        for y in (-.146, .146):
+            assert any(line[0] == pytest.approx((x + .005, y)) and line[0] == line[-1] for line in gen.symbol)
+    vertices = set(tuple(round(d, 7) for d in point) for point in gen.standard.vertices)
+    for x, z in ((.55, .20), (1., -.20), (1.45, .20)):
+        assert (round(x + .03, 7), 0., z) in vertices
+        assert (round(x + .03, 7), 0., -z) not in vertices
+    assert "stack_block_hole" in build_props(short_feet, gen, "test")["bsd_estimated"]
+
+
+@pytest.mark.parametrize("name,value", [
+    ("stack_block_hole", 9), ("stack_block_hole", 50), ("stack_block_hole", None),
+    ("stack_saddle_drop", 30), ("stack_saddle_drop", None), ("stack_depth", 20),
+    ("stack_offset", 45), ("stack_offset", 90), ("stack_offset", None),
+    ("stack_foot", 12), ("stack_lip", 2), ("backbone_od", 60),
+    ("stack_counterbore", 28), ("stack_inset", 167), ("stack_sink_depth", 8),
+    ("stack_countersink", 50), ("stack_countersink", 9),
+])
+def test_short_feet_need_openings_and_room_for_both_saddles(stacked, short_feet, name, value):
+    quantity = None if value is None else replace(short_feet.series.stack_plate, value=value)
+    series = replace(short_feet.series, **{name: quantity})
+    assert any(name in e for e in _errors(stacked, replace(short_feet, series=series)))
+
+
+def test_end_feet_clear_ties_and_transverse_braces(stacked, short_feet):
+    for key, stations in (("cross_positions", (220, 1000, 1450)), ("section_braces", (225, 1190))):
+        part = replace(short_feet, **{key: stations})
+        assert any(key in e for e in _errors(stacked, part))

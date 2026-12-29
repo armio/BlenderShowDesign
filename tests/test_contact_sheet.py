@@ -483,7 +483,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 gusset_setback=26, gusset_width=39, gusset_plate=7, stack_inset=138,
                 stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
                 stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5,
-                backbone_od=55, backbone_wall=4, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38)
+                backbone_od=55, backbone_wall=4, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38,
+                stack_saddle_drop=7, stack_block_hole=9)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -807,6 +808,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "stack_offset": "inward distance to the foot bore from each corner tube axis",
         "stack_counterbore": "diameter of the lower recess in each foot",
         "stack_counterbore_depth": "depth of the recess from the underside of each foot",
+        "stack_block_hole": "diameter of the through bore in each foot",
+        "stack_saddle_drop": "distance from the base to the lower saddle axis below it",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
@@ -1339,6 +1342,14 @@ def test_corner_feet_get_a_key_for_paired_ties_and_the_lower_rail(fixture_catalo
     series = dataclasses.replace(series, stack_offset=series.chord_od, stack_plate=series.chord_wall)
     legend = key(render_contact_sheet(series, [], {}, {}))
     assert "four feet" in legend and "lower centre rail" in legend
+
+
+def test_through_drilled_feet_have_alternating_ties_and_no_centre_rail(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, stack_offset=series.chord_od, stack_plate=series.chord_wall,
+                                 stack_block_hole=series.chord_wall)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "alternate" in legend and "centre rail" not in legend
 
 
 def test_key_identifies_triangular_gussets_in_the_standard_model(fixture_catalog, tmp_path):
