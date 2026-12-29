@@ -198,6 +198,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24250"
+url = "https://globaltruss.de/detail/68eebc64c89b4b32b86469e05e50da65/datasheet"
+title = "F24250 · F24 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -362,3 +370,19 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-200 Straight.dwg. Counted 13 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. Measured peaks vary by up to 0.75 mm from the 71 mm tangent position. The DWG pin offsets are 17.380 and 14.429 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F24250"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f24250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.4, published = "7,40 kg", source = "f24250", page = "1, Hardware" }
+brace_panels = 16
+first_diagonal = "up"
+panel_nodes = [64.9454, 229.3575, 375.14, 520.9471, 666.7537, 812.5603, 958.3669, 1104.1735, 1249.9797, 1395.7867, 1541.5933, 1687.3999, 1833.2065, 1979.0131, 2124.8202, 2270.6026, 2435.0538]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24250. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-250 Straight.dwg. Counted 16 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
