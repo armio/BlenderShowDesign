@@ -177,3 +177,23 @@ status = "draft"
 status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
 rev = 1
 notes = "Measured 8 diagonals on each side and the top, 6 ladder rungs and 2 section diagonals in S40T-L200.dwg. The partial STEP shows the rung at 1677.605 mm. The middle bay has no section brace."
+
+[[product]]
+id = "prolyte.s40t.l250"
+kind = "straight"
+name = "250 cm mast section"
+part_numbers = ["S40T-L250", "111810023"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "S40T-L250, item 111810023" }
+weight = { kg = 24.81, published = "24,81 kg", published_alt = "54.70 lbs", source = "web", page = "S40T-L250, item 111810023" }
+brace_panels = 10
+diagonal_spans = [[112.002717, 315.694467], [342.258585, 545.950335], [572.514454, 776.206204], [802.770322, 1006.462072], [1033.026191, 1236.717941], [1263.282059, 1466.973809], [1493.537928, 1697.229678], [1723.793796, 1927.485546], [1954.049665, 2157.741415], [2184.305533, 2387.997283]]
+top_spans = [[112.002717, 315.694467], [342.258585, 545.950335], [572.514454, 776.206204], [802.770322, 1006.462072], [1033.026191, 1236.717941], [1263.282059, 1466.973809], [1493.537928, 1697.229678], [1723.793796, 1927.485546], [1954.049665, 2157.741415], [2184.305533, 2387.997283]]
+cross_positions = [72.5, 328.976526, 789.488263, 1250.0, 1710.511737, 2171.023474, 2427.5]
+first_diagonal = "down"
+first_top_diagonal = "down"
+section_braces = [72.5, 2427.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
+rev = 1
+notes = "Measured 10 diagonals on each side and the top, 7 ladder rungs and 2 section diagonals in S40T-L250.dwg. The middle rung is at 1250 mm. The partial STEP shows the rung at 2171.023 mm."
