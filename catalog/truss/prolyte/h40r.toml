@@ -181,3 +181,23 @@ status = "draft"
 status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
 rev = 1
 notes = "Measured 6 diagonals on each side and the top, 7 lower rail axes and section diagonals at 60 and 1940 mm in H40R-L200.dwg and 111050493.stp. Each top run projects farther along the truss than the corresponding side run."
+
+[[product]]
+id = "prolyte.h40r.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["H40R-L250", "111050503"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "H40R-L250, item 111050503" }
+weight = { kg = 16.90, published = "16,90 kg", published_alt = "37.26 lbs", source = "web", page = "H40R-L250, item 111050503" }
+brace_panels = 6
+diagonal_spans = [[78.430203, 461.6], [470.6, 853.769797], [862.330203, 1245.5], [1254.5, 1637.669797], [1646.230203, 2029.4], [2038.4, 2421.569797]]
+top_spans = [[63.139857, 477.1], [455.1, 869.060143], [847.039857, 1261.0], [1239.0, 1652.960143], [1630.939857, 2044.9], [2022.9, 2436.860143]]
+cross_positions = [74.15, 466.1, 858.05, 1250.0, 1641.95, 2033.9, 2425.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+section_braces = [60, 2440]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
+rev = 1
+notes = "Measured 6 diagonals on each side and the top, 7 lower rail axes and section diagonals at 60 and 2440 mm in H40R-L250.dwg and 111050503.stp. Retain the small measured variations in panel pitch on the sides and top."
