@@ -213,6 +213,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34070"
+url = "https://globaltruss.de/detail/d0f0a45c7b6a498e9e5be081a47f83bb/datasheet"
+title = "F34070 · F34 70cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -349,3 +357,19 @@ status = "draft"
 status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-065 Straight.dwg. Projected the two diagonals on each face to the chord axes. The DWG gives 6,60 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34070"
+kind = "straight"
+name = "70 cm straight"
+part_numbers = ["F34070"]
+finish = "Aluminium"
+length = { mm = 700, published = "700 mm", published_alt = "70 cm", source = "f34070", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.8, published = "6,80 kg", source = "f34070", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [90, 350, 610]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-070 Straight.dwg. Projected the two diagonals on each face to the chord axes."
