@@ -356,7 +356,23 @@ def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mou
 def inset_ends(product: Product, length: float, y: float, z: float) -> Iterator[MeshData]:
     """Build the end in bar-local coordinates, then orient it about the truss axis."""
     series = effective_series(product)
-    if series.end_plate_bars == "top-bottom":
+    if series.end_plate_bars == "corners":
+        from .corner_box import corner_plates
+
+        thick = series.end_plate.value / 1000
+        depth = series.end_frame_depth.value / 1000
+        width = series.end_frame_width.value / 1000
+        wall = series.end_frame_wall.value / 1000
+        cut = series.end_frame_cut.value / 1000
+        overhang = width - series.end_plate_inset.value / 1000
+        seat = ((0., 0.), (series.end_plate_return.value / 1000, 0.))
+        for x, direction in ((0., 1), (length, -1)):
+            frame = (thick, thick + depth) if x == 0 else (x - thick - depth, x - thick)
+            for side in (-1, 1):
+                for vertical in (False, True):
+                    yield _sloped_member(frame, y, z, width, wall, cut, side, vertical)
+            yield from corner_plates(product, x, direction, y, seat, overhang)
+    elif series.end_plate_bars == "top-bottom":
         for part in _vertical_ends(product, length, z, y):
             yield MeshData(tuple((x, -v, u) for x, u, v in part.vertices), part.faces)
     else:

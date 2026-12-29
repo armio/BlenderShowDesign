@@ -229,6 +229,9 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.end_plate_bars == "corners" and series.cross_tubes == "alternating":
+        key = ("Key: each rectangular end frame carries four separate corner plates. "
+               "The cross tubes alternate between the top and bottom at successive side bends.")
     elif series.end_plate_bars == "corners":
         key = ("Key: the plan shows the corner plates, frames and ties. "
                "Each end and every second panel boundary has a full frame. "
@@ -514,6 +517,7 @@ def _marked(product: Product, gen: Generated | None) -> str:
     if product.series.end_plate_bars == "corners":
         estimated_words = _WORDS_TWO_BARS | {
             "end_plate_bar": "width between the diagonal edges of each corner plate",
+            "end_plate_inset": "inset of each corner plate from both outside faces",
             "end_plate_return": "depth of the returns on the corner plates",
             "frame_centres": "frame and tie positions and single joining orientation",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",

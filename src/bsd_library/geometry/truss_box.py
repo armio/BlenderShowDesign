@@ -48,7 +48,7 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
 
 
 def generate_straight(product: Product) -> Generated:
-    if product.series.end_plate_bars == "corners":
+    if product.series.cross_tubes == "alternating-frames":
         from .corner_box import generate_corner_box
 
         return generate_corner_box(product)
@@ -440,7 +440,12 @@ def generate_straight(product: Product) -> Generated:
             # Up is z, the second of the two directions across.
             if not exposed:
                 plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi)
-            if series.end_plate_bars == "sides":
+            if series.end_plate_bars == "corners":
+                outer = half_width - series.end_plate_inset.value / 1000
+                far = math.sqrt(2) * (product.corner_plate_offset.value + series.end_plate_bar.value) / 1000
+                inner = 2 * y - outer - far
+                plate_lines.extend(rectangle(x0, sign * inner, x1, sign * outer) for sign in (-1, 1))
+            elif series.end_plate_bars == "sides":
                 bar = plate_bar(series)
                 edge = half_width - (series.end_plate_inset.value / 1000 if exposed else 0.0)
                 plate_lines += [rectangle(x0, -edge, x1, bar - edge),
