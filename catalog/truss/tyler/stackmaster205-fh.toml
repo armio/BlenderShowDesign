@@ -108,6 +108,30 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-20.5-x-96-Stackmaster-Truss-Cut-Sheet-1.pdf"
+title = "20.5x20.5x96 Stackmaster cut sheet"
+edition = "revision A, 11 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-596-cad/"
+title = "Stackmaster 20.5x20.5 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view96"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/20.5X20.5X96-SPIGOT-STACKMASTER.jpg"
+title = "Stackmaster 20.5x20.5x96 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.stackmaster205-fh.831060-fhp"
 kind = "straight"
@@ -125,3 +149,21 @@ status = "draft"
 status_reason = "Confirm the horizontal fork option against the vertical forks in the drawing and check the lower tie clearance."
 rev = 1
 notes = "Cut60 shows vertical fork cheeks. Follow the horizontal inserts in cad60, view60 and the fixed FH ordering option in cat. Four panels rise first at 33 degrees from vertical. The section brace rises across Y at 35.6930 in. The central lower tie is at 30.0023 in. Its first clear gap is 24.8148 in against 24.812 in printed. Align the far posts with the rail. They sit .117 mm farther out in the DWG. The gussets differ from symmetry by up to .025 mm. Use cad60 for pin centres, ties and diagonal axes. Compare with cut60 and view60. Keep all four feet underneath."
+
+[[product]]
+id = "tyler.stackmaster205-fh.831096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["831096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 49.442, published = "109 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[121.1345, 462.5369], [492.0766, 833.479], [863.0285, 1204.4309], [1233.9707, 1575.373], [1604.9212, 1946.3236], [1975.8633, 2317.2657]]
+first_diagonal = "up"
+cross_positions = [477.3067, 848.2538, 1219.2004, 1590.1471, 1961.0941]
+section_braces = [682.3287, 1756.072]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Check the deduplicated lower tubes, stacking feet and brace stations."
+rev = 1
+notes = "Overall 97.875 in (2486.025 mm). The 27.208 and 28.208 in gaps agree with cad96 within .001 in. Use each lower chord and each of the four bottom ties once. All six solids are duplicated in cad96. Six panels rise first at 36 degrees from vertical. Across Y, section braces fall at 26.8633 in and rise at 69.1367 in. The far posts differ from the rail by .001 mm. Use cad96 for pin centres, ties and diagonal axes. Compare with cut96 and view96. Keep all four feet underneath."
