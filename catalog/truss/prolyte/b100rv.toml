@@ -148,3 +148,24 @@ status = "draft"
 status_reason = "Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors."
 rev = 1
 notes = "B100RV-L008.dwg and 111110008.stp both span 740 mm. Each shows one diagonal per face and gusseted end frames at 104.15 and 635.85 mm. The side diagonals rise along X and both 30 mm diagonals run from negative to positive Y. The slot edges lie 7.2 degrees either side of the direction towards midspan, giving an estimated 14.4 degree gap. The outer cone widens about 0.268 mm per mm of depth, giving an estimated 15 degree bevel. The web and sheet describe standard castors and the sheet shows 1137 mm overall with them. Both solids for this item omit the wheels and mounts, so model the bare 1010 mm height."
+
+[[product]]
+id = "prolyte.b100rv.l080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["B100RV-L080", "111110010"]
+length = { mm = 800, published = "0,80 m", published_alt = "2,62 ft", source = "web", page = "B100RV-L080, item 111110010" }
+weight = { kg = 21.80, published = "21,80 kg", published_alt = "48.06 lbs", source = "web", page = "B100RV-L080, item 111110010" }
+brace_panels = 1
+diagonal_spans = [[163.173736, 636.826264]]
+top_spans = [[140.0, 660.0]]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L010.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors."
+rev = 1
+notes = "B100RV-L010.dwg and 111110010.stp both span 800 mm. Each shows one diagonal per face and gusseted end frames at 104.15 and 695.85 mm. The side diagonals rise along X and both 30 mm diagonals run from negative to positive Y. The slot edges lie 7.2 degrees either side of the direction towards midspan, giving an estimated 14.4 degree gap. The outer cone widens about 0.268 mm per mm of depth, giving an estimated 15 degree bevel. The web and sheet describe standard castors and the sheet shows 1137 mm overall with them. Both solids for this item omit the wheels and mounts, so model the bare 1010 mm height."
