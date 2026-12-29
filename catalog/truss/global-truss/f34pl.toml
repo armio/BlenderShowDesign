@@ -178,6 +178,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34050pl"
+url = "https://globaltruss.de/detail/75f9122b1d494211a356008b4ccc6479/datasheet"
+title = "F34050PL · F34 PL 50cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34050pl-b"
+url = "https://globaltruss.de/detail/d6e87f2260ef421ebd0f243d386239c1/datasheet"
+title = "F34050PL-B · F34 PL 50cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -276,3 +292,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-029 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34029PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34050pl"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F34050PL", "F34050PL-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f34050pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.5, published = "5,50 kg", source = "f34050pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 440]
+section_braces = [60, 440]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the conflicting weights and the estimated socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-050 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34050PL-B matches the silver geometry and hardware weight. The DWG gives 4.90 kg. Used the Hardware table value of 5.50 kg."
