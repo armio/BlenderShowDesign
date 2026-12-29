@@ -237,3 +237,23 @@ status = "draft"
 status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
 rev = 1
 notes = "Measured 10 diagonals on each side and the top, 7 ladder rungs and 3 section diagonals in S40T-L350.dwg. Ten panels per face give longer bays than L300. A descending section brace meets the centre rung at 1750 mm. The partial STEP includes both tubes. Sheet p. 1 and the web row include 3.50 m, omitted on brochure p. 118."
+
+[[product]]
+id = "prolyte.s40t.l400"
+kind = "straight"
+name = "400 cm mast section"
+part_numbers = ["S40T-L400", "111810026"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "S40T-L400, item 111810026" }
+weight = { kg = 38.70, published = "38,70 kg", published_alt = "85.32 lbs", source = "web", page = "S40T-L400, item 111810026" }
+brace_panels = 16
+diagonal_spans = [[118.971234, 322.662984], [356.195619, 559.887369], [593.420005, 797.111755], [830.64439, 1034.33614], [1067.868776, 1271.560526], [1305.093161, 1508.784911], [1542.317547, 1746.009297], [1779.541932, 1983.233682], [2016.766318, 2220.458068], [2253.990703, 2457.682453], [2491.215089, 2694.906839], [2728.439474, 2932.131224], [2965.66386, 3169.35561], [3202.888245, 3406.579995], [3440.112631, 3643.804381], [3677.337016, 3881.028766]]
+top_spans = [[118.971234, 322.662984], [356.195619, 559.887369], [593.420005, 797.111755], [830.64439, 1034.33614], [1067.868776, 1271.560526], [1305.093161, 1508.784911], [1542.317547, 1746.009297], [1779.541932, 1983.233682], [2016.766318, 2220.458068], [2253.990703, 2457.682453], [2491.215089, 2694.906839], [2728.439474, 2932.131224], [2965.66386, 3169.35561], [3202.888245, 3406.579995], [3440.112631, 3643.804381], [3677.337016, 3881.028766]]
+cross_positions = [72.5, 339.429301, 813.878072, 1288.326843, 1762.775614, 2237.224386, 2711.673157, 3186.121928, 3660.570699, 3927.5]
+first_diagonal = "down"
+first_top_diagonal = "down"
+section_braces = [72.5, 1288.326843, 2711.673157, 3927.5]
+section_directions = ["up", "down", "down", "up"]
+status = "draft"
+status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
+rev = 1
+notes = "Measured 16 diagonals on each side and the top, 10 ladder rungs and 4 section diagonals in S40T-L400.dwg. Two descending section braces meet rungs at 1288.327 and 2711.673 mm. The partial STEP shows the rung at 3660.571 mm."
