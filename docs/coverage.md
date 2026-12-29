@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 14 | 0 | 0 | 129 |
+| 9 | Prolyte | 14 | 0 | 0 | 130 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -357,6 +357,7 @@ Draft products:
 
 - `prolyte.b100rv.l074`: Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors.
 - `prolyte.b100rv.l080`: Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors.
+- `prolyte.b100rv.l100`: Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item.
 - `prolyte.c52t.l050`: Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings.
 - `prolyte.c52t.l100`: Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings.
 - `prolyte.c52t.l150`: Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings.
