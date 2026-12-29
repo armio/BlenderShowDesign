@@ -221,3 +221,23 @@ status = "draft"
 status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
 rev = 1
 notes = "Measured 8 diagonals on each side and the top, 9 lower rail axes and section diagonals at 60 and 2940 mm in H40R-L300.dwg and 111050494.stp. The two sides each have eight 339 mm runs. The top has longer runs as shown in the sheet plan."
+
+[[product]]
+id = "prolyte.h40r.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["H40R-L400", "111050504"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "H40R-L400, item 111050504" }
+weight = { kg = 26.48, published = "26,48 kg", published_alt = "58.38 lbs", source = "web", page = "H40R-L400, item 111050504" }
+brace_panels = 10
+diagonal_spans = [[75.150203, 458.32], [460.32, 843.489797], [845.490203, 1228.66], [1230.66, 1613.829797], [1615.830203, 1999.0], [2001.0, 2384.169797], [2386.170203, 2769.34], [2771.34, 3154.509797], [3156.510203, 3539.68], [3541.68, 3924.849797]]
+top_spans = [[79.165147, 454.32], [464.32, 839.474853], [849.505147, 1224.66], [1234.66, 1609.814853], [1619.845147, 1995.0], [2005.0, 2380.154853], [2390.185147, 2765.34], [2775.34, 3150.494853], [3160.525147, 3535.68], [3545.68, 3920.834853]]
+cross_positions = [74.15, 459.32, 844.49, 1229.66, 1614.83, 2000.0, 2385.17, 2770.34, 3155.51, 3540.68, 3925.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+section_braces = [60, 3940]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
+rev = 1
+notes = "Measured 10 diagonals on each side and the top, 11 lower rail axes and section diagonals at 60 and 3940 mm in H40R-L400.dwg and 111050504.stp. Retain the small measured variations in pitch along the top. The DWG places an end of each top diagonal inside the chord on the -Y side. Fit the saddle to the chord surface, keeping the measured axis."
