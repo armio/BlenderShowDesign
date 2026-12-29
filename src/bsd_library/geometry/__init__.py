@@ -74,8 +74,8 @@ def joint_turns(series: Series) -> int:
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     """
-    if series.pin_layout == "top-vertical":
-        # Top and bottom receivers take their pins along different axes.
+    if series.pin_layout in ("top-vertical", "upper-diagonal"):
+        # A half turn would change the pin axes at the mating face.
         return 1
     if series.fork_slot is not None or series.pin_layout == "horizontal":
         # A quarter turn would put the tongue across the fork slot or

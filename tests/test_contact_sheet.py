@@ -511,6 +511,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'pin_hole = { mm = 9, estimated = true, basis = "walk" }\n'
          'receiver_od = { mm = 46, estimated = true, basis = "walk" }\n'
          'pin_exit = { mm = 7, estimated = true, basis = "walk" }\n'
+         'insert_cap_offset = { mm = 154, estimated = true, basis = "walk" }\n'
+         'insert_cap_diameter = { mm = 16, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
@@ -537,6 +539,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'top_panel_nodes = [31, 411, 834, 1280, 1720, 2166, 2589, 2969]\n'
          'first_top_diagonal = "up"\n'
+         'insert_cap_layout = "negative-y-vertical"\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'frame_centres = [48.1728, 2951.8272]\n'
          'opposed_panel_offset = -8.5\n'
@@ -586,6 +589,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_insert_clearance": "end_insert_clearance: 2.5 mm, estimated, basis: walk",
         "Series.receiver_rings": "receiver_rings: 2",
         "Series.pin_layout": "pin_layout: top-vertical",
+        "Series.insert_cap_offset": "insert_cap_offset: 154 mm, estimated, basis: walk",
+        "Series.insert_cap_diameter": "insert_cap_diameter: 16 mm, estimated, basis: walk",
         "Series.receiver_outer_profile": "receiver_outer_profile: (0, 23), (68, 23), (80, 21.5)",
         "Series.receiver_inner_profile": "receiver_inner_profile: (0, 18), (20, 14), (106, 14)",
         "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
@@ -637,6 +642,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
+        "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
         "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
         "Product.end_bend": "end_bend: yes",
         "Product.section_directions": "section_directions: down",
@@ -659,6 +665,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     for name in ("Series.receiver_outer_profile", "Series.receiver_inner_profile"):
         assert f"{expected[name]} (distance from the end, radius) in mm, estimated" in marked(svg)
     assert expected["Product.end_fitting"] in marked(svg)
+    assert expected["Product.insert_cap_layout"] in marked(svg)
+    assert expected["Series.insert_cap_offset"] in marked(svg)
+    assert expected["Series.insert_cap_diameter"] in marked(svg)
     assert expected["Product.bend_radius"] in marked(svg)
     assert expected["Product.opposed_panel_offset"] in marked(svg)
     assert expected["Product.side_offsets"] in marked(svg)
@@ -762,6 +771,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_insert_profile": "shape of the chord insert and its bevels",
         "receiver_rings": "number of identification rings on the receiver",
         "pin_layout": "orientation of the receiver pin holes",
+        "insert_cap_offset": "distance from each end to the insert cap centres",
+        "insert_cap_diameter": "diameter of the insert caps",
+        "insert_cap_layout": "orientation of the insert caps",
         "receiver_profile": "shape of the receiver and its identification rings",
         "end_fitting": "receiver and end frame dimensions",
         "bend_radius": "bend radius of the diagonal braces",

@@ -169,7 +169,9 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
-| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, `horizontal`, or omit for holes along the section diagonals |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, `horizontal`, `upper-diagonal`, or omit for holes along the section diagonals |
+| `insert_cap_offset` | distance along x from each end face to the centre of a cap on the chord | optional with box receivers, together with `insert_cap_diameter` | quantity in `mm` |
+| `insert_cap_diameter` | diameter of each circular cap | with `insert_cap_offset` | quantity in `mm` |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
@@ -255,6 +257,18 @@ and the lower two parallel to y. The larger openings face outwards,
 upwards on the upper chords and towards the sides on the lower chords.
 With `pin_layout = "horizontal"`, all four pin axes run parallel to y.
 The larger openings face the sides. A half turn preserves this layout.
+With `pin_layout = "upper-diagonal"`, the larger openings point upwards
+and out towards the sides at 45 degrees on both levels. The lower pin
+axes are parallel to the upper axes on the same side. Connect keeps the
+two sections at the same roll angle to align the pins.
+
+Where a drawing shows a circular cap on the chord behind each receiver,
+give both `insert_cap_offset` and `insert_cap_diameter`. The model places
+solid disks tangent to the chords and leaves the chord walls intact.
+Keep the diameter below `chord_od` divided by √2. From each end, the
+entire disk must lie beyond `receiver_length` and before the midpoint
+of the straight. Give `insert_cap_layout` on every straight in the
+series and leave out `end_fitting`.
 
 For a collar wider than the chord, give `cross_section_reference = "centres"`.
 The receiver diameter must fit within both the width and the height between
@@ -420,6 +434,7 @@ All of these are needed.
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
+| `insert_cap_layout` | directions the insert caps face on both ends | required only when the series gives both cap dimensions | `horizontal` or `negative-y-vertical` |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
@@ -445,7 +460,7 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans`, `frame_centres` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
+`length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `insert_cap_layout`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -486,6 +501,13 @@ at the end of that product. Supply the eight quantities `chord_wall`,
 `receiver_outer_profile` and `receiver_inner_profile`. They follow the
 same rules as the series fields. Both the series and the piece need a
 measured profile. Other lengths keep the series dimensions.
+
+**Insert caps.** With `insert_cap_layout = "horizontal"`, the caps on
+both levels face outwards along y. With `"negative-y-vertical"`, the
+two chords on the −y side have caps facing up on the upper chord and
+down on the lower chord. Both +y caps still face +y. Record which
+view shows this arrangement in `notes`. The pin holes keep their own
+`pin_layout`.
 
 **Matching faces.** With `diagonal_faces = "all"`, opposite faces line up
 in projection. The first diagonal rises on both sides and runs from −y
@@ -626,7 +648,7 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `insert_cap_layout`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
@@ -641,7 +663,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
-`pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
+`pin_exit`, `pin_layout`, `insert_cap_offset`, `insert_cap_diameter`,
+`receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
 `corner_gusset_leg`, `corner_gusset_thickness`,
 `frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,
 `frame_corner_radius`, `frame_edge_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,

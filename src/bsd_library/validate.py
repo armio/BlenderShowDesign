@@ -19,7 +19,8 @@ from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES,
-                               GUSSET_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
+                               GUSSET_SIZES, INSERT_CAP_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES, RECEIVER_SIZES,
+                               not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -56,7 +57,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
+                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
@@ -64,7 +65,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
-                  "first_section_brace", "section_directions", "end_fitting", "bend_radius", "weight", "power")
+                  "first_section_brace", "section_directions", "end_fitting", "insert_cap_layout", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -230,7 +231,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES):
+    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -258,7 +260,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_fork(subject, series)
     elif series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
-    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical", "horizontal"))
+    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical", "horizontal", "upper-diagonal"))
     if series.pin_layout is not None and series.receiver_rings is None:
         subject.error("pin_layout needs receivers")
     if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
@@ -271,6 +273,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_end_insert(subject, series)
     if any(getattr(series, name) is not None for name in _RECEIVER):
         _check_receivers(subject, series)
+    if series.insert_cap_offset is not None or series.insert_cap_diameter is not None:
+        _check_insert_caps(subject, series)
     _check_cross(subject, series)
 
     for source in series.sources.values():
@@ -540,6 +544,20 @@ def _check_centre_frame(subject: _Subject, series: Series) -> None:
     pitch = section_outside(series)[0] * 1000 - cross
     if pitch <= 2 * cross or not pitch - cross < rise <= pitch:
         subject.error("section_brace_rise must reach the posts within one tube radius of each corner")
+
+
+def _check_insert_caps(subject: _Subject, series: Series) -> None:
+    """The circular caps sit on the chord behind the welded receiver."""
+    offset, diameter = series.insert_cap_offset, series.insert_cap_diameter
+    if series.profile != "box" or series.receiver_rings is None:
+        subject.error("insert caps need a box with receivers")
+    if offset is None or diameter is None:
+        subject.error("insert_cap_offset and insert_cap_diameter must be given together")
+    if _usable(diameter) and _usable(series.chord_od) and diameter.value >= series.chord_od.value / math.sqrt(2) - _SLACK:
+        subject.error("insert_cap_diameter must be less than chord_od divided by the square root of 2")
+    if all(_usable(q) for q in (offset, diameter, series.receiver_length)):
+        if offset.value - diameter.value / 2 <= series.receiver_length.value + _SLACK:
+            subject.error("insert_cap_offset must keep the whole cap beyond receiver_length")
 
 
 def _check_receivers(subject: _Subject, series: Series) -> None:
@@ -885,6 +903,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_measured_frames(subject, product, series)
         if product.end_fitting is not None:
             _check_end_fitting(subject, product, series)
+        _check_insert_layout(subject, product)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if series.fork_slot is not None:
             frames = _check_fork_layout(subject, product)
@@ -1013,6 +1032,25 @@ def _check_top_panels(subject: _Subject, product: Product, series: Series) -> No
                         ("brace_verticals", series.brace_verticals)):
         if value:
             subject.error(f"{field} cannot be used with {name}")
+
+
+def _check_insert_layout(subject: _Subject, product: Product) -> None:
+    series = product.series
+    offset, diameter = series.insert_cap_offset, series.insert_cap_diameter
+    layout = product.insert_cap_layout
+    if offset is None or diameter is None:
+        if layout is not None:
+            subject.error("insert_cap_layout needs insert_cap_offset and insert_cap_diameter")
+        return
+    if layout is None:
+        subject.error("insert caps need insert_cap_layout on every straight")
+    else:
+        _check_choice(subject, "insert_cap_layout", layout, ("horizontal", "negative-y-vertical"))
+    if product.end_fitting is not None:
+        subject.error("insert caps cannot be used with end_fitting")
+    if all(_usable(q) for q in (offset, diameter, product.length)):
+        if offset.value + diameter.value / 2 >= product.length.value / 2 - _SLACK:
+            subject.error("insert_cap_offset must keep the whole cap before half the length")
 
 
 def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> None:

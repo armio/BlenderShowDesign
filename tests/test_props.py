@@ -379,7 +379,7 @@ def test_the_fields_of_one_kind():
                                               "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
-                                              "end_fitting", "bend_radius", "end_bend")}
+                                              "end_fitting", "insert_cap_layout", "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -415,6 +415,7 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
       "end_frame_depth", "end_frame_width", "end_insert_bore", "end_insert_depth", "end_insert_lip",
       "end_insert_clearance"}, "end_frame_alignment"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
+    ({"insert_cap_offset", "insert_cap_diameter"}, "insert_cap_layout"),
 ])
 def test_end_facts_apply_to_straights_only(fixture_catalog, ident, sizes, setting):
     product = _product(fixture_catalog, ident)
@@ -472,6 +473,21 @@ def test_end_fitting_uses_the_product_estimates_and_cites_its_drawing(fixture_ca
     estimates = set(json.loads(values["bsd_estimated"]))
     assert sizes <= estimates and "chord_wall" not in estimates
     assert "Short fitting" in [s["title"] for s in json.loads(values["bsd_sources"])]
+
+
+def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    series = product.series
+    drawing = dataclasses.replace(series.sources["ds"], key="caps", title="Insert detail")
+    sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7,
+                 frame_inset=100, insert_cap_offset=154, insert_cap_diameter=16)
+    figures = {key: dataclasses.replace(series.chord_wall, value=mm, source="caps" if key.startswith("insert_cap") else "ds")
+               for key, mm in sizes.items()}
+    series = dataclasses.replace(series, sources={**series.sources, "caps": drawing}, receiver_rings=1, **figures)
+    product = dataclasses.replace(product, series=series, insert_cap_layout="negative-y-vertical")
+    values = build_props(product, generate(product), "0.1.0")
+    assert {"insert_cap_diameter", "insert_cap_offset", "insert_cap_layout"} <= set(json.loads(values["bsd_estimated"]))
+    assert "Insert detail" in [source["title"] for source in json.loads(values["bsd_sources"])]
 
 
 def test_panel_nodes_are_named_as_estimated_only_when_given(fixture_catalog):
