@@ -31,6 +31,16 @@ class Source:
 
 
 @dataclass(frozen=True)
+class SideBrace:
+    """One brace in a long side of a block: where its centre line meets those of the side's two through tubes."""
+
+    side: str
+    # Places on the through axis, in mm from the origin, at the lower tube and at the upper one.
+    low: float
+    high: float
+
+
+@dataclass(frozen=True)
 class Series:
     id: str
     brand: str
@@ -87,6 +97,10 @@ class Series:
     pin_offset: Quantity | None = None
     pin_hole: Quantity | None = None
     pin_exit: Quantity | None = None
+    # For blocks with chamfered plates, where they differ from the straights.
+    block_frame_depth: Quantity | None = None
+    block_frame_width: Quantity | None = None
+    block_end_chamfer: Quantity | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +135,8 @@ class Product:
     not_recorded: tuple[str, ...] = ()
     # The tubes of a block along this axis run through from face to face.
     through: str | None = None
+    # The braces in the long sides of a block.
+    side_braces: tuple[SideBrace, ...] = field(default=(), kw_only=True)
 
 
 @dataclass(frozen=True)

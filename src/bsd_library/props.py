@@ -12,21 +12,24 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from bsd_library.geometry import Generated
-    from bsd_library.model import Product
+    from bsd_library.model import Product, Series
 
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
-OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through"),
+OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through", "side_braces"),
                      "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
                                   "section_braces", "first_section_brace", "section_directions")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
+# What a series with chamfered plates says of its blocks alone, where they differ from its straights.
+BLOCK_SIZES = ("block_frame_depth", "block_frame_width", "block_end_chamfer")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
 BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES,
-                                     *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight")
+                                     *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight") | dict.fromkeys(
+                                         BLOCK_SIZES, "junction")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight"}
 # The properties a user may change on a placed object.
@@ -134,7 +137,20 @@ def _of_kind(one_kind: dict[str, str], name: str, product: "Product") -> bool:
     # Behind corner parts, the return is the depth of their strips, which blocks have too.
     if name == "end_plate_return" and product.series.end_plate_bars == "corners":
         return True
+    series = product.series
+    # A block with chamfered plates has the plates and frames too, but for a figure that it has of its own.
+    if product.kind == "junction" and name in (*CHAMFERED_END_SIZES, "end_frame_alignment") and is_chamfered(series):
+        own = {"end_frame_depth": series.block_frame_depth, "end_frame_width": series.block_frame_width}
+        return own.get(name) is None
     return one_kind.get(name, product.kind) == product.kind
+
+
+def is_chamfered(series: "Series") -> bool:
+    """Whether the series holds a fact of a chamfered end, and so has cut plates."""
+    held = [name for name in (*CHAMFERED_END_SIZES, "end_frame_alignment") if getattr(series, name) is not None]
+    # Recessed bars can have inner returns of their own depth, and corner parts strips behind them.
+    own_return = series.end_plate_recess is not None or series.end_plate_bars == "corners"
+    return bool(held) and not (own_return and held == ["end_plate_return"])
 
 
 def not_recorded_names(product: "Product") -> list[str]:
@@ -146,8 +162,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_inner",
-             "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, *RECEIVER_SIZES)
+             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *BLOCK_SIZES, "bolt_centres",
+             "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, *RECEIVER_SIZES)
     quantities = [(name, getattr(series, name)) for name in names
                   if _of_kind(ONE_KIND_QUANTITIES, name, product)]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]

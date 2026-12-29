@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from bsd_library import props
+from bsd_library.model import SideBrace
 from bsd_library.geometry import generate
 from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, OTHER_KIND_FIELDS, USER_KEYS, build_props, cited_sources,
                                estimated_quantities, is_gear, not_published_names, read_float, read_json, read_str)
@@ -362,7 +363,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through"),
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through", "side_braces"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
                                               "section_braces", "first_section_brace", "section_directions")}
 
@@ -397,11 +398,9 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
-    ({"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
-      "end_frame_depth", "end_frame_width"}, "end_frame_alignment"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
 ])
-def test_end_facts_apply_to_straights_only(fixture_catalog, ident, sizes, setting):
+def test_receiver_facts_apply_to_straights_only(fixture_catalog, ident, sizes, setting):
     product = _product(fixture_catalog, ident)
     names = sizes | {setting}
     guessed = dataclasses.replace(product.series, **dict.fromkeys(sizes, product.series.chord_wall))
@@ -410,6 +409,50 @@ def test_end_facts_apply_to_straights_only(fixture_catalog, ident, sizes, settin
     assert sizes.intersection(json.loads(props["bsd_estimated"])) == (sizes if product.kind == "straight" else set())
     assert set(not_published_names(dataclasses.replace(product, series=listed))) == (
         names if product.kind == "straight" else set())
+
+
+CUT_PLATES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return", "end_frame_depth",
+              "end_frame_width")
+BLOCK_FIGURES = ("block_frame_depth", "block_frame_width", "block_end_chamfer")
+
+
+def _cut(product, **figures):
+    """`product` of a series with chamfered plates, each figure of it an estimate."""
+    guess = dataclasses.replace(product.series.chord_wall, value=40.0)
+    series = dataclasses.replace(product.series, end_plate_bars="sides", end_frame_alignment="outside",
+                                 **dict.fromkeys(CUT_PLATES, guess), **dict.fromkeys(figures, guess))
+    return dataclasses.replace(product, series=series)
+
+
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_the_facts_of_cut_plates_count_for_straights_and_blocks(fixture_catalog, ident):
+    product = _cut(_product(fixture_catalog, ident))
+    assert set(CUT_PLATES) <= estimated_quantities(product)
+    listed = dataclasses.replace(product.series, not_published=(*CUT_PLATES, "end_frame_alignment"))
+    listed = dataclasses.replace(product, series=listed)
+    assert set(not_published_names(listed)) == {*CUT_PLATES, "end_frame_alignment"}
+
+
+@pytest.mark.parametrize(("ident", "block"), [("test.box.3000", False), ("test.box.c3", True)])
+def test_a_block_with_frames_of_its_own_leaves_the_straights_frames_out(fixture_catalog, ident, block):
+    product = _cut(_product(fixture_catalog, ident), **dict.fromkeys(BLOCK_FIGURES))
+    named = estimated_quantities(product)
+    assert set(BLOCK_FIGURES) & named == (set(BLOCK_FIGURES) if block else set())
+    frames = {"end_frame_depth", "end_frame_width"}
+    assert frames & named == (set() if block else frames)
+    assert "end_plate_chamfer" in named
+    listed = dataclasses.replace(product.series, not_published=(*BLOCK_FIGURES, *frames))
+    assert set(not_published_names(dataclasses.replace(product, series=listed))) == (
+        set(BLOCK_FIGURES) if block else frames)
+
+
+def test_the_braces_of_a_block_are_named_among_its_estimates(fixture_catalog):
+    product = _product(fixture_catalog, "test.box.c3")
+    braced = dataclasses.replace(product, through="x", side_braces=(SideBrace("+y", 50.0, -50.0),))
+    series = dataclasses.replace(product.series, end_plate=product.series.brace_od, end_plate_bars="corners",
+                                 end_plate_bar=dataclasses.replace(product.series.brace_od, value=140.0))
+    braced = dataclasses.replace(braced, series=series)
+    assert "side_braces" in json.loads(build_props(braced, generate(braced), "0.1.0")["bsd_estimated"])
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -481,7 +524,8 @@ def test_the_depth_of_the_strips_behind_corner_parts_is_a_fact_of_blocks_too(fix
     guess = dataclasses.replace(product.series.chord_wall, value=20.0)
     for bars, straights_only in (("corners", False), ("sides", True)):
         series = dataclasses.replace(product.series, end_plate_bars=bars, end_plate_return=guess,
-                                     end_plate=guess, end_plate_bar=dataclasses.replace(guess, value=140.0))
+                                     end_plate=guess, end_plate_bar=dataclasses.replace(guess, value=140.0),
+                                     end_plate_recess=None if bars == "corners" else guess)
         named = not straights_only or product.kind == "straight"
         record = dataclasses.replace(product, series=series)
         assert ("end_plate_return" in estimated_quantities(record)) is named
