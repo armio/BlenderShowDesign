@@ -195,8 +195,9 @@ round both.
 | `fork_outer_floor` | distance from chord axis to the outboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_inner_floor` | distance from chord axis to the inboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
-| `plan_brace_od` | diameter of the top and bottom diagonals | with fork and tongue ends | quantity in `mm` |
-| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or fork and tongue ends, optional on other receivers | quantity in `mm` |
+| `plan_brace_od` | diameter of the top and bottom diagonals | required with fork and tongue ends, optional with receivers and `all` | quantity in `mm` |
+| `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
+| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
 | `cross_wall` | wall thickness of the frame tubes or ladder rungs | required on a single mitred centre frame or with `ladder` or `top-ladder` | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
@@ -453,13 +454,13 @@ All of these are needed.
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
-| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top` or `top-ladder`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
-| `top_spans` | estimated ends of each top diagonal along x from the start end | required only with `sides-and-top` or `top-ladder` | one `[start, end]` pair in mm per panel |
+| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
+| `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
 | `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top` or `top-ladder`, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
-| `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top` or `top-ladder`, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
+| `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
@@ -556,14 +557,15 @@ divided by the tangent of the bevel angle. Both bevels must stay outside
 the rear passage. Allow for the inner end of the pin to sit 0.15 mm
 below the chord surface at the edge of the shank.
 
-**Matching faces.** With `diagonal_faces = "all"`, except for ladders
-on top as described below, opposite faces line up
-in projection. The first diagonal rises on both sides and runs from −y
-to +y on top and underneath. Set `first_diagonal = "down"` to reverse
-all four. With `frame_inset` and `panel_nodes`, the end diagonals are
+**Matching faces.** With `diagonal_faces = "all"`, opposite faces line
+up in projection except on a ladder with top rungs. By default the
+first diagonal rises on both sides and runs from −y to +y on top and
+underneath. Setting `first_diagonal = "down"` reverses all four unless
+you specify `first_top_diagonal` separately. With `frame_inset` and
+`panel_nodes`, the end diagonals are
 trimmed to both the chord and the frame.
 
-Where the two horizontal faces differ from the two sides, keep
+For different panel grids on the horizontal faces and sides, keep
 `panel_nodes` and `first_diagonal` for the sides. Give `top_panel_nodes`
 for different positions, `first_top_diagonal` for a different direction,
 or both. On top and underneath, `up` runs from −y to +y as x increases
@@ -588,9 +590,9 @@ If the bottom and +y diagonals have different endpoints, give
 `opposite_spans` as above. Their directions still follow the quarter
 turns. Only the positions along x change.
 
-**Individual diagonals.** Use `diagonal_spans` on rotated faces or on
-straights with `cross_positions` and either `sides`, `sides-and-top` or
-`cross_tubes = "top-ladder"`. Measure where each diagonal
+**Individual diagonals.** Use `diagonal_spans` on rotated faces, with
+`plan_brace_od` and receivers, or on straights with `cross_positions` and
+either `sides`, `sides-and-top` or `cross_tubes = "top-ladder"`. Measure where each diagonal
 axis meets the chord axes on the −y face. Keep `0 < start < end < length` for every
 pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
@@ -600,6 +602,24 @@ On rotated faces or with `sides`, when successive spans lean the same way, repla
 `first_diagonal` with `diagonal_directions`. Read along +x on the −y face.
 Write `"up"` for each rising diagonal and `"down"` for each falling one.
 The other faces follow the same rotation or pairing as for an alternating run.
+
+**Separate sizes for the horizontal diagonals.** For a box with receivers
+and matching opposite faces, give `diagonal_faces = "all"`, `brace_od` for
+the side diagonals and `plan_brace_od` for the top and bottom diagonals.
+Give `brace_wall` and `plan_brace_wall` when known. Each wall must be
+thinner than its tube radius. Keep `brace_od² + plan_brace_od² < chord_od²`
+so the two sets of diagonals clear each other at the chords.
+
+Give `frame_inset` and use `cross_od` for the end frame tubes if they
+differ from the side diagonals or if the frames have corner gussets.
+Use `diagonal_spans` and `first_diagonal` for both sides. Give
+`top_spans` and `first_top_diagonal` for both horizontal faces. As x
+increases, `up` rises on the sides and runs from −y to +y on top and
+underneath. Each face alternates from its own first direction. Record
+one pair per panel on each schedule. Keep the cut ends of the diagonals
+clear of each other and the frame tubes. Leave out the panel grids,
+`brace_pitch`, `cross_tubes`, `cross_positions` and `section_braces`.
+Explain the measurements in `notes`.
 
 **Side and top diagonals.** For a box with welded receivers and transverse
 tubes underneath, use `diagonal_faces = "sides-and-top"` together with
@@ -785,8 +805,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `fork_slot`, `tongue_thickness`, `fork_reach`, `fork_nose_radius`,
 `fork_root`, `fork_root_radius`, `fork_pin`, `fork_spotface`,
 `fork_fillet`, `fork_outer_floor`, `fork_inner_floor`, `fork_shank`,
-`plan_brace_od`
-and `load_document`.
+`plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and

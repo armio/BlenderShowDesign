@@ -1945,10 +1945,49 @@ def test_top_ladder_needs_clear_rungs_and_one_diagonal_per_bay(mutate, tmp_path,
     assert any(why in message for _, message in _said(cat))
 
 
-def test_top_spans_are_only_for_straights_with_rails_or_ladders(mutate, tmp_path):
+def _plan_braces():
+    lines = (f'{NAME_2M}\n{NODE_NOTES}\nbrace_panels = 2\nfirst_diagonal = "up"\nfirst_top_diagonal = "down"\n'
+             'diagonal_spans = [[175, 978], [1022, 1825]]\ntop_spans = [[168, 964], [1036, 1832]]')
+    return (_gussets(plan_brace_od=21, plan_brace_wall=2), (BOXB, PANELS, ""), (BOXB, NAME_2M, lines))
+
+
+def test_plan_braces_allow_matching_horizontal_faces_on_a_gusseted_receiver(mutate, tmp_path):
+    cat = mutate(tmp_path / "wall", *_plan_braces())
+    assert validate(cat) == []
+    series = _series_b(cat)
+    assert series.plan_brace_od.value == 21 and series.plan_brace_wall.value == 2
+    assert series.brace_od.value == 25 and series.cross_od.value == 40
+    # A solid outline may establish the diameter alone.
+    unknown = (BOXB, "plan_brace_wall =", "#plan_brace_wall =")
+    assert validate(mutate(tmp_path / "unknown", *_plan_braces(), unknown)) == []
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("plan_brace_od =", "#plan_brace_od =", "plan_brace_wall needs plan_brace_od"),
+    ("plan_brace_od = { mm = 21", "plan_brace_od = { mm = 44", "perpendicular diagonals"),
+    ("plan_brace_wall = { mm = 2", "plan_brace_wall = { mm = 10.5", "plan_brace_wall must be less"),
+    ("receiver_rings =", "#receiver_rings =", "plan_brace_od needs a box with receivers"),
+    ('diagonal_faces = "all"', 'diagonal_faces = "sides"', "plan_brace_od with receivers needs"),
+    ("plan_brace_od =", 'cross_tubes = "top-ladder"\nplan_brace_od =', "cannot be used with cross_tubes"),
+    ("diagonal_spans =", "#diagonal_spans =", "diagonal_spans and top_spans"),
+    ("top_spans =", "#top_spans =", "diagonal_spans and top_spans"),
+    ("first_top_diagonal =", "#first_top_diagonal =", "first_diagonal and first_top_diagonal"),
+    ("top_spans =", "section_braces = [130, 1870]\ntop_spans =", "cannot be used with section_braces"),
+    ("top_spans =", "top_panel_nodes = [130, 930, 1870]\ntop_spans =", "instead of top_panel_nodes"),
+    ("[168, 964], ", "", "top_spans must have as many pairs"),
+    ("168, 964", "132, 160", "top_spans must keep the diagonal saddles clear"),
+    ("175, 978", "135, 171", "diagonal_spans must keep the diagonal saddles clear"),
+    ("175, 978", "175, 1200", "diagonal_spans must keep the diagonal saddles clear"),
+])
+def test_plan_braces_need_fitted_diagonals_without_ladder_tubes(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_plan_braces(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def test_top_spans_require_an_independent_horizontal_schedule(mutate, tmp_path):
     line = (BOXB, NAME_2M, f"{NAME_2M}\ntop_spans = [[130, 1840]]")
     assert _said(mutate(tmp_path, line)) == [
-        ("test.boxb.2000", 'top_spans needs diagonal_faces = "sides-and-top" or cross_tubes = "top-ladder"')]
+        ("test.boxb.2000", "top_spans needs bottom rails, a ladder or plan_brace_od with receivers")]
 
 
 @pytest.mark.parametrize("radius,middle,reason", [

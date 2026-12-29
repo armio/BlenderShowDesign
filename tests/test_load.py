@@ -281,15 +281,15 @@ def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_
     assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()
 
 
-def test_fork_sizes_retain_the_measurement_and_source(mutate, tmp_path):
-    from bsd_library.props import FORK_SIZES
+def test_fork_and_plan_brace_sizes_retain_the_measurement_and_source(mutate, tmp_path):
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
 
     lines = [f'{name} = {{ mm = {i}, estimated = true, basis = "drawing", source = "ds" }}'
-             for i, name in enumerate(FORK_SIZES, 1)]
+             for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1)]
     faces = 'diagonal_faces = "all"'
     catalog = mutate(tmp_path, (BOX, faces, "\n".join([faces, *lines])))
     assert not catalog.problems and not catalog.raw_keys
     series = next(s for s in catalog.series if s.id == "test.box")
-    for i, name in enumerate(FORK_SIZES, 1):
+    for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1):
         q = getattr(series, name)
         assert (q.value, q.unit, q.source, q.estimated, q.basis) == (i, "mm", "ds", True, "drawing")

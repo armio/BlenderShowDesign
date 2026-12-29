@@ -517,12 +517,13 @@ def test_only_recorded_top_spans_change_the_fingerprint(product):
 
 
 def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
-    from bsd_library.props import FORK_SIZES
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
 
     original = fixture_catalog.approved[product.id]["fingerprint"]
-    empty = dataclasses.replace(product.series, **dict.fromkeys(FORK_SIZES))
+    sizes = (*FORK_SIZES, *PLAN_BRACE_SIZES)
+    empty = dataclasses.replace(product.series, **dict.fromkeys(sizes))
     assert fingerprint(dataclasses.replace(product, series=empty, plan_spans=())) == original
-    for name in FORK_SIZES:
+    for name in sizes:
         series = dataclasses.replace(empty, **{name: product.series.chord_wall})
         assert fingerprint(dataclasses.replace(product, series=series)) != original
     assert fingerprint(dataclasses.replace(product, plan_spans=((173.5, 633),))) != original

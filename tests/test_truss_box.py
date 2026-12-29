@@ -2018,3 +2018,30 @@ def test_transverse_insert_pin_pierces_both_walls_and_clears_its_seat(fixture_ca
             assert min(abs(math.atan2(z - cz, sign * (x - centre))) for x, _, z in pin) == pytest.approx(math.radians(7.2))
             assert max(abs(y) for _, y, _ in pin) == pytest.approx(.15)
             assert min(abs(y) for _, y, _ in pin) > .1
+
+
+def test_horizontal_webs_share_their_own_diameter_and_stations(fixture_catalog, assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, width=_mm(p, 580), height=_mm(p, 1010), chord_od=_mm(p, 60), brace_od=_mm(p, 48),
+                plan_brace_od=_mm(p, 30), cross_od=_mm(p, 48), diagonal_faces="all",
+                corner_gusset_leg=_mm(p, 100), corner_gusset_thickness=_mm(p, 5), frame_inset=_mm(p, 104),
+                receiver_rings=1, receiver_length=_mm(p, 70), receiver_od=_mm(p, 58.8), receiver_bore=_mm(p, 46),
+                pin_hole=_mm(p, 17), pin_exit=_mm(p, 14), pin_offset=_mm(p, 29), pin_layout="horizontal")
+    p = dataclasses.replace(p, length=_mm(p, 800), brace_panels=1, first_diagonal="down", first_top_diagonal="up",
+                            diagonal_spans=((163, 637),), top_spans=((140, 660),))
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert g.symbol[3] == ((.14, -.26), (.66, .26))
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 2 + 8 + 4
+    for sign in (-1, 1):
+        top, = [part for part in parts if all(abs(z - sign * .475) < .016 for _, _, z in part)
+                and min(x for x, _, _ in part) < .25 and max(x for x, _, _ in part) > .55]
+        side, = [part for part in parts if all(abs(y - sign * .26) < .025 for _, y, _ in part)
+                 and min(x for x, _, _ in part) < .25 and max(x for x, _, _ in part) > .55]
+        for x, y, z in top:
+            assert math.hypot(z - sign * .475, (x - .4 - y) / math.sqrt(2)) == pytest.approx(.015)
+        for x, y, z in side:
+            distance = (.95 * (x - .4) + .474 * z) / math.hypot(.95, .474)
+            assert math.hypot(y - sign * .26, distance) == pytest.approx(.024)

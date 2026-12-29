@@ -8,7 +8,7 @@ import math
 import re
 import unicodedata
 from bisect import bisect_left
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import date
 from itertools import pairwise
 
@@ -20,8 +20,8 @@ from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES,
-                               GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS, RECEIVER_PROFILES,
-                               RECEIVER_SIZES, not_published_names)
+                               GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS, PLAN_BRACE_SIZES,
+                               RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -62,7 +62,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
-                 *FORK_SIZES, "load_document")
+                 *FORK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "plan_spans", "side_offsets",
@@ -236,7 +236,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES):
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -263,6 +263,10 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_frame_posts(subject, series)
     if any(getattr(series, name) is not None for name in FORK_SIZES):
         _check_fork(subject, series)
+        if series.plan_brace_wall is not None:
+            subject.error("plan_brace_wall needs receivers")
+    elif series.plan_brace_od is not None or series.plan_brace_wall is not None:
+        _check_plan_braces(subject, series)
     elif series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
     _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical", "horizontal", "upper-diagonal"))
@@ -385,6 +389,26 @@ def _check_ladder_sizes(subject: _Subject, series: Series) -> None:
             subject.error("cross_od and brace_od must let the ladder rungs clear the posts at the chords")
 
 
+def _check_plan_braces(subject: _Subject, series: Series) -> None:
+    """Separate diagonal sizes on the two horizontal faces of a receiver box."""
+    if series.profile != "box" or series.receiver_rings is None or series.frame_inset is None:
+        subject.error("plan_brace_od needs a box with receivers and frame_inset, or fork and tongue ends")
+    if series.diagonal_faces != "all":
+        subject.error('plan_brace_od with receivers needs diagonal_faces = "all"')
+    for name in ("cross_tubes", "brace_pitch"):
+        if getattr(series, name) is not None:
+            subject.error(f"plan_brace_od cannot be used with {name}")
+    plan, side, chord = series.plan_brace_od, series.brace_od, series.chord_od
+    if plan is None:
+        subject.error("plan_brace_wall needs plan_brace_od")
+    for name, outside in (("plan_brace_wall", plan), ("brace_wall", side)):
+        wall = getattr(series, name)
+        if _usable(wall) and _usable(outside) and 2 * wall.value >= outside.value:
+            subject.error(f"{name} must be less than half the corresponding diagonal diameter")
+    if all(_usable(q) for q in (plan, side, chord)) and math.hypot(plan.value, side.value) >= chord.value - _SLACK:
+        subject.error("plan_brace_od and brace_od must let perpendicular diagonals clear each other at the chords")
+
+
 def _check_fork(subject: _Subject, series: Series) -> None:
     """The pin, root, slot and two different spotfaces all fit the round stock."""
     if series.profile != "box" or series.diagonal_faces != "sides":
@@ -392,7 +416,7 @@ def _check_fork(subject: _Subject, series: Series) -> None:
     for field in ("end_plate", "receiver_rings", "brace_pitch", "cross_tubes", "brace_inset", "diagonal_run"):
         if getattr(series, field) is not None:
             subject.error(f"fork_slot cannot be used with {field}")
-    names = (*FORK_SIZES, "chord_od", "brace_od", "cross_od", "frame_inset", "width", "height")
+    names = (*FORK_SIZES, "plan_brace_od", "chord_od", "brace_od", "cross_od", "frame_inset", "width", "height")
     for field in names:
         if getattr(series, field) is None:
             subject.error(f"fork and tongue ends need {field}")
@@ -934,11 +958,13 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error("brace_inset must be less than half the length")
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
+        paired_faces = series.plan_brace_od is not None and series.receiver_rings is not None
         if series.diagonal_faces == "all-opposed":
             _check_opposed_directions(subject, product)
-        elif series.cross_tubes == "top-ladder":
+        elif paired_faces or series.cross_tubes == "top-ladder":
             if product.top_panel_nodes:
-                subject.error("top-ladder needs top_spans instead of top_panel_nodes")
+                name = "plan_brace_od" if paired_faces else "top-ladder"
+                subject.error(f"{name} needs top_spans instead of top_panel_nodes")
         elif product.top_panel_nodes or (product.first_top_diagonal is not None and series.diagonal_faces != "sides-and-top"):
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
@@ -970,10 +996,13 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
-        if series.diagonal_faces == "sides-and-top" or series.cross_tubes == "top-ladder":
+        if paired_faces:
+            _check_face_spans(subject, product, frames, "separate plan braces")
+            _check_plan_clearance(subject, product, series, frames)
+        elif series.diagonal_faces == "sides-and-top" or series.cross_tubes == "top-ladder":
             _check_rail_layout(subject, product, series, frames)
         elif product.top_spans:
-            subject.error('top_spans needs diagonal_faces = "sides-and-top" or cross_tubes = "top-ladder"')
+            subject.error("top_spans needs bottom rails, a ladder or plan_brace_od with receivers")
 
     size = product.size or {}
     extent = product.extent or {}
@@ -1340,11 +1369,8 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
         subject.error("cross_positions must be strictly increasing")
 
 
-def _check_rail_layout(subject: _Subject, product: Product, series: Series,
-                       frames: tuple[float, float] | None) -> None:
-    """Side and top zigzags with independent rail positions."""
-    top = series.cross_tubes == "top-ladder"
-    name = "top ladder rungs" if top else "bottom rails"
+def _check_face_spans(subject: _Subject, product: Product, frames: tuple[float, float] | None, name: str) -> None:
+    """Measured zigzags with independent side and top schedules."""
     if not product.diagonal_spans or not product.top_spans:
         subject.error(f"{name} need diagonal_spans and top_spans")
     if product.first_diagonal is None or product.first_top_diagonal is None:
@@ -1353,6 +1379,49 @@ def _check_rail_layout(subject: _Subject, product: Product, series: Series,
         if len(product.top_spans) != product.brace_panels:
             subject.error("top_spans must have as many pairs as brace_panels")
         _check_span_positions(subject, "top_spans", product.top_spans, frames, product.length)
+
+
+def _saddle_bounds(spans: tuple[tuple[float, float], ...], pitch: float, radius: float,
+                   chord: float) -> Iterator[tuple[float, float]]:
+    """Axial limits after the saddle cut at each chord, in mm."""
+    # Use the flats of the faceted chord to bound the shallowest cut.
+    flat = chord / 2 * math.cos(math.pi / CHORD_SIDES)
+    if pitch <= 0 or radius >= flat:
+        return
+    cut = math.sqrt(flat * flat - radius * radius)
+    for a, b in spans:
+        slope = (b - a) / pitch
+        reach = radius * math.hypot(1, slope) - slope * cut
+        yield a - reach, b + reach
+
+
+def _check_plan_clearance(subject: _Subject, product: Product, series: Series,
+                          frames: tuple[float, float] | None) -> None:
+    """Check both pairs of faces between the two end frames."""
+    if product.section_braces:
+        subject.error("plan_brace_od cannot be used with section_braces")
+    tube = series.cross_od or series.brace_od
+    if not frames or not all(_usable(q) for q in (tube, series.plan_brace_od, series.brace_od, series.chord_od,
+                                                 series.width, series.height)):
+        return
+    width, height = section_outside(series)
+    for field, diameter, outside in (("diagonal_spans", series.brace_od, height),
+                                     ("top_spans", series.plan_brace_od, width)):
+        pitch = outside * 1000 - series.chord_od.value
+        bounds = _saddle_bounds(getattr(product, field), pitch, diameter.value / 2, series.chord_od.value)
+        start = frames[0] + tube.value / 2
+        for a, b in bounds:
+            if a < start - _SLACK or b > frames[1] - tube.value / 2 + _SLACK:
+                subject.error(f"{field} must keep the diagonal saddles clear of each other and the end frames")
+                break
+            start = b
+
+
+def _check_rail_layout(subject: _Subject, product: Product, series: Series,
+                       frames: tuple[float, float] | None) -> None:
+    """Side and top zigzags with independent rail positions."""
+    top = series.cross_tubes == "top-ladder"
+    _check_face_spans(subject, product, frames, "top ladder rungs" if top else "bottom rails")
     if top:
         _check_top_ladder(subject, product, series, frames)
         return
@@ -1423,14 +1492,9 @@ def _check_top_ladder(subject: _Subject, product: Product, series: Series,
     # On the top face the rungs and diagonals share the same plane. Bound
     # the diagonal's axial extent after its saddle cut at each chord.
     pitch = section_outside(series)[0] * 1000 - series.chord_od.value
-    flat = series.chord_od.value / 2 * math.cos(math.pi / CHORD_SIDES)
-    if pitch <= 0 or brace >= flat:
-        return
-    cut = math.sqrt(flat * flat - brace * brace)
-    for (left, right), (a, b) in zip(pairwise(rungs), product.top_spans):
-        slope = (b - a) / pitch
-        reach = brace * math.hypot(1, slope) - slope * cut
-        if min(a - left, right - b) < rung + reach - _SLACK:
+    bounds = _saddle_bounds(product.top_spans, pitch, brace, series.chord_od.value)
+    for (left, right), (a, b) in zip(pairwise(rungs), bounds):
+        if min(a - left, right - b) < rung - _SLACK:
             subject.error("top_spans must leave the diagonal saddles clear of the top rungs")
             break
 
@@ -1439,8 +1503,11 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
     """Consecutive diagonals may overlap or leave a gap, but both ends advance along the truss."""
     spans, series = product.diagonal_spans, product.series
     paired = series.diagonal_faces == "sides" and product.cross_positions is not None
-    if series.diagonal_faces not in ("all-rotated", "sides-and-top") and not paired and series.cross_tubes != "top-ladder":
-        subject.error('diagonal_spans needs "all-rotated", "sides-and-top", "sides" with cross_positions or "top-ladder"')
+    measured = series.plan_brace_od is not None and series.receiver_rings is not None
+    if (series.diagonal_faces not in ("all-rotated", "sides-and-top") and not paired and
+            series.cross_tubes != "top-ladder" and not measured):
+        subject.error('diagonal_spans needs "all-rotated", "sides-and-top", "sides" with cross_positions, '
+                      '"top-ladder" or plan_brace_od with receivers')
     if product.brace_panels is None:
         subject.error("diagonal_spans needs brace_panels")
     elif len(spans) != product.brace_panels:

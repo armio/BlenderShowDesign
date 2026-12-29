@@ -478,7 +478,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     power = 'power = { w = 150.0, published = "150 W", source = "ds", page = "6" }'
     fork = dict(fork_slot=19, tongue_thickness=16, fork_reach=28, fork_nose_radius=14, fork_root=33,
                 fork_root_radius=7, fork_pin=13, fork_spotface=31, fork_fillet=1.75, fork_outer_floor=19.75,
-                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27)
+                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27, plan_brace_wall=2.5)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -743,6 +743,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "fork_inner_floor": "distance from the chord axis to the inner recess floor",
         "fork_shank": "distance from the pin centre to the chord joint",
         "plan_brace_od": "diameter of the top and bottom diagonals",
+        "plan_brace_wall": "wall thickness of the top and bottom diagonals",
         "side_offsets": "lateral offsets of the side diagonals",
         "plan_spans": "start and end positions of the top and bottom diagonals",
         "cross_positions": "positions of the cross tube pairs",
@@ -1020,6 +1021,26 @@ def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path, rings):
     if rings == 0:
         model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=("receiver_profile",))
         assert "identification rings" not in cell_marks(series, record, {record.id: model})
+
+
+def test_plan_brace_sheet_links_the_horizontal_faces_and_separates_the_sides(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=1, plan_brace_od=dataclasses.replace(series.chord_wall, value=20),
+                                 plan_brace_wall=series.chord_wall, corner_gusset_leg=series.chord_wall)
+    record = dataclasses.replace(p, series=series, diagonal_spans=((166, 2834),), top_spans=((152, 2848),))
+    estimates = ("diagonal_spans", "top_spans", "first_diagonal", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "bottom diagonals follow the same spans" in key(svg)
+    assert "triangular corner gussets" in key(svg)
+    assert "diagonal_spans: 166–2834 mm" in marked(svg)
+    assert "top_spans: 152–2848 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the top and bottom diagonals" in words
+    assert "positions of the side diagonals" in words
+    assert "direction of the first side diagonal" in words
 
 
 def test_bottom_rails_are_distinct_from_top_bracing_in_the_plan_key_and_estimates(fixture_catalog, tmp_path):

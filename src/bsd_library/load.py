@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
-from bsd_library.props import END_FITTING_SIZES, FORK_SIZES, RECEIVER_PROFILES
+from bsd_library.props import END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, RECEIVER_PROFILES
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -352,7 +352,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         cross_wall=table.quantity("cross_wall", "mm"),
         centre_frame_setback=table.quantity("centre_frame_setback", "mm"),
         section_brace_rise=table.quantity("section_brace_rise", "mm"),
-        **{name: table.quantity(name, "mm") for name in FORK_SIZES},
+        **{name: table.quantity(name, "mm") for name in (*FORK_SIZES, *PLAN_BRACE_SIZES)},
     )
     table.close()
     return one_series

@@ -260,7 +260,10 @@ def generate_straight(product: Product) -> Generated:
             top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
         bottom = [((x / 1000, -y, -z), (x / 1000, y, -z)) for x in product.cross_positions]
     else:
-        bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
+        # With separate plan tubes both horizontal faces share the measured
+        # top spans, independent of the side webs.
+        spans = product.top_spans if series.plan_brace_od is not None else opposite
+        bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, spans)
     if series.cross_tubes == "alternating":
         # At each bend, join the chord pair where the two side diagonals meet.
         top = top[int(descending)::2]
@@ -287,6 +290,8 @@ def generate_straight(product: Product) -> Generated:
 
     # A face without diagonals is made of cross tubes.
     top_size = brace if top_has_diagonals else cross
+    if series.plan_brace_od is not None:
+        top_size = (series.plan_brace_od.value / 1000, 48)
     side_size = brace if sides_have_diagonals else cross
     frame_size = brace if lower_rails or top_ladder else cross
     bottom_size = cross if lower_rails else top_size
