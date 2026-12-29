@@ -41,7 +41,64 @@ def simple_receiver_chord(series: Series, length: float, y: float, z: float) -> 
     return MeshData(vertices, tuple(faces))
 
 
-def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshData:
+def _cap_band(first, last, axis, radius, offset, cap, point, faces):
+    """Join two chord rings around a circular insert cap in the outer tangent plane.
+
+    The cap and tube share both tips on the line of tangency. Split the
+    circular sides at every chord facet so the tube keeps its original flats.
+    """
+    def vertex(x, along, across):
+        return point(x, math.hypot(along, across), axis * _STEP + math.atan2(across, along))
+
+    left = vertex(offset - cap, radius, 0)
+    right = vertex(offset + cap, radius, 0)
+    # Work from the centre of the cap towards each side. At a given
+    # transverse position the tube lies on the plane of a single facet.
+    samples = [cap * math.sin(i * _STEP) for i in range(1, _QUARTER)]
+    count = 1 + math.floor(math.asin(cap / radius) / _STEP + 1e-10)
+    for side in (-1, 1):
+        def face(*indices):
+            loop = tuple(dict.fromkeys(indices))
+            if len(loop) >= 3:
+                faces.append(loop if side > 0 else loop[::-1])
+
+        a, b, c, d = left, right, left, right
+        for i in range(count):
+            j = (axis + side * i) % CHORD_SIDES
+            k = (j + side) % CHORD_SIDES
+            lo = radius * math.sin(i * _STEP)
+            hi = min(cap, radius * math.sin((i + 1) * _STEP))
+            if cap - hi < 1e-12:
+                hi = cap
+            # Each fan starts at the outer edge of the facet. This keeps
+            # the triangles outside the circle even near the tangent.
+            face(first[j], first[k], a)
+            face(b, last[k], last[j])
+            mid = (i + .5) * _STEP
+            stops = [t for t in samples if lo + 1e-9 < t < hi - 1e-9]
+            if hi > lo + 1e-12:
+                stops.append(hi)
+            for t in stops:
+                h = (radius * math.cos(_STEP / 2) - t * math.sin(mid)) / math.cos(mid)
+                dx = math.sqrt(max(0, cap * cap - t * t))
+                u = vertex(offset - dx, h, side * t)
+                v = vertex(offset + dx, h, side * t) if dx else u
+                w = vertex(offset - dx, radius, side * t)
+                r = vertex(offset + dx, radius, side * t) if dx else w
+                face(a, first[k], u)
+                face(b, v, last[k])
+                face(a, u, w, c)
+                face(d, r, v, b)
+                face(c, w, r, d)
+                a, b, c, d = u, v, w, r
+        face(a, first[k], last[k])
+
+    for i in range(axis + count, axis - count + CHORD_SIDES):
+        j, k = i % CHORD_SIDES, (i + 1) % CHORD_SIDES
+        faces.append((first[j], first[k], last[k], last[j]))
+
+
+def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout: str | None = None) -> MeshData:
     """One continuous hollow wall with the larger pin opening facing outwards."""
     radius = series.chord_od.value / 2000
     inside = radius - series.chord_wall.value / 1000
@@ -56,6 +113,9 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
         phase = math.pi / 2
     elif series.pin_layout in ("top-vertical", "horizontal"):
         phase = 0 if y > 0 else math.pi
+    elif series.pin_layout == "upper-diagonal":
+        # The wide opening faces up and out on both levels.
+        phase = math.atan2(1, math.copysign(1, y))
     else:
         phase = math.atan2(math.copysign(1, z), math.copysign(1, y))
     vertices, faces = [], []
@@ -93,6 +153,18 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
 
         def ring(x, r):
             return [point(x, r, i * _STEP) for i in range(CHORD_SIDES)]
+
+        def chord_wall(start_ring):
+            if cap_layout is None:
+                return start_ring
+            offset = series.insert_cap_offset.value / 1000
+            cap = series.insert_cap_diameter.value / 2000
+            vertical = cap_layout == "negative-y-vertical" and y < 0
+            angle = math.copysign(math.pi / 2, z) if vertical else (0 if y > 0 else math.pi)
+            axis = round((angle - phase) / _STEP)
+            end_ring = ring(min(offset + 2 * cap, (offset + cap + length / 2) / 2), radius)
+            _cap_band(start_ring, end_ring, axis, radius, offset, cap, point, faces)
+            return end_ring
 
         def profile(*places):
             rings = [ring(x, r) for x, r in places]
@@ -169,7 +241,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
             back = [(x, r) for x, r in reversed(inside_profile) if x > stop]
             inside_edge, throat = profile((back[0][0], inside), *back)
             bridge(throat, inner_stop)
-            return outside, inside_edge
+            return chord_wall(outside), inside_edge
 
         # From the bore across the end face, over the rim and into the band.
         lip, land = depth / 16, 5 * depth / 16
@@ -191,7 +263,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float) -> MeshDat
         # must clear the return from the neck to the outside of the chord.
         inside_edge, throat = profile((depth + bevel, inside), (depth, bore(depth)))
         bridge(throat, inner_stop)
-        return outside, inside_edge
+        return chord_wall(outside), inside_edge
 
     first, first_inner = end(1)
     cut = len(faces)

@@ -114,6 +114,8 @@ class Series:
     pin_hole: Quantity | None = None
     pin_exit: Quantity | None = None
     pin_layout: str | None = field(default=None, kw_only=True)
+    insert_cap_offset: Quantity | None = field(default=None, kw_only=True)
+    insert_cap_diameter: Quantity | None = field(default=None, kw_only=True)
     # Pairs of (distance from the end, radius), both in mm.
     receiver_outer_profile: tuple[tuple[float, float], ...] = ()
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
@@ -145,6 +147,7 @@ class Product:
     end_bend: bool = field(default=False, kw_only=True)
     # A complete set of measured receiver sizes and profiles for this straight.
     end_fitting: dict[str, Quantity | tuple[tuple[float, float], ...]] | None = field(default=None, kw_only=True)
+    insert_cap_layout: str | None = field(default=None, kw_only=True)
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)

@@ -10,8 +10,8 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, RECEIVER_PROFILES,
-                    RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names)
+from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES,
+                    RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -98,6 +98,9 @@ _WORDS = {
     "end_insert_profile": "shape of the chord insert and its bevels",
     "receiver_rings": "number of identification rings on the receiver",
     "pin_layout": "orientation of the receiver pin holes",
+    "insert_cap_offset": "distance from each end to the insert cap centres",
+    "insert_cap_diameter": "diameter of the insert caps",
+    "insert_cap_layout": "orientation of the insert caps",
     "receiver_profile": "shape of the receiver and its identification rings",
     "receiver_outer_profile": "outer profile of the receiver",
     "receiver_inner_profile": "inner profile of the receiver",
@@ -222,7 +225,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES, *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *FRAME_PLATE_SIZES, *GUSSET_SIZES,
+                 "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -355,6 +359,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append(_line("bend_radius", product.bend_radius, ""))
     if product.end_bend:
         lines.append(("end_bend: yes", False))
+    if product.insert_cap_layout:
+        lines.append((f"insert_cap_layout: {product.insert_cap_layout}", True))
     for name, value in (product.end_fitting or {}).items():
         label = f"end_fitting.{name}"
         if name in RECEIVER_PROFILES:

@@ -396,7 +396,10 @@ def generate_straight(product: Product) -> Generated:
                 plate_lines.append(rectangle(x0, -span, x1, span))
 
     if receivers:
-        main = [receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
+        main = [receiver_chord(series, length, cy, cz, product.insert_cap_layout)
+                for cy in (-y, y) for cz in (-z, z)]
+        if product.insert_cap_layout:
+            estimated.append("insert_cap_layout")
         estimated.append("receiver_profile")
         if single:
             top_lines.append(((length / 2, -y), (length / 2, y)))

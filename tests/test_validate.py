@@ -1574,6 +1574,48 @@ def test_gussets_exclude_section_diagonals(mutate, tmp_path):
 PIN_LAYOUT = 'pin_layout = "top-vertical"'
 
 
+def test_upper_diagonal_pins_on_measured_receivers(mutate, tmp_path):
+    cat = mutate(tmp_path, MEASURED, _added('pin_layout = "upper-diagonal"'))
+    assert validate(cat) == []
+
+
+def _caps(offset=154, diameter=16):
+    return _added(*_figures(insert_cap_offset=offset, insert_cap_diameter=diameter))
+
+
+def _cap_layout(layout="horizontal"):
+    return (BOXB, NAME_2M, f'{NAME_2M}\ninsert_cap_layout = "{layout}"')
+
+
+@pytest.mark.parametrize("layout", ["horizontal", "negative-y-vertical"])
+def test_insert_cap_sizes_belong_to_the_series_and_layout_to_the_piece(mutate, tmp_path, layout):
+    cat = mutate(tmp_path, MEASURED, _caps(), _cap_layout(layout))
+    assert validate(cat) == []
+    record = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert record.insert_cap_layout == layout
+    assert record.series.insert_cap_diameter.value == 16 and record.series.insert_cap_offset.value == 154
+    assert record.series.insert_cap_diameter.unit == record.series.insert_cap_offset.unit == "mm"
+
+
+@pytest.mark.parametrize("edits,reason", [
+    ([_caps(), _cap_layout()], "insert caps need a box with receivers"),
+    ([MEASURED, _caps(), _cap_layout(), (BOXB, 'profile = "box"', 'profile = "ladder"')], "need a box"),
+    ([MEASURED, _added(*_figures(insert_cap_offset=154))], "must be given together"),
+    ([MEASURED, _added(*_figures(insert_cap_diameter=16))], "must be given together"),
+    ([MEASURED, _cap_layout()], "insert_cap_layout needs"),
+    ([MEASURED, _caps()], "need insert_cap_layout"),
+    ([MEASURED, _caps(), _cap_layout("vertical")], "is not one of"),
+    ([MEASURED, _caps(), _cap_layout(), _fitting()], "cannot be used with end_fitting"),
+    ([MEASURED, _caps(diameter=0), _cap_layout()], "insert_cap_diameter must be a finite number"),
+    ([MEASURED, _caps(offset=-1), _cap_layout()], "insert_cap_offset must be a finite number"),
+    ([MEASURED, _caps(diameter=50 / 2**0.5), _cap_layout()], "insert_cap_diameter must be less"),
+    ([MEASURED, _caps(offset=88), _cap_layout()], "beyond receiver_length"),
+    ([MEASURED, _caps(offset=992), _cap_layout()], "before half the length"),
+])
+def test_insert_caps_need_complete_dimensions_and_room_on_the_chord(mutate, tmp_path, edits, reason):
+    assert any(reason in message for _, message in _said(mutate(tmp_path, *edits)))
+
+
 def test_pin_layout_needs_receivers_including_those_with_no_rings(mutate, tmp_path):
     assert validate(mutate(tmp_path / "smooth", MEASURED, _added(PIN_LAYOUT))) == []
     assert _said(mutate(tmp_path / "bare", _added(PIN_LAYOUT))) == [("test.boxb", "pin_layout needs receivers")]

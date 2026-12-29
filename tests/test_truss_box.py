@@ -1413,7 +1413,7 @@ def test_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_
                 assert math.hypot(x - station, dz) >= .0125 - 1e-9
 
 
-@pytest.mark.parametrize(("layout", "turns"), [("top-vertical", 1), ("horizontal", 2)])
+@pytest.mark.parametrize(("layout", "turns"), [("top-vertical", 1), ("horizontal", 2), ("upper-diagonal", 1)])
 def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, assert_closed_and_outwards, layout, turns):
     p = _product(fixture_catalog)
     p = _series(p, cross_section_reference="centres", width=_mm(p, 250), height=_mm(p, 250),
@@ -1438,7 +1438,13 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
                 if mesh is g.simple:
                     continue
                 rim = [(y - cy, z - cz) for x, y, z in chord if abs(abs(x - end) - .032) < 1e-9]
-                if layout == "top-vertical" and cz > 0:
+                if layout == "upper-diagonal":
+                    # Project onto the 45 degree pin axis and its perpendicular.
+                    # The wide opening is above the axis even on the lower chords.
+                    side = math.copysign(1, cy)
+                    rim = [((side * dy + dz) / math.sqrt(2), (side * dy - dz) / math.sqrt(2))
+                           for dy, dz in rim]
+                elif layout == "top-vertical" and cz > 0:
                     rim = [(dz, dy) for dy, dz in rim]
                 elif cy < 0:
                     rim = [(-dy, dz) for dy, dz in rim]
@@ -1451,6 +1457,38 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
     for sign in (-1, 1):
         assert any(len(line) == 2 and line[0] == pytest.approx((.074, sign * .15))
                    and line[1] == pytest.approx((2.926, sign * .15)) for line in g.symbol)
+
+
+@pytest.mark.parametrize("layout", ["horizontal", "negative-y-vertical"])
+@pytest.mark.parametrize("diameter", [4, 12, 50 * math.sin(math.tau / 48)])
+def test_insert_caps_follow_the_outer_chord_wall(fixture_catalog, assert_closed_and_outwards, layout, diameter):
+    p = _product(fixture_catalog)
+    p = _series(p, receiver_rings=1, receiver_length=_mm(p, 74), receiver_od=_mm(p, 50),
+                receiver_bore=_mm(p, 36), pin_hole=_mm(p, 14), pin_exit=_mm(p, 12), pin_offset=_mm(p, 38),
+                pin_layout="upper-diagonal", frame_inset=_mm(p, 145),
+                insert_cap_offset=_mm(p, 105), insert_cap_diameter=_mm(p, diameter))
+    g = generate_straight(dataclasses.replace(p, insert_cap_layout=layout))
+    assert not size_errors(g)
+    assert "insert_cap_layout" in g.estimated
+    assert_closed_and_outwards(g.standard)
+    chords = [part for part in _parts(g.standard) if any(x == 0 for x, _, _ in part)]
+    assert len(chords) == 4
+    for chord in chords:
+        cy, cz = (math.copysign(CHORD_YZ, a) for a in chord[0][1:])
+        vertical = layout == "negative-y-vertical" and cy < 0
+        for centre in (.105, 2.895):
+            # A complete circular contour in the outer tangent plane, with
+            # both axial tips shared by the cap and the tube wall.
+            rim = []
+            for x, y, z in chord:
+                normal, across = (z - cz, y - cy) if vertical else (y - cy, z - cz)
+                if abs(normal - math.copysign(.025, cz if vertical else cy)) < 1e-10:
+                    if abs(x - centre) <= diameter / 2000 + 1e-10:
+                        rim.append((x - centre, across))
+            assert len(rim) >= 32
+            assert max(abs(math.hypot(dx, t) - diameter / 2000) for dx, t in rim) < 1e-10
+            for dx, dt in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                assert max(dx * u + dt * v for u, v in rim) == pytest.approx(diameter / 2000)
 
 
 def _gusseted(fixture_catalog):
