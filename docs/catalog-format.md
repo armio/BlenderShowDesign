@@ -203,17 +203,22 @@ round both.
 | `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with stacked forks | quantity in `mm` |
 | `gusset_width` | width across the diagonal gusset | with stacked forks | quantity in `mm` |
 | `gusset_plate` | thickness of the diagonal gusset | with stacked forks | quantity in `mm` |
-| `stack_inset` | distance from the pin to the stacking block centre | with stacked forks | quantity in `mm` |
-| `stack_width` | length of the stacking block along the truss | with stacked forks | quantity in `mm` |
+| `stack_inset` | distance from the pin to the stacking block centre | with full-width blocks | quantity in `mm` |
+| `stack_width` | block length along x, or diagonal strip width for corner feet | with stacked forks | quantity in `mm` |
 | `stack_depth` | projection of the stacking block below the chords | with stacked forks | quantity in `mm` |
 | `stack_plate` | thickness of the seat above the stacking block | with stacked forks | quantity in `mm` |
-| `stack_bevel` | horizontal run of the bevel on each side of the seat | with stacked forks | quantity in `mm` |
+| `stack_bevel` | horizontal run of the bevel on each side of the seat | with full-width blocks | quantity in `mm` |
 | `stack_lip` | projection of the lip beyond the chord axis | with stacked forks | quantity in `mm` |
 | `stack_foot` | height of the straight side below the lower round | with stacked forks | quantity in `mm` |
-| `stack_hole_pitch` | distance between the stacking plate hole centres | with stacked forks | quantity in `mm` |
+| `stack_hole_pitch` | distance between the stacking plate hole centres | with full-width blocks | quantity in `mm` |
 | `stack_hole` | diameter of each stacking plate hole | with stacked forks | quantity in `mm` |
 | `stack_countersink` | outside diameter of the stacking plate countersink | with stacked forks | quantity in `mm` |
 | `stack_sink_depth` | depth from the top face to the bottom of the taper | with stacked forks | quantity in `mm` |
+| `backbone_od` | outside diameter of the lower centre rail | with individual corner feet | quantity in `mm` |
+| `backbone_wall` | wall thickness of the lower centre rail | with individual corner feet | quantity in `mm` |
+| `stack_offset` | inward distance to the foot bore from each corner tube axis | with individual corner feet | quantity in `mm` |
+| `stack_counterbore` | diameter of the lower recess in each foot | with individual corner feet | quantity in `mm` |
+| `stack_counterbore_depth` | depth of the recess from the underside of each foot | with individual corner feet | quantity in `mm` |
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
@@ -295,6 +300,30 @@ Measure the lip outwards from the chord centre and the foot downwards
 from the lower saddle centre. Locate two holes across the seat at the block
 centre. The Standard model uses the measured taper above a straight
 bore that stops at the block surface. Explain the fit in the record.
+
+**Individual corner feet and a lower centre rail.** Use the horizontal
+fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel`
+and `stack_hole_pitch` with the five fields from `backbone_od` to
+`stack_counterbore_depth`. The lower rail runs between the end frames
+at the height of the lower chord axes. Use the same diameter as the
+ties. Each position in `cross_positions` now gives a matched pair of
+upper and lower ties, independent of the side panel count. Do not give
+`section_braces`. Enter the actual `diagonal_spans` at chord centres.
+The saddle at each end of a diagonal also clears the adjacent tie.
+
+There is one diagonal plate and one foot below each lower corner.
+Measure `stack_width` across the strip, normal to the diagonal edges.
+The hole runs vertically, `stack_offset` inwards from both the chord
+and the end frame axes. Its taper is on the top face. The bore runs
+through the foot and widens at the underside. Measure the lower recess
+depth from the bottom flat. The Simple model leaves these holes out.
+
+If both ends of every chord show paired transverse holes, give all
+three `side_hole_` sizes on that product. They describe two openings
+along y at chord height. Measure the first centre from the nearest pin
+plane inwards. Give the spacing to the second centre. Record the basis
+for each estimate, including the interpretation of the openings.
+Only Standard shows these holes.
 
 **Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
 on a series of straights with open chords and pin holes.
@@ -515,6 +544,9 @@ All of these are needed.
 | `insert_cap_slot_angle` | full angle of the gap in the cap | slotted caps only | number in degrees, estimated |
 | `insert_cap_bevel_angle` | angle the outer bevel makes with the cap axis | slotted caps only | number in degrees, estimated |
 | `insert_pin_hole` | hole diameter through the chord and rear passage | through pin only | estimated quantity in `mm` |
+| `side_hole_diameter` | diameter of the transverse chord holes | optional with individual corner feet | estimated quantity in `mm` |
+| `side_hole_inset` | distance from the pin plane to the first transverse hole | optional with individual corner feet | estimated quantity in `mm` |
+| `side_hole_pitch` | spacing between the two transverse holes | optional with individual corner feet | estimated quantity in `mm` |
 | `insert_pin_shank` | outside diameter of the slotted pin behind the bevel | through pin only | estimated quantity in `mm` |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
@@ -552,7 +584,8 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
 `plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
-`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
+`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
@@ -984,7 +1017,8 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
 `plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
-`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
+`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
@@ -1014,6 +1048,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `gusset_plate`, `stack_inset`, `stack_width`, `stack_depth`, `stack_plate`,
 `stack_bevel`, `stack_lip`, `stack_foot`,
 `stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
+`backbone_od`, `backbone_wall`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

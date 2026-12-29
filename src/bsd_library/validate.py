@@ -19,10 +19,10 @@ from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_SETBACK_MM
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
-from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
+from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_FOOT_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
                                FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
                                PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
-                               STACK_SIZES, not_published_names)
+                               SIDE_HOLE_SIZES, STACK_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -73,7 +73,7 @@ _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", 
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
-                  *INSERT_PIN_SIZES, "bend_radius", "weight", "power")
+                  *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -255,7 +255,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     for name in ("centre_frame_setback", "cross_wall", "section_brace_rise"):
         _check_quantity(subject, series, name, getattr(series, name))
     if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
-            (series.cross_wall is not None and series.stack_inset is None and series.cross_tubes not in
+            (series.cross_wall is not None and series.stack_plate is None and series.cross_tubes not in
              ("ladder", "top-ladder", "alternating", "alternating-frames"))):
         _check_centre_frame(subject, series)
     if any(getattr(series, name) is not None for name in GUSSET_SIZES):
@@ -425,7 +425,9 @@ def _check_plan_braces(subject: _Subject, series: Series) -> None:
 def _check_stacked_series(subject: _Subject, series: Series) -> None:
     """Two forks on opposite corners of each face, with blocks below the chords."""
     omit = ("fork_fillet", "fork_inner_floor")
-    required = (*(field for field in FORK_SIZES if field not in omit), *STACK_SIZES,
+    corner = any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES)
+    omit += ("stack_inset", "stack_hole_pitch", "stack_bevel") if corner else CORNER_FOOT_SIZES
+    required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
     for field in required:
         if getattr(series, field) is None:
@@ -477,6 +479,9 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     near = series.gusset_setback.value
     if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= half:
         subject.error("gusset_setback and gusset_width must clear the chord and neighbouring gussets")
+    if corner:
+        _check_corner_foot(subject, series, half, radius)
+        return
     if series.stack_inset.value - series.stack_width.value / 2 <= inset + radius:
         subject.error("stack_inset and stack_width must keep the stacking block clear of the frame")
     lip, plate = series.stack_lip.value, series.stack_plate.value
@@ -496,6 +501,79 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             subject.error("stack_hole_pitch and stack_countersink must leave two separate openings on the flat seat")
     if series.stack_depth.value <= series.stack_foot.value + radius:
         subject.error("stack_depth must allow for stack_foot and a full chord radius")
+
+
+def _check_corner_foot(subject: _Subject, series: Series, half: float, radius: float) -> None:
+    if series.backbone_od.value != 2 * radius:
+        subject.error("backbone_od must equal cross_od")
+    if series.backbone_wall.value >= radius:
+        subject.error("backbone_wall must be less than half backbone_od")
+    offset = series.stack_offset.value
+    reach = series.stack_width.value / math.sqrt(2)
+    if 2 * offset - reach <= 2 * radius or 2 * offset + reach + series.stack_lip.value >= half - radius:
+        subject.error("stack_width and stack_offset must leave a lower flat and clear the centre rail")
+    if series.stack_lip.value >= radius or series.stack_plate.value >= radius / 2:
+        subject.error("stack_lip and stack_plate must fit below the corner tubes")
+    if series.stack_depth.value <= series.stack_foot.value + radius:
+        subject.error("stack_depth must allow for stack_foot and a full chord radius")
+    rim, bore = series.stack_countersink.value, series.stack_counterbore.value
+    if (series.stack_hole.value >= min(rim, bore) or
+            max(rim, bore) >= min(series.stack_width.value, 2 * (offset - radius))):
+        subject.error("stack_hole must fit inside stack_countersink and stack_counterbore on the foot flats")
+    if series.stack_sink_depth.value >= series.stack_plate.value:
+        subject.error("stack_sink_depth must be less than stack_plate")
+    if series.stack_counterbore_depth.value >= series.stack_depth.value + series.stack_plate.value:
+        subject.error("stack_counterbore_depth must leave material below the plate")
+
+
+def _check_side_holes(subject: _Subject, product: Product) -> None:
+    series = product.series
+    if series.stack_offset is None:
+        subject.error("side_hole_diameter needs a straight with corner feet")
+    for field in SIDE_HOLE_SIZES:
+        q = getattr(product, field)
+        if q is None or not q.estimated:
+            subject.error(f"give an estimate for {field} with the other transverse hole dimensions")
+    if not all(_usable(q) for q in (product.side_hole_diameter, product.side_hole_inset, product.side_hole_pitch,
+                                    series.chord_od, series.frame_inset, product.length)):
+        return
+    diameter = product.side_hole_diameter.value
+    pitch, start = product.side_hole_pitch.value, product.side_hole_inset.value
+    if diameter >= min(pitch, series.chord_od.value / 2):
+        subject.error("side_hole_diameter must be smaller than side_hole_pitch and the chord radius")
+    if (start <= series.frame_inset.value + (series.chord_od.value + diameter) / 2 or
+            2 * (start + pitch) + diameter >= product.length.value):
+        subject.error("side_hole_inset and side_hole_pitch must keep both pairs apart and beyond the frames")
+
+
+def _check_backbone_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    """Each internal station has an upper tie and a seat for the lower rail."""
+    series = product.series
+    ties, spans = product.cross_positions, product.diagonal_spans
+    if not spans or not product.first_diagonal:
+        subject.error("the centre rail needs diagonal_spans and first_diagonal")
+    if not ties:
+        subject.error("the centre rail needs cross_positions for the paired ties")
+    for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
+        if getattr(product, field):
+            subject.error(f"the centre rail cannot be used with {field}")
+    if not all(_usable(q) for q in (series.width, series.chord_od, product.length, series.frame_inset,
+                                    series.stack_offset, series.stack_width, series.stack_lip, series.brace_od)):
+        return None
+    start = series.frame_inset.value
+    end = product.length.value - start
+    chord = series.chord_od.value
+    reach = 2 * series.stack_offset.value + series.stack_width.value / math.sqrt(2) + series.stack_lip.value
+    if (end - start <= 2 * reach or
+            any(not start + reach + chord / 2 < x < end - reach - chord / 2 for x in ties or ()) or
+            any(b - a <= chord for a, b in pairwise(ties or ()))):
+        subject.error("cross_positions must leave room for the feet and the rail between each pair of ties")
+    pitch = series.width.value - chord
+    for lo, hi in _saddle_bounds(spans, pitch, series.brace_od.value / 2, chord):
+        if lo <= start + chord / 2 or hi >= end - chord / 2:
+            subject.error("diagonal_spans must clear the end posts")
+            break
+    return start, end
 
 
 def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
@@ -1266,7 +1344,11 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_end_fitting(subject, product, series)
         _check_insert_layout(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
-        if series.stack_inset is not None:
+        if any(getattr(product, name) is not None for name in SIDE_HOLE_SIZES):
+            _check_side_holes(subject, product)
+        if series.stack_offset is not None:
+            frames = _check_backbone_layout(subject, product)
+        elif series.stack_inset is not None:
             frames = _check_stacked_layout(subject, product)
         elif series.fork_slot is not None:
             frames = _check_fork_layout(subject, product)
@@ -1318,7 +1400,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "castor_tie_wall", product.castor_tie_wall)
     _check_quantity(subject, series, "rolling_height", product.rolling_height, may_estimate=False)
     for name in (*PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES, *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
-                 *INSERT_PIN_SIZES):
+                 *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES):
         _check_quantity(subject, series, name, getattr(product, name))
     for axis, quantity in size.items():
         _check_quantity(subject, series, f"size.{axis}", quantity, may_estimate=False)

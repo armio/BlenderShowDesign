@@ -482,7 +482,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 tongue_root=34, tongue_root_radius=12, tongue_nose_radius=9,
                 gusset_setback=26, gusset_width=39, gusset_plate=7, stack_inset=138,
                 stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
-                stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5)
+                stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5,
+                backbone_od=55, backbone_wall=4, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -551,6 +552,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'insert_cap_inner_diameter = { mm = 6.5, estimated = true, basis = "walk" }\n'
          'insert_cap_slot_angle = 12.5\n'
          'insert_cap_bevel_angle = 18\n'
+         'side_hole_diameter = { mm = 12, estimated = true, basis = "walk" }\n'
+         'side_hole_inset = { mm = 234, estimated = true, basis = "walk" }\n'
+         'side_hole_pitch = { mm = 30, estimated = true, basis = "walk" }\n'
          'insert_pin_hole = { mm = 14.5, estimated = true, basis = "walk" }\n'
          'insert_pin_shank = { mm = 14, estimated = true, basis = "walk" }\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
@@ -689,6 +693,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.insert_cap_inner_diameter": "insert_cap_inner_diameter: 6.5 mm, estimated, basis: walk",
         "Product.insert_cap_slot_angle": "insert_cap_slot_angle: 12.5°",
         "Product.insert_cap_bevel_angle": "insert_cap_bevel_angle: 18°",
+        "Product.side_hole_diameter": "side_hole_diameter: 12 mm, estimated, basis: walk",
+        "Product.side_hole_inset": "side_hole_inset: 234 mm, estimated, basis: walk",
+        "Product.side_hole_pitch": "side_hole_pitch: 30 mm, estimated, basis: walk",
         "Product.insert_pin_hole": "insert_pin_hole: 14.5 mm, estimated, basis: walk",
         "Product.insert_pin_shank": "insert_pin_shank: 14 mm, estimated, basis: walk",
         "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
@@ -795,6 +802,11 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "stack_hole": "diameter of each stacking plate hole",
         "stack_countersink": "outside diameter of the stacking plate countersink",
         "stack_sink_depth": "depth of the stacking plate countersink",
+        "backbone_od": "outside diameter of the lower centre rail",
+        "backbone_wall": "wall thickness of the lower centre rail",
+        "stack_offset": "inward distance to the foot bore from each corner tube axis",
+        "stack_counterbore": "diameter of the lower recess in each foot",
+        "stack_counterbore_depth": "depth of the recess from the underside of each foot",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
@@ -863,6 +875,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
         "insert_cap_slot_angle": "opening angle of the insert cap slots",
         "insert_cap_bevel_angle": "bevel angle of the insert caps",
+        "side_hole_diameter": "diameter of the transverse chord holes",
+        "side_hole_inset": "distance from the pin plane to the first transverse hole",
+        "side_hole_pitch": "spacing between the two transverse holes",
         "insert_pin_hole": "diameter of the insert pin holes",
         "insert_pin_shank": "shank diameter of the insert pins",
         "receiver_profile": "shape of the receiver and its identification rings",
@@ -1317,6 +1332,13 @@ def test_stacked_forks_use_the_start_pin_plane_and_staggered_ties(fixture_catalo
     assert "two forks and two tongues" in legend
     assert "start pin plane" in legend
     assert "alternate" in legend
+
+
+def test_corner_feet_get_a_key_for_paired_ties_and_the_lower_rail(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, stack_offset=series.chord_od, stack_plate=series.chord_wall)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "lower centre rail" in legend
 
 
 def test_key_identifies_triangular_gussets_in_the_standard_model(fixture_catalog, tmp_path):

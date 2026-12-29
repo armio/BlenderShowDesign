@@ -388,7 +388,8 @@ def test_the_fields_of_one_kind():
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
                                               "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
-                                              "insert_pin_hole", "insert_pin_shank", "bend_radius", "end_bend")}
+                                              "insert_pin_hole", "insert_pin_shank",
+                                              "side_hole_diameter", "side_hole_inset", "side_hole_pitch", "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
