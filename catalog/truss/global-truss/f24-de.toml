@@ -214,6 +214,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24350"
+url = "https://globaltruss.de/detail/dc985fbee387461699a04ba2f25d9148/datasheet"
+title = "F24350 · F24 350cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -411,3 +419,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-300 Straight.dwg. Counted 20 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 2665.216 mm lies 70.374 mm from centre in the drawing. Seated the rod at 71 mm. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24350"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F24350"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f24350", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 10.1, published = "10,10 kg", source = "f24350", page = "1, Hardware" }
+brace_panels = 23
+first_diagonal = "up"
+panel_nodes = [64.7384, 218.9904, 364.7901, 510.5971, 656.4037, 802.2103, 948.0169, 1093.8235, 1239.6297, 1385.4367, 1531.2433, 1677.0499, 1822.8565, 1968.6631, 2114.4697, 2260.2764, 2406.083, 2551.8896, 2697.6962, 2843.5024, 2989.3094, 3135.1163, 3280.9159, 3435.2597]
+frame_centres = [47.5, 3452.5]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24350. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-350 Straight.dwg. Counted 23 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
