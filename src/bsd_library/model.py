@@ -155,10 +155,13 @@ class Product:
     insert_cap_inner_diameter: Quantity | None = field(default=None, kw_only=True)
     insert_cap_slot_angle: float | None = field(default=None, kw_only=True)
     insert_cap_bevel_angle: float | None = field(default=None, kw_only=True)
+    # A through pin behind the receiver, at the insert cap position.
+    insert_pin_hole: Quantity | None = field(default=None, kw_only=True)
+    insert_pin_shank: Quantity | None = field(default=None, kw_only=True)
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
-    # Independent top diagonals above transverse bottom rails, in mm from the start end.
+    # Independent top diagonals for measured rail layouts, in mm from the start end.
     top_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)

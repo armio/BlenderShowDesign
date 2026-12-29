@@ -409,6 +409,8 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         insert_cap_inner_diameter=table.quantity("insert_cap_inner_diameter", "mm"),
         insert_cap_slot_angle=table.take("insert_cap_slot_angle", _number),
         insert_cap_bevel_angle=table.take("insert_cap_bevel_angle", _number),
+        insert_pin_hole=table.quantity("insert_pin_hole", "mm"),
+        insert_pin_shank=table.quantity("insert_pin_shank", "mm"),
         opposite_spans=table.take("opposite_spans", _spans) or (),
         diagonal_spans=table.take("diagonal_spans", _spans) or (),
         top_spans=table.take("top_spans", _spans) or (),

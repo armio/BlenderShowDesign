@@ -384,7 +384,7 @@ def test_the_fields_of_one_kind():
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
                                               "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
-                                              "bend_radius", "end_bend")}
+                                              "insert_pin_hole", "insert_pin_shank", "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -502,6 +502,14 @@ def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog, slott
         expected.update(("insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle"))
     assert {name for name in json.loads(values["bsd_estimated"]) if name.startswith("insert_cap_")} == expected
     assert "Insert detail" in [source["title"] for source in json.loads(values["bsd_sources"])]
+
+
+def test_insert_pin_sizes_are_estimated_only_on_the_pierced_straight(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    hole = dataclasses.replace(product.series.chord_wall, value=13)
+    changed = dataclasses.replace(product, insert_pin_hole=hole, insert_pin_shank=dataclasses.replace(hole, value=12))
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {
+        "insert_pin_hole", "insert_pin_shank"}
 
 
 def test_panel_nodes_are_named_as_estimated_only_when_given(fixture_catalog):

@@ -65,8 +65,9 @@ def generate_straight(product: Product) -> Generated:
     # The wider diagonals wrap farther around the supporting tubes.
     wide_brace = receivers and 2 * brace_od > chord_od
     ladder = series.cross_tubes == "ladder"
+    top_ladder = series.cross_tubes == "top-ladder"
     lower_rails = ladder or series.cross_tubes == "bottom"
-    if wide_brace or lower_rails:
+    if wide_brace or lower_rails or top_ladder:
         brace = (brace_od, 48)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
     if series.section_brace_span is not None:
@@ -169,10 +170,11 @@ def generate_straight(product: Product) -> Generated:
     elif series.end_plate_recess is None:
         for x in frames:
             corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
-            # The ladder rungs or inset lower rails already include both
-            # end ties, so leave the lower edge of the frame open here.
+            # The measured rails include both end ties on their own face.
+            if top_ladder:
+                corners = corners[2:] + corners[:2]
             loop = corners + corners[:1]
-            if lower_rails:
+            if lower_rails or top_ladder:
                 loop = loop[1:]
             end_frames += zip(loop, loop[1:])
     else:
@@ -244,10 +246,14 @@ def generate_straight(product: Product) -> Generated:
     bottom_start = -top_start if opposed else top_start
     left_start = z if descending else -z
     right_start = -left_start if opposed else left_start
+    if top_ladder:
+        # The lower diagonals follow the sides. Only the upper diagonals
+        # have their own spans and starting direction between ladder rungs.
+        bottom_start = y if descending else -y
     top = face(top_nodes, (top_start, z), (-top_start, z), top_has_diagonals, product.top_spans or product.diagonal_spans)
     left = face(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals)
     right = face(opposite_nodes, (y, right_start), (y, -right_start), sides_have_diagonals, opposite)
-    if product.cross_positions is not None:
+    if product.cross_positions is not None and not top_ladder:
         # A paired cross tube need not sit at a bend of the side zigzag.
         estimated.append("cross_positions")
         if not lower_rails:
@@ -282,7 +288,7 @@ def generate_straight(product: Product) -> Generated:
     # A face without diagonals is made of cross tubes.
     top_size = brace if top_has_diagonals else cross
     side_size = brace if sides_have_diagonals else cross
-    frame_size = brace if lower_rails else cross
+    frame_size = brace if lower_rails or top_ladder else cross
     bottom_size = cross if lower_rails else top_size
     groups = ((end_frames, frame_size), (top, top_size), (bottom, bottom_size), (left, side_size), (right, side_size))
 
@@ -319,6 +325,10 @@ def generate_straight(product: Product) -> Generated:
                 bent_plan = plan
     else:
         braces = [member(p0, p1, size) for members, size in groups for p0, p1 in members]
+    if top_ladder:
+        # Rungs supplement the upper web and are offset from both posts.
+        estimated.append("cross_positions")
+        braces.extend(cross_tube(x / 1000, y, z, chord_od / 2, cross[0] / 2) for x in product.cross_positions)
     if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od:
         # Each upright ends where a cross tube of the same diameter meets the chord.
         braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
@@ -427,13 +437,18 @@ def generate_straight(product: Product) -> Generated:
             slot = (product.insert_cap_inner_diameter.value / 2000,
                     product.insert_cap_slot_angle, product.insert_cap_bevel_angle)
             estimated.extend(("insert_cap_slot_angle", "insert_cap_bevel_angle"))
-        main = [receiver_chord(series, length, cy, cz, product.insert_cap_layout, slot)
+        insert_pin = None
+        if product.insert_pin_hole is not None:
+            insert_pin = (product.insert_pin_hole.value / 2000, product.insert_pin_shank.value / 2000)
+        main = [receiver_chord(series, length, cy, cz, product.insert_cap_layout, slot, insert_pin)
                 for cy in (-y, y) for cz in (-z, z)]
         if product.insert_cap_layout:
             estimated.append("insert_cap_layout")
         estimated.append("receiver_profile")
         if single:
             top_lines.append(((length / 2, -y), (length / 2, y)))
+        elif top_ladder:
+            top_lines.extend(((x / 1000, -y), (x / 1000, y)) for x in product.cross_positions)
         elif series.frame_plate_thickness is not None:
             edge = series.frame_plate_size.value / 2000
             half = series.frame_plate_thickness.value / 2000

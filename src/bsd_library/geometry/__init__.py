@@ -74,7 +74,7 @@ def joint_turns(series: Series) -> int:
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     """
-    if series.cross_tubes == "ladder":
+    if series.cross_tubes in ("ladder", "top-ladder"):
         # The rung face must continue on the same side of the mast.
         return 1
     if series.pin_layout in ("top-vertical", "upper-diagonal"):

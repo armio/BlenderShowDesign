@@ -18,6 +18,7 @@ INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
+INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
@@ -27,7 +28,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
-                                  "bend_radius", "end_bend")}
+                                  *INSERT_PIN_SIZES, "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
@@ -167,7 +168,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
-                                                             *INSERT_CAP_SIZES, "insert_cap_inner_diameter")]
+                                                             *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
+                                                             *INSERT_PIN_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}

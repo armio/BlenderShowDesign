@@ -158,10 +158,10 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides`, required with `sides-and-top` | `alternating`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone with `sides-and-top` | required with `sides-and-top` | quantity in `mm`, up to `chord_od` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top` or `top-ladder` | quantity in `mm`, up to `chord_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
@@ -196,8 +196,8 @@ round both.
 | `fork_inner_floor` | distance from chord axis to the inboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
 | `plan_brace_od` | diameter of the top and bottom diagonals | with fork and tongue ends | quantity in `mm` |
-| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top` and fork and tongue ends, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes or ladder rungs | required on a single mitred centre frame or with `cross_tubes = "ladder"` | quantity in `mm` |
+| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or fork and tongue ends, optional on other receivers | quantity in `mm` |
+| `cross_wall` | wall thickness of the frame tubes or ladder rungs | required on a single mitred centre frame or with `ladder` or `top-ladder` | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -269,8 +269,11 @@ caps if the sizes vary. Never split the pair or give it at both levels.
 Keep the diameter below `chord_od` divided by √2. From each end, the
 entire cap must lie beyond `receiver_length` and before the midpoint
 of the straight. Give `insert_cap_layout` on every straight with caps
-and leave out `end_fitting`. By default the caps are solid disks with
-flat faces tangent to the chord. The chord wall stays intact.
+and omit `end_fitting` except with `cross_tubes = "top-ladder"`. Where
+a straight has its own receiver, check the cap against the replacement
+length as well. By default the caps are solid disks with
+flat faces tangent to the chord. Only a documented through pin pierces
+the chord wall at this position.
 
 For a collar wider than the chord, give `cross_section_reference = "centres"`.
 The receiver diameter must fit within both the width and the height between
@@ -318,7 +321,8 @@ For tubular frames, allow at least half a frame tube diameter beyond
 each receiver to the frame centre and more than one diameter between
 centres. The diameter is
 `cross_od` or, if absent, `brace_od`. With `sides-and-top`, the posts
-and upper frame tube use `brace_od`. Keep section braces, panel boundaries
+and upper frame tube use `brace_od`. With `top-ladder`, the posts and
+lower frame tube use `brace_od`. Keep section braces, panel boundaries
 and measured runs or spans within the two frame centres.
 
 For a right triangular gusset at every corner of both end frames,
@@ -439,21 +443,23 @@ All of these are needed.
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
 | `insert_cap_offset` | distance from each end face to the cap centre along x | with `insert_cap_diameter` when cap sizes vary by straight | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of the cap face | with `insert_cap_offset` when the series omits both sizes | quantity in `mm` |
-| `insert_cap_layout` | directions the insert caps face on both ends | required when the series or straight gives cap sizes | `horizontal` or `negative-y-vertical` |
+| `insert_cap_layout` | directions the insert caps face on both ends | required when the series or straight gives cap sizes | `horizontal`, `negative-y-vertical` or `top-vertical` |
 | `insert_cap_inner_diameter` | inside diameter of the cap face | slotted caps only | quantity in `mm` |
 | `insert_cap_slot_angle` | full angle of the gap in the cap | slotted caps only | number in degrees, estimated |
 | `insert_cap_bevel_angle` | angle the outer bevel makes with the cap axis | slotted caps only | number in degrees, estimated |
+| `insert_pin_hole` | hole diameter through the chord and rear passage | through pin only | estimated quantity in `mm` |
+| `insert_pin_shank` | outside diameter of the slotted pin behind the bevel | through pin only | estimated quantity in `mm` |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
-| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
-| `top_spans` | estimated ends of each top diagonal along x from the start end | required only with `sides-and-top` | one `[start, end]` pair in mm per panel |
+| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top` or `top-ladder`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
+| `top_spans` | estimated ends of each top diagonal along x from the start end | required only with `sides-and-top` or `top-ladder` | one `[start, end]` pair in mm per panel |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
-| `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
-| `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
+| `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top` or `top-ladder`, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
+| `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top` or `top-ladder`, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
@@ -471,7 +477,7 @@ All of these are needed.
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
-`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `panel_run`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -516,23 +522,42 @@ measured profile. Other lengths keep the series dimensions.
 **Insert caps.** With `insert_cap_layout = "horizontal"`, the caps on
 both levels face outwards along y. With `"negative-y-vertical"`, the
 two chords on the −y side have caps facing up on the upper chord and
-down on the lower chord. Both +y caps still face +y. Record which
-view shows this arrangement in `notes`. The pin holes keep their own
-`pin_layout`.
+down on the lower chord. Both +y caps still face +y. With
+`"top-vertical"`, both upper caps face +z and both lower caps face
+outwards along y. Record which view shows this arrangement in `notes`.
+The receiver pin holes keep their own `pin_layout`.
 
 For a slotted cap, give the inside diameter and both angles together
 on the straight. Keep the inside diameter positive and smaller than the
 outside diameter. The opening faces the midpoint of the straight and
 spans more than 0 and less than 90 degrees. The outer bevel widens
 towards the chord at more than 0 and less than 45 degrees from the
-cap axis. Explain the estimates in `notes`. The chord surface closes the
-centre of the cap.
+cap axis. Explain the estimates in `notes`. Without a through pin, the
+chord surface closes the centre of the cap.
 
 The bevel must meet the chord before 45 degrees around it from the cap
 axis. For chord radius R, outside cap face radius r and bevel angle b,
 check `r + R × (1 − cos(45°)) × tan(b) < R × sin(45°)`.
 
-**Matching faces.** With `diagonal_faces = "all"`, opposite faces line up
+**Through pins behind the receivers.** When the drawing shows the
+hole through both walls and a slotted pin, give `insert_pin_hole` and
+`insert_pin_shank` together on that straight. Give the slotted cap sizes
+and angles above for the exposed end. Use the same `insert_cap_layout`
+as `pin_layout`. Keep the hole centred at `insert_cap_offset` on the
+constant-radius passage between the last two stations of the measured
+inner profile. Keep the full hole plus 0.35 mm on either side within
+that passage and beyond the receiver.
+
+The shank must be wider than the cap face and clear the flats of the
+28-sided hole. Keep the shank diameter below the hole diameter times
+`cos(π / 28)` and the hole diameter below 70% of the passage diameter.
+Each bevel runs for the difference between the shank and face radii
+divided by the tangent of the bevel angle. Both bevels must stay outside
+the rear passage. Allow for the inner end of the pin to sit 0.15 mm
+below the chord surface at the edge of the shank.
+
+**Matching faces.** With `diagonal_faces = "all"`, except for ladders
+on top as described below, opposite faces line up
 in projection. The first diagonal rises on both sides and runs from −y
 to +y on top and underneath. Set `first_diagonal = "down"` to reverse
 all four. With `frame_inset` and `panel_nodes`, the end diagonals are
@@ -564,7 +589,8 @@ If the bottom and +y diagonals have different endpoints, give
 turns. Only the positions along x change.
 
 **Individual diagonals.** Use `diagonal_spans` on rotated faces or on
-straights with `sides` or `sides-and-top` and `cross_positions`. Measure where each diagonal
+straights with `cross_positions` and either `sides`, `sides-and-top` or
+`cross_tubes = "top-ladder"`. Measure where each diagonal
 axis meets the chord axes on the −y face. Keep `0 < start < end < length` for every
 pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
@@ -600,7 +626,7 @@ Each bay contains the midpoint of one side span and one top span.
 The plan shows the top diagonals and upper end tubes. The bottom rails
 appear in the standard model.
 
-**Ladder rungs.** With `cross_tubes = "ladder"`, give `cross_od` and
+**Ladder rungs underneath.** With `cross_tubes = "ladder"`, give `cross_od` and
 `cross_wall` for the rungs and `brace_od` and `brace_wall` for the
 other braces. Each wall must be thinner than its tube radius.
 The rungs share the end frame planes with the posts, so
@@ -618,6 +644,24 @@ or upper transverse tube. The plan shows the top bracing and upper
 end tubes. The ladder rungs appear in the standard model. The add-on
 aligns the rung faces when it connects two sections, even if a square
 receiver pattern would also fit at other rotations.
+
+**Ladder rungs on top.** For a box with receivers, ladder rungs and
+diagonals on all four faces, use `cross_tubes = "top-ladder"` with
+`diagonal_faces = "all"`. Use the same tube sizes and clearance rules
+as for a ladder underneath. Give `frame_inset` for the posts and lower
+end tubes. Omit `section_braces` and the panel grids.
+
+Give one more `cross_positions` entry than `brace_panels`. Include both
+end rungs, which may sit inboard of the frame centres. Between each
+pair of consecutive rung axes, give one `diagonal_spans` pair for both
+sides and the bottom, and one `top_spans` pair for the top. Keep the
+saddle cuts on the top diagonals clear of the rungs. Give both
+`first_diagonal` for the sides and bottom and `first_top_diagonal` for
+the top. As x increases, `up` rises on the sides and runs from −y to +y
+on the horizontal faces. Each face alternates from its own first
+direction. Explain the measurements in `notes`. The plan shows the top
+diagonals and all the rungs. The add-on keeps the ladder facing the
+same way across a joint.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
@@ -717,7 +761,7 @@ Never guess a figure. Say that it is missing.
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
-`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `panel_run`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.

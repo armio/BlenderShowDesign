@@ -545,6 +545,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'insert_cap_inner_diameter = { mm = 6.5, estimated = true, basis = "walk" }\n'
          'insert_cap_slot_angle = 12.5\n'
          'insert_cap_bevel_angle = 18\n'
+         'insert_pin_hole = { mm = 14.5, estimated = true, basis = "walk" }\n'
+         'insert_pin_shank = { mm = 14, estimated = true, basis = "walk" }\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'frame_centres = [48.1728, 2951.8272]\n'
          'opposed_panel_offset = -8.5\n'
@@ -655,6 +657,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.insert_cap_inner_diameter": "insert_cap_inner_diameter: 6.5 mm, estimated, basis: walk",
         "Product.insert_cap_slot_angle": "insert_cap_slot_angle: 12.5°",
         "Product.insert_cap_bevel_angle": "insert_cap_bevel_angle: 18°",
+        "Product.insert_pin_hole": "insert_pin_hole: 14.5 mm, estimated, basis: walk",
+        "Product.insert_pin_shank": "insert_pin_shank: 14 mm, estimated, basis: walk",
         "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
         "Product.end_bend": "end_bend: yes",
         "Product.section_directions": "section_directions: down",
@@ -791,6 +795,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
         "insert_cap_slot_angle": "opening angle of the insert cap slots",
         "insert_cap_bevel_angle": "bevel angle of the insert caps",
+        "insert_pin_hole": "diameter of the insert pin holes",
+        "insert_pin_shank": "shank diameter of the insert pins",
         "receiver_profile": "shape of the receiver and its identification rings",
         "end_fitting": "receiver and end frame dimensions",
         "bend_radius": "bend radius of the diagonal braces",
@@ -1052,6 +1058,26 @@ def test_ladder_sheet_distinguishes_rung_sizes_and_preserves_section_stations(fi
     for noun in ("positions", "diameter", "wall thickness"):
         assert f"{noun} of the ladder rungs" in words
     assert "wall thickness of the frame tubes" not in words
+
+
+def test_top_ladder_sheet_names_the_visible_rungs_and_the_three_matching_faces(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=0, cross_tubes="top-ladder", diagonal_faces="all")
+    record = dataclasses.replace(p, series=series, diagonal_spans=((151, 2849),), top_spans=((165, 2835),),
+                                 cross_positions=(132, 2868))
+    estimates = ("diagonal_spans", "top_spans", "cross_positions", "cross_od", "cross_wall", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "top diagonals and ladder rungs" in key(svg)
+    assert "side and bottom diagonals, posts, lower end tubes" in key(svg)
+    assert "diagonal_spans: 151–2849 mm" in marked(svg)
+    assert "cross_positions: 132 mm, 2868 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the top ladder rungs" in words
+    assert "positions of the side and bottom diagonals" in words
+    assert "positions of the top diagonals" in words
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):

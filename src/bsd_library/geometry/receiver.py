@@ -3,10 +3,12 @@
 import math
 
 from ..model import Series
-from .insert_cap import slotted_cap_band
+from .insert_cap import slotted_cap_band, split_pin
 from .mesh import MeshData
 
 CHORD_SIDES = 48
+INSERT_MARGIN_MM = 0.35
+INSERT_SETBACK_MM = 0.15
 _STEP = math.tau / CHORD_SIDES
 _QUARTER = CHORD_SIDES // 4
 
@@ -100,7 +102,8 @@ def _cap_band(first, last, axis, radius, offset, cap, point, faces):
 
 
 def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout: str | None = None,
-                   slot: tuple[float, float, float] | None = None) -> MeshData:
+                   slot: tuple[float, float, float] | None = None,
+                   insert_pin: tuple[float, float] | None = None) -> MeshData:
     """One continuous hollow wall with the larger pin opening facing outwards."""
     radius = series.chord_od.value / 2000
     inside = radius - series.chord_wall.value / 1000
@@ -161,7 +164,8 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
                 return start_ring
             offset = series.insert_cap_offset.value / 1000
             cap = series.insert_cap_diameter.value / 2000
-            vertical = cap_layout == "negative-y-vertical" and y < 0
+            vertical = ((cap_layout == "negative-y-vertical" and y < 0)
+                        or (cap_layout == "top-vertical" and z > 0))
             angle = math.copysign(math.pi / 2, z) if vertical else (0 if y > 0 else math.pi)
             axis = round((angle - phase) / _STEP)
             end_ring = ring(min(offset + 2 * cap, (offset + cap + length / 2) / 2), radius)
@@ -177,11 +181,8 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
                 bridge(a, b)
             return rings[0], rings[-1]
 
-        def pierced_surface(inner):
+        def pierced_surface(size, start, stop, centre, large, small, tapered):
             """Replace two patches of cylinder (or cone) with annuli around the pin."""
-            def size(x):
-                return bore(x) if inner else pin_band
-
             # Divide the band at the pin axis. The two holes face opposite ways.
             half = _QUARTER // 2
             # The centres of the windows are empty. Only make vertices on the sides.
@@ -208,7 +209,7 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
                 for i in range(len(window)):
                     a = math.tau * (i - half) / len(window)
                     hole = nominal
-                    if outside_profile:
+                    if tapered:
                         hole = _pin_radius(size(centre), a, outer, large, small, axis == 0)
                     target = centre - hole * math.cos(a)
                     targets.append((target, math.asin(hole * math.sin(a) / size(target))))
@@ -224,12 +225,17 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
                 holes.append(window)
             return rows[0], rows[-1], holes
 
-        outer_start, outer_stop, entries = pierced_surface(False)
-        cut = len(faces)
-        inner_start, inner_stop, exits = pierced_surface(True)
-        faces[cut:] = [face[::-1] for face in faces[cut:]]
-        for entry, exit_rim in zip(entries, exits):
-            bridge(entry, exit_rim)
+        def pierced_band(od_radius, inner_radius, *window):
+            first, last, entries = pierced_surface(lambda x: od_radius, *window)
+            cut = len(faces)
+            front, rear, exits = pierced_surface(inner_radius, *window)
+            faces[cut:] = [face[::-1] for face in faces[cut:]]
+            for entry, exit_rim in zip(entries, exits):
+                bridge(entry, exit_rim)
+            return first, last, front, rear
+
+        outer_start, outer_stop, inner_start, inner_stop = pierced_band(
+            pin_band, bore, start, stop, centre, large, small, bool(outside_profile))
 
         if outside_profile:
             # Walk the inner surface towards the face, across the rim and
@@ -244,6 +250,24 @@ def receiver_chord(series: Series, length: float, y: float, z: float, cap_layout
             # Follow the bore through the insert to its back face. The
             # buried shank and chord share one wall.
             back = [(x, r) for x, r in reversed(inside_profile) if x > stop]
+            if insert_pin:
+                # The roll pin crosses both walls and the insert's straight rear passage.
+                hole, shank = insert_pin
+                offset = series.insert_cap_offset.value / 1000
+                margin = hole + INSERT_MARGIN_MM / 1000
+                first, last, front, rear = pierced_band(
+                    radius, lambda x: back[0][1], offset - margin, offset + margin, offset, hole, hole, False)
+                bridge(outside, first)
+                inside_edge, passage = profile((back[0][0], inside), back[0])
+                bridge(passage, rear)
+                for x, r in back[1:]:
+                    next_ring = ring(x, r)
+                    bridge(front, next_ring)
+                    front = next_ring
+                bridge(front, inner_stop)
+                split_pin(radius, INSERT_SETBACK_MM / 1000, offset, series.insert_cap_diameter.value / 2000,
+                          shank, slot, point, faces)
+                return last, inside_edge
             inside_edge, throat = profile((back[0][0], inside), *back)
             bridge(throat, inner_stop)
             return chord_wall(outside), inside_edge

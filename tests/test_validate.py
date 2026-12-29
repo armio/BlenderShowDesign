@@ -602,6 +602,8 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
     (BOX, NAME_C3, 'first_top_diagonal = "up"', "first_top_diagonal", "junction"),
+    (BOX, NAME_C3, 'insert_pin_hole = { mm = 14, estimated = true, basis = "drawing" }', "insert_pin_hole", "junction"),
+    (BOX, NAME_C3, 'insert_pin_shank = { mm = 13, estimated = true, basis = "drawing" }', "insert_pin_shank", "junction"),
 ])
 def test_a_field_of_the_other_kind_is_an_error(mutate, tmp_path, file, anchor, line, field, kind):
     edits = [(file, anchor, f"{anchor}\n{line}")]
@@ -783,7 +785,7 @@ def test_all_faces_can_start_down(mutate, tmp_path):
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third, bottom, ladder"),
+                                                     "paired-every-second, paired-every-third, bottom, ladder, top-ladder"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -1869,9 +1871,84 @@ def test_ladder_needs_measured_sizes_and_clear_stations(mutate, tmp_path, old, n
     assert any(why in message for _, message in _said(cat))
 
 
-def test_top_spans_are_only_for_straights_with_bottom_rails(mutate, tmp_path):
+def _top_ladder(offset=104):
+    series = _added(*_receivers(0, pin_offset=24, frame_inset=130, cross_od=30, cross_wall=3, brace_wall=3),
+                    OUTER_PROFILE, INNER_PROFILE, 'cross_tubes = "top-ladder"', 'pin_layout = "top-vertical"')
+    fields = (f'{NAME_2M}\n{NODE_NOTES}\nbrace_panels = 2\nfirst_diagonal = "down"\nfirst_top_diagonal = "down"\n'
+              'diagonal_spans = [[162, 965], [1035, 1838]]\ntop_spans = [[180, 950], [1050, 1820]]\n'
+              'cross_positions = [140, 1000, 1860]\n'
+              'insert_cap_inner_diameter = { mm = 6, estimated = true, basis = "end" }\n'
+              'insert_cap_slot_angle = 14.4\ninsert_cap_bevel_angle = 15')
+    return (series, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields), _caps(offset, 10), _cap_layout("top-vertical"))
+
+
+def test_top_ladder_can_keep_the_same_slotted_caps_with_different_end_fittings(mutate, tmp_path):
+    assert validate(mutate(tmp_path / "common", *_top_ladder())) == []
+    assert validate(mutate(tmp_path / "replacement", *_top_ladder(), _fitting())) == []
+    # The cap rim at 89 mm clears the common 80 mm receiver but not its 90 mm replacement.
+    longer = [line.replace("mm = 72", "mm = 90").replace("[72, 21]", "[90, 21]") for line in FITTING]
+    cat = mutate(tmp_path / "overlap", *_top_ladder(offset=94), _fitting(longer))
+    assert any("whole cap beyond receiver_length" in message for _, message in _said(cat))
+
+
+def _insert_pin():
+    sizes = _figures(insert_pin_hole=13, insert_pin_shank=12)
+    return (*_top_ladder(offset=94), (BOXB, NAME_2M, "\n".join([NAME_2M, *sizes])))
+
+
+def test_insert_pin_fits_a_straight_rear_passage(mutate, tmp_path):
+    cat = mutate(tmp_path, *_insert_pin())
+    assert validate(cat) == []
+    product = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert product.insert_pin_hole.value == 13 and product.insert_pin_shank.value == 12
+    assert product.insert_pin_hole.unit == product.insert_pin_shank.unit == "mm"
+    assert product.insert_pin_hole.estimated and product.insert_pin_shank.estimated
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("insert_pin_hole =", "#insert_pin_hole =", "insert_pin_hole and insert_pin_shank together"),
+    ("insert_pin_shank =", "#insert_pin_shank =", "insert_pin_hole and insert_pin_shank together"),
+    ('insert_pin_hole = { mm = 13, estimated = true, basis = "scaled" }',
+     'insert_pin_hole = { mm = 13, published = "13 mm", source = "ds", page = "1" }', "must be estimated"),
+    ('pin_layout = "top-vertical"', 'pin_layout = "horizontal"', "matching pin_layout"),
+    ("insert_cap_slot_angle =", "#insert_cap_slot_angle =", "needs slotted caps"),
+    (INNER_PROFILE, "", "measured profiles"),
+    ("[106, 14]", "[106, 12]", "constant-radius"),
+    ("insert_pin_shank = { mm = 12", "insert_pin_shank = { mm = 10", "must exceed insert_cap_diameter"),
+    ("insert_pin_shank = { mm = 12", "insert_pin_shank = { mm = 13", "smaller than insert_pin_hole"),
+    ("insert_pin_shank = { mm = 12", "insert_pin_shank = { mm = 12.95", "clear the flat sides"),
+    ("insert_pin_hole = { mm = 13", "insert_pin_hole = { mm = 19.6", "less than 70%"),
+    ("insert_pin_hole = { mm = 13", "insert_pin_hole = { mm = 0", "must be a finite number"),
+    ("[106, 14]", "[100.8, 14]", "hole and its margins"),
+    ("insert_cap_offset = { mm = 94", "insert_cap_offset = { mm = 86.8", "hole and its margins"),
+    ("insert_cap_bevel_angle = 15", "insert_cap_bevel_angle = 5.6", "bevel must end outside"),
+])
+def test_insert_pin_needs_clearance_at_the_chord_and_bore(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_insert_pin(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ('diagonal_faces = "all"', 'diagonal_faces = "sides"', "top-ladder needs diagonal_faces"),
+    ("cross_positions =", "#cross_positions =", "one more cross_positions"),
+    ("140, 1000, 1860", "140, 1860", "one more cross_positions"),
+    ("140, 1000, 1860", "129, 1000, 1860", "between the end frames"),
+    ("162, 965", "162, 1001", "diagonal_spans needs one span"),
+    ("1050, 1820", "999, 1820", "top_spans needs one span"),
+    ("180, 950", "141, 190", "saddles clear of the top rungs"),
+    ("top_spans =", "section_braces = [130, 1870]\ntop_spans =", "cannot be used with section_braces"),
+    ("top_spans =", "top_panel_nodes = [140, 1000, 1860]\ntop_spans =", "instead of top_panel_nodes"),
+    ("first_top_diagonal =", "#first_top_diagonal =", "first_diagonal and first_top_diagonal"),
+])
+def test_top_ladder_needs_clear_rungs_and_one_diagonal_per_bay(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_top_ladder(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def test_top_spans_are_only_for_straights_with_rails_or_ladders(mutate, tmp_path):
     line = (BOXB, NAME_2M, f"{NAME_2M}\ntop_spans = [[130, 1840]]")
-    assert _said(mutate(tmp_path, line)) == [("test.boxb.2000", 'top_spans needs diagonal_faces = "sides-and-top"')]
+    assert _said(mutate(tmp_path, line)) == [
+        ("test.boxb.2000", 'top_spans needs diagonal_faces = "sides-and-top" or cross_tubes = "top-ladder"')]
 
 
 @pytest.mark.parametrize("radius,middle,reason", [
