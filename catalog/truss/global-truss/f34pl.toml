@@ -458,6 +458,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34070pl"
+url = "https://globaltruss.de/detail/cd831e93d4d14a7f9625899e739ece91/datasheet"
+title = "F34070PL · F34 PL 70cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view070"
+url = "https://globaltruss.de/F34-PL-70cm/F34070PL"
+title = "F34070PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -895,3 +911,22 @@ status = "draft"
 status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
 rev = 1
 notes = "Counted two panels on the F34065PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. Centred the two runs and used the 75 mm end offsets shared by the 550 and 750 mm drawings. The web images of those reference parts place the braces further in."
+
+[[product]]
+id = "global-truss.f34pl.f34070pl"
+kind = "straight"
+name = "70 cm straight"
+part_numbers = ["F34070PL"]
+finish = "Aluminium"
+length = { mm = 700, published = "700 mm", published_alt = "70 cm", source = "f34070pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.1, published = "6,10 kg", source = "f34070pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [73, 350, 627]
+section_braces = [60, 640]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
+rev = 1
+notes = "Counted two panels on the F34070PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. The 700 and 710 mm illustrations are identical. Retained the 73 mm end offsets from the 710 mm drawing and moved the centre node to 350 mm."
