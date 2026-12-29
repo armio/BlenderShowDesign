@@ -135,3 +135,23 @@ status = "draft"
 status_reason = "Check the revised brace positions, corner plates and mass against the older DWG and catalog."
 rev = 1
 notes = "Cut60 shows four rising and falling panels per side at a 14.313 in pitch. Fit the 58 degree cad60 axes to the new side view at 3.6 points per inch. The axes move about 0.20 in towards each upper junction. The single internal diagonal projects at 38.90 in in plan, up across the section, versus 35.6907 in in cad60. Use the newer sheet. Items 2 and 3 label eight vertical and six horizontal tubes. The views and DWG show six posts and eight large cross tubes. Web and cat give 57 lb. Use the drawing weight. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
+
+[[product]]
+id = "tyler.md205-bolt.830096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["830096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 34.055, published = "75.078 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[79.35127, 420.7536], [438.55045, 779.95278], [868.91362, 1210.31595], [1228.1128, 1569.51513], [1658.41847, 1999.8208], [2017.61765, 2359.01998]]
+first_diagonal = "up"
+section_braces = [682.33193, 1756.06976]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "At 3.6 points per inch the frame shoulders reach about 0.40 in past the inner chord tangent. Estimate flats 5/8 in from each chord axis." }
+corner_plate_offset = { mm = 26.9875, estimated = true, source = "cad96", basis = "The short edge intersects both frame axes 1.502602 in from the chord axis, a normal offset of 1.0625 in. The outer profile on cut96 agrees." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The end view shows parallel lines along both diagonal edges, about 0.18 to 0.21 in apart normal to the cuts. The plan shows arcs ending near half plate depth. Estimate a 3/16 in front radius on each." }
+status = "draft"
+status_reason = "Verify the radiused corner plates, tube counts and three published weights."
+rev = 1
+notes = "Cut96 gives a 15.542 in pitch. Measure six 54 degree diagonals on each side in cad96. The endpoint projections agree with the elevation within 0.027 in. The two internal braces at 26.8635 and 69.1366 in fall then rise across the section, matching the plan and isometric views. Items 2 and 3 label eleven vertical and eight horizontal tubes. The views and DWG show eight posts and eleven large cross tubes. Web gives 75 lb and cat p. 11 gives 76 lb. Use the drawing weight of 75.078 lbmass. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
