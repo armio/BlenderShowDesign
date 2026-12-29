@@ -11,7 +11,8 @@ from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES,
-                    RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names)
+                    INSERT_PIN_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities, not_published_names,
+                    not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -105,6 +106,8 @@ _WORDS = {
     "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
     "insert_cap_slot_angle": "opening angle of the insert cap slots",
     "insert_cap_bevel_angle": "bevel angle of the insert caps",
+    "insert_pin_hole": "diameter of the insert pin holes",
+    "insert_pin_shank": "shank diameter of the insert pins",
     "receiver_profile": "shape of the receiver and its identification rings",
     "receiver_outer_profile": "outer profile of the receiver",
     "receiver_inner_profile": "inner profile of the receiver",
@@ -211,6 +214,10 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.cross_tubes == "top-ladder":
+        key = ("Key: the plan symbol shows the outline, inner chord edges, top diagonals and ladder rungs. "
+               "The side and bottom diagonals, posts, lower end tubes and receiver details appear only in "
+               "the standard model.")
     elif series.cross_tubes in ("bottom", "ladder"):
         rails = "ladder rungs" if series.cross_tubes == "ladder" else "bottom rails"
         key = ("Key: the plan symbol shows the outline, inner chord edges, top diagonals and top tubes of the end "
@@ -367,7 +374,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append(_line("bend_radius", product.bend_radius, ""))
     if product.end_bend:
         lines.append(("end_bend: yes", False))
-    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter"):
+    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
         value = getattr(product, name)
         if value is not None:
             lines.append(_line(name, value, ""))
@@ -386,15 +393,15 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.side_offsets:
         offsets = ", ".join(f"({_number(a)}, {_number(b)})" for a, b in product.side_offsets)
         lines.append((f"side_offsets: {offsets} mm along y", True))
-    bottom_rails = product.series.cross_tubes in ("bottom", "ladder")
+    rails = product.series.cross_tubes in ("bottom", "ladder", "top-ladder")
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            lines.append((f"{name}: {spans} from the start end", bottom_rails or name != "diagonal_spans"))
+            lines.append((f"{name}: {spans} from the start end", rails or name != "diagonal_spans"))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
-        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", bottom_rails))
+        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", rails))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
@@ -464,13 +471,15 @@ def _marked(product: Product, gen: Generated | None) -> str:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     if product.series.frame_plate_thickness is not None:
         estimated_words = estimated_words | {"frame_centres": "positions of the two end frame plates"}
-    if product.series.cross_tubes in ("bottom", "ladder"):
-        rails = "ladder rungs" if product.series.cross_tubes == "ladder" else "bottom rails"
+    if product.series.cross_tubes in ("bottom", "ladder", "top-ladder"):
+        rails = {"bottom": "bottom rails", "ladder": "ladder rungs", "top-ladder": "top ladder rungs"}[
+            product.series.cross_tubes]
+        faces = "side and bottom" if product.series.cross_tubes == "top-ladder" else "side"
         estimated_words = estimated_words | {
             "cross_od": f"diameter of the {rails}",
             "cross_wall": f"wall thickness of the {rails}",
             "cross_positions": f"positions of the {rails}",
-            "diagonal_spans": "start and end positions of the side diagonals",
+            "diagonal_spans": f"start and end positions of the {faces} diagonals",
             "first_top_diagonal": "direction of the first diagonal on top",
         }
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"

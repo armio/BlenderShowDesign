@@ -116,3 +116,27 @@ def slotted_cap_band(first, last, axis, radius, offset, outer, slot, point, face
     for i in range(axis + count, axis - count + sides):
         j, k = i % sides, (i + 1) % sides
         faces.append((first[j], first[k], last[k], last[j]))
+
+
+def split_pin(radius, setback, offset, outer, shank, slot, point, faces):
+    """Sweep an open, hollow roll pin across the chord in the receiver pin plane."""
+    inner, opening, bevel = slot
+    gap = math.radians(opening / 2)
+    run = (shank - outer) / math.tan(math.radians(bevel))
+    # Leave a little clearance beneath the saddle on the covered side.
+    back = -math.sqrt(radius**2 - shank**2) + setback
+    section = ((inner, radius), (outer, radius), (shank, radius - run),
+               (shank, back + run), (outer, back), (inner, back))
+    for i in range(49):
+        a = gap + (math.tau - 2 * gap) * i / 48
+        row = []
+        for r, h in section:
+            t = r * math.sin(a)
+            row.append(point(offset + r * math.cos(a), math.hypot(h, t), math.atan2(t, h)))
+        if i == 0:
+            faces.append(tuple(row))
+        else:
+            for j in range(len(row)):
+                faces.append((previous[j - 1], row[j - 1], row[j], previous[j]))
+        previous = row
+    faces.append(tuple(reversed(row)))

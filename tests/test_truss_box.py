@@ -1957,3 +1957,64 @@ def test_ladder_rungs_align_with_frames_and_cut_only_the_lower_saddle(fixture_ca
             # Both ends meet only the chord where there is no rung.
             assert all(math.hypot(.17 - abs(b), .17 - abs(c)) == pytest.approx(.025, abs=1e-9)
                        for _, b, c in section)
+
+
+def test_upper_ladder_keeps_all_four_diagonal_faces_and_replaces_the_upper_ties(fixture_catalog,
+                                                                              assert_closed_and_outwards):
+    p = _product(fixture_catalog)
+    p = _series(p, width=_mm(p, 530), height=_mm(p, 530), chord_od=_mm(p, 60), brace_od=_mm(p, 30),
+                receiver_rings=1, receiver_length=_mm(p, 70), receiver_od=_mm(p, 58.8), receiver_bore=_mm(p, 46),
+                pin_hole=_mm(p, 17), pin_exit=_mm(p, 14), pin_offset=_mm(p, 29), pin_layout="top-vertical",
+                diagonal_faces="all", cross_tubes="top-ladder", cross_od=_mm(p, 48), cross_wall=_mm(p, 3),
+                frame_inset=_mm(p, 95), insert_cap_offset=_mm(p, 92), insert_cap_diameter=_mm(p, 10))
+    rungs = (104, 500, 896)
+    p = dataclasses.replace(p, length=_mm(p, 1000), brace_panels=2, first_diagonal="down", first_top_diagonal="down",
+                            diagonal_spans=((158, 475), (525, 842)), top_spans=((144, 460), (540, 856)),
+                            cross_positions=rungs, insert_cap_layout="top-vertical")
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert joint_turns(p.series) == 1
+    plan = [((.144, .235), (.46, -.235)), ((.54, -.235), (.856, .235))]
+    plan.extend(((r / 1000, -.235), (r / 1000, .235)) for r in rungs)
+    for line, expected in zip(g.symbol[3:], plan, strict=True):
+        for vertex, position in zip(line, expected, strict=True):
+            assert vertex == pytest.approx(position, abs=1e-9)
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 6 + 4 * 2 + 3
+    for r in rungs:
+        rail, = [part for part in parts if all(abs(a - r / 1000) < .025 and c > .21 for a, _, c in part)]
+        assert all(math.hypot(a - r / 1000, c - .235) == pytest.approx(.024, abs=1e-9) for a, _, c in rail)
+    chords = [part for part in parts if any(x == 0 for x, _, _ in part)]
+    for chord in chords:
+        cy, cz = (math.copysign(.235, a) for a in chord[0][1:])
+        for centre in (.092, .908):
+            x, y, z = (centre + .005, cy, .265) if cz > 0 else (centre + .005, cy + math.copysign(.03, cy), cz)
+            assert min(math.dist((x, y, z), v) for v in chord) < 1e-9
+
+
+def test_transverse_insert_pin_pierces_both_walls_and_clears_its_seat(fixture_catalog, assert_closed_and_outwards):
+    p = _smooth_receivers(fixture_catalog)
+    p = _series(p, pin_layout="horizontal", insert_cap_offset=_mm(p, 70), insert_cap_diameter=_mm(p, 9))
+    p = dataclasses.replace(p, insert_cap_layout="horizontal", insert_cap_inner_diameter=_mm(p, 6),
+                            insert_cap_slot_angle=14.4, insert_cap_bevel_angle=15,
+                            insert_pin_shank=_mm(p, 10), insert_pin_hole=_mm(p, 10.2))
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    parts = _parts(g.standard)
+    for chord in (part for part in parts if any(x == 0 for x, _, _ in part)):
+        cy, cz = (math.copysign(CHORD_YZ, a) for a in chord[0][1:])
+        for centre, sign in ((.070, 1), (.930, -1)):
+            # Four closed rims where the hole enters and exits the cylindrical walls.
+            rims = collections.Counter()
+            for x, y, z in chord:
+                if abs(math.hypot(x - centre, z - cz) - .0051) < 1e-9:
+                    rims[round(math.copysign(math.hypot(y - cy, z - cz) * 1000, y - cy))] += 1
+            assert rims == {-25: 28, -13: 28, 13: 28, 25: 28}
+            pin, = [part for part in parts if all(abs(y - cy) <= .0250001 and
+                    math.hypot(x - centre, z - cz) <= .0050001 for x, y, z in part)]
+            assert {round(math.hypot(x - centre, z - cz) * 1e6) for x, _, z in pin} == {3000, 4500, 5000}
+            assert min(abs(math.atan2(z - cz, sign * (x - centre))) for x, _, z in pin) == pytest.approx(math.radians(7.2))
+            assert max(abs(y) for _, y, _ in pin) == pytest.approx(.15)
+            assert min(abs(y) for _, y, _ in pin) > .1
