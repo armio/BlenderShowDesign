@@ -8,8 +8,12 @@ from .fork import bridge, tongue
 from .mesh import MeshData
 
 
-def horizontal_chord(series: Series, length: float, simple: bool) -> MeshData:
-    """One closed chord with the fork at X = 0 and the tongue at X = length."""
+def horizontal_chord(series: Series, length: float, simple: bool, *,
+                     bores: tuple[float, ...] = (), diameter: float = 0.) -> MeshData:
+    """One closed chord with the fork at X = 0 and the tongue at X = length.
+
+    Standard may have transverse bores along Y at the given X positions.
+    """
     radius = series.chord_od.value / 2000
     pin = series.fork_pin.value / 2000
     reach = series.fork_reach.value / 1000
@@ -23,7 +27,7 @@ def horizontal_chord(series: Series, length: float, simple: bool) -> MeshData:
                  series.tongue_thickness.value / 1000, shank=shank, simple=simple, cap=False)
     # Turn the tab about X to align its bore with the upright pin.
     upright = MeshData(tuple((x, -z, y) for x, y, z in tab.vertices), tab.faces)
-    return bridge(fork, upright, shank, length)
+    return bridge(fork, upright, shank, length, bores=() if simple else bores, diameter=diameter)
 
 
 def _fork(radius, pin, reach, shank, half, nose, root, bend, spot, floor, simple):

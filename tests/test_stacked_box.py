@@ -1,6 +1,7 @@
 """A fictional square box with complementary forks on opposite corners."""
 
 import json
+import math
 from dataclasses import replace
 
 import pytest
@@ -49,6 +50,97 @@ def _errors(cat, part):
     changed = replace(cat, series=tuple(part.series if s.id == part.series.id else s for s in cat.series),
                       products=tuple(part if p.id == part.id else p for p in cat.products))
     return [e.message for e in validate(changed) if e.level == "error"]
+
+
+@pytest.fixture
+def paired(stacked):
+    part = _part(stacked)
+    def mm(v):
+        return replace(part.series.chord_od, value=v, published=f"{v} mm")
+
+    series = replace(part.series, width=mm(460), height=mm(460), stack_inset=None, stack_hole_pitch=None,
+                     stack_bevel=None, stack_offset=mm(54), stack_counterbore=mm(34),
+                     stack_counterbore_depth=mm(36), backbone_od=mm(60), backbone_wall=mm(4))
+    part = replace(part, series=series, first_diagonal="down", first_section_brace=None,
+                   section_braces=(), cross_positions=(584., 1428.))
+    return part
+
+
+def test_backbone_runs_between_lower_ties_and_all_four_feet_keep_their_pitch(
+        stacked, paired, assert_closed_and_outwards):
+    assert _errors(stacked, paired) == []
+    gen = generate(paired)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.23, -.281))
+        assert hi == pytest.approx((2.028, .23, .23))
+    # Paired ties at both levels, independent of the stagger of the web.
+    vertices = set(tuple(round(d, 7) for d in point) for point in gen.standard.vertices)
+    for x in paired.cross_positions:
+        for z in (-.20, .20):
+            assert (round(x / 1000 + .03, 7), 0., z) in vertices
+    for x in (.15, 1.85):
+        for y in (-.146, .146):
+            assert any(line[0] == pytest.approx((x + .005, y)) and line[0] == line[-1] for line in gen.symbol)
+    assert ((.096, -.03), (1.904, -.03)) in gen.symbol
+    assert "section_braces" not in gen.estimated
+    assert build_props(paired, gen, "test")["bsd_height_mm"] == 511
+    assert all(c.turns == 1 for c in gen.connections)
+    shifted = generate(replace(paired, cross_positions=(630., 1330.)))
+    assert shifted.standard != gen.standard and shifted.simple == gen.simple
+
+
+@pytest.mark.parametrize("name,value", [
+    ("stack_offset", 33), ("stack_offset", 70), ("stack_offset", None), ("stack_counterbore", 9),
+    ("stack_counterbore_depth", 60), ("stack_counterbore", 45), ("backbone_od", 56),
+    ("backbone_wall", 32), ("backbone_wall", None), ("stack_inset", 145),
+    ("stack_hole_pitch", 144), ("stack_bevel", 16),
+])
+def test_corner_feet_fit_the_hole_and_stay_clear_of_the_rail(stacked, paired, name, value):
+    q = None if value is None else replace(paired.series.chord_od, value=value)
+    series = replace(paired.series, **{name: q})
+    assert any(name in e for e in _errors(stacked, replace(paired, series=series)))
+
+
+@pytest.mark.parametrize("name,value", [
+    ("cross_positions", ()), ("cross_positions", (210, 1450)), ("cross_positions", (620, 669)),
+    ("section_braces", (690,)), ("plan_spans", ((340, 770),)), ("side_offsets", ((2, 1),)),
+])
+def test_lower_rail_uses_independent_pairs_of_ties(stacked, paired, name, value):
+    assert any(name in e for e in _errors(stacked, replace(paired, **{name: value})))
+
+
+def test_side_brace_clears_both_the_chord_and_a_nearby_perpendicular_tie(assert_closed_and_outwards):
+    from bsd_library.geometry.stacked_box import _side_brace
+
+    radius = .03
+    tie = .420
+    start, end = (.12, -.16, .16), (.43, -.16, -.16)
+    plain = _side_brace(start, end, .027, radius, [])
+    cut = _side_brace(start, end, .027, radius, [tie])
+    assert cut != plain
+    assert_closed_and_outwards(cut)
+    # Even the midpoints of the edges must stay outside the faceted tie.
+    for face in cut.faces:
+        for i, j in zip(face, (*face[1:], face[0])):
+            a, b = cut.vertices[i], cut.vertices[j]
+            for point in (a, tuple((u + v) / 2 for u, v in zip(a, b))):
+                x, _, z = point
+                assert math.hypot(x - tie, z + .16) >= radius * math.cos(math.pi / 64) - 1e-10
+
+
+def test_only_marked_lengths_get_two_pairs_of_transverse_holes(stacked, paired):
+    def mm(v):
+        return replace(paired.series.chord_wall, value=v)
+    drilled = replace(paired, side_hole_diameter=mm(12), side_hole_inset=mm(234), side_hole_pitch=mm(30))
+    assert _errors(stacked, drilled) == []
+    plain, detail = generate(paired), generate(drilled)
+    assert plain.standard != detail.standard and plain.simple == detail.simple
+    assert any("side_hole_pitch" in e for e in _errors(stacked, replace(drilled, side_hole_pitch=None)))
+    assert any("side_hole_diameter" in e for e in _errors(stacked, replace(drilled, side_hole_pitch=mm(10))))
+    assert any("side_hole_inset" in e for e in _errors(stacked, replace(drilled, side_hole_inset=mm(64))))
 
 
 def test_upright_connection_uses_pin_pitch_but_properties_include_tips_and_blocks(stacked, assert_closed_and_outwards):

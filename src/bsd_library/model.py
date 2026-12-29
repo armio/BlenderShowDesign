@@ -115,6 +115,11 @@ class Series:
     stack_inset: Quantity | None = field(default=None, kw_only=True)
     stack_width: Quantity | None = field(default=None, kw_only=True)
     stack_depth: Quantity | None = field(default=None, kw_only=True)
+    backbone_od: Quantity | None = field(default=None, kw_only=True)
+    backbone_wall: Quantity | None = field(default=None, kw_only=True)
+    stack_offset: Quantity | None = field(default=None, kw_only=True)
+    stack_counterbore: Quantity | None = field(default=None, kw_only=True)
+    stack_counterbore_depth: Quantity | None = field(default=None, kw_only=True)
     stack_plate: Quantity | None = field(default=None, kw_only=True)
     stack_bevel: Quantity | None = field(default=None, kw_only=True)
     stack_lip: Quantity | None = field(default=None, kw_only=True)
@@ -176,6 +181,9 @@ class Product:
     insert_cap_slot_angle: float | None = field(default=None, kw_only=True)
     insert_cap_bevel_angle: float | None = field(default=None, kw_only=True)
     # A through pin behind the receiver, at the insert cap position.
+    side_hole_diameter: Quantity | None = field(default=None, kw_only=True)
+    side_hole_inset: Quantity | None = field(default=None, kw_only=True)
+    side_hole_pitch: Quantity | None = field(default=None, kw_only=True)
     insert_pin_hole: Quantity | None = field(default=None, kw_only=True)
     insert_pin_shank: Quantity | None = field(default=None, kw_only=True)
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.

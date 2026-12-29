@@ -12,7 +12,7 @@ from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
-                    RECEIVER_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
+                    RECEIVER_SIZES, SIDE_HOLE_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
                     not_recorded_names)
 
 _COLUMNS = 3
@@ -82,6 +82,14 @@ _WORDS = {
     "stack_hole": "diameter of each stacking plate hole",
     "stack_countersink": "outside diameter of the stacking plate countersink",
     "stack_sink_depth": "depth of the stacking plate countersink",
+    "backbone_od": "outside diameter of the lower centre rail",
+    "backbone_wall": "wall thickness of the lower centre rail",
+    "stack_offset": "inward distance to the foot bore from each corner tube axis",
+    "stack_counterbore": "diameter of the lower recess in each foot",
+    "stack_counterbore_depth": "depth of the recess from the underside of each foot",
+    "side_hole_diameter": "diameter of the transverse chord holes",
+    "side_hole_inset": "distance from the pin plane to the first transverse hole",
+    "side_hole_pitch": "spacing between the two transverse holes",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
     "fork_reach": "distance from the pin centre to the fitting tip",
@@ -244,7 +252,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
-    if series.stack_inset is not None:
+    if series.stack_offset is not None:
+        key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
+               "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
+               "and four feet. Both tips project beyond the pins.")
+    elif series.stack_inset is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Both tips project beyond the pins. Measure positions from the start pin plane. "
                "The ties alternate between top and bottom. The stacking blocks stay below.")
@@ -439,7 +451,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append(_line("bend_radius", product.bend_radius, ""))
     if product.end_bend:
         lines.append(("end_bend: yes", False))
-    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
+    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES):
         value = getattr(product, name)
         if value is not None:
             lines.append(_line(name, value, ""))
@@ -465,13 +477,13 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            measured = (rails or paired_faces or product.series.stack_inset is not None or
+            measured = (rails or paired_faces or product.series.stack_plate is not None or
                         product.series.cross_tubes == "alternating-frames" or name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
-                      rails or product.series.stack_inset is not None))
+                      rails or product.series.stack_plate is not None))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
@@ -481,7 +493,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.section_braces:
         # A ladder rung and a section brace can share a station. Print
         # both with the same precision so their coincidence stays visible.
-        measured = product.series.cross_tubes in ("ladder", "alternating-frames") or product.series.stack_inset is not None
+        measured = product.series.cross_tubes in ("ladder", "alternating-frames") or product.series.stack_plate is not None
         places = ", ".join(f"{_number(x) if measured else format(x, 'g')} mm" for x in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", measured))
     if product.first_section_brace:
@@ -567,11 +579,16 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "diagonal_spans": f"start and end positions of the {faces} diagonals",
             "first_top_diagonal": "direction of the first diagonal on top",
         }
-    if product.series.stack_inset is not None:
+    if product.series.stack_plate is not None:
         estimated_words = estimated_words | {
             "fork_root_radius": "radius at the root of the slot",
             "fork_outer_floor": "distance from the chord axis to the upper recess floor",
             "cross_positions": "positions of the alternating upper and lower ties",
+        }
+    if product.series.stack_offset is not None:
+        estimated_words = estimated_words | {
+            "stack_width": "width across the diagonal foot",
+            "cross_positions": "positions of the paired upper and lower ties",
         }
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),

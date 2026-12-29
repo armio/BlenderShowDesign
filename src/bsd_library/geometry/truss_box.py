@@ -52,7 +52,7 @@ def generate_straight(product: Product) -> Generated:
         from .corner_box import generate_corner_box
 
         return generate_corner_box(product)
-    if product.series.stack_inset is not None:
+    if product.series.stack_plate is not None:
         from .stacked_box import generate_stacked_box
 
         return generate_stacked_box(product)

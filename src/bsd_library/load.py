@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
-from bsd_library.props import END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, RECEIVER_PROFILES, STACK_SIZES
+from bsd_library.props import END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -411,6 +411,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         insert_cap_inner_diameter=table.quantity("insert_cap_inner_diameter", "mm"),
         insert_cap_slot_angle=table.take("insert_cap_slot_angle", _number),
         insert_cap_bevel_angle=table.take("insert_cap_bevel_angle", _number),
+        **{name: table.quantity(name, "mm") for name in SIDE_HOLE_SIZES},
         insert_pin_hole=table.quantity("insert_pin_hole", "mm"),
         insert_pin_shank=table.quantity("insert_pin_shank", "mm"),
         opposite_spans=table.take("opposite_spans", _spans) or (),

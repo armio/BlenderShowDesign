@@ -31,7 +31,8 @@ def tongue(radius: float, pin_radius: float, reach: float, nose_radius: float,
     return _end(radius, pin_radius, reach, nose_radius, root, root_radius, thickness / 2, shank, simple, cap)
 
 
-def bridge(a: MeshData, b: MeshData, shank: float, length: float) -> MeshData:
+def bridge(a: MeshData, b: MeshData, shank: float, length: float, *,
+           bores: tuple[float, ...] = (), diameter: float = 0.) -> MeshData:
     """Join the open ends along their regular rings and put the second pin at X = length."""
     def rim(mesh, x, offset):
         return [i for _, i in sorted((math.atan2(z, y), i + offset)
@@ -39,10 +40,95 @@ def bridge(a: MeshData, b: MeshData, shank: float, length: float) -> MeshData:
 
     near = rim(a, shank, 0)
     far = rim(b, -shank, len(a.vertices))
-    rings = list(zip(near, far, strict=True))
-    barrel = tuple((i, j, k, h) for (i, h), (j, k) in pairwise([*rings, rings[0]]))
     ends = merge((a, MeshData(tuple((x + length, y, z) for x, y, z in b.vertices), b.faces)))
-    return MeshData(ends.vertices, ends.faces + barrel)
+    vertices, faces = list(ends.vertices), list(ends.faces)
+
+    def ring(x):
+        start = len(vertices)
+        vertices.extend((x, *vertices[i][1:]) for i in near)
+        return range(start, start + len(near))
+
+    def span(left, right):
+        rings = list(zip(left, right, strict=True))
+        faces.extend((i, j, k, h) for (i, h), (j, k) in pairwise([*rings, rings[0]]))
+
+    # Keep the fans around a hole local, even on a long chord.
+    left = near
+    # Match the precision of the shank rings at an exact tangency.
+    r = round(diameter / 2, 13)
+    for i, x in enumerate(bores):
+        lo = shank if i == 0 else (bores[i - 1] + x) / 2
+        hi = length - shank if i + 1 == len(bores) else (bores[i + 1] + x) / 2
+        extent = min(x - lo, hi - x)
+        if not 0 < r < min(extent, max(vertices[j][2] for j in near)):
+            raise ValueError("Transverse holes must clear the shanks, each other and the top of the chord")
+        half = min(2 * r, (r + extent) / 2)
+        start, stop = ring(x - half), ring(x + half)
+        span(left, start)
+        _drill(vertices, faces, start, stop, x, r)
+        left = stop
+    span(left, far)
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def _drill(vertices, faces, start, stop, centre, radius):
+    """Join two barrel rings around a Y bore, keeping every original facet planar."""
+    rim = {}
+
+    def point(x, y, z):
+        key = round(x, 13), round(y, 13), round(z, 13)
+        if key not in rim:
+            rim[key] = len(vertices)
+            vertices.append(key)
+        return rim[key]
+
+    rings = list(zip(start, stop, strict=True))
+    for (a, d), (b, c) in pairwise([*rings, rings[0]]):
+        # Work from the equator towards either pole. Reverse the winding
+        # wherever this reverses the order of the original ring.
+        reverse = abs(vertices[a][2]) > abs(vertices[b][2])
+        if reverse:
+            a, b, c, d = b, a, d, c
+
+        def face(*indices):
+            faces.append(indices[::-1] if reverse else indices)
+
+        _, y0, z0 = vertices[a]
+        _, y1, z1 = vertices[b]
+        low, high = abs(z0), abs(z1)
+        if low > radius:
+            face(a, b, c, d)
+            continue
+        if low == radius:
+            # A tangency on the shared edge splits this facet too.
+            tip = point(centre, y0, z0)
+            face(a, b, tip)
+            face(b, c, tip)
+            face(c, d, tip)
+            continue
+
+        # Split the circular lip at the facet boundaries and interpolate
+        # Y on the flat, so the outer surface still fits the saddles.
+        alpha = math.asin(low / radius)
+        beta = math.asin(min(1., high / radius))
+        count = math.ceil((beta - alpha) * len(start) / math.tau)
+        for side, pivot, corner in ((-1, b, a), (1, c, d)):
+            previous = corner
+            for i in range(count + 1):
+                angle = alpha + (beta - alpha) * i / count
+                x = centre if angle == math.pi / 2 else centre + side * radius * math.cos(angle)
+                z = math.copysign(radius * math.sin(angle), z1)
+                y = y0 + (y1 - y0) * (z - z0) / (z1 - z0)
+                current = point(x, y, z)
+                u, v = (previous, current) if side > 0 else (current, previous)
+                face(pivot, u, v)
+                if i and y > 0:
+                    # Join opposing lips once, from the positive Y side.
+                    wall = [point(px, -py, pz) for px, py, pz in (vertices[u], vertices[v])]
+                    face(v, u, *wall)
+                previous = current
+        if high > radius:
+            face(b, c, current)
 
 
 def _angles(spot, fillet, floor, radius, turn, quarter, step):

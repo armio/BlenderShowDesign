@@ -18,6 +18,7 @@ INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
+SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
 CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius")
 PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius")
@@ -32,7 +33,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
-                                  *INSERT_PIN_SIZES, "bend_radius", "end_bend")}
+                                  *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
@@ -40,10 +41,12 @@ SLOPED_FRAME_SIZES = ("end_frame_wall", "end_frame_cut")
 FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
               "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
               "fork_inner_floor", "fork_shank")
+CORNER_FOOT_SIZES = ("backbone_od", "backbone_wall", "stack_offset", "stack_counterbore",
+                     "stack_counterbore_depth")
 STACK_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback", "gusset_width",
                "gusset_plate", "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
                "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
-               "stack_sink_depth")
+               "stack_sink_depth", *CORNER_FOOT_SIZES)
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
@@ -181,7 +184,7 @@ def estimated_quantities(product: "Product") -> set[str]:
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
-                                                             *INSERT_PIN_SIZES, "castor_diameter",
+                                                             *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "castor_diameter",
                                                              "castor_tie_wall", "rolling_height",
                                                              "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
