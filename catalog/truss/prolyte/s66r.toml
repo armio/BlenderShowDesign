@@ -182,3 +182,19 @@ status = "draft"
 status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
 notes = "Measured 6 panels on each side of S66R-L250.dwg and 5 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2395.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+
+[[product]]
+id = "prolyte.s66r.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["S66R-L300", "111110162"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "S66R-L300, item 111110162" }
+weight = { kg = 36.65, published = "36,65 kg", published_alt = "80.80 lbs", source = "web", page = "S66R-L300, item 111110162" }
+brace_panels = 8
+panel_nodes = [149.940611, 487.455458, 824.970305, 1162.485153, 1500.0, 1837.514847, 2175.029695, 2512.544542, 2850.059389]
+panel_run = 284.447672
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 8 panels on each side of S66R-L300.dwg and 7 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
