@@ -278,3 +278,25 @@ status = "draft"
 status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
 rev = 1
 notes = "Measured 6 diagonals per face and 7 ladder rungs in C52T-L250.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The six bays are longer than L200. The partial STEP shows a ladder face diagonal near the far end."
+
+[[product]]
+id = "prolyte.c52t.l300"
+kind = "straight"
+name = "300 cm mast section"
+part_numbers = ["C52T-L300", "111810007"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "C52T-L300, item 111810007" }
+weight = { kg = 48.22, published = "48,22 kg", published_alt = "106.31 lbs", source = "web", page = "C52T-L300, item 111810007" }
+brace_panels = 8
+diagonal_spans = [[138.760209, 455.779212], [482.397435, 799.416437], [826.03466, 1143.053663], [1169.671886, 1486.690888], [1513.309112, 1830.328114], [1856.946337, 2173.96534], [2200.583563, 2517.602565], [2544.220788, 2861.239791]]
+top_spans = [[150.941848, 422.296475], [505.229623, 776.584249], [848.866848, 1120.221475], [1192.504074, 1463.8587], [1536.1413, 1807.495926], [1879.778525, 2151.133152], [2223.415751, 2494.770377], [2577.703525, 2849.058152]]
+cross_positions = [104.15, 469.088323, 812.725549, 1156.362774, 1500.0, 1843.637226, 2187.274451, 2530.911677, 2895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L300.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 8 diagonals per face and 9 ladder rungs in C52T-L300.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The middle rung sits at 1500 mm. The STEP shows one diagonal on the ladder face."
