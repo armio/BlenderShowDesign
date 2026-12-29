@@ -597,6 +597,14 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "opposite_spans = [[15, 60]]", "opposite_spans", "junction"),
     (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
     (BOX, NAME_C3, "top_spans = [[15, 60]]", "top_spans", "junction"),
+    (BOX, NAME_C3, "bottom_spans = [[15, 60]]", "bottom_spans", "junction"),
+    (BOX, NAME_C3, "internal_frames = [91]", "internal_frames", "junction"),
+    (BOX, NAME_C3, 'frame_cutback = { mm = 18, estimated = true, basis = "drawing" }', "frame_cutback", "junction"),
+    (BOX, NAME_C3, "castors = [[81, -74, 13]]", "castors", "junction"),
+    (BOX, NAME_C3, 'castor_diameter = { mm = 76, estimated = true, basis = "drawing" }', "castor_diameter", "junction"),
+    (BOX, NAME_C3, 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "cut" }', "castor_tie_wall", "junction"),
+    (BOX, NAME_C3, 'rolling_height = { mm = 395, published = "395 mm", source = "ds", page = "3" }',
+     "rolling_height", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
@@ -1945,10 +1953,217 @@ def test_top_ladder_needs_clear_rungs_and_one_diagonal_per_bay(mutate, tmp_path,
     assert any(why in message for _, message in _said(cat))
 
 
-def test_top_spans_are_only_for_straights_with_rails_or_ladders(mutate, tmp_path):
+def _plan_braces():
+    lines = (f'{NAME_2M}\n{NODE_NOTES}\nbrace_panels = 2\nfirst_diagonal = "up"\nfirst_top_diagonal = "down"\n'
+             'diagonal_spans = [[175, 978], [1022, 1825]]\ntop_spans = [[168, 964], [1036, 1832]]')
+    return (_gussets(plan_brace_od=21, plan_brace_wall=2), (BOXB, PANELS, ""), (BOXB, NAME_2M, lines))
+
+
+def test_plan_braces_allow_matching_horizontal_faces_on_a_gusseted_receiver(mutate, tmp_path):
+    cat = mutate(tmp_path / "wall", *_plan_braces())
+    assert validate(cat) == []
+    series = _series_b(cat)
+    assert series.plan_brace_od.value == 21 and series.plan_brace_wall.value == 2
+    assert series.brace_od.value == 25 and series.cross_od.value == 40
+    # A solid outline may establish the diameter alone.
+    unknown = (BOXB, "plan_brace_wall =", "#plan_brace_wall =")
+    assert validate(mutate(tmp_path / "unknown", *_plan_braces(), unknown)) == []
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("plan_brace_od =", "#plan_brace_od =", "plan_brace_wall needs plan_brace_od"),
+    ("plan_brace_od = { mm = 21", "plan_brace_od = { mm = 44", "perpendicular diagonals"),
+    ("plan_brace_wall = { mm = 2", "plan_brace_wall = { mm = 10.5", "plan_brace_wall must be less"),
+    ("receiver_rings =", "#receiver_rings =", "plan_brace_od needs a box with receivers"),
+    ('diagonal_faces = "all"', 'diagonal_faces = "sides"', "plan_brace_od with receivers needs"),
+    ("plan_brace_od =", 'cross_tubes = "top-ladder"\nplan_brace_od =', "cannot be used with cross_tubes"),
+    ("diagonal_spans =", "#diagonal_spans =", "diagonal_spans and top_spans"),
+    ("top_spans =", "#top_spans =", "diagonal_spans and top_spans"),
+    ("first_top_diagonal =", "#first_top_diagonal =", "first_diagonal and first_top_diagonal"),
+    ("top_spans =", "section_braces = [130, 1870]\ntop_spans =", "cannot be used with section_braces"),
+    ("top_spans =", "top_panel_nodes = [130, 930, 1870]\ntop_spans =", "instead of top_panel_nodes"),
+    ("[168, 964], ", "", "top_spans must have as many pairs"),
+    ("168, 964", "132, 160", "top_spans must keep the diagonal saddles clear"),
+    ("175, 978", "135, 171", "diagonal_spans must keep the diagonal saddles clear"),
+    ("175, 978", "175, 1200", "diagonal_spans must keep the diagonal saddles clear"),
+])
+def test_plan_braces_need_fitted_diagonals_without_ladder_tubes(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_plan_braces(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def test_frame_cutback_is_optional_on_a_gusseted_end_frame(mutate, tmp_path):
+    field = (BOXB, NAME_2M, f'{NAME_2M}\nframe_cutback = {{ mm = 16.5, estimated = true, basis = "cut" }}')
+    assert validate(mutate(tmp_path / "gussets", _gussets(), field)) == []
+    plain = mutate(tmp_path / "plain", field)
+    assert any("frame_cutback needs corner gussets" in message for _, message in _said(plain))
+
+
+@pytest.mark.parametrize("field", ["internal_frames = [931]", "bottom_spans = [[165, 870], [1025, 1789]]"])
+def test_internal_frames_and_bottom_spans_require_castors(mutate, tmp_path, field):
+    cat = mutate(tmp_path, *_plan_braces(), (BOXB, NAME_2M, f'{NAME_2M}\n{field}'))
+    assert any("need castors" in message for _, message in _said(cat))
+
+
+def _wheeled(middle=""):
+    width = (BOXB, 'width  = { mm = 300.0, published = "300 mm"', 'width  = { mm = 430.0, published = "430 mm"')
+    data = (f'{NAME_2M}\ncastor_diameter = {{ mm = 76, estimated = true, basis = "profile" }}\n'
+            'frame_cutback = { mm = 18.125, estimated = true, basis = "cut" }\n'
+            'rolling_height = { mm = 394.4, published = "394.4 mm", source = "ds", page = "3" }\n'
+            'castors = [[323, -86, 7.625], [729, 86, -2.95], [1271, 86, 175], [1677, -86, -159]]')
+    if middle == "tie":
+        data = data.replace("[1271,", "[993, -84, 162], [993, 84, -14], [1271,")
+        data += "\nbottom_spans = [[168, 929], [1073, 1832]]"
+    elif middle == "frame":
+        data += "\ninternal_frames = [997]"
+    return (*_plan_braces(), width, (BOXB, NAME_2M, data))
+
+
+@pytest.mark.parametrize("middle", ["", "frame", "tie"])
+def test_castors_on_short_arms_or_a_shared_bottom_tie(mutate, tmp_path, middle):
+    cat = mutate(tmp_path, *_wheeled(middle))
+    assert validate(cat) == []
+    p = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert p.rolling_height.value == 394.4 and not p.rolling_height.estimated
+    assert p.castor_diameter.value == 76 and p.castor_diameter.estimated
+    assert p.frame_cutback.value == 18.125 and p.frame_cutback.estimated
+    assert p.castors[0] == (323, -86, 7.625) and len(p.castors) == (6 if middle == "tie" else 4)
+    assert p.internal_frames == ((997,) if middle == "frame" else ())
+    assert bool(p.bottom_spans) == (middle == "tie")
+
+
+def _tie_wall():
+    field = 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "section view" }'
+    return BOXB, NAME_2M, f'{NAME_2M}\n{field}'
+
+
+def test_castor_tie_wall_opens_the_shared_tube(mutate, tmp_path):
+    cat = mutate(tmp_path, *_wheeled("tie"), _tie_wall(), (BOXB, "mm = 18.125", "mm = 19.5"))
+    assert validate(cat) == []
+    p = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert p.castor_tie_wall.value == 3.6 and p.castor_tie_wall.estimated
+
+
+@pytest.mark.parametrize("changes", [_plan_braces(), _wheeled(), _wheeled("frame")])
+def test_castor_tie_wall_needs_a_pair_on_one_tube(mutate, tmp_path, changes):
+    cat = mutate(tmp_path, *changes, _tie_wall())
+    assert any("castor_tie_wall needs opposite castors at the same x" in m for _, m in _said(cat))
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("mm = 3.6", "mm = 0", "must be a finite"),
+    ("mm = 3.6", "mm = nan", "must be a finite"),
+    ('estimated = true, basis = "section view"', 'published = "3.6 mm", source = "ds", page = "3"',
+     "must be estimated"),
+    ("mm = 3.6", "mm = 4.8", "must leave room for the mounting boss"),
+    ("mm = 3.6", "mm = 2.9", "must leave room for the mounting boss"),
+    ("mm = 19.5", "mm = 18.125", "must leave an opening at the chord"),
+    ("mm = 19.5", "mm = 18.875", "must leave an opening at the chord"),
+])
+def test_castor_tie_wall_must_fit_the_boss_and_chord(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_wheeled("tie"), _tie_wall(), (BOXB, "mm = 18.125", "mm = 19.5"), (BOXB, old, new))
+    assert any(f"castor_tie_wall {why}" in m for _, m in _said(cat))
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ("castor_diameter =", "#castor_diameter =", "give castors, castor_diameter and rolling_height together"),
+    ("rolling_height =", "#rolling_height =", "give castors, castor_diameter and rolling_height together"),
+    ("castors =", "#castors =", "give castors, castor_diameter and rolling_height together"),
+    ("frame_cutback =", "#frame_cutback =", "castors need frame_cutback"),
+    ("mm = 18.125", "mm = 0", "frame_cutback must be a finite"),
+    ("mm = 18.125", "mm = 20", "frame_cutback must be less"),
+    ('estimated = true, basis = "cut"', 'published = "18.125 mm", source = "ds", page = "3"', "must be estimated"),
+    ('estimated = true, basis = "profile"', 'published = "76 mm", source = "ds", page = "3"', "must be estimated"),
+    ('published = "394.4 mm", source = "ds", page = "3"', 'estimated = true, basis = "view"', "may not be estimated"),
+    ("mm = 394.4", "mm = 392.9", "rolling_height must agree"),
+    ("mm = 76,", "mm = 67,", "mounting boss"),
+    ("mm = 76,", "mm = 107,", "mounting boss"),
+    ("corner_gusset_leg =", "#corner_gusset_leg =", "castors need a gusseted"),
+    ("plan_brace_od =", "#plan_brace_od =", "castors need a gusseted"),
+    ("7.625", "nan", "finite castor"),
+    ("7.625", "181", "yaw"),
+    ("323, -86", "inf, -86", "finite castor"),
+    ("323, -86", "323, 0", "clear the chords"),
+    ("323, -86", "323, -155", "clear the chords"),
+    ("323, -86", "122, -86", "between the end frames"),
+    ("323, -86", "178, -86", "side diagonals"),
+    ("323, -86", "323, 86", "bottom diagonals"),
+    ("729, 86", "427, -86", "castors must clear each other"),
+    ("729, 86", "323, -86", "matching opposite pivots"),
+    ("729, 86", "323, 85", "matching opposite pivots"),
+    ("castors =", "internal_frames = [523]\ncastors =", "saddles clear"),
+    ("castors =", "internal_frames = [931, 929]\ncastors =", "strictly increasing"),
+    ("castors =", "internal_frames = [101]\ncastors =", "between the end frames"),
+    ("castors =", "internal_frames = [998, 1004]\ncastors =", "room for each frame"),
+    ("castors =", "bottom_spans = [[192, 725]]\ncastors =", "bottom_spans must have as many"),
+    ("castors =", "bottom_spans = [[168, 964], [1036, 1832]]\ncastors =", "omit bottom_spans"),
+])
+def test_castor_positions_need_room_for_the_wheels_frames_and_braces(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_wheeled(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def test_a_bottom_tie_must_clear_the_lower_spans_and_other_frames(mutate, tmp_path):
+    tie = _wheeled("tie")
+    for i, (old, new, why) in enumerate([
+        ("168, 929", "168, 1023", "bottom_spans must keep the diagonal saddles clear"),
+        ("castors =", "internal_frames = [997]\ncastors =", "castor supports must clear"),
+    ]):
+        cat = mutate(tmp_path / str(i), *tie, (BOXB, old, new))
+        assert any(why in message for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("mm,valid", [(395.4, True), (395.5, False)])
+def test_castor_height_uses_the_project_size_tolerance(mutate, tmp_path, mm, valid):
+    # The section on these wheels measures 394.434 mm high.
+    line = 'mm = 394.4, published = "394.4 mm"'
+    cat = mutate(tmp_path, *_wheeled(), (BOXB, line, line.replace("394.4", str(mm))))
+    if valid:
+        assert validate(cat) == []
+    else:
+        assert _said(cat) == [
+            ("test.boxb.2000", "rolling_height must agree with the overall height including the wheels within 1 mm")]
+
+
+@pytest.mark.parametrize("collar,height,reason", [
+    (64, 401.4, None),
+    (64, 394.4, "rolling_height must agree"),
+    (242, 490.4, "clear the floor"),
+])
+def test_castors_measure_overall_height_to_the_top_of_an_enlarged_collar(mutate, tmp_path, collar, height, reason):
+    # Same 380 by 250 mm grid as the outside-dimension case.
+    measured = 'mm = 394.4, published = "394.4 mm"'
+    cat = mutate(tmp_path, *_wheeled(),
+                 (BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"'),
+                 (BOXB, 'mm = 430.0, published = "430 mm"', 'mm = 380.0, published = "380 mm"'),
+                 (BOXB, 'mm = 300.0, published = "300 mm"', 'mm = 250.0, published = "250 mm"'),
+                 (BOXB, 'receiver_od = { mm = 46', f'receiver_od = {{ mm = {collar}'),
+                 (BOXB, measured, measured.replace("394.4", str(height))))
+    if reason is None:
+        assert validate(cat) == []
+    else:
+        assert any(reason in message for _, message in _said(cat))
+
+
+@pytest.mark.parametrize("pivot,clear", [(-145, True), (-149, False)])
+def test_castor_turntable_must_clear_the_lower_chord(mutate, tmp_path, pivot, clear):
+    # A 69 mm wheel places the turntable 20.1135 mm below the 25 mm radius
+    # chord axis. The boss clears at both pivots but the wider swivel needs
+    # over 43 mm between axes at that depth.
+    measured = 'mm = 394.4, published = "394.4 mm"'
+    cat = mutate(tmp_path, *_wheeled(), (BOXB, "mm = 76,", "mm = 69,"),
+                 (BOXB, measured, measured.replace("394.4", "383.4")),
+                 (BOXB, "323, -86", f"323, {pivot}"))
+    if clear:
+        assert validate(cat) == []
+    else:
+        assert any("turntable" in message for _, message in _said(cat))
+
+
+def test_top_spans_require_an_independent_horizontal_schedule(mutate, tmp_path):
     line = (BOXB, NAME_2M, f"{NAME_2M}\ntop_spans = [[130, 1840]]")
     assert _said(mutate(tmp_path, line)) == [
-        ("test.boxb.2000", 'top_spans needs diagonal_faces = "sides-and-top" or cross_tubes = "top-ladder"')]
+        ("test.boxb.2000", "top_spans needs bottom rails, a ladder or plan_brace_od with receivers")]
 
 
 @pytest.mark.parametrize("radius,middle,reason", [

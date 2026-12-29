@@ -206,7 +206,7 @@ def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutat
     assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
 
 
-@pytest.mark.parametrize("field", ["opposite_spans", "top_spans", "plan_spans", "side_offsets"])
+@pytest.mark.parametrize("field", ["opposite_spans", "top_spans", "bottom_spans", "plan_spans", "side_offsets"])
 def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = [[103.5, 1410], [1400, 2900]]"))
     assert cat.problems == () and cat.raw_keys == {}
@@ -217,7 +217,7 @@ def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
     assert set(spans.values()) == {()}
 
 
-@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "top_spans", "plan_spans", "side_offsets"])
+@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "top_spans", "bottom_spans", "plan_spans", "side_offsets"])
 @pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
 def test_spans_need_pairs_of_numbers(mutate, tmp_path, field, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = {value}"))
@@ -262,7 +262,7 @@ def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path)
     assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
 
 
-@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres"])
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres", "internal_frames"])
 def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = [956, 2091.5]"))
     places = {p.id: getattr(p, name) for p in cat.products}
@@ -272,7 +272,7 @@ def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
     assert cat.problems == () and cat.raw_keys == {}
 
 
-@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres"])
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres", "internal_frames"])
 @pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
 def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, name, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = {value}"))
@@ -281,15 +281,21 @@ def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_
     assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()
 
 
-def test_fork_sizes_retain_the_measurement_and_source(mutate, tmp_path):
-    from bsd_library.props import FORK_SIZES
+@pytest.mark.parametrize("value", ["[]", "[1, 2, 3]", "[[1, 2]]", "[[1, 2, 3, 4]]", "[[1, 2, true]]", '[[1, 2, "3"]]'])
+def test_castors_need_pivot_and_yaw_triples(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncastors = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "castors has the wrong type")]
+
+
+def test_fork_and_plan_brace_sizes_retain_the_measurement_and_source(mutate, tmp_path):
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
 
     lines = [f'{name} = {{ mm = {i}, estimated = true, basis = "drawing", source = "ds" }}'
-             for i, name in enumerate(FORK_SIZES, 1)]
+             for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1)]
     faces = 'diagonal_faces = "all"'
     catalog = mutate(tmp_path, (BOX, faces, "\n".join([faces, *lines])))
     assert not catalog.problems and not catalog.raw_keys
     series = next(s for s in catalog.series if s.id == "test.box")
-    for i, name in enumerate(FORK_SIZES, 1):
+    for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1):
         q = getattr(series, name)
         assert (q.value, q.unit, q.source, q.estimated, q.basis) == (i, "mm", "ds", True, "drawing")

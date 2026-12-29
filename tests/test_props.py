@@ -379,6 +379,8 @@ def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                               "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
+                                              "bottom_spans", "internal_frames", "castors", "castor_diameter",
+                                              "castor_tie_wall", "rolling_height", "frame_cutback",
                                               "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
@@ -448,7 +450,7 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 @pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                   "frame_post_inset", "section_brace_span", "cross_wall",
                                   "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *props.FRAME_PLATE_SIZES, *props.GUSSET_SIZES,
-                                  *props.FORK_SIZES])
+                                  *props.FORK_SIZES, *props.PLAN_BRACE_SIZES])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)
@@ -502,6 +504,16 @@ def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog, slott
         expected.update(("insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle"))
     assert {name for name in json.loads(values["bsd_estimated"]) if name.startswith("insert_cap_")} == expected
     assert "Insert detail" in [source["title"] for source in json.loads(values["bsd_sources"])]
+
+
+def test_castor_estimates_and_published_height_are_separate(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    measured = dataclasses.replace(product.series.chord_wall, value=73)
+    changed = dataclasses.replace(product, castor_diameter=measured, frame_cutback=measured,
+                                  castor_tie_wall=dataclasses.replace(measured, value=3.6),
+                                  rolling_height=product.series.height)
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {
+        "castor_diameter", "castor_tie_wall", "frame_cutback"}
 
 
 def test_insert_pin_sizes_are_estimated_only_on_the_pierced_straight(fixture_catalog):

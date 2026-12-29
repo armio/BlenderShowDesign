@@ -23,6 +23,8 @@ INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
+                                  "bottom_spans", "internal_frames", "castors", "castor_diameter",
+                                  "castor_tie_wall", "rolling_height", "frame_cutback",
                                   "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
@@ -34,7 +36,8 @@ CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer
                        "end_frame_depth", "end_frame_width")
 FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
               "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
-              "fork_inner_floor", "fork_shank", "plan_brace_od")
+              "fork_inner_floor", "fork_shank")
+PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
                      "frame_corner_radius")
@@ -46,7 +49,7 @@ ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", 
                                      "frame_post_inset", "section_brace_span", "cross_wall",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
                                      *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                                     *FORK_SIZES), "straight")
+                                     *FORK_SIZES, *PLAN_BRACE_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", "pin_layout": "straight",
                           **dict.fromkeys(RECEIVER_PROFILES, "straight")}
@@ -163,13 +166,15 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
-             *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES)
+             *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
-                                                             *INSERT_PIN_SIZES)]
+                                                             *INSERT_PIN_SIZES, "castor_diameter",
+                                                             "castor_tie_wall", "rolling_height",
+                                                             "frame_cutback")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}

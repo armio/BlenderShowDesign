@@ -22,7 +22,7 @@ _, _CORNERS, _NORMALS = _FORK
 _QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
 
-def _strips(y, z, chord, radius, direction, side, neighbour, profile):
+def _strips(y, z, chord, radius, direction, side, neighbour, profile, cutback):
     """Follow one side of a tube from its chord to a symmetry plane.
 
     In the positive quadrant a generator runs inwards from the chord
@@ -40,17 +40,25 @@ def _strips(y, z, chord, radius, direction, side, neighbour, profile):
         du, dv = neighbour
         scale = abs(u * dv - v * du)
         by, bz = (u + du) / scale, (v + dv) / scale
-        meet = flat / max(by * m + bz * n for m, n in normals)
+        meet = max(cutback, flat / max(by * m + bz * n for m, n in normals))
 
     # Stop at every chord vertex crossed by this saddle. Between stops
     # the cut follows a single facet of the chord, including at the X.
     steps = {0.0, radius}
     if meet < radius:
         steps.add(meet)
+    if cutback:
+        # At this depth the saddle reaches the plane of the trimmed
+        # end. Preserve the flat between that crease and the mitre.
+        change = min((flat - cutback * (u * m + v * n)) / -(a * m + b * n)
+                     for m, n in normals if a * m + b * n < 0 and u * m + v * n > 0)
+        if change < min(meet, radius) - 1e-12:
+            steps.add(change)
     for m, n in corners:
         d = chord * (a * m + b * n)
         if m * u + n * v < 0 and 1e-12 < d < min(meet, radius) - 1e-12:
-            steps.add(d)
+            if all(abs(d - stop) > 1e-12 for stop in steps):
+                steps.add(d)
     for i in range(1, 16):
         d = radius * math.sin(i * _STEP)
         if all(abs(d - stop) > 1e-7 for stop in steps):
@@ -64,6 +72,7 @@ def _strips(y, z, chord, radius, direction, side, neighbour, profile):
             # the length of the tube along this generator.
             cut = min((flat + d * (a * m + b * n)) / (u * m + v * n)
                       for m, n in normals if u * m + v * n > 0)
+            cut = max(cutback, cut)
             start = y - cut * u + d * a, z - cut * v + d * b
         if not v:
             stop = 0.0, z + d * b
@@ -87,12 +96,17 @@ def frame(x: float, y: float, z: float, chord_radius: float, frame_radius: float
     return _rails(x, y, z, chord_radius, frame_radius, parts, _FORK)
 
 
-def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness):
-    """Join the four rails directly and seat the plates on their inner tangents."""
+def receiver_frame(x, y, z, chord_radius, frame_radius, cutback=0.):
+    """Join the four rails on the chord facets, with an optional flat at each seat."""
     horizontal, vertical = (1, 0), (0, 1)
     parts = ((horizontal, -1, None), (horizontal, 1, vertical),
              (vertical, -1, horizontal), (vertical, 1, None))
-    yield _rails(x, y, z, chord_radius, frame_radius, parts, _RECEIVER)
+    return _rails(x, y, z, chord_radius, frame_radius, parts, _RECEIVER, cutback=cutback)
+
+
+def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness, cutback=0.):
+    """Seat the corner plates on the inner tangents of the rails."""
+    yield receiver_frame(x, y, z, chord_radius, frame_radius, cutback)
     a, b = y - frame_radius, z - frame_radius
     triangle = ((a, b), (a - leg, b), (a, b - leg))
     faces = ((2, 1, 0), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5))
@@ -107,10 +121,10 @@ def cross_tube(x, y, z, chord_radius, radius):
     return _rails(x, y, z, chord_radius, radius, parts, _RECEIVER, ((1, 1), (-1, 1)))
 
 
-def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS):
+def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS, cutback=0.):
     vertices, faces = {}, []
     for direction, side, neighbour in parts:
-        strips = list(_strips(y, z, chord_radius, frame_radius, direction, side, neighbour, profile))
+        strips = list(_strips(y, z, chord_radius, frame_radius, direction, side, neighbour, profile, cutback))
         for sy, sz in quadrants:
             def index(dx, point):
                 vertex = (x + dx, sy * point[0], sz * point[1])

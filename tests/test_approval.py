@@ -516,13 +516,24 @@ def test_only_recorded_top_spans_change_the_fingerprint(product):
     assert marks[0] == fingerprint(product) and len(set(marks)) == 3
 
 
+def test_only_recorded_castor_and_frame_details_change_the_fingerprint(product, fixture_catalog):
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(product) == original
+    for name, value in (("castors", ((276, -85.5, 11),)), ("internal_frames", (948,)),
+                        ("bottom_spans", ((338, 652),)), ("rolling_height", product.series.height),
+                        ("castor_diameter", product.series.chord_wall), ("castor_tie_wall", product.series.chord_wall),
+                        ("frame_cutback", product.series.chord_wall)):
+        assert fingerprint(dataclasses.replace(product, **{name: value})) != original
+
+
 def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
-    from bsd_library.props import FORK_SIZES
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
 
     original = fixture_catalog.approved[product.id]["fingerprint"]
-    empty = dataclasses.replace(product.series, **dict.fromkeys(FORK_SIZES))
+    sizes = (*FORK_SIZES, *PLAN_BRACE_SIZES)
+    empty = dataclasses.replace(product.series, **dict.fromkeys(sizes))
     assert fingerprint(dataclasses.replace(product, series=empty, plan_spans=())) == original
-    for name in FORK_SIZES:
+    for name in sizes:
         series = dataclasses.replace(empty, **{name: product.series.chord_wall})
         assert fingerprint(dataclasses.replace(product, series=series)) != original
     assert fingerprint(dataclasses.replace(product, plan_spans=((173.5, 633),))) != original

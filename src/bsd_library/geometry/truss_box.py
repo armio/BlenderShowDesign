@@ -4,7 +4,8 @@ import math
 
 from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
-from .fork_frame import cross_tube, gusseted_frame
+from .castor import assemblies
+from .fork_frame import cross_tube, gusseted_frame, receiver_frame
 from .frame_plate import frame_plate
 from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
 from .mesh import Vec3, box, merge, tube
@@ -143,6 +144,7 @@ def generate_straight(product: Product) -> Generated:
             for cy, cz in ((-y, -z), (y, -z), (y, z), (-y, z))
         ]
 
+    cutback = product.frame_cutback.value / 1000 if product.frame_cutback else 0.
     end_frames, end_parts = [], []
     if single:
         end_parts.extend(centre_frame(series, length / 2, y, product.first_section_brace == "up"))
@@ -152,7 +154,7 @@ def generate_straight(product: Product) -> Generated:
         for x in frames:
             end_parts.extend(gusseted_frame(x, y, z, chord_od / 2, cross[0] / 2,
                                             series.corner_gusset_leg.value / 1000,
-                                            series.corner_gusset_thickness.value / 1000))
+                                            series.corner_gusset_thickness.value / 1000, cutback))
     elif series.frame_plate_thickness is not None:
         for x in frames:
             end_parts.append(frame_plate(
@@ -260,7 +262,13 @@ def generate_straight(product: Product) -> Generated:
             top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
         bottom = [((x / 1000, -y, -z), (x / 1000, y, -z)) for x in product.cross_positions]
     else:
-        bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
+        # With separate plan tubes both horizontal faces share the measured
+        # top spans, independent of the side webs.
+        spans = product.top_spans if series.plan_brace_od is not None else opposite
+        if product.bottom_spans:
+            spans = product.bottom_spans
+            estimated.append("bottom_spans")
+        bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, spans)
     if series.cross_tubes == "alternating":
         # At each bend, join the chord pair where the two side diagonals meet.
         top = top[int(descending)::2]
@@ -287,6 +295,8 @@ def generate_straight(product: Product) -> Generated:
 
     # A face without diagonals is made of cross tubes.
     top_size = brace if top_has_diagonals else cross
+    if series.plan_brace_od is not None:
+        top_size = (series.plan_brace_od.value / 1000, 48)
     side_size = brace if sides_have_diagonals else cross
     frame_size = brace if lower_rails or top_ladder else cross
     bottom_size = cross if lower_rails else top_size
@@ -465,8 +475,31 @@ def generate_straight(product: Product) -> Generated:
                         for cy in (-y, y) for cz in (-z, z) for far in (False, True))
     else:
         main = chords(24 if end_parts else CHORD_SIDES, chord_inset)
+    if product.internal_frames:
+        estimated.append("internal_frames")
+        for station in product.internal_frames:
+            x = station / 1000
+            end_parts.append(receiver_frame(x, y, z, chord_od / 2, cross[0] / 2, cutback))
+            top_lines.append(((x, -y), (x, y)))
+
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)
+    if product.castors:
+        # Align the wheel side when joining. Only the floor moves, never
+        # the centre of the chord grid or the end connections.
+        turns = 1
+        estimated.append("castors")
+        lo = (lo[0], lo[1], hi[2] - product.rolling_height.value / 1000)
+        tie_wall = product.castor_tie_wall
+        if tie_wall:
+            estimated.append("castor_tie_wall")
+        mounts = assemblies(product.castors, product.castor_diameter.value / 1000, y, -z,
+                            chord_od / 2, cross[0] / 2, cutback, tie_wall.value / 1000 if tie_wall else 0.)
+        for assembly, simplified, plan in mounts:
+            end_parts.append(assembly)
+            simple.append(simplified)
+            top_lines.extend(plan)
+
     return Generated(
         standard=merge(main + braces + plates + end_parts),
         simple=merge(simple),

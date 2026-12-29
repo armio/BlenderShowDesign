@@ -106,6 +106,7 @@ class Series:
     fork_inner_floor: Quantity | None = field(default=None, kw_only=True)
     fork_shank: Quantity | None = field(default=None, kw_only=True)
     plan_brace_od: Quantity | None = field(default=None, kw_only=True)
+    plan_brace_wall: Quantity | None = field(default=None, kw_only=True)
     receiver_rings: int | None = None
     receiver_length: Quantity | None = None
     receiver_od: Quantity | None = None
@@ -161,8 +162,19 @@ class Product:
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
-    # Independent top diagonals for measured rail layouts, in mm from the start end.
+    # Diagonals on top, or on both horizontal faces with separate plan brace sizes.
+    # Axial distances in mm from the start end.
     top_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # The bottom follows the top unless it has its own axial spans.
+    bottom_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # Distance from a chord axis to the flat tube cut in the frame, in mm.
+    frame_cutback: Quantity | None = field(default=None, kw_only=True)
+    internal_frames: tuple[float, ...] = field(default=(), kw_only=True)
+    # Pivot x from the start and y from the centreline (mm), then yaw in degrees.
+    castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)
+    castor_diameter: Quantity | None = field(default=None, kw_only=True)
+    castor_tie_wall: Quantity | None = field(default=None, kw_only=True)
+    rolling_height: Quantity | None = field(default=None, kw_only=True)
     # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Signed offsets along Y at the start and end of each side diagonal, in mm.
