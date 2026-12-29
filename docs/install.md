@@ -47,9 +47,7 @@ arrives with Pack:
 - **Inspector** shows what is recorded about the active piece. It also has one
   button for each finish that piece is offered in. A button sets that finish on
   the selected pieces that are offered in it. The finish is recorded on the
-  piece; it does not change how the piece looks. The **Source** rows name every
-  document that the record of the piece's series lists as a source; a figure of
-  the piece need not come from each of them.
+  piece; it does not change how the piece looks.
 
     The inspector's rows appear in the order below, and a row is left out when the record has nothing to show in it:
 
@@ -61,7 +59,7 @@ arrives with Pack:
   - **Record status** — how far the record has got, where `draft` and `checked` are earlier stages and `approved` means the project owner reviewed the record, which says nothing about whether the item is safe to use.
   - **Part numbers** — the part numbers recorded for the item, each with its label where one is recorded.
   - **Size** — the size recorded for the item.
-  - **Weight** — the weight recorded for the item, in kilograms.
+  - **Weight** — the weight recorded for the item, in kilograms and pounds.
   - **Power** — the electrical power recorded for the item, in watts.
   - **Finish** — the finish recorded for the item, such as its colour or coating.
   - **Connection** — the kind of connection the item makes, where one is recorded.
@@ -69,14 +67,14 @@ arrives with Pack:
   - **Joint hardware** — the hardware recorded for joining the item to another item.
   - **Estimated** — the parts of the record that were estimated rather than taken from a published source, listed by their internal names (explained below).
   - **Not published** — the values the maker does not publish, where that is recorded.
-  - **Not recorded** — the values that are not in the record yet.
-  - **Source** — where the record's information came from, shown once for each source.
+  - **Not recorded** — the values that the maker prints and the record leaves out on purpose, where that is so.
+  - **Source** — one row for each document that the record of the piece's series lists as a source; a figure of the piece need not come from each of them.
   - **Load document** — the maker's document with the load figures, named in the row, with a button that opens that document in the web browser, shown when the record has one. Nothing is loaded into Blender, and the project itself gives no load figures.
   - **Notice** — a warning about the selected item, shown at the end when there is one.
 
   The names the **Estimated** row can show mean:
 
-  - `extent` — the item's overall extent.
+  - `extent` — the distance from the centre of a corner block to a face; the block's outside size is never an estimate.
   - `power` — the item's electrical power.
   - `frame_layout` — how the item's frame is laid out.
   - `chord_od` — the outside diameter of a chord, one of the main tubes.
@@ -88,9 +86,9 @@ arrives with Pack:
   - `diagonal_faces` — the faces that have diagonals.
   - `section_braces` — the places of the braces inside the truss.
   - `extent_default` — the centre of a corner block, taken as the middle where the record gives no extent.
-  - `end_plate` — the plate at the end of the item.
+  - `end_plate` — the thickness of the plate at the end of the item.
   - `end_plate_bar` — the width of a bar of the end plate, or the reach of a corner part.
-  - `end_plate_recess` — how far the ends of the plate's bars step down behind the chords.
+  - `end_plate_recess` — how far the inner part of each bar stops short of the top and bottom of the section.
   - `end_plate_inset` — the gap between the plate's bars and the edge of the section.
   - `end_plate_height` — the span of the plate's bars.
   - `end_plate_chamfer` — the cut at the outer corners of the plate's bars.
@@ -99,12 +97,15 @@ arrives with Pack:
   - `end_frame_width` — the width of a member of an end frame.
   - `bolt_centres` — the distance between the centres of the bolt holes.
   - `bolt_centres_inner` — the same distance for the inner holes of a plate with two holes in each corner.
-  - `bolt_hole` — a bolt hole.
-  - `cross_od` — the diameter of the cross tubes and end frames.
-  - `diagonal_run` — the distance that a diagonal runs along the truss.
+  - `bolt_hole` — the diameter of a bolt hole.
+  - `cross_od` — the diameter of the cross tubes, and of the end frames where
+    those are round.
+  - `diagonal_run` — the distance that a diagonal runs along the truss, for the
+    whole series.
   - `brace_inset` — the distance from each end to the first brace panel.
   - `panel_nodes` — the places where the brace panels meet.
-  - `panel_run` — the distance that each diagonal runs, measured panel by panel.
+  - `panel_run` — the distance that each diagonal runs along the truss,
+    measured for this piece.
   - `bay_top_od` — the diameter of the members across the top between two full frames.
   - `bay_bottom_od` — the diameter of the members across the bottom between two full frames.
   - `diagonal_foot` — the distance of a diagonal's foot from a full frame.
@@ -117,10 +118,10 @@ arrives with Pack:
   - `pin_exit` — the diameter of the pin hole on the inside.
 
   Every model is simplified. Frame and brace layouts are marked as estimates.
-  Braces and uprights use the recorded brace diameter. A corner block has
-  a frame drawn as twelve round tubes of the chord diameter. Where the record
-  gives a cross tube diameter, the cross tubes on faces without diagonals and
-  the round end frames of a straight use it.
+  Braces and uprights use the recorded brace diameter. Where the record gives a
+  cross tube diameter, the cross tubes on faces without diagonals, the round end
+  frames and the full frames of a straight use that instead. A corner block has
+  a frame drawn as twelve round tubes of the chord diameter.
 
   On straights with inset, chamfered plates the four chords are open at both
   ends. The standard mesh uses the recorded chord wall thickness. The braces
@@ -136,43 +137,47 @@ arrives with Pack:
   The plan shows the top tube of each end frame. Snapping uses the nominal
   length and places the end faces together. It omits any assembly gap.
 
-  All other tubes are solid with closed ends. The simple mesh always uses
-  solid chords. A tube end that shows open on the maker's part shows closed on
-  the model.
+  All other tubes are solid with closed ends, also where the maker's part shows
+  an open one. The simple mesh always uses solid chords.
 
-  The panel boundaries can start further in than the end frames when the
-  record gives a brace inset. Otherwise they start at the frame centres.
-  Panels are evenly spaced unless the record gives individual panel
-  boundaries. With opposed diagonals the first brace rises on one side
-  and falls on the other. Otherwise both sides start by rising unless
-  the record gives a downward start. On a series with alternating
-  cross tubes, each tube joins the two peaks or the two valleys at that point.
-  Other series have pairs of cross tubes at every bend, every second bend
-  from the start, or every third bend counting outwards from a pair in the
-  middle. The plan symbol shows only the top tubes. A diagonal runs from corner
-  to corner of its panel unless the record gives a run centred in the panel.
-  A measured run can extend into the next panel at the chord axis. Braces
-  inside the truss are drawn only where the record gives their places, and the
-  bracing of a corner block is not drawn at all.
+  The panel boundaries can start further in than the end frames when the record
+  gives a brace inset. Otherwise they start at the frame centres. Panels are
+  evenly spaced unless the record gives individual panel boundaries. With
+  opposed diagonals the first brace rises on one side and falls on the other.
+  Otherwise both sides start by rising unless the record gives a downward
+  start. On a series with alternating cross tubes, each tube joins the two
+  peaks or the two valleys at that point. Other series that have diagonals on
+  the sides only and no bays have pairs of cross tubes at every bend, every
+  second bend from the start, or every third bend counting outwards from a pair
+  in the middle. The plan symbol shows only the top tubes. A diagonal runs from
+  corner to corner of its panel unless the record gives a run centred in the
+  panel. A measured run can extend into the next panel at the chord axis.
+  Braces inside the truss are drawn only where the record gives their places,
+  and the bracing of a corner block is not drawn at all.
 
   Where the record divides a straight into bays, a full frame stands at every
-  bay boundary, made of round tubes like the end frames and as thick as they
-  are, whatever shape the maker's are, and the bays are all equally long. The
-  members across the top and the bottom inside a bay are drawn only where the
-  record gives their diameters, at those diameters. Where the record says how
-  far a diagonal's foot stands from a frame, it stands that far from it at
-  every frame, instead of in the corner of its panel.
+  bay boundary, and the bays are all equally long. A full frame inside the
+  straight is always made of round tubes of the cross tube diameter, or of the
+  brace diameter where the record gives none, whatever shape the maker's are.
+  It is like the end frames only where those are round. The members across the
+  top and the bottom inside a bay are drawn only where the record gives their
+  diameters, at those diameters. Where the record says how far a diagonal's
+  foot stands from a frame, it stands that far from it at every frame, instead
+  of in the corner of its panel.
 
   Connection plates are drawn where the record gives a plate thickness, and the
-  frame stands behind them. The plate is a ring, two bars or four corner parts,
-  with holes where the record gives their centres and size. Where a recess is
-  recorded, the bars follow the round ends of the chords and step down towards
-  the opening. On these straights, flat returns along the sides and rectangular
-  members across the opening replace the round end frame. Their depth is
-  estimated from the cross tube diameter. The returns at the inner edges have
-  their own depth where the record gives one. The plan symbol keeps the bar
-  footprints. Bars without a recess or chamfer are rectangular. Welds and bolts
-  are omitted.
+  frame stands behind them. The plate is a ring, two bars or four corner parts.
+  A plate that is a ring or two bars has holes where the record gives their
+  centres and size.
+  Where a recess is recorded, the bars follow the round ends of the chords and
+  step down towards the opening. On these straights, flat returns along the
+  sides and rectangular members across the opening replace the round end frame.
+  Their depth is estimated from the cross tube diameter. The returns at the
+  inner edges have their own depth where the record gives one. The plan symbol
+  keeps the bar footprints. Bars without a recess or chamfer are rectangular
+  and reach the edges of the section, also where the maker's stop short of them,
+  have cut corners or a leg turned back into the truss. Round end frames stay
+  round where the maker's are flat-faced. Welds and bolts are omitted.
 
   Where the record says that the plate is four corner parts, the plate is drawn
   as four flat parts, one in each corner of the section, each with its corner
@@ -192,18 +197,17 @@ arrives with Pack:
   behind any other, unless the record says along which direction the tubes of
   the block run through. Then those are drawn on to the face at both ends,
   between the parts where there is a plate, as closed round tubes whose ends
-  show, and the others end inside them. In a corner block whose record does not
-  say it, every tube runs to a face of the block or stops behind a plate, so
-  tube ends show on the sides without a plate. Where the record says it, every
-  other tube ends inside the through tubes it meets, as a maker welds it to
-  their sides, and no end of it shows; only on a side without a connection where
-  the block is larger than the section of the truss that joins it do the tubes
-  along that direction still run on to the face. Which tubes of a maker's block
-  run through, and which stop between them, is drawn only at a plate of four
-  corner parts, and only where the record says it. Where plates are drawn and a
-  block is larger on a side without a connection than the section of the truss
-  that joins it, the tubes across on that side stand in line with the chords of
-  that truss, and the tubes along that direction run on to the face.
+  show. In a corner block whose record does not say it, every tube runs to a
+  face of the block or stops behind a plate, so tube ends show on the sides
+  without a plate. Where the record says it, every other tube ends inside the
+  through tubes it meets, as a maker welds it to their sides, and no end of it
+  shows; only on a side without a connection where the block is larger than the
+  section of the truss that joins it do the tubes along that direction still
+  run on to the face. Which tubes of a maker's block run through, and which
+  stop between them, is drawn only at a plate of four corner parts, and only
+  where the record says it. Where plates are drawn and a block is larger on a
+  side without a connection than the section of the truss that joins it, the
+  tubes across on that side stand in line with the chords of that truss.
 
   What a piece lists as estimated is not the maker's figure, and its record says
   what the figure rests on. Every other size and weight of the record rests on

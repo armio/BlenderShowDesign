@@ -289,7 +289,7 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
     guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
     for words in ("On straights with inset, chamfered plates the four chords are open at both ends.",
                   "The standard mesh uses the recorded chord wall thickness.",
-                  "All other tubes are solid with closed ends.",
+                  "All other tubes are solid with closed ends, also where the maker's part shows an open one.",
                   "The simple mesh always uses solid chords.",
                   "so tube ends show on the sides without a plate",
                   "Where the record says it, every other tube ends inside the through tubes it meets, as a maker welds "
@@ -300,15 +300,17 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
                   "as twelve round tubes of the chord diameter",
                   "Where plates are drawn and a block is larger on a side without a connection than the section of "
                   "the truss that joins it, the tubes across on that side stand in line with the chords of that "
-                  "truss, and the tubes along that direction run on to the face."):
+                  "truss."):
         assert words in guide
 
 
 def test_the_guide_says_what_a_model_with_frames_draws():
     guide = " ".join((ROOT / "docs/install.md").read_text(encoding="utf-8").split())
-    for words in ("Where the record divides a straight into bays, a full frame stands at every bay boundary, made of "
-                  "round tubes like the end frames and as thick as they are, whatever shape the maker's are, and the "
+    for words in ("Where the record divides a straight into bays, a full frame stands at every bay boundary, and the "
                   "bays are all equally long.",
+                  "A full frame inside the straight is always made of round tubes of the cross tube diameter, or of "
+                  "the brace diameter where the record gives none, whatever shape the maker's are.",
+                  "It is like the end frames only where those are round.",
                   "The members across the top and the bottom inside a bay are drawn only where the record gives their "
                   "diameters, at those diameters.",
                   "Where the record says how far a diagonal's foot stands from a frame, it stands that far from it at "
@@ -328,7 +330,7 @@ def test_the_guide_says_what_a_plate_of_corner_parts_draws():
                   "In a corner block the tubes stop behind such a plate as behind any other, unless the record says "
                   "along which direction the tubes of the block run through.",
                   "Then those are drawn on to the face at both ends, between the parts where there is a plate, as "
-                  "closed round tubes whose ends show, and the others end inside them.",
+                  "closed round tubes whose ends show.",
                   "Which tubes of a maker's block run through, and which stop between them, is drawn only at a plate "
                   "of four corner parts, and only where the record says it."):
         assert words in guide

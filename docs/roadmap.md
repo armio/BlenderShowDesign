@@ -33,14 +33,14 @@ when:
 Ten brands, in this order: Tomcat, Tyler Truss, Global Truss, James Thomas
 Engineering, XSF, Total Structures, Show Solutions, Applied, Prolyte, Trusst.
 
-Many of their series can be entered with today's tooling and are on the
+Many of their series can be entered with today's tooling. Among them are the
+20.5 in plated series of Tyler Truss, XSF and Applied, and AV Plus and the
+smaller T-Max series of Tyler Truss. The open tasks are on the
 [task list](https://github.com/armio/BlenderShowDesign/issues?q=is%3Aissue+is%3Aopen+label%3Atask+no%3Aassignee).
 Others wait for something the tooling cannot draw yet. In the order planned:
 
 | The tooling learns | Which opens, for example |
 |--------------------|--------------------------|
-| bays between full frames, and plates of four corner parts | the 20.5 in plated series of Tyler Truss, XSF and Applied |
-| cross tubes that alternate between top and bottom | AV Plus and the smaller T-Max series of Tyler Truss |
 | two different bolt spacings on one plate | the 12 x 18 in series of XSF and Applied |
 | fork and spigot ends | the fork end series of XSF |
 | corner blocks with arms, and conical couplers | the corners of Prolyte and Trusst |
