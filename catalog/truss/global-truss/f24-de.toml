@@ -174,6 +174,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24100"
+url = "https://globaltruss.de/detail/20e9f5a577464c9cab65544318a61891/datasheet"
+title = "F24100 · F24 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -287,3 +295,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-075 Straight.dwg. Counted 4 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The three measured bends per face align on a 157 mm pitch. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F24100"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f24100", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.5, published = "3,50 kg", source = "f24100", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [64.5327, 208.3402, 354.1466, 499.9537, 645.7602, 791.5667, 935.4655]
+frame_centres = [47.5, 952.2848]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24100. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-100 Straight.dwg. Counted 6 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
