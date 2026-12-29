@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 14 | 0 | 0 | 142 |
+| 3 | Global Truss | 14 | 0 | 0 | 143 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -100,6 +100,7 @@ Draft products:
 - `global-truss.f24-de.f24150`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24200`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24250`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
+- `global-truss.f24-de.f24300`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24400`: Check the socket section and pin taper against current German hardware.
 - `global-truss.f24-de.f24450`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24500`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.

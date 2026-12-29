@@ -206,6 +206,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24300"
+url = "https://globaltruss.de/detail/fc03091029ee4d2f9f21e92e070264d0/datasheet"
+title = "F24300 · F24 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -386,3 +394,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-250 Straight.dwg. Counted 16 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F24300"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f24300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 8.8, published = "8,80 kg", source = "f24300", page = "1, Hardware" }
+brace_panels = 20
+first_diagonal = "up"
+panel_nodes = [64.1476, 187.1546, 332.9285, 478.7353, 624.5419, 770.3485, 916.1551, 1061.9618, 1207.768, 1353.575, 1499.3816, 1645.1882, 1790.9948, 1936.8014, 2082.608, 2228.4146, 2374.2212, 2520.028, 2665.216, 2810.3794, 2935.8094]
+frame_centres = [50.0007, 2950]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24300. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-300 Straight.dwg. Counted 20 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 2665.216 mm lies 70.374 mm from centre in the drawing. Seated the rod at 71 mm. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
