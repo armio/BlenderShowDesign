@@ -126,6 +126,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24025"
+url = "https://globaltruss.de/detail/5fa34e05a67c4fae8cc9a8ddc9de5d65/datasheet"
+title = "F24025 · F24 25cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -141,3 +149,19 @@ status = "draft"
 status_reason = "Check the socket section and pin taper against current German hardware."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-400 Straight.dwg. Counted 26 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 28 gives 10.9 kg. Used the current Hardware figure for the plate version. The DWG pin axes are symmetric. Its holes measure about 6.775 and 5.056 mm at the collar surfaces."
+
+[[product]]
+id = "global-truss.f24-de.f24025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F24025"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f24025", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.5, published = "2,50 kg", source = "f24025", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [59.67277, 189.67277]
+frame_centres = [48.1728, 201.1728]
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-025 Straight.dwg. One straight rod crosses each face. Extended its axis to the chord centres. At the inner chord surfaces the contacts are 71.97 and 177.38 mm. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."

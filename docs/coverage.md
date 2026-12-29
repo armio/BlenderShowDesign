@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 14 | 0 | 0 | 132 |
+| 3 | Global Truss | 14 | 0 | 0 | 133 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -92,6 +92,7 @@ Draft products:
 - `global-truss.dt44p.dt-4165p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4166p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4167p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
+- `global-truss.f24-de.f24025`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24400`: Check the socket section and pin taper against current German hardware.
 - `global-truss.f24.sq-f24-100`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
 - `global-truss.f24.sq-f24-150`: Verify the continuous bends and the 1.6 mm wall against a current US piece.
