@@ -194,6 +194,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34055pl"
+url = "https://globaltruss.de/detail/611e3985b5194742a84b32f54fbf667d/datasheet"
+title = "F34055PL · F34 PL 55cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view055"
+url = "https://globaltruss.de/F34-PL-55cm/F34055PL"
+title = "F34055PL product view"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -310,3 +326,20 @@ status = "draft"
 status_reason = "Check the conflicting weights and the estimated socket profile."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-050 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34050PL-B matches the silver geometry and hardware weight. The DWG gives 4.90 kg. Used the Hardware table value of 5.50 kg."
+
+[[product]]
+id = "global-truss.f34pl.f34055pl"
+kind = "straight"
+name = "55 cm straight"
+part_numbers = ["F34055PL"]
+finish = "Aluminium"
+length = { mm = 550, published = "550 mm", published_alt = "55 cm", source = "f34055pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.5, published = "5,50 kg", source = "f34055pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+first_top_diagonal = "up"
+panel_nodes = [75, 275, 475]
+status = "draft"
+status_reason = "Confirm whether each end frame has a diagonal and check the socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-055 Straight.dwg. Counted 2 diagonals per face. The first runs down on the near side and up on top. Opposite faces reverse. The DWG shows both end frames open. The web render shows internal braces. Followed the part drawing."
