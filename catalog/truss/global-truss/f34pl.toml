@@ -210,6 +210,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34071pl"
+url = "https://globaltruss.de/detail/601e726253474345ba273325d858e87e/datasheet"
+title = "F34071PL · F34 PL 71cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34071pl-b"
+url = "https://globaltruss.de/detail/93f93ee08e72405ca8a3a0f96613235d/datasheet"
+title = "F34071PL-B · F34 PL 71cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -343,3 +359,21 @@ status = "draft"
 status_reason = "Confirm whether each end frame has a diagonal and check the socket profile."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-055 Straight.dwg. Counted 2 diagonals per face. The first runs down on the near side and up on top. Opposite faces reverse. The DWG shows both end frames open. The web render shows internal braces. Followed the part drawing."
+
+[[product]]
+id = "global-truss.f34pl.f34071pl"
+kind = "straight"
+name = "71 cm straight"
+part_numbers = ["F34071PL", "F34071PL-B"]
+length = { mm = 710, published = "710 mm", published_alt = "71 cm", source = "f34071pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.9, published = "6,90 kg", source = "f34071pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [73, 355, 637]
+section_braces = [60, 650]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-071 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. Centred the 0.031 mm shifts in the chord and web grids. Both sides then meet at 355 mm like the horizontal pair. The two end diagonals are parallel. F34071PL-B matches the silver geometry and hardware weight."
