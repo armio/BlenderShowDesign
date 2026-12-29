@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 12 | 0 | 0 | 119 |
+| 9 | Prolyte | 13 | 0 | 0 | 120 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -355,6 +355,7 @@ Published by the maker but not recorded:
 
 Draft products:
 
+- `prolyte.c52t.l050`: Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings.
 - `prolyte.e20v.l025`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
 - `prolyte.e20v.l050`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
 - `prolyte.e20v.l058`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
@@ -477,6 +478,7 @@ Draft products:
 
 Not published by the maker:
 
+- `prolyte.c52t`: finishes
 - `prolyte.e20v`: finishes, section_braces, first_section_brace
 - `prolyte.h30v`: finishes
 - `prolyte.h40r`: finishes
