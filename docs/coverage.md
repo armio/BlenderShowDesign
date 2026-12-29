@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 17 | 0 | 0 | 177 |
+| 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -138,11 +138,20 @@ Draft products:
 - `global-truss.f34-de.f34029-b`: Check the silver and black masses, pin offset and receiver profile.
 - `global-truss.f34-de.f34040`: Check the welded socket profile and pin offset on a physical F34.
 - `global-truss.f34-de.f34042`: Check the welded socket profile and pin offset on a physical F34.
+- `global-truss.f34-de.f34050`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34-de.f34055`: Check conflicting weights and the estimated socket and pin dimensions.
 - `global-truss.f34-de.f34060`: Check conflicting weights and the estimated socket and pin dimensions.
 - `global-truss.f34-de.f34065`: Check conflicting weights and the estimated socket and pin dimensions.
 - `global-truss.f34-de.f34070`: Check the welded socket profile and pin offset on a physical F34.
+- `global-truss.f34-de.f34075`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34-de.f34080`: Check conflicting weights and the estimated socket and pin dimensions.
+- `global-truss.f34-de.f34100`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34150`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34200`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34250`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34300`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34350`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
+- `global-truss.f34-de.f34400`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34-de.f34450`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34-de.f34500`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34.sq-4109`: Verify the brace positions and the shared receiver profile against a current piece.
