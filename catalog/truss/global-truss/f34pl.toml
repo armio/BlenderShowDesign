@@ -322,6 +322,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34400pl"
+url = "https://globaltruss.de/detail/edf0fb5a3cb64c32ab5901f870526bb2/datasheet"
+title = "F34400PL · F34 PL 400cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -581,3 +589,22 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-300 Straight.dwg. Counted 12 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34300PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34400pl"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F34400PL"]
+finish = "Aluminium"
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f34400pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 21.0, published = "21 kg", source = "f34400pl", page = "1, Hardware" }
+brace_panels = 16
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 3940]
+section_braces = [60, 3940]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-400 Straight.dwg. Counted 16 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel."
