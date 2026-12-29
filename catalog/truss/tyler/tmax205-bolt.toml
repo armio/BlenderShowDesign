@@ -105,3 +105,22 @@ status = "draft"
 status_reason = "Check the T-Max plate return, bore, frame wall, measured brace positions and website weight discrepancy."
 rev = 1
 notes = "Cut120 gives 39.083 and 19.541 in between stations. Fit six equal panels of 19.5417 in. Both faces rise first. At 2.88 points per inch, fit the side diagonals at 43 degrees from vertical with their upper intersections 0.346 in either side of the small ties. Endpoints match the projected axes within 0.053 in. The section braces fall then rise across the truss at 34.4375 and 85.50 in from the left. Cat p. 11 agrees with the 108 lb title block. Web lists 87 lb, also shown for Medium Duty in cat. Use one estimated joining orientation to align the smaller top tubes. The bolt grid itself is square."
+
+[[product]]
+id = "tyler.tmax205-bolt.833096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["833096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 43.745, published = "96.442 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[79.91217, 421.3145], [438.05217, 779.4545], [869.42883, 1210.83117], [1227.56883, 1568.97117], [1658.9455, 2000.34783], [2017.0855, 2358.48783]]
+first_diagonal = "up"
+section_braces = [671.83, 1766.57]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "In plan and elevation the shoulders extend about 1.35 points past the chord tangent at 3.6 points per inch. Estimate flats 5/8 in from the axis." }
+corner_plate_offset = { mm = 29.67, estimated = true, source = "cut96", basis = "At 3.6 points per inch the short and long edges intercept the frame axes about 1.65 and 8.725 in from a chord. Fit the 5 in strip normal to the two cuts. The end view shows single edges." }
+status = "draft"
+status_reason = "Check the T-Max plate dimensions, upper tie size and weight against the conflicting parts list and website."
+rev = 1
+notes = "Cut96 shows a 13.542 in clear gap between 2 in tubes. Use six bays at 15.5417 in pitch. Fit the six side axes at 36 degrees from vertical, rising first, to within 0.020 in of the plotted axes at 3.6 points per inch. The section diagonals fall then rise at 26.45 and 69.55 in. Items 2 and 4 both list 2 in horizontals. The plan shows a 1 in upper tube over a 2 in lower at odd stations. Item 6 lists a 1.375 by 2.25 by .375 in plate. Follow the end view and the 5 in width in cut120. Use one estimated joining orientation to keep the small tubes on top. Cat gives 96.4 lb and web gives 75 lb. Use the drawing weight."
