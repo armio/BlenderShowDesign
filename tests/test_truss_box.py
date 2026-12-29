@@ -1919,3 +1919,41 @@ def test_slotted_cap_returns_to_the_chord_and_opens_inward(fixture_catalog, asse
             assert any(abs(x - centre) < 1e-9 and abs(y) < .15 - depth / 2 and
                        abs(abs(z - cz) - outer / 2000 - (.15 - abs(y)) * math.tan(math.radians(bevel))) < 1e-9
                        for x, y, z in chord)
+
+
+@pytest.mark.parametrize("on_rung", [True, False])
+def test_ladder_rungs_align_with_frames_and_cut_only_the_lower_saddle(fixture_catalog, assert_closed_and_outwards,
+                                                                      on_rung):
+    p = _product(fixture_catalog)
+    p = _series(p, width=_mm(p, 390), height=_mm(p, 390), receiver_rings=2, receiver_length=_mm(p, 40),
+                receiver_od=_mm(p, 49.5), receiver_bore=_mm(p, 36), pin_offset=_mm(p, 25), pin_hole=_mm(p, 12),
+                pin_exit=_mm(p, 10.5), diagonal_faces="sides-and-top", brace_od=_mm(p, 25),
+                cross_tubes="ladder", cross_od=_mm(p, 30), cross_wall=_mm(p, 3), frame_inset=_mm(p, 75))
+    spans = ((97, 300), (320, 490), (510, 680), (700, 903))
+    rungs = (75, 310, 690, 925)
+    middle = 310 if on_rung else 500
+    p = dataclasses.replace(p, length=_mm(p, 1000), brace_panels=4, first_diagonal="down", first_top_diagonal="down",
+                            diagonal_spans=spans, top_spans=spans, cross_positions=rungs,
+                            section_braces=(75, middle, 925), section_directions=("up", "down", "up"))
+    g = generate_straight(p)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert joint_turns(p.series) == 1
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 6 + 12 + len(rungs) + 3
+    for station in rungs:
+        x = station / 1000
+        rail, = [part for part in parts if all(abs(a - x) < .016 and c < -.15 for a, _, c in part)]
+        assert all(math.hypot(a - x, c + .17) == pytest.approx(.015, abs=1e-9) for a, _, c in rail)
+    for station in p.section_braces:
+        x = station / 1000
+        section, = [part for part in parts if all(abs(a - x) < .013 for a, _, _ in part)
+                    and all(min(axis) < 0 < max(axis) for axis in list(zip(*part))[1:])]
+        lower = [(a, b, c) for a, b, c in section if c < 0]
+        if station in rungs:
+            gap = min(math.hypot(a - x, c + .17) for a, _, c in lower)
+            assert gap == pytest.approx(.015, abs=1e-9)
+        else:
+            # Both ends meet only the chord where there is no rung.
+            assert all(math.hypot(.17 - abs(b), .17 - abs(c)) == pytest.approx(.025, abs=1e-9)
+                       for _, b, c in section)

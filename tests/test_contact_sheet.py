@@ -1036,6 +1036,24 @@ def test_bottom_rails_are_distinct_from_top_bracing_in_the_plan_key_and_estimate
     assert "pairs" not in words and "underneath" not in words
 
 
+def test_ladder_sheet_distinguishes_rung_sizes_and_preserves_section_stations(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=2, cross_tubes="ladder", diagonal_faces="sides-and-top",
+                                 cross_wall=series.chord_wall)
+    stations = (95, 1234.567891, 2905)
+    record = dataclasses.replace(p, series=series, section_braces=stations, cross_positions=stations)
+    model = dataclasses.replace(generate(p), estimated=("cross_od", "cross_positions"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "ladder rungs, inner diagonals and receiver details appear only in the standard model" in key(svg)
+    assert "cross_positions: 95 mm, 1234.567891 mm" in marked(svg)
+    assert "section_braces: 95 mm, 1234.567891 mm" in marked(svg)
+    words = cell_marks(series, record, {record.id: model})
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the ladder rungs" in words
+    assert "wall thickness of the frame tubes" not in words
+
+
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     assert key(render_contact_sheet(series, [one(products, "test.box.c3")], {}, {}))

@@ -154,14 +154,14 @@ round both.
 | `chord_od` | outside diameter of a chord | yes, for a box | quantity in `mm`; not estimated with `centres` |
 | `chord_wall` | wall of a chord | warns, for a box | quantity in `mm` |
 | `brace_od` | diameter of a brace | yes, for a box | quantity in `mm` |
-| `brace_wall` | wall of a brace | no | quantity in `mm` |
+| `brace_wall` | wall of a brace | required for ladder rungs and a single mitred centre frame | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides`, required with `sides-and-top` | `alternating`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` for `sides-and-top` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides`, required with `sides-and-top` | `alternating`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the bottom rails alone with `sides-and-top` | required with `sides-and-top` | quantity in `mm`, up to `chord_od` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone with `sides-and-top` | required with `sides-and-top` | quantity in `mm`, up to `chord_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
@@ -196,8 +196,8 @@ round both.
 | `fork_inner_floor` | distance from chord axis to the inboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
 | `plan_brace_od` | diameter of the top and bottom diagonals | with fork and tongue ends | quantity in `mm` |
-| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | optional with receivers, required with fork and tongue ends | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes | on a single mitred centre frame | quantity in `mm` |
+| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top` and fork and tongue ends, optional on other receivers | quantity in `mm` |
+| `cross_wall` | wall thickness of the frame tubes or ladder rungs | required on a single mitred centre frame or with `cross_tubes = "ladder"` | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -451,12 +451,12 @@ All of these are needed.
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required only with `sides-and-top` | one `[start, end]` pair in mm per panel |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
-| `cross_positions` | estimated centres of the paired tubes or bottom rails along x from the start end | optional with `sides`, required with `sides-and-top` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
+| `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
-| `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
-| `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
+| `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` | list of numbers in mm, inside the length |
+| `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
@@ -575,13 +575,13 @@ On rotated faces or with `sides`, when successive spans lean the same way, repla
 Write `"up"` for each rising diagonal and `"down"` for each falling one.
 The other faces follow the same rotation or pairing as for an alternating run.
 
-**Side and top diagonals with bottom rails.** For a box with welded
-receivers, use `diagonal_faces = "sides-and-top"` and `cross_tubes = "bottom"`
-together. Set `cross_od` equal to `chord_od` for the bottom rails. Use
+**Side and top diagonals.** For a box with welded receivers and transverse
+tubes underneath, use `diagonal_faces = "sides-and-top"` together with
+`cross_tubes = "bottom"` or `cross_tubes = "ladder"`. Use
 `brace_od` for the posts, upper end tubes and diagonals. It must be
 smaller than `chord_od` divided by √2 so the upper tubes clear the posts.
 Give `frame_inset` for both ends. Put one `section_braces` position at
-each frame centre and specify both `section_directions`.
+each frame centre and give `section_directions` for all section braces.
 
 Give `brace_panels` bays, each with one diagonal on each side and one on
 top. Both sides follow `diagonal_spans`. Measure `top_spans` independently
@@ -590,6 +590,8 @@ As x increases, `up` rises on the sides and runs from −y to +y on top.
 Each face alternates from its own first direction. Omit `brace_pitch`
 and the panel grids. Explain the measurements in `notes`.
 
+**Full-size bottom rails.** With `cross_tubes = "bottom"`, set `cross_od`
+equal to `chord_od`. Keep the section braces at the two end frames.
 In `cross_positions` include the first and last lower rails and one
 between each pair of bays. Keep at least one rail diameter between
 centres. Each end rail must clear the receiver and sit inboard of the
@@ -597,6 +599,25 @@ frame by at least `brace_od` divided by √2, measured between axes.
 Each bay contains the midpoint of one side span and one top span.
 The plan shows the top diagonals and upper end tubes. The bottom rails
 appear in the standard model.
+
+**Ladder rungs.** With `cross_tubes = "ladder"`, give `cross_od` and
+`cross_wall` for the rungs and `brace_od` and `brace_wall` for the
+other braces. Each wall must be thinner than its tube radius.
+The rungs share the end frame planes with the posts, so
+`cross_od² + brace_od² < chord_od²` must hold for them to clear one
+another at the chord. Keep all tubes clear of the receivers.
+
+Record every rung axis in `cross_positions`, from the first frame
+centre to the last. Rung count and spacing are independent of the
+diagonal spans. Space the rungs at least one rung diameter apart.
+Additional `section_braces` may lie between the frames. Each may share
+the exact position of a rung or clear every rung by at least the sum
+of the two tube radii, measured between axes. Leave at least one brace
+diameter between section positions. An internal brace adds no posts
+or upper transverse tube. The plan shows the top bracing and upper
+end tubes. The ladder rungs appear in the standard model. The add-on
+aligns the rung faces when it connects two sections, even if a square
+receiver pattern would also fit at other rotations.
 
 **Bracing on the sides.** Follow the straight from `x = 0` towards `+x`.
 The first diagonal rises from the lower chord unless you give
