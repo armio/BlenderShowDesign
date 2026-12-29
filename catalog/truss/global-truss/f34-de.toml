@@ -173,6 +173,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34025"
+url = "https://globaltruss.de/detail/d46d8c233d7142888beb67eb22205bd7/datasheet"
+title = "F34025 · F34 25cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34025-b"
+url = "https://globaltruss.de/detail/6816335f47864895b11bf2861ed04309/datasheet"
+title = "F34025-B · F34 25cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -246,3 +262,18 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-024 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range. The DWG Weight field reads 10,43. Weight_Metric and the Hardware table agree on 2.80 kg."
+
+[[product]]
+id = "global-truss.f34-de.f34025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F34025", "F34025-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34025", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [100, 150]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-025 Straight.dwg. Projected the single diagonal on each face to the chord axes. F34025-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
