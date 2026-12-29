@@ -1,47 +1,47 @@
 {
   "tomcat.ld12-plated.1212-024b": {
-    "fingerprint": "fef65c861b86810010ed4b2a81414f5986562bc2f261a9354d574cedee071c6b",
-    "rev": 1
+    "fingerprint": "62bf988f8d7427a1b9fe18bc9f0048e85874c933391cc2c70e491a775401b555",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-030b": {
-    "fingerprint": "37dbb394ec1c6005a9414d5382e67be318aacc1e08b5356199fe1d1c9ccdda5d",
-    "rev": 1
+    "fingerprint": "33d49ff368672a1cffafef41c4e0925279446764fc037b1f1336b17f469531be",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-036b": {
-    "fingerprint": "48488722fdc31cff2a0c7abe3463f1af4005e1ccf37b02f800f64339d2222236",
-    "rev": 1
+    "fingerprint": "e3a9ea7e5ce9835c036e56b6b0987b04797e2276876b9ffb721b1d6030b17190",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-048b": {
-    "fingerprint": "3dbc1621de72b36ffefbb5b6266ea009f80b52732b655ba7b6accccde1d92900",
-    "rev": 1
+    "fingerprint": "65eae00b3d60aff845b60f140276554630ad4bb870358c017955c43358d08872",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-060b": {
-    "fingerprint": "3ae193ec15678ca8761985383f38d18acad54f4e8943d3dc4953a64c35587437",
-    "rev": 1
+    "fingerprint": "4ecc85abe17d5ec95039ebea1afd20daa4e35e936156ddf29fd8767f51ffd1e7",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-072b": {
-    "fingerprint": "9d5013503c1b01b30b8a33007908fd1b955944cb7df5b9decde802c3dd4a537d",
-    "rev": 1
+    "fingerprint": "a5c1ed399e8270f30c6306df9698fe6238dd3ee7ba508b6dbc3639cb7c6d191c",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-096b": {
-    "fingerprint": "a7503fb235b4004ea4544a9dbd5b1ce4f0a5b9214fd6728eb7b1bbaf6ae0eaa7",
-    "rev": 1
+    "fingerprint": "9feb320274d1ed2290b943d1b9de7b56c039ceac95bc15ca4c621bb7d15da873",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-120b": {
-    "fingerprint": "236e837a71d4e67de04af7109d38e0a4a3b06e2b9dea947da7eacdfba579bc92",
-    "rev": 1
+    "fingerprint": "7c62251e318dc29874d8c2e9f768a7a9d94944bfb960577cfc4fbbef5fe2e90e",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-c2b": {
-    "fingerprint": "e6403a05674a6118ac21a287e21f888e1245f71474ffbeb8dbad57b96200f8b2",
-    "rev": 1
+    "fingerprint": "66fec5625ba8549829dcbe7cf0b1c07c283cec1bd27081ebc034f03a8f0862f5",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-c3b": {
-    "fingerprint": "94e22ea49301d4ba9e3ccedea2339f6d743a4da6113d08acd7a983d9f8b7c871",
-    "rev": 1
+    "fingerprint": "204b0517f81867ce416d38844d0c2e83605ac780ee96635e9211975bb00cd8c5",
+    "rev": 2
   },
   "tomcat.ld12-plated.1212-c4b": {
-    "fingerprint": "bf9b543b81e35014d10ae10c26ff3cab5b73a3289f0e70771d74df7c42e9158b",
-    "rev": 1
+    "fingerprint": "3d8f558e9251f4c3c2c82db60cd91ceabee7fc8105fa036d0d2e47d4921366bb",
+    "rev": 2
   },
   "tomcat.md20-plated.2020-024b": {
     "fingerprint": "e5c9eb00ec6c1a034c2a09f52246cf0f2b86be9df82a742ed18cf209142b7345",
@@ -69,6 +69,14 @@
   },
   "tomcat.md20-plated.2020-120b": {
     "fingerprint": "b6fccf17097d4191e2942ca44e4f5ad1459e4ff429feeb3645b7cc2fe0355364",
+    "rev": 1
+  },
+  "tomcat.md20-plated.2020-c2b": {
+    "fingerprint": "0e0a5db620576f92d2d2d94b00ad47858a4c4f9dc9b3d976042313e73011c1a2",
+    "rev": 1
+  },
+  "tomcat.md20-plated.2020-c3b": {
+    "fingerprint": "fd673204576e0868123b5236c4c335202f73cd43bd9b535eeec0733deb2a7581",
     "rev": 1
   },
   "tomcat.md20-plated.2020-c4b": {

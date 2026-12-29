@@ -93,7 +93,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 1</text>
 <text x="10" y="514" font-size="12" fill="#000000">first_diagonal: up</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 9.525 kg (21 lbs, 10 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 9.91</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="594" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -135,7 +135,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 2</text>
 <text x="10" y="514" font-size="12" fill="#000000">first_diagonal: up</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 11.34 kg (25 lbs, 11 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 9.644</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="594" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -177,7 +177,7 @@
 <text x="10" y="498" font-size="12" fill="#000000">brace_panels: 2</text>
 <text x="10" y="514" font-size="12" fill="#000000">first_diagonal: up</text>
 <text x="10" y="530" font-size="12" fill="#000000">weight: 12.247 kg (27 lbs, 12 kg) [ds p. 1]</text>
-<text x="10" y="546" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="546" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="562" font-size="12" fill="#000000">notes: Product page weight per foot: 8.613</text>
 <text x="10" y="578" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="594" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -219,7 +219,7 @@
 <text x="10" y="530" font-size="12" fill="#000000">section_braces: 609.6 mm from the start end</text>
 <text x="10" y="546" font-size="12" fill="#000000">first_section_brace: up</text>
 <text x="10" y="562" font-size="12" fill="#000000">weight: 14.969 kg (33 lbs, 15 kg) [ds p. 1]</text>
-<text x="10" y="578" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="578" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="594" font-size="12" fill="#000000">notes: Product page weight per foot: 8.07</text>
 <text x="10" y="610" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="626" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -267,7 +267,7 @@
 <text x="10" y="530" font-size="12" fill="#000000">section_braces: 762 mm from the start end</text>
 <text x="10" y="546" font-size="12" fill="#000000">first_section_brace: up</text>
 <text x="10" y="562" font-size="12" fill="#000000">weight: 16.329 kg (36 lbs, 16 kg) [ds p. 1]</text>
-<text x="10" y="578" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="578" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="594" font-size="12" fill="#000000">notes: Product page weight per foot: 7.148</text>
 <text x="10" y="610" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="626" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -317,7 +317,7 @@
 <text x="10" y="546" font-size="12" fill="#000000">start end</text>
 <text x="10" y="562" font-size="12" fill="#000000">first_section_brace: down</text>
 <text x="10" y="578" font-size="12" fill="#000000">weight: 19.051 kg (42 lbs, 19 kg) [ds p. 1]</text>
-<text x="10" y="594" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="594" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="610" font-size="12" fill="#000000">notes: Product page weight per foot: 7.03</text>
 <text x="10" y="626" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="642" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -365,7 +365,7 @@
 <text x="10" y="546" font-size="12" fill="#000000">start end</text>
 <text x="10" y="562" font-size="12" fill="#000000">first_section_brace: down</text>
 <text x="10" y="578" font-size="12" fill="#000000">weight: 23.587 kg (52 lbs, 24 kg) [ds p. 1]</text>
-<text x="10" y="594" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="594" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="610" font-size="12" fill="#000000">notes: Product page weight per foot: 6.973</text>
 <text x="10" y="626" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="642" font-size="12" fill="#000000">panels counted on the picture of this length on</text>
@@ -414,7 +414,7 @@
 <text x="10" y="546" font-size="12" fill="#000000">start end</text>
 <text x="10" y="562" font-size="12" fill="#000000">first_section_brace: down</text>
 <text x="10" y="578" font-size="12" fill="#000000">weight: 28.123 kg (62 lbs, 28 kg) [ds p. 1]</text>
-<text x="10" y="594" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="594" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="610" font-size="12" fill="#000000">notes: Product page weight per foot: 6.223</text>
 <text x="10" y="626" font-size="12" fill="#000000">lbs/ft; not used to work out a total. Brace</text>
 <text x="10" y="642" font-size="12" fill="#000000">panels counted on the data sheet's drawing of</text>
@@ -531,7 +531,7 @@
 <text x="10" y="690" font-size="12" fill="#000000">side_braces: +y from 91.6 mm on x at the lower</text>
 <text x="10" y="706" font-size="12" fill="#000000">tube to -91.6 mm at the upper one</text>
 <text x="10" y="722" font-size="12" fill="#000000">weight: 8.165 kg (18 lbs, 8 kg) [ds p. 1]</text>
-<text x="10" y="738" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="738" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="754" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="770" font-size="12" fill="#000000">sheet draws; the maker builds others to order.</text>
 <text x="10" y="786" font-size="12" fill="#000000">Product page size is 12.75 x 12 x 12 in; it</text>
@@ -589,7 +589,7 @@
 <text x="10" y="690" font-size="12" fill="#000000">side_braces: +y from 91.6 mm on x at the lower</text>
 <text x="10" y="706" font-size="12" fill="#000000">tube to -91.6 mm at the upper one</text>
 <text x="10" y="722" font-size="12" fill="#000000">weight: 9.979 kg (22 lbs, 10 kg) [ds p. 1]</text>
-<text x="10" y="738" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="738" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="754" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="770" font-size="12" fill="#000000">sheet draws; the maker builds others to order.</text>
 <text x="10" y="786" font-size="12" fill="#000000">Product page size is 12.75 x 12 x 12 in; it</text>
@@ -640,7 +640,7 @@
 <text x="10" y="530" font-size="12" fill="#000000">z: 304.8 mm (12 in, 304.8 mm) [web p. TC</text>
 <text x="10" y="546" font-size="12" fill="#000000">1212-C4B]</text>
 <text x="10" y="562" font-size="12" fill="#000000">weight: 12.247 kg (27 lbs, 12 kg) [ds p. 1]</text>
-<text x="10" y="578" font-size="12" fill="#000000">status: checked, rev 2</text>
+<text x="10" y="578" font-size="12" fill="#000000">status: approved, rev 2</text>
 <text x="10" y="594" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="610" font-size="12" fill="#000000">sheet draws; the maker builds others to order.</text>
 <text x="10" y="626" font-size="12" fill="#000000">Product page size is 12.75 x 12 x 12 in; it</text>

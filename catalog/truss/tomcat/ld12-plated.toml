@@ -65,7 +65,7 @@ length = { mm = 609.6, published = "2 ft", source = "ds", page = "1" }
 weight = { kg = 9.525, published = "21 lbs", published_alt = "10 kg", source = "ds", page = "1" }
 brace_panels = 1
 first_diagonal = "up"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 9.91 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. That picture draws both near plate bars about 3 mm narrower, at their outer edges; the far bars and the data sheet agree with the size used."
 
@@ -78,7 +78,7 @@ length = { mm = 762.0, published = "2.5 ft", source = "ds", page = "1" }
 weight = { kg = 11.340, published = "25 lbs", published_alt = "11 kg", source = "ds", page = "1" }
 brace_panels = 2
 first_diagonal = "up"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 9.644 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. That picture draws its near left plate bar about 3 mm nearer the middle, and the near right bar about 1 mm; the far bars and the data sheet agree with the place used."
 
@@ -91,7 +91,7 @@ length = { mm = 914.4, published = "3 ft", source = "ds", page = "1" }
 weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
 brace_panels = 2
 first_diagonal = "up"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 8.613 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page."
 
@@ -106,7 +106,7 @@ brace_panels = 3
 first_diagonal = "down"
 section_braces = [609.6]
 first_section_brace = "up"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 8.07 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows one brace inside the truss; its place and lean are measured on it. The picture draws both near plate bars about 1.5 to 2 mm further to the right, seen from the near end; the far bars and the data sheet agree with the place used."
 
@@ -121,7 +121,7 @@ brace_panels = 3
 first_diagonal = "down"
 section_braces = [762.0]
 first_section_brace = "up"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 7.148 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows one brace inside the truss; its place and lean are measured on it. The picture draws both near plate bars about 1.5 to 2 mm further to the right, seen from the near end; the far bars and the data sheet agree with the place used."
 
@@ -136,7 +136,7 @@ brace_panels = 4
 first_diagonal = "up"
 section_braces = [557.2, 1271.6]
 first_section_brace = "down"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 7.03 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows two braces inside the truss; their places and lean are measured on it."
 
@@ -151,7 +151,7 @@ brace_panels = 5
 first_diagonal = "down"
 section_braces = [750.6, 1687.8]
 first_section_brace = "down"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 6.973 lbs/ft; not used to work out a total. Brace panels counted on the picture of this length on its product page. The picture also shows two braces inside the truss; their places and lean are measured on it."
 
@@ -166,7 +166,7 @@ brace_panels = 6
 first_diagonal = "down"
 section_braces = [955.7, 2092.3]
 first_section_brace = "down"
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Product page weight per foot: 6.223 lbs/ft; not used to work out a total. Brace panels counted on the data sheet's drawing of this length (page 1); the picture on its product page shows the same number. The two braces inside the truss are measured on that picture. The data sheet's elevation view shows the side diagonals the same way, high at both ends; its end view leaves the braces inside the truss out. In the picture the top members of the end frames sit about 4.7 mm low and the left uprights about 2.7 mm in; the data sheet draws the top member flush, as here."
 
@@ -197,7 +197,7 @@ side_braces = [{ side = "+y", low = 91.6, high = -91.6 }]
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C2B" } }
 extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 2 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
 weight = { kg = 8.165, published = "18 lbs", published_alt = "8 kg", source = "ds", page = "1" }
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in. The one diagonal brace, in a side without a plate, was measured on the picture of this block on its product page."
 
@@ -212,7 +212,7 @@ side_braces = [{ side = "+y", low = 91.6, high = -91.6 }]
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 314.45, published = '12.38"', published_alt = "314.5 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C3B" } }
 extent = { "+y" = { mm = 152.4, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so +y is half of the 12 in frame" }, "-y" = { mm = 162.05, estimated = true, basis = "ds page 1 drawing of the 3 way corner: a plate on the -y face and none on +y, so -y is the rest of the printed height" } }
 weight = { kg = 9.979, published = "22 lbs", published_alt = "10 kg", source = "ds", page = "1" }
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.38 in. The one diagonal brace, in a side without a plate, was measured on the picture of this block on its product page."
 
@@ -225,7 +225,7 @@ ways = ["+x", "-x", "+y", "-y"]
 through = "x"
 size = { x = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, y = { mm = 323.85, published = '12.75"', published_alt = "323.9 mm", source = "ds", page = "1" }, z = { mm = 304.8, published = "12 in", published_alt = "304.8 mm", source = "web", page = "TC 1212-C4B" } }
 weight = { kg = 12.247, published = "27 lbs", published_alt = "12 kg", source = "ds", page = "1" }
-status = "checked"
+status = "approved"
 rev = 2
 notes = "Recorded in the orientation the data sheet draws; the maker builds others to order. Product page size is 12.75 x 12 x 12 in; it gives 12 in for the y size the data sheet prints as 12.75 in."
 

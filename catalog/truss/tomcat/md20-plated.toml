@@ -178,7 +178,7 @@ extent = { "+y" = { mm = 260.35, estimated = true, basis = "ds page 1 drawing of
 through = "x"
 side_braces = [{ side = "+y", low = -202.0, high = 202.0 }]
 weight = { kg = 16.329, published = "36 lbs", published_alt = "17 kg", source = "ds", page = "1" }
-status = "checked"
+status = "approved"
 rev = 1
 notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The one diagonal brace, in a side without a plate, was measured on that picture with a fitted camera: 25.5 mm across, its axis in the plane of the tubes' axes."
 
@@ -193,7 +193,7 @@ extent = { "+y" = { mm = 260.35, estimated = true, basis = "ds page 1 drawing of
 through = "x"
 side_braces = [{ side = "+y", low = 202.0, high = -202.0 }, { side = "-y", low = 202.0, high = -202.0 }]
 weight = { kg = 19.504, published = "43 lbs", published_alt = "20 kg", source = "ds", page = "1" }
-status = "checked"
+status = "approved"
 rev = 1
 notes = "Recorded in the orientation the data sheet draws (the maker builds others to order), with the through tubes along x seen on that drawing and on the picture on its product page; the data sheet prints 530.2 mm beside the 20.88 in of the y size, and the product page size of 21.25 x 20.5 x 20.5 in gives 20.5 in for it. The two diagonal braces, one in the side without a plate and one behind the plate parts of another, were measured on that picture with a fitted camera: 25.5 mm across, their axes in the planes of the tubes' axes."
 

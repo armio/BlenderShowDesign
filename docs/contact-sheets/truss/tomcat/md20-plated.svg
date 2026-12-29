@@ -485,7 +485,7 @@
 <text x="10" y="690" font-size="12" fill="#000000">side_braces: +y from -202 mm on x at the lower</text>
 <text x="10" y="706" font-size="12" fill="#000000">tube to 202 mm at the upper one</text>
 <text x="10" y="722" font-size="12" fill="#000000">weight: 16.329 kg (36 lbs, 17 kg) [ds p. 1]</text>
-<text x="10" y="738" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="738" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="754" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="770" font-size="12" fill="#000000">sheet draws (the maker builds others to order),</text>
 <text x="10" y="786" font-size="12" fill="#000000">with the through tubes along x seen on that</text>
@@ -545,7 +545,7 @@
 <text x="10" y="722" font-size="12" fill="#000000">side_braces: -y from 202 mm on x at the lower</text>
 <text x="10" y="738" font-size="12" fill="#000000">tube to -202 mm at the upper one</text>
 <text x="10" y="754" font-size="12" fill="#000000">weight: 19.504 kg (43 lbs, 20 kg) [ds p. 1]</text>
-<text x="10" y="770" font-size="12" fill="#000000">status: checked, rev 1</text>
+<text x="10" y="770" font-size="12" fill="#000000">status: approved, rev 1</text>
 <text x="10" y="786" font-size="12" fill="#000000">notes: Recorded in the orientation the data</text>
 <text x="10" y="802" font-size="12" fill="#000000">sheet draws (the maker builds others to order),</text>
 <text x="10" y="818" font-size="12" fill="#000000">with the through tubes along x seen on that</text>
