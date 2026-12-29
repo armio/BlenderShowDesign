@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 15 | 0 | 0 | 146 |
+| 3 | Global Truss | 15 | 0 | 0 | 147 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -93,6 +93,7 @@ Draft products:
 - `global-truss.dt44p.dt-4166p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.dt44p.dt-4167p`: Verify the brace diameter and wall, the measured layout and the insert fit against a current part.
 - `global-truss.f14.f14020`: Confirm net weight, pin taper and socket bore. Outside the 0.5 to 3 m certificate range.
+- `global-truss.f14.f14030`: Confirm net weight, pin taper and socket bore. Outside the 0.5 to 3 m certificate range.
 - `global-truss.f14.f14050`: Check the pin taper and the estimated socket bore against physical hardware.
 - `global-truss.f24-de.f24025`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
 - `global-truss.f24-de.f24040`: Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit.
@@ -224,6 +225,7 @@ Not published by the maker:
 - `global-truss.dt44p`: finishes, section_braces, first_section_brace
 - `global-truss.f14`: brace_wall, section_braces, first_section_brace
 - `global-truss.f14.f14020`: weight
+- `global-truss.f14.f14030`: weight
 - `global-truss.f24`: finishes, brace_wall, section_braces, first_section_brace, load_document
 - `global-truss.f24-de`: brace_wall, section_braces, first_section_brace
 - `global-truss.f34`: finishes, section_braces, first_section_brace
