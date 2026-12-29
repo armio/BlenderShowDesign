@@ -102,6 +102,7 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
         if len(files.get(series.id, ())) > 1:
             subject.error(f"series ID is used by more than one file: {', '.join(files[series.id])}")
         _check_listed_of_series(subject, series, [p for p in catalog.products if p.series.file == series.file])
+    _check_brands(problems, catalog)
     # The facts reported as missing, by series file; they are not warned of as well.
     missing: dict[str, set[str]] = {}
     ids: dict[str, str] = {}
@@ -207,6 +208,29 @@ def _check_names(subject: _Subject, series: Series) -> None:
         if _check_named(subject, field, value) and any(
                 char in "/:" or unicodedata.category(char) == "Cc" for char in value):
             subject.error(f"{field} {value!r} has a '/', a ':' or a control character")
+
+
+def _check_brands(problems: list[Problem], catalog: Catalog) -> None:
+    """A brand has one brand_id and a brand_id one brand, over the whole catalog.
+
+    The first file loaded that has either sets the pair, and a later file that differs is reported.
+    """
+    ids: dict[str, Series] = {}  # by the brand's name, whatever its case
+    brands: dict[str, Series] = {}  # by brand_id
+    for series in catalog.series:
+        brand, brand_id = series.brand, series.brand_id
+        # One that is absent or cannot be a folder has been reported as such.
+        if not brand or not brand.strip() or not brand_id or not _SLUG.fullmatch(brand_id):
+            continue
+        subject = _Subject(problems, series.file, series.id)
+        first = ids.setdefault(brand.casefold(), series)
+        if first.brand_id != brand_id:
+            subject.error(f"brand {brand!r} has brand_id {brand_id!r}, but {first.file} gives "
+                          f"brand {first.brand!r} the brand_id {first.brand_id!r}")
+        first = brands.setdefault(brand_id, series)
+        if first.brand != brand:
+            subject.error(f"brand_id {brand_id!r} has brand {brand!r}, but {first.file} gives "
+                          f"brand_id {brand_id!r} the brand {first.brand!r}")
 
 
 def _check_folder(subject: _Subject, series: Series) -> None:

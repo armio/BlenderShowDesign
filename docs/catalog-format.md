@@ -20,12 +20,12 @@ schema = 1
 
 [series]
 id = "example.sq333"
-brand = "Example Maker"                # spelled as in catalog/rankings.toml, if it is listed there
+brand = "Example"                      # spelled as in catalog/rankings.toml, if it is listed there
 brand_id = "example"                   # the folder name
 name = "Square 333"
 category = "truss"                     # the folder above that
 profile = "box"
-connection_system = "example-plate"    # our short name for what joins to what
+connection_system = "example-plate-333"  # our short name for what joins to what, with the size in it
 connection_system_published = "Plated" # the maker's own name for it
 cross_section_reference = "outside"    # width and height are outside sizes
 width = { mm = 333.0, published = "333 mm", source = "ds", page = "1" }
@@ -98,7 +98,7 @@ chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds
 | `mm` | a length in millimetres | the one the quantity calls for | number above zero |
 | `kg` | a weight in kilograms | the one the quantity calls for | number above zero |
 | `w` | power in watts | the one the quantity calls for | number above zero |
-| `published` | the figure exactly as the maker prints it | unless estimated | text: a number and a unit |
+| `published` | the figure exactly as the maker prints it; for commas, points and spaces in it, see below | unless estimated | text: a number and a unit |
 | `published_alt` | a second figure the maker prints for the same thing | no | text: a number and a unit |
 | `source` | the `key` of the document | unless estimated | text |
 | `page` | where in the document | unless estimated | text, in quotes: `"1"`; for a web page, the heading or part number where the figure stands |
@@ -116,19 +116,66 @@ inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 
 Keep a decimal comma when the maker gives exactly two decimal places,
-as in `"0,25 m"` or `"2,70 kg"`. A comma before a group of three digits
-still separates thousands, so `"1,500 mm"` means 1500 mm.
+as in `"0,37 m"` or `"1,50 kg"`. With one or three decimals after a comma,
+write a point instead: `"1.5 kg"` where the maker prints 1,5 kg. A comma before
+a group of three digits separates thousands, so `"1,500 mm"` means 1500 mm.
+Where the maker separates thousands with a point or a space, as in 2.000 mm or
+2 000 mm, leave the mark out: `"2000 mm"`.
 
 **The SI value must agree with the text.** `published` may differ from the value
 by 0.05 mm, 0.005 kg or 0.5 W at most. Convert with 1 in = 25.4 mm,
 1 ft = 304.8 mm and 1 lb = 0.45359237 kg, and write kilograms with three
 decimals: `100 lbs` is `45.359`. If `validate` says that the value does not
-match the published figure, work it out again with these numbers; do not change
-the published text.
+match the published figure, first see that commas, points and spaces are written
+as said above. Then work the value out again with these numbers; do not change
+the figure itself.
 
-`published_alt` is often rounded by the maker. It must be less than one step of
-its last printed digit away, and you get a warning if it is more than half a
-step away.
+`published_alt` may differ a little from the value, because makers round it. One
+step is 1 in its last printed digit: 1 kg for `4 kg`, 0.1 lb for `9.3 lbs`. More
+than half a step gives a warning, a whole step or more an error.
+
+If `validate` reports an error here, first see that the figure with the finer
+step is in `published`: of 9.3 lbs and 4 kg that is `9.3 lbs`. If the error stays,
+leave `published_alt` out. Say in `notes` what is printed, and name the
+disagreement in `status_reason`.
+
+This is for one figure printed in two units. If two documents or two pages give
+different figures and you cannot tell which is right, list a product's fact as
+`not_recorded` instead, with a note, see [What is missing](#what-is-missing). A
+series has no `not_recorded`: ask in the issue or the pull request which figure
+to enter.
+
+## Names that are never changed
+
+Choose these with care. If in doubt, ask in the issue first.
+
+A product ID has 40 characters at most, with the brand, the series and both
+points. Count your longest one before you make the folder. If it is too long, ask
+in the issue which part to shorten.
+
+- `brand_id`: first look for the maker in the folders under `catalog/`, then in
+  the open pull requests, where **Files changed** shows the folder after
+  `catalog/truss/`. Use the one you find, such as `tyler` for Tyler Truss. For a
+  maker in neither place, write its whole name in lowercase with a hyphen for
+  each space, such as `example-truss`; ask in the issue before you use anything
+  shorter. If [`rankings.toml`](../catalog/rankings.toml) spells the maker
+  another way for another kind of gear, ask first too.
+- The series, which is also the file name: the maker's short name of the series
+  in lowercase. Add the size, and the connection where the maker sells more than
+  one, only if the short name does not show them already. Examples are `h30v`,
+  `ld12-plated` and `standard12-bolt`. Pieces with another section or another
+  connection are another series.
+- The last part of a product `id`: the maker's whole part number in lowercase.
+  Leave out only a beginning that stands for the maker or repeats the name of
+  the series. Write `-plus` for `+` and a hyphen for any other sign. Most series
+  in the catalog do so: `prolyte.h30v.l025` is part number H30V-L025,
+  `tomcat.ld12-guardian-plus.1212-c6g-plus` is TC 1212-C6G+ and
+  `applied.ap12-plated.11-12-030` is 11-12-030. If the maker prints no part
+  number for a straight, use its length in millimetres, such as `1500`; for
+  another piece, ask.
+- `connection_system`: give two series the same name only where the maker says
+  that they join. Otherwise give each its own name, with the size in it, such as
+  `standard-bolt-12` and `standard-bolt-16`.
 
 ## `[series]`
 
@@ -139,8 +186,8 @@ round both.
 | Key | What it is | Needed | Value |
 |-----|------------|--------|-------|
 | `id` | the ID of the series | yes | `brand_id.series`, lowercase letters, digits, hyphens |
-| `brand` | the maker's name | yes | text without `/` or `:`; spelled as in [`rankings.toml`](../catalog/rankings.toml) if listed there; a listed name with a `/` cannot be entered yet, so ask first |
-| `brand_id` | the brand in IDs and folder names | yes | lowercase letters, digits, hyphens; the file's folder |
+| `brand` | the maker's name | yes | text without `/` or `:`; spelled as in [`rankings.toml`](../catalog/rankings.toml) if listed there; a listed name with a `/` cannot be entered yet, so ask first; one brand has one `brand_id` in the whole catalog, whatever its capital letters |
+| `brand_id` | the brand in IDs and folder names | yes | lowercase letters, digits, hyphens; the file's folder; one `brand_id` has one `brand` name, spelled the same in every file |
 | `name` | the name of the series | yes | text without `/` or `:` |
 | `category` | the kind of gear | yes | the folder above `brand_id`; a table name of `rankings.toml` |
 | `profile` | the shape of the section | yes | `box`, `triangle`, `ladder`, `pre-rig` or `other` |
@@ -173,7 +220,7 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the opening facing the centre of the truss | with receivers | quantity in `mm`, up to `pin_hole` |
-| `end_plate` | thickness of a connection plate | no | quantity in `mm`, less than half the length of every straight, and less than half the size of a block on each axis that has a way |
+| `end_plate` | thickness of a connection plate; without it no plate is drawn | no | quantity in `mm`, less than half the length of every straight, and less than half the size of a block on each axis that has a way |
 | `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring; `corners` is a plate of four separate parts, one in each corner | no; needs `end_plate` | `all`, `sides`, `top-bottom` or `corners` |
 | `end_plate_bar` | width of one bar; for `corners`, how far a part reaches along the sides of the section from its corner | with `corners`; needs `end_plate` | quantity in `mm`, not above half the section; for `corners`, above (1 + √2) / 2, about 1.21, times `chord_od` |
 | `end_plate_recess` | how far the inner flat part of each side bar stops short of the top and bottom of the section | optional with `end_plate`, `end_plate_bars = "sides"` and `chord_od` | quantity in `mm`, above zero and below half of `chord_od` |
@@ -286,7 +333,7 @@ All of these are needed.
 | `part_numbers` | the maker's part numbers | no | list of text |
 | `length` | length of a straight | yes, straight only | quantity in `mm`, never estimated |
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated, and at least twice `chord_od` once the plates of the ways on that axis are taken off |
-| `extent` | distance from the centre of a block to a face, where it is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
+| `extent` | distance from the point where the centre lines of the joined trusses meet to a face, where that is not half the size | no, junction only | quantities in `mm` named `+x` `-x` `+y` `-y` `+z` `-z`; the two on an axis add up to the size |
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes`; not with `frame_every` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
@@ -389,10 +436,14 @@ use `section_directions` to give every direction explicitly.
 **The axes of a corner block.** Look at the block from above as the maker draws
 it: `+x` is right, `+y` is up the page, `+z` is towards you. Say in `notes`
 which drawing you followed. If a block has a connection on one side of an axis
-and none on the opposite side, its centre is usually not in the middle of the
-printed size. Then give both `extent` values of that axis, as in the corner
-block of
-[`box.toml`](../tests/fixtures/catalog/truss/test/box.toml).
+and none on the opposite side, the point where the centre lines of the joined
+trusses meet is usually not in the middle of the printed size. Then give both
+`extent` values of that axis, as in the corner block of
+[`box.toml`](../tests/fixtures/catalog/truss/test/box.toml). `validate` does not
+notice when `extent` is missing, so check it on the contact sheet. Where the
+drawing prints only the whole size, give the side without a connection half the
+size of the truss section, and the other side the rest of the printed size. Mark
+both estimated and name the drawing in `basis`.
 
 ## What is missing
 
@@ -427,7 +478,9 @@ A fact cannot be both given and listed.
 ## Status and revision
 
 - `draft`: entered, not yet checked. Contributors use this one, with a reason.
-- `checked`: a second reader has held every figure against the source.
+- `checked`: a second reader has held every figure against the source and, for a
+  product with a model, repeated the
+  [model accuracy check](../CONTRIBUTING.md#model-accuracy).
 - `approved`: the owner has looked at the contact sheet. Only the owner sets it.
 
 `rev` starts at `1`. `catalog/approved.json` records each approved piece and its
