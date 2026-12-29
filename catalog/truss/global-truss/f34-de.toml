@@ -1,0 +1,158 @@
+schema = 1
+
+[series]
+id = "global-truss.f34-de"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34 Germany"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34-de"
+connection_system_published = "PTT03001A / PJT03001"
+joint_hardware = "Four PJT03001 connectors, eight PCX03001 pins and eight PTHK02001 clips (report, p. 33)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "outside"
+width = { mm = 290, published = "29 cm", source = "f34450", page = "1, Kantenmaß" }
+height = { mm = 290, published = "29 cm", source = "f34450", page = "1, Kantenmaß" }
+chord_od = { mm = 50, published = "50 mm", source = "f34450", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 2, published = "2 mm", source = "f34450", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 20, published = "20 mm", source = "f34450", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 2, published = "2 mm", source = "f34450", page = "1, Wandstärke Brace" }
+diagonal_faces = "all-rotated"
+receiver_rings = 2
+frame_inset = { mm = 80, estimated = true, source = "cad", basis = "Measured each frame centre from the end face. The 70 mm callout on report p. 33 is to the near edge of a 20 mm tube." }
+receiver_length = { mm = 50, estimated = true, source = "report", basis = "Report pp. 33 and 34 show 4400 and 4900 mm chord cuts, leaving a 50 mm exposed sleeve per end. The 30 mm buried shank is estimated from the related US SQ-4112 section." }
+receiver_od = { mm = 50, estimated = true, source = "cad", basis = "The simplified solid remains at chord diameter up to the joint. The current product views show two textured bands bounded by grooves and a weld shoulder." }
+receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "No dimensioned PTT03001A section found. Estimated the 37 to 30.3 mm taper and R3 transition from the 5019 and 5003F female fittings. The chord remains open behind the shank." }
+pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "Both 5019 and 5003F give 22.98 mm, consistent with 22.99 mm on the 5009 male. The German capped DWGs put the pin 25 mm in, a 2.02 mm difference. The US SQ-4112 section measures 23.23 mm. Confirm on the actual receiver." }
+pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Used the 5019 entrance, consistent with the 5004P pin. All eight tapered holes per German straight project to 11.735 mm at the exterior of the simplified cylinders." }
+pin_exit = { mm = 9.5, estimated = true, source = "grip", basis = "Both dimensioned fittings show a 9.5 mm exit with a taper near 1.5 degrees. The simplified straight drawings give 9.085 mm." }
+# Estimated cross section in mm. The F34017 view shows four grooves
+# flanking two grip bands. The spacing and R1.2 groove profile follow
+# 5003F view A. Omit weld beads, knurling and all loose hardware.
+receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+load_document = { source = "system", page = "1, F34" }
+not_published = ["section_braces", "first_section_brace"]
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=72cc8a59d797463693a48ed8254928f3"
+title = "Abstract of the Structural Report F34"
+edition = "20 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b64c5e10ec1a45768f374ce9125b3bf8"
+title = "Global Truss F34 German CAD archive, silver and Stage Black"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=2c67d1f924b74c22bdf09c274d27a035"
+title = "F34 System data sheet"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a722d27dbfaa4ea98805a6d07b561f1b"
+title = "F34 TÜV NORD certificate 44 780 13013519"
+edition = "9 December 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F34-17cm/F34017"
+title = "F34 17cm, receiver detail"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "us"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11145/SQ-4112.dwg"
+title = "US SQ-4112, socket comparison only"
+edition = "May 2012 (solid model header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b11c7eff55c44328b9d499868ab97cc4"
+title = "Global Truss 5019, through socket, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "grip"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e391000bbbfa49b08bea7222ee8fea82"
+title = "Global Truss 5003F, Anschraubhülse female für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e231fc04a45642daa615574ac29c7574"
+title = "Global Truss 5009, Konusverbinder für F31 - F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f4c137b6ae914a089b55ed59c608f460"
+title = "Global Truss 5004P, Konischer Stift inkl. R-Clip für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34450"
+url = "https://globaltruss.de/detail/b4a1553e662c445680fa1863c7ce6931/datasheet"
+title = "F34450 · F34 450cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "global-truss.f34-de.f34450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F34450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f34450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 23.6, published = "23,60 kg", source = "f34450", page = "1, Hardware" }
+brace_panels = 17
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4420]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 17 diagonals per face in Global Truss F34-450 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. The 295 and 250 mm runs give the 39.1 and 43.8 degree angles in the end and interior panels on report p. 33. The older drawing lists 22.98 kg. Used the current Hardware figure, which agrees with the DWG."
