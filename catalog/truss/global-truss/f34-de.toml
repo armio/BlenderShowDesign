@@ -149,6 +149,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34022"
+url = "https://globaltruss.de/detail/3ef145a217574a75a183ae3b3259019d/datasheet"
+title = "F34022 · F34 22cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -180,3 +188,17 @@ status = "draft"
 status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
 rev = 1
 notes = "Measured 19 diagonals per face in Global Truss F34-500 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. The 295 and 250 mm runs give the 39.1 and 43.8 degree angles in the end and interior panels on report p. 34. The older drawing lists 25.33 kg. Used the current Hardware figure, which agrees with the DWG."
+
+[[product]]
+id = "global-truss.f34-de.f34022"
+kind = "straight"
+name = "22 cm straight"
+part_numbers = ["F34022"]
+finish = "Aluminium"
+length = { mm = 220, published = "220 mm", published_alt = "22 cm", source = "f34022", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.6, published = "2,60 kg", source = "f34022", page = "1, Hardware" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-022 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range. The DWG gives 2,70 kg. Used the Hardware table."
