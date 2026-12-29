@@ -447,8 +447,11 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
         return
     radius = series.chord_od.value / 2
     half = series.width.value / 2 - radius
-    if series.width.value != series.height.value or half <= radius:
-        subject.error("stacking blocks need a square wider than twice chord_od")
+    rise = series.height.value / 2 - radius
+    if min(half, rise) <= radius:
+        subject.error("stacking blocks need width and height greater than twice chord_od")
+    if half != rise and (not corner or through):
+        subject.error("stacking blocks with alternating ties need a square section")
     if series.cross_od.value != 2 * radius:
         subject.error("cross_od must equal chord_od on stacked frames")
     if series.cross_wall.value >= radius:
@@ -482,7 +485,7 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     if inset - radius - series.gusset_plate.value <= shank:
         subject.error("gusset_plate must fit between fork_shank and the frame at frame_inset")
     near = series.gusset_setback.value
-    if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= half:
+    if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= min(half, rise):
         subject.error("gusset_setback and gusset_width must clear the chord and neighbouring gussets")
     if through:
         _check_short_foot(subject, series, half, radius)
@@ -582,7 +585,7 @@ def _check_backbone_layout(subject: _Subject, product: Product) -> tuple[float, 
     for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
         if getattr(product, field):
             subject.error(f"the centre rail cannot be used with {field}")
-    if not all(_usable(q) for q in (series.width, series.chord_od, product.length, series.frame_inset,
+    if not all(_usable(q) for q in (series.height, series.chord_od, product.length, series.frame_inset,
                                     series.stack_offset, series.stack_width, series.stack_lip, series.brace_od)):
         return None
     start = series.frame_inset.value
@@ -593,7 +596,7 @@ def _check_backbone_layout(subject: _Subject, product: Product) -> tuple[float, 
             any(not start + reach + chord / 2 < x < end - reach - chord / 2 for x in ties or ()) or
             any(b - a <= chord for a, b in pairwise(ties or ()))):
         subject.error("cross_positions must leave room for the feet and the rail between each pair of ties")
-    pitch = series.width.value - chord
+    pitch = series.height.value - chord
     for lo, hi in _saddle_bounds(spans, pitch, series.brace_od.value / 2, chord):
         if lo <= start + chord / 2 or hi >= end - chord / 2:
             subject.error("diagonal_spans must clear the end posts")

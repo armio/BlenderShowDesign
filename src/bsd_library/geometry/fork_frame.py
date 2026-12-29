@@ -117,11 +117,12 @@ def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness, cutback=
         yield MeshData(vertices, faces if sy == sz else tuple(f[::-1] for f in faces))
 
 
-def corner_frame(x, half, radius, cutback, sides):
-    """The welded square and its profile under the two ends of a plate return."""
+def corner_frame(x, half, radius, cutback, sides, *, rise=None):
+    """The welded frame and its profile under the two ends of a plate return."""
+    rise = half if rise is None else rise
     profile = _profile(sides)
-    mesh = _rails(x, half, half, radius, radius, _FRAME_RAILS, profile, cutback=cutback)
-    strips = _strips(half, half, radius, radius, _HORIZONTAL, 1, _VERTICAL, profile, cutback)
+    mesh = _rails(x, half, rise, radius, radius, _FRAME_RAILS, profile, cutback=cutback)
+    strips = _strips(half, rise, radius, radius, _HORIZONTAL, 1, _VERTICAL, profile, cutback)
     seat = [(radius - dx, half - stop[1]) for dx, _, stop, _ in strips]
     return mesh, seat
 

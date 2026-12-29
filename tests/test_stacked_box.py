@@ -1,4 +1,4 @@
-"""A fictional square box with complementary forks on opposite corners."""
+"""Fictional box trusses with complementary forks on opposite corners."""
 
 import json
 import math
@@ -277,3 +277,56 @@ def test_end_feet_clear_ties_and_transverse_braces(stacked, short_feet):
     for key, stations in (("cross_positions", (220, 1000, 1450)), ("section_braces", (225, 1190))):
         part = replace(short_feet, **{key: stations})
         assert any(key in e for e in _errors(stacked, part))
+
+
+def test_rectangular_frame_uses_the_vertical_pitch_for_both_rails_and_chords(
+        stacked, paired, assert_closed_and_outwards):
+    tall = replace(paired.series, height=replace(paired.series.height, value=580, published="580 mm"))
+    part = replace(paired, series=tall)
+    assert _errors(stacked, part) == []
+    gen = generate(part)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.23, -.341))
+        assert hi == pytest.approx((2.028, .23, .29))
+        # Each fork has an upward-facing spotface on the same diagonal pair.
+        vertices = {tuple(round(d, 8) for d in p) for p in mesh.vertices}
+        for y in (-.20, .20):
+            for z in (-.26, .26):
+                x = 0 if y * z < 0 else 2
+                assert (x, round(y + .010, 8), round(z + .024, 8)) in vertices
+    vertices = {tuple(round(d, 8) for d in p) for p in gen.standard.vertices}
+    for x in (.096, .584, 1.428, 1.904):
+        for z in (-.26, .26):
+            assert (round(x + .030, 8), 0., z) in vertices
+    # The end plates land on the outer tangents of the frame rails.
+    for x in (.066, 1.934):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                assert (x, sy * .2, round(sz * (.26 - .03 * math.sqrt(2)), 8)) in vertices
+                assert (x, round(sy * (.2 - .082 * math.sqrt(2)), 8), sz * .26) in vertices
+    square = generate(paired)
+    assert gen.symbol == square.symbol
+    assert gen.connections == square.connections
+    assert build_props(part, gen, "test")["bsd_height_mm"] == 631
+
+
+def test_rectangular_clearances_use_the_correct_axis(stacked, paired):
+    def resize(height):
+        return replace(paired.series, height=replace(paired.series.height, value=height, published=f"{height} mm"))
+
+    # The extra height brings the first saddle into the end post.
+    spans = ((119, 530), *paired.diagonal_spans[1:])
+    part = replace(paired, diagonal_spans=spans)
+    assert _errors(stacked, part) == []
+    assert any("end posts" in e for e in _errors(stacked, replace(part, series=resize(580))))
+    assert any("gusset_width" in e for e in _errors(stacked, replace(paired, series=resize(260))))
+    assert any("height" in e for e in _errors(stacked, replace(paired, series=resize(110))))
+
+
+def test_staggered_ties_still_require_a_square(stacked, short_feet):
+    for part in (_part(stacked), short_feet):
+        series = replace(part.series, height=replace(part.series.height, value=520, published="520 mm"))
+        assert any("square" in e for e in _errors(stacked, replace(part, series=series)))

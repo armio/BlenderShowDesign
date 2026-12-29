@@ -15,7 +15,7 @@ from .stacking_block import stacking_block
 _SIDES = 64
 
 
-def _chords(product: Product, length: float, half: float, simple: bool):
+def _chords(product: Product, length: float, half: float, rise: float, simple: bool):
     series = product.series
     if not simple and product.side_hole_diameter is not None:
         start = product.side_hole_inset.value / 1000
@@ -24,7 +24,7 @@ def _chords(product: Product, length: float, half: float, simple: bool):
         chord = horizontal_chord(series, length, simple, bores=bores, diameter=product.side_hole_diameter.value / 1000)
     else:
         chord = horizontal_chord(series, length, simple)
-    for y, z in pairs((-half, half), repeat=2):
+    for y, z in pairs((-half, half), (-rise, rise)):
         # Forks at the start are opposite across the section. Rotate the
         # other two chords about Z so every spotface still points upwards.
         sign = 1 if y * z < 0 else -1
@@ -33,11 +33,11 @@ def _chords(product: Product, length: float, half: float, simple: bool):
                        chord.faces)
 
 
-def _gussets(series: Series, x: float, half: float):
+def _gussets(series: Series, x: float, half: float, rise: float):
     """Four flat diagonal strips clipped to the centre lines of the frame rails."""
     near = math.sqrt(2) * series.gusset_setback.value / 1000
     far = near + math.sqrt(2) * series.gusset_width.value / 1000
-    shape = ((half, half - near), (half - near, half), (half - far, half), (half, half - far))
+    shape = ((half, rise - near), (half - near, rise), (half - far, rise), (half, rise - far))
     depth = series.gusset_plate.value / 2000
     faces = ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for sy, sz in pairs((-1, 1), repeat=2):
@@ -173,14 +173,14 @@ def generate_stacked_box(product: Product) -> Generated:
     """Both ends accept either end of another upright section at the pin plane."""
     series = product.series
     length = product.length.value / 1000
-    width, _ = section_outside(series)
+    width, height = section_outside(series)
     radius, brace = series.chord_od.value / 2000, series.brace_od.value / 1000
-    half = width / 2 - radius
+    half, rise = width / 2 - radius, height / 2 - radius
     inset = series.frame_inset.value / 1000
     frames = inset, length - inset
     ties = [x / 1000 for x in product.cross_positions]
-    parts = list(_chords(product, length, half, False))
-    simple = list(_chords(product, length, half, True))
+    parts = list(_chords(product, length, half, rise, False))
+    simple = list(_chords(product, length, half, rise, True))
     paired = series.backbone_od is not None
     blocks = ()
     if series.stack_offset is not None:
@@ -196,20 +196,20 @@ def generate_stacked_box(product: Product) -> Generated:
             simple.append(stacking_block(series, x, True))
     if paired:
         for x in ties:
-            for z in (-half, half):
+            for z in (-rise, rise):
                 parts.append(cross_tube(x, half, z, radius, radius, chord_sides=_SIDES))
         stations = [inset, *ties, length - inset]
         for a, b in zip(stations, stations[1:]):
-            parts.append(_rail(a, b, -half, radius))
-        simple.append(tube((inset, 0., -half), (length - inset, 0., -half), 2 * radius, 16))
+            parts.append(_rail(a, b, -rise, radius))
+        simple.append(tube((inset, 0., -rise), (length - inset, 0., -rise), 2 * radius, 16))
     for x, sign in zip(frames, (-1, 1)):
-        frame, _ = corner_frame(x, half, radius, 0., _SIDES)
+        frame, _ = corner_frame(x, half, radius, 0., _SIDES, rise=rise)
         parts.append(frame)
         centre = x + sign * (radius + series.gusset_plate.value / 2000)
-        parts.extend(_gussets(series, centre, half))
+        parts.extend(_gussets(series, centre, half, rise))
 
     # Without a centre rail the ties alternate between peaks and troughs.
-    z = -half if product.first_diagonal == "up" else half
+    z = -rise if product.first_diagonal == "up" else rise
     for i, (a, b) in enumerate(product.diagonal_spans):
         if i and not paired:
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
@@ -217,7 +217,7 @@ def generate_stacked_box(product: Product) -> Generated:
             parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
                                      ties if series.stack_offset is not None else ()))
         z = -z
-    z = -half if product.first_section_brace == "up" else half
+    z = -rise if product.first_section_brace == "up" else rise
     for place in product.section_braces:
         x = place / 1000
         parts.append(fitted_tube((x, -half, z), (x, half, -z), brace, _SIDES, radius, chord_sides=_SIDES))
@@ -230,7 +230,7 @@ def generate_stacked_box(product: Product) -> Generated:
         symbol=tuple(_plan(series, half, radius, length, frames, ties, blocks)),
         connections=(Connection("end_a", (0., 0., 0.), (-1., 0., 0.), up, turns),
                      Connection("end_b", (length, 0., 0.), (1., 0., 0.), up, turns)),
-        expected_lo=(-reach, -width / 2, -width / 2 - series.stack_depth.value / 1000),
-        expected_hi=(length + reach, width / 2, width / 2),
+        expected_lo=(-reach, -width / 2, -height / 2 - series.stack_depth.value / 1000),
+        expected_hi=(length + reach, width / 2, height / 2),
         estimated=("diagonal_spans", "cross_positions") + (() if paired else ("section_braces",)),
     )

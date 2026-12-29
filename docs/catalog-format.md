@@ -314,8 +314,12 @@ its tapered opening narrows to `stack_hole` then steps out to
 chord radius. Its centre lies below the foot by `stack_saddle_drop`.
 Omit the centre rail and the recess sizes.
 
-**Individual corner feet and a lower centre rail.** Use the horizontal
-fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel`
+**Individual corner feet and a lower centre rail.** This arrangement
+also supports a rectangular box. Give the outside width across the ties
+and the outside height across the posts. Leave the feet out of `height`
+and give their projection in `stack_depth`. Measure the side diagonals
+between the upper and lower chord axes, separated by `height` minus
+`chord_od`. Use the horizontal fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel`
 and `stack_hole_pitch` with the five fields from `backbone_od` to
 `stack_counterbore_depth`. The lower rail runs between the end frames
 at the height of the lower chord axes. Use the same diameter as the
