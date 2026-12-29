@@ -1,0 +1,141 @@
+schema = 1
+
+[series]
+id = "prolyte.s66v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S66V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-s66v"
+connection_system_published = "CCS7"
+joint_hardware = "CCS7-700 conical couplers, CCS7-703 tapered pins and CCS7-705 R-springs (brochure p. 88, manual p. 7, figure 1)"
+cross_section_reference = "centres"
+width = { mm = 712, published = "712 mm", source = "sheet", page = "1, end view" }
+height = { mm = 610, published = "610 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 50, published = "50 mm", source = "s66", page = "7, table 1, S66V main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "s66", page = "7, table 1, S66V 50x4" }
+brace_od = { mm = 30, published = "30 mm", source = "s66", page = "7, table 1, S66V diagonals" }
+brace_wall = { mm = 3, published = "3 mm", source = "s66", page = "7, table 1, S66V 30x3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 48.3, estimated = true, source = "drawings", basis = "Transverse tubes measure 24.15 mm in radius in each DWG. The posts measure about 24.151 mm. Use one diameter for the frames and intermediate cross tubes." }
+frame_inset = { mm = 104.15, estimated = true, source = "drawings", basis = "All four tube axes in each end frame are 104.15 mm from the nearest joint face in every DWG. There are no diagonals across the section." }
+corner_gusset_leg = { mm = 100, estimated = true, source = "drawings", basis = "Each frame has four right triangles. In every DWG both legs run from 24.15 to 124.15 mm inwards from the nearest chord axis, along the inside of the frame tubes." }
+corner_gusset_thickness = { mm = 5, estimated = true, source = "drawings", basis = "Measured the two faces of each gusset at 101.65 and 106.65 mm from the nearest end, centred on the frame." }
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "Measured the centre of each circular face on the chord 92 mm from its nearest end. The dark detail behind the collar in the web photo resembles the slotted pin in ccs7_example 111110061.stp." }
+insert_cap_diameter = { mm = 10, estimated = true, source = "drawings", basis = "The S66V DWGs show a 5 mm radius. Matching STEP solids such as 111110179.stp close the outward end with a flat disc tangent to the chord. Model this cap. The interior is unconfirmed." }
+pin_layout = "upper-diagonal"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "Each DWG places the tube seam 70 mm from the joint face. The shoulder at 66.3 mm has a 24.403 mm radius before the bevel to 22 mm." }
+receiver_od = { mm = 60, estimated = true, source = "sheet", basis = "The end view on p. 1 gives 772 by 670 mm overall on 712 by 610 mm centres. Use the dimensioned envelope. The DWGs give 58.8 mm collars. The top view shows one band 0.275 to 0.950 points from the end at 48.233 points per 712 mm. Estimate 4 to 14 mm with 0.5 mm relief." }
+receiver_bore = { mm = 46, estimated = true, source = "sheet", basis = "The mouth spans 3.782 points across a 4.970 point collar in the end view on p. 1. This gives about 45.7 mm on the nominal 60 mm collar. The DWGs omit the bore. Estimate the seat from the CCS7-700 and CCS7-751 on brochure p. 88." }
+pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "Measured all eight pin axes from the nearest face in each DWG. Both chords on each side have parallel holes inclined at 45 degrees. The sheet end view shows all four pins entering from above and outside." }
+pin_hole = { mm = 17, estimated = true, source = "sheet", basis = "The opening spans 1.151 points along the chord at 48.233 points per 712 mm in the top view on p. 1. Brochure p. 88 gives a 17 mm CCS7-703 pin. Use the larger opening outside per manual p. 17, figure 9. The DWGs simplify the pin holes to 10 mm cylinders." }
+pin_exit = { mm = 14, estimated = true, source = "brochure", basis = "Scale the smaller opening just inside the chamfer in the separate CCS7-751 female coupler on p. 88. It spans 9.60 points over a 54.83 point body length of 80 mm. Assume the same exit on the welded socket, a linear pin taper and no countersinks." }
+
+# Axial positions and radii in mm. Estimate 0.1 mm breaks at the band
+# and shoulder, and a 0.5 mm bevel into the seat. The 105 mm CCS7-700
+# scales to about 45 mm across the middle. The 80 mm bolt-on CCS7-751
+# scales to a 39.3 mm seat about 13 mm past its lip. Its back differs.
+# Interpret the 1.620 point concentric circle in the sheet end view as
+# a 20 mm passage. The pins are drawn separately. No welded cutaway
+# confirms this interpretation or the step, placed 60 mm in to clear
+# the 52.5 mm half coupler. Estimate the insert depth from the 135 mm
+# shank in ccs7_example 111110061.stp. Omit its hidden radial clearance.
+receiver_outer_profile = [[0, 30], [4, 30], [4.1, 29.5], [13.9, 29.5], [14, 30], [66.2, 30], [66.3, 24.403], [70, 22]]
+receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# Rotate the DWGs 90 degrees about +X. Project each side brace axis to
+# the chord axes. Set each inner node on the measured cross tube axis
+# and centre the first and last panels over their measured diagonals.
+# Cross tubes alternate from the bottom. Both sides start down.
+# Prolyte calls the series Square. Sheet p. 1 and S66 manual pp. 7–8
+# agree on 712 by 610 mm centres. The pin axes on the lower chords
+# slope the same way as those on the upper chords on each side.
+# The web table and sheet also list L174 and L326 without matching CAD.
+# L350 has a DWG and 111110324.stp but no current web row or unit mass.
+# Use the six lengths with both a product row and a matching DWG.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/s66v-square-truss-length"
+title = "S66V Square Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/036cfd85-7a89-4ea5-8bb1-450d6772e81d/Product-Data-Sheet-S66V.pdf.aspx"
+title = "S66V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S66V.zip.aspx?lang=en-US"
+title = "S66V drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "s66"
+url = "https://www.prolyte.com/getmedia/505b4dab-f1a7-4a30-a268-754f42c34251/10Prolyte_Trusses_S66_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "S66R-V Truss user manual, Part 2, product-specific instructions"
+edition = "DN00173 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS7, printed p. 88 (PDF page 86)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "ccs7_example"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, 111110061.stp, comparison of CCS7 insert depths"
+edition = "7 September 2015 (file header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "step"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S66V-(2).zip.aspx?lang=en-US"
+title = "S66V drawing symbols, STEP comparison by item number"
+edition = "December 2016 (file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.s66v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["S66V-L100", "111110171"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "S66V-L100, item 111110171" }
+weight = { kg = 18.60, published = "18,60 kg", published_alt = "41.01 lbs", source = "web", page = "S66V-L100, item 111110171" }
+brace_panels = 2
+panel_nodes = [154.122125, 500.0, 845.877875]
+panel_run = 284.447672
+first_diagonal = "down"
+insert_cap_layout = "horizontal"
+status = "draft"
+status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver. Confirm the conflicting STEP for 111110171."
+rev = 1
+notes = "Measured 2 panels on each side of S66V-L100.dwg and one intermediate cross tube on the bottom. Frame axes at 104.15 and 895.85 mm. The web item 111110171 points to a STEP with 299 by 299 mm centres and 25 mm diagonals. Use the DWG, which matches the S66V sheet. The 92 mm caps face outwards on both sides."
