@@ -9,7 +9,7 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
+from bsd_library.model import Catalog, Problem, Product, Quantity, Series, SideBrace, Source
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -332,9 +332,30 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         diagonal_foot=table.quantity("diagonal_foot", "mm"),
         bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
+        block_frame_depth=table.quantity("block_frame_depth", "mm"),
+        block_frame_width=table.quantity("block_frame_width", "mm"),
+        block_end_chamfer=table.quantity("block_end_chamfer", "mm"),
     )
     table.close()
     return one_series
+
+
+def _read_side_braces(product: _Table) -> tuple[SideBrace, ...]:
+    """The product's list of tables `{ side = "+y", low = 90.0, high = -90.0 }`, without those that cannot be read."""
+    braces = []
+    for number, entry in enumerate(product.take("side_braces", _array, []) or [], 1):
+        if not isinstance(entry, dict):
+            product.error(f"side_braces entry {number}", "is not a table")
+            continue
+        table = product.child(f"side_braces[{number}]", entry)
+        values = (table.take("side", _text), table.take("low", _number), table.take("high", _number))
+        table.close()
+        for name in ("side", "low", "high"):
+            if name not in entry:
+                table.error(name, "is missing")
+        if None not in values:
+            braces.append(SideBrace(*values))
+    return tuple(braces)
 
 
 def _read_product(file: _File, data, number: int, series: Series) -> Product | None:
@@ -379,6 +400,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         notes=table.take("notes", _text),
         not_recorded=table.take("not_recorded", _texts, ()),
         through=table.take("through", _text),
+        side_braces=_read_side_braces(table),
     )
     table.close()
     return product

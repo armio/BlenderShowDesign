@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 4 | 19 | 0 | 35 |
+| 1 | Tomcat | 4 | 21 | 0 | 33 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
 | 3 | Global Truss | not started |  |  |  |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -50,8 +50,6 @@ Draft products:
 - `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.md20-plated.2020-030b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-144b`: The data sheet prints no total weight for this length.
-- `tomcat.md20-plated.2020-c2b`: The picture shows one diagonal brace; the generator cannot draw braces in a block.
-- `tomcat.md20-plated.2020-c3b`: The picture shows two diagonal braces; the generator cannot draw braces in a block.
 - `tomcat.md20-plated.2020-c5b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.md20-plated.2020-c6b`: The data sheet gives no drawing or dimensions for this block.
 

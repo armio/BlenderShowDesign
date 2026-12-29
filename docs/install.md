@@ -85,6 +85,7 @@ arrives with Pack:
   - `brace_panels` — the number of brace panels.
   - `diagonal_faces` — the faces that have diagonals.
   - `section_braces` — the places of the braces inside the truss.
+  - `side_braces` — the places of the braces in the sides of a corner block.
   - `extent_default` — the centre of a corner block, taken as the middle where the record gives no extent.
   - `end_plate` — the thickness of the plate at the end of the item.
   - `end_plate_bar` — the width of a bar of the end plate, or the reach of a corner part.
@@ -95,6 +96,9 @@ arrives with Pack:
   - `end_plate_return` — the depth of the flanges behind the inner edges of the plate's bars, or of the strips behind the long edges of the corner parts.
   - `end_frame_depth` — the depth of an end frame along the truss.
   - `end_frame_width` — the width of a member of an end frame.
+  - `block_frame_depth` — the depth of a frame in a corner block, where it differs from the straights'.
+  - `block_frame_width` — the width of a frame member in a corner block, where it differs from the straights'.
+  - `block_end_chamfer` — the cut at the outer corners of the bars between the tube ends of a corner block.
   - `bolt_centres` — the distance between the centres of the bolt holes.
   - `bolt_centres_inner` — the same distance for the inner holes of a plate with two holes in each corner.
   - `bolt_hole` — the diameter of a bolt hole.
@@ -124,7 +128,12 @@ arrives with Pack:
   where the record gives one, and the brace diameter where it does not. The full
   frames and the members inside bays, which only some straights have, are
   described further down. A corner block has a frame drawn as twelve round tubes
-  of the chord diameter.
+  of the chord diameter, except where its plates are inset and chamfered.
+
+  A corner block with inset, chamfered plates has four open tubes running
+  through it, a frame of flat members at each end of them, and two bars with
+  cut corners and a rear flange on each side with a connection. On the sides
+  along the tubes, and on the top and bottom, the bars lie on the tubes.
 
   On straights with inset, chamfered plates the four chords are open at both
   ends. The standard mesh uses the recorded chord wall thickness. The braces
@@ -176,8 +185,9 @@ arrives with Pack:
   diagonal runs from corner to corner of its panel unless the record gives a run
   centred in the panel, or the distance of a diagonal's foot from a full frame.
   A measured run can extend into the next panel at the chord axis. Braces inside
-  the truss are drawn only where the record gives their places, and the bracing
-  of a corner block is not drawn at all.
+  the truss are drawn only where the record gives their places. Of the bracing
+  of a corner block, only braces in its sides are drawn, and only where the
+  record gives their places.
 
   Where the record divides a straight into bays, a full frame stands at every
   bay boundary, and the bays are all equally long. A full frame inside the
@@ -217,7 +227,7 @@ arrives with Pack:
   The chords of a model stop behind a plate that covers their ends. A maker's
   chords may run on beside the bars to the end of the truss, or to the face of a
   corner block, and show there as open tube ends; of plates with bars, the model
-  shows that only with inset, chamfered ones.
+  shows that only with inset, chamfered ones, on straights and corner blocks.
 
   The chords of a straight run on to its end between the four corner parts, as
   round tubes, open where the record gives a chord wall and closed where it does
@@ -233,8 +243,10 @@ arrives with Pack:
   shows; only on a side without a connection where the block is larger than the
   section of the truss that joins it do the tubes along that direction still run
   on to the face. Which tubes of a maker's block run through, and which stop
-  between them, is drawn only at a plate of four corner parts, and only where
-  the record says it. Where plates are drawn and a block is larger on a side
+  between them, is drawn only at a plate of four corner parts or of inset,
+  chamfered bars, and only where the record says it. With such bars the four
+  tubes along that direction are the only tubes, beside the frames at their ends
+  and any braces. Where plates are drawn and a block is larger on a side
   without a connection than the section of the truss that joins it, the tubes
   across on that side stand in line with the chords of that truss.
 

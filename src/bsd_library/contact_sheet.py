@@ -10,8 +10,8 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import CORNERS, TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (BAY_SIZES, CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, not_published_names,
-                    not_recorded_names)
+from .props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, RECEIVER_SIZES, estimated_quantities, is_chamfered,
+                    not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -94,6 +94,10 @@ _WORDS = {
     "extent_default": "centre taken as the middle where no extent is given",
     "frame_layout": "layout and member sizes of frame and bracing (simplified)",
     "section_braces": "places of the braces inside the truss",
+    "side_braces": "places of the braces in the sides of the block",
+    "block_frame_depth": "depth of the frames in a corner block",
+    "block_frame_width": "width of a frame member in a corner block",
+    "block_end_chamfer": "cut at the outer corners of the bars between the tube ends of a corner block",
 }
 # The words of the parts that name what is left out, where they differ: nothing of it is drawn.
 _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate is drawn)"}
@@ -109,6 +113,16 @@ _WORDS_HORIZONTAL = _WORDS_TWO_BARS | {
     "end_plate_height": "span of the horizontal bars",
     "end_plate_chamfer": "cut at the outer corners of the horizontal bars",
     "end_plate_return": "depth of the returns on the horizontal bars",
+}
+# The words for a block with chamfered plates, whose bars stand on its sides and may lie on its top and bottom.
+_WORDS_CUT_BLOCK = _WORDS_TWO_BARS | {
+    "end_plate_inset": "inset of the plate bars",
+    "end_plate_height": "length of the plate bars",
+    "end_plate_chamfer": "cut at the outer corners of the plate bars",
+    "end_plate_return": "depth of the legs behind the plate bars",
+    "end_frame_depth": "depth of the frames",
+    "end_frame_width": "width of a frame member",
+    "end_frame_alignment": "alignment of the frames",
 }
 # Characters XML cannot hold, escaped or not.
 _UNWRITABLE = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
@@ -182,8 +196,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_inner",
-                 "bolt_hole", *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES):
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *BLOCK_SIZES, "bolt_centres",
+                 "bolt_centres_inner", "bolt_hole", *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES):
         quantity = getattr(series, name)
         if quantity is not None:
             facts.append((f"{name}: {_figure(quantity)}", quantity.estimated))
@@ -304,6 +318,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
     if product.section_directions:
         lines.append((f"section_directions: {', '.join(product.section_directions)}", False))
+    for brace in product.side_braces:
+        lines.append((f"side_braces: {brace.side} from {brace.low:g} mm on {product.through} at the lower tube to "
+                      f"{brace.high:g} mm at the upper one", False))
 
     lines.append(_line("weight", product.weight, _missing(product, "weight")))
     if product.power is not None:
@@ -351,7 +368,9 @@ def _marked(product: Product, gen: Generated | None) -> str:
     """The line of what is not published, not recorded or estimated, or "" if there is nothing."""
     estimated = sorted(estimated_quantities(product) | set(gen.estimated if gen else ()))
     bars = product.series.end_plate_bars
-    if bars == CORNERS:
+    if product.kind == "junction" and is_chamfered(product.series):
+        estimated_words = _WORDS_CUT_BLOCK
+    elif bars == CORNERS:
         estimated_words = _WORDS_CORNERS
     elif bars == "top-bottom":
         estimated_words = _WORDS_HORIZONTAL

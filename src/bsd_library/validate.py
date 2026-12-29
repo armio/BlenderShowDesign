@@ -15,11 +15,12 @@ from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import CORNERS, TWO_BARS, bars_along, frame_inset, panel_count, section_outside
 from bsd_library.geometry.mesh import (CORNERS_OF_SECTION, bolt_places, corner_holes, corner_parts, hole_fits,
                                       hole_inside, long_edge_depth, plate_bars)
-from bsd_library.geometry.junction import EXTENT_TOLERANCE_MM, half_across
+from bsd_library.geometry.junction import EXTENT_TOLERANCE_MM, brace_room, braces_meeting_strips, half_across
 from bsd_library.geometry.truss_box import strip_met
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
-from bsd_library.props import BAY_SIZES, CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_SIZES, not_published_names
+from bsd_library.props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_SIZES,
+                               is_chamfered, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -50,17 +51,23 @@ _STATUSES = ("draft", "checked", "approved")
 _ACCESS = ("open", "registration")
 _AXES = ("x", "y", "z")
 _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
+# How far a side of a block with chamfered plates may be from where the trusses have theirs: printed sizes are rounded.
+_BLOCK_TOLERANCE_MM = 0.25
+# Deeper than this, what stands behind two neighbouring faces of a block, behind corner parts or behind bars, crosses
+# outside the tube between them, which has flat sides: (1 + cos(15 degrees) / sqrt(2)) / 2 = 0.8415.
+_DEEPEST_RETURN = 0.84
 
 # The facts each level records, which are also what it may list in not_published,
 # and a product in not_recorded.
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *_RECEIVER,
+                 *_CHAMFERED_END, *BLOCK_SIZES, *_RECEIVER,
                  "bolt_centres", "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "brace_inset",
                  *BAY_SIZES, "diagonal_faces", "cross_tubes", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "length", "size", "extent", "ways", "brace_panels", "panel_nodes", "panel_run",
-                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "weight", "power")
+                  "first_diagonal", "section_braces", "first_section_brace", "section_directions", "side_braces", "weight",
+                  "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -260,7 +267,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *RECEIVER_SIZES):
+    for name in (*CHAMFERED_END_SIZES, *BLOCK_SIZES, *RECEIVER_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_centres_inner", series.bolt_centres_inner)
@@ -397,9 +404,12 @@ def _check_plate(subject: _Subject, series: Series) -> None:
     bars, inner, centres = series.end_plate_bars, series.bolt_centres_inner, series.bolt_centres
     if inner is not None and bars != CORNERS:
         subject.error('bolt_centres_inner needs end_plate_bars = "corners"')
-    if _is_chamfered(series):
+    if is_chamfered(series):
         _check_chamfered_end(subject, series)
         return
+    for name in BLOCK_SIZES:
+        if getattr(series, name) is not None:
+            subject.error(f"{name} needs chamfered end plates")
     if series.end_plate is None:
         for name in _OF_A_PLATE + (("end_plate_return",) if bars == CORNERS else ()):
             if getattr(series, name) is not None:
@@ -428,14 +438,6 @@ def _check_corner_tubes(subject: _Subject, series: Series) -> None:
     # The other members across are never thicker than a chord.
     if _usable(series.brace_od) and series.brace_od.value > chord.value + _SLACK:
         subject.error("brace_od is larger than chord_od: a brace cannot be cut to fit the chord")
-
-
-def _is_chamfered(series: Series) -> bool:
-    """Whether the series holds a fact of a chamfered end."""
-    held = [name for name in _CHAMFERED_END if getattr(series, name) is not None]
-    # Recessed bars can have inner returns of their own depth, and corner parts strips behind them.
-    own_return = series.end_plate_recess is not None or series.end_plate_bars == CORNERS
-    return bool(held) and not (own_return and held == ["end_plate_return"])
 
 
 def _check_plate_recess(subject: _Subject, series: Series) -> None:
@@ -474,31 +476,49 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     if not all(_usable(getattr(series, name)) for name in (*sizes, "width", "height")):
         return
 
+    chord = series.chord_od.value
+    if 2 * series.chord_wall.value >= chord:
+        subject.error("chord_wall must be less than half of chord_od")
+    for name in ("end_frame_width", "block_frame_width"):
+        quantity = getattr(series, name)
+        if _usable(quantity) and quantity.value > chord + _SLACK:
+            subject.error(f"{name} is larger than chord_od")
+    _check_end_fit(subject, series, "end_frame_width", "end_plate_chamfer")
+
+
+def _check_end_fit(
+    subject: _Subject, series: Series, frame_name: str, chamfer_name: str, short: tuple[float, float] = (0.0, 0.0)
+) -> None:
+    """Fit two bars and their legs between the four chords and in front of the frame, for a series whose chamfered
+    end is otherwise complete. The frame's width and the cut of the bars are those of the two series fields named:
+    a straight's, or those of the end sides of a block. A block draws the bars `short` mm further in and lower, where
+    a side of it across or up is that much short of the section."""
+    horizontal = series.end_plate_bars == "top-bottom"
     width, height = (outside * 1000 for outside in section_outside(series))
     if horizontal:
         width, height = height, width
-    chord, frame = series.chord_od.value, series.end_frame_width.value
-    if 2 * series.chord_wall.value >= chord:
-        subject.error("chord_wall must be less than half of chord_od")
-    if frame > chord + _SLACK:
-        subject.error("end_frame_width is larger than chord_od")
+    chord, frame = series.chord_od.value, getattr(series, frame_name).value
 
     # By symmetry it is enough to check the upper half of the right bar, measured from the section centre.
     outer = width / 2 - series.end_plate_inset.value
     inner = outer - series.end_plate_bar.value
-    top, chamfer = series.end_plate_height.value / 2, series.end_plate_chamfer.value
-    if inner <= _SLACK:
-        subject.error("end_plate_inset and end_plate_bar must leave a gap between the bars")
+    top, chamfer = series.end_plate_height.value / 2, getattr(series, chamfer_name).value
+    in_by, down_by = short
+    note = ""
+    if max(short) > _SLACK:
+        note = f" (with the {max(short):.3g} mm by which a side of the block is short of the section)"
+    if inner - in_by <= _SLACK:
+        subject.error("end_plate_inset and end_plate_bar must leave a gap between the bars" + note)
     if 2 * top > height + _SLACK:
         subject.error("end_plate_height exceeds the section " + ("width" if horizontal else "height"))
-    if chamfer >= min(top, series.end_plate_bar.value):
-        subject.error("end_plate_chamfer must be less than the bar width and half the plate height")
+    if chamfer >= min(top - down_by, series.end_plate_bar.value):
+        subject.error(f"{chamfer_name} must be less than the bar width and half the plate height" + note)
 
     # The cut is y + z = limit. A circle projects its radius times sqrt(2) onto y + z.
     limit = outer + top - chamfer
     chord_centre_sum = (width + height) / 2 - chord
     if limit > chord_centre_sum - chord / math.sqrt(2) + _SLACK:
-        subject.error("end_plate_chamfer does not clear the chord ends")
+        subject.error(f"{chamfer_name} does not clear the chord ends")
 
     setback = frame if series.end_frame_alignment == "outside" else (chord + frame) / 2
     frame_y, frame_z = width / 2 - setback, height / 2 - setback
@@ -508,11 +528,13 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     lip = inner + (series.end_plate.value if series.end_plate_return else 0.0)
     rise = min(top, frame_z)
     if series.end_plate_return and lip + rise > limit + _SLACK:
-        subject.error("the return extends beyond end_plate_chamfer")
-    clear = ((lip, min(outer, frame_y)), (0, rise))
+        subject.error(f"the return extends beyond {chamfer_name}")
+    # The holes stay where they are, and what is round them moves with the bars.
+    clear = ((lip - in_by, min(outer, frame_y) - in_by), (0, rise - down_by))
     centres, hole = series.bolt_centres.value, series.bolt_hole.value
-    if centres + hole / math.sqrt(2) >= limit - _SLACK or not hole_fits((centres / 2, centres / 2), hole, clear):
-        subject.error("the bolt holes must clear the plate edges, returns and end frame")
+    if (centres + hole / math.sqrt(2) >= limit - in_by - down_by - _SLACK
+            or not hole_fits((centres / 2, centres / 2), hole, clear)):
+        subject.error("the bolt holes must clear the plate edges, returns and end frame" + note)
 
 
 def _check_plate_sizes(subject: _Subject, series: Series) -> None:
@@ -632,8 +654,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
     for field in OTHER_KIND_FIELDS.get(product.kind, ()):
         if getattr(product, field) not in (None, (), {}):
             subject.error(f"unknown key {field!r} for a {product.kind}")
-    if product.through is not None and series.end_plate_bars != CORNERS:
-        subject.error('through needs end_plate_bars = "corners"')
+    if product.through is not None and series.end_plate_bars != CORNERS and not is_chamfered(series):
+        subject.error('through needs end_plate_bars = "corners" or chamfered end plates')
 
     if product.kind == "straight":
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
@@ -664,8 +686,12 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "power", product.power)
 
     if product.kind == "junction":
-        if series.end_plate_chamfer is not None:
-            subject.error("chamfered end plates are only for straights")
+        if is_chamfered(series):
+            # Top and bottom bars of a straight are a series' own; how a block would have them is not known.
+            if series.end_plate_bars == "top-bottom":
+                subject.error('a block cannot have end_plate_bars = "top-bottom" yet')
+            if product.through not in ("x", "y"):
+                subject.error('a block with chamfered end plates needs through = "x" or "y"')
         if series.receiver_rings is not None:
             subject.error("receivers are only for straights")
         if product.ways:
@@ -679,6 +705,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_frame_fits(subject, product)
         if series.end_plate_bars == CORNERS:
             _check_block_covers_section(subject, product)
+        if is_chamfered(series):
+            _check_framed_block(subject, product)
+        if product.side_braces:
+            _check_side_braces(subject, product)
 
     _check_plates_fit(subject, product)
     if product.kind == "straight" and series.end_plate_bars == CORNERS:
@@ -834,7 +864,7 @@ def _check_bay_clearances(subject: _Subject, series: Series, panels: int, panel:
     # Where a fact that places a chamfered end frame, or its depth, is unknown, that is reported as such, and how
     # far the frame reaches is not judged.
     placed = _usable(chord) and _usable(width) and series.end_frame_alignment in _REFERENCES
-    judged = (placed and series.end_frame_depth is not None) or not _is_chamfered(series)
+    judged = (placed and series.end_frame_depth is not None) or not is_chamfered(series)
     if series.end_frame_alignment == "outside" and placed:
         above = max(0.0, chord.value / 2 - width.value)
 
@@ -898,6 +928,239 @@ def _check_block_covers_section(subject: _Subject, product: Product) -> None:
                           f"{half * 1000:g} mm")
 
 
+def _clean_series(subject: _Subject, product: Product) -> bool:
+    """Whether nothing is wrong with the series, so that a block can be judged on what it says."""
+    return not any(problem.level == "error" and problem.file == subject.file and problem.id == product.series.id
+                   for problem in subject.problems)
+
+
+def _block_reach(product: Product) -> dict[str, float] | None:
+    """How far each face of a block is from its origin, in mm, or None if a size of it is not usable."""
+    size, extent = product.size or {}, product.extent
+    # An extent of the wrong type is None: the faces it would place are not known.
+    if extent is None or not all(_usable(size.get(axis)) for axis in _AXES) or not all(map(_usable, extent.values())):
+        return None
+    return {face: extent[face].value if face in extent else size[face[1]].value / 2 for face in _FACES}
+
+
+def _check_framed_block(subject: _Subject, product: Product) -> None:
+    """A block with chamfered plates: its sides against the trusses that join it, and its plates, legs and frames
+    against each other. The sizes are in mm."""
+    series, through = product.series, product.through
+    ways = tuple(way for way in product.ways or () if way in _FACES)
+    reach = _block_reach(product)
+    needed = (*CHAMFERED_END_SIZES, "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "chord_od", "width",
+              "height")
+    if (reach is None or through not in ("x", "y") or series.end_plate_bars != "sides"
+            or series.cross_section_reference not in _REFERENCES
+            or not all(_usable(getattr(series, name)) for name in needed) or not _clean_series(subject, product)):
+        return
+    across = "y" if through == "x" else "x"
+    width, height = (outside * 1000 for outside in section_outside(series))
+    thick, chord = series.end_plate.value, series.chord_od.value
+
+    # The plates of the sides along the tubes lie on them, and the tubes stand where those of the trusses do.
+    for axis, half in ((across, width / 2), ("z", height / 2)):
+        for face in (f"+{axis}", f"-{axis}"):
+            side = reach[face] - thick * (face in ways)
+            if not abs(side - half) <= _BLOCK_TOLERANCE_MM + _SLACK:
+                subject.error(f"side {face} of the block, less its plate, is {side:g} mm from the middle: half the "
+                              f"section there is {half:g} mm, and the two differ by no more than "
+                              f"{_BLOCK_TOLERANCE_MM:g} mm")
+    # The trusses on the sides along the tubes are a section wide.
+    for face in (f"+{through}", f"-{through}"):
+        side = reach[face] - thick
+        if not side >= width / 2 - _BLOCK_TOLERANCE_MM - _SLACK:
+            subject.error(f"side {face} of the block, less one plate thickness, is {side:g} mm from the middle: it "
+                          f"is no nearer than {width / 2 - _BLOCK_TOLERANCE_MM:g} mm, half the width of the trusses "
+                          "on the sides along the tubes")
+
+    # A side that a rounded size leaves a little short of the section takes the bars of the block with it: in, on
+    # the ends, and down, on every side. What is further short has its own message above.
+    # The tubes go out with sides that are both a little long: `off` is how far the nearer one is drawn in.
+    off, short = {}, {}
+    for axis, half in ((across, width / 2), ("z", height / 2)):
+        by = half - min(reach[face] - thick * (face in ways) for face in (f"+{axis}", f"-{axis}"))
+        off[axis] = min(max(by, -_BLOCK_TOLERANCE_MM), _BLOCK_TOLERANCE_MM)
+        short[axis] = max(off[axis], 0.0)
+
+    # Only an end with a way has bars.
+    if any(way[1] == through for way in ways):
+        frame_name = "end_frame_width" if series.block_frame_width is None else "block_frame_width"
+        cut_name = "end_plate_chamfer" if series.block_end_chamfer is None else "block_end_chamfer"
+        _check_end_fit(subject, series, frame_name, cut_name, (short[across], short["z"]))
+
+    depth = (series.block_frame_depth or series.end_frame_depth).value
+    leg = series.end_plate_return.value
+    outer = width / 2 - series.end_plate_inset.value
+    lip = outer - series.end_plate_bar.value + thick
+    top, cut = series.end_plate_height.value / 2, series.end_plate_chamfer.value
+    centres, hole = series.bolt_centres.value, series.bolt_hole.value
+    long_axes = sorted({way[1] for way in ways if way[1] != through})
+    # How deep behind the plate the frame stands at each end of the block, or the leg of an end with a way.
+    ends = {face: max(depth, leg if face in ways else 0.0) for face in (f"+{through}", f"-{through}")}
+    if long_axes:
+        # The uprights and the members across stand behind the bars, at each end of the block.
+        uprights = min(reach[f"+{through}"], reach[f"-{through}"]) - thick - depth
+        if centres / 2 + hole / 2 >= uprights - _SLACK:
+            subject.error(f"the bolt holes of the bars on the sides along the tubes reach {centres / 2 + hole / 2:g} "
+                          f"mm from the middle: they do not stand clear of the uprights at the ends of the block, "
+                          f"which start {uprights:g} mm from it")
+        clear = min(reach[face] - thick - deep for face, deep in ends.items())
+        if lip > clear + _SLACK:
+            subject.error(f"the legs behind the bars on the sides along the tubes reach {lip:g} mm from the middle: "
+                          f"they do not stand clear of the ends of the block, where there is room to {clear:g} mm")
+    for axis in long_axes:
+        # The bars of these sides lie on the through tubes: their holes stand clear of them, and the bars reach them.
+        inner = (width if axis == "z" else height) / 2 - chord
+        for face in (f"+{axis}", f"-{axis}"):
+            if face not in ways:
+                continue
+            # The tubes at either end of the bars' height stand where the sides of that axis put them.
+            other = "z" if axis == across else across
+            drawn = inner - off[other]
+            if centres / 2 + hole / 2 >= drawn - _SLACK:
+                subject.error(f"the bolt holes of the bars on {face} reach {centres / 2 + hole / 2:g} mm from the "
+                              f"middle: they do not stand clear of the through tubes there, whose inner edge is "
+                              f"{drawn:g} mm from it")
+            # The series fits these bars at the full height; lowered, their holes and cut are judged again.
+            low, outer_cut = top - short[other], series.end_plate_chamfer.value
+            if short[other] > _SLACK and (
+                    outer_cut >= min(low, series.end_plate_bar.value) - _SLACK
+                    or centres / 2 + hole / 2 >= low - _SLACK
+                    or centres + hole / math.sqrt(2) >= outer + low - outer_cut - _SLACK):
+                subject.error(f"the bars on {face} are drawn {short[other]:.3g} mm lower than end_plate_height says, "
+                              "as a side of the block is that much short of the section: their bolt holes and corner "
+                              "cut do not fit")
+            if top <= inner + _SLACK:
+                subject.error(f"end_plate_height is {series.end_plate_height.value:g} mm: the bars on {face} do not "
+                              f"reach the through tubes there, whose inner edge is {inner:g} mm from the middle")
+            # A leg runs from the plate towards the tubes of the opposite side. Where that side has a way too, the
+            # rule further down keeps each leg to its own half of the block.
+            opposite = face.translate(str.maketrans("+-", "-+"))
+            room = reach[face] + reach[opposite] - thick - chord
+            if opposite not in ways and leg > room + _SLACK:
+                subject.error(f"the legs behind the bars on {face} run {leg:g} mm in from the plate: there are "
+                              f"{room:g} mm to the tubes of the opposite side")
+    for axis in long_axes:
+        # Where the leg's chord stands, seen along the leg.
+        tube = (width if axis == "z" else height) / 2 - chord / 2
+        if lip + min(top, tube) > outer + top - cut + _SLACK:
+            subject.error("the return extends beyond end_plate_chamfer")
+            break
+    if "z" in long_axes and series.end_plate_height.value > width + _SLACK:
+        subject.error(f"end_plate_height is {series.end_plate_height.value:g} mm: on the top or bottom of a block "
+                      f"the bars run across it, which is {width:g} mm wide")
+
+    one, other = (thick + deep for deep in ends.values())
+    length = reach[f"+{through}"] + reach[f"-{through}"]
+    if length <= one + other + _SLACK:
+        deep = f"each is {one:g} mm deep" if one == other else f"they are {one:g} and {other:g} mm deep"
+        subject.error(f"the frames, plates and legs of the two ends of the block leave no room between them: {deep}, "
+                      f"and the block {length:g} mm long")
+    for axis in long_axes:
+        size = reach[f"+{axis}"] + reach[f"-{axis}"]
+        if {f"+{axis}", f"-{axis}"} <= set(ways) and size <= 2 * (thick + leg) + _SLACK:
+            subject.error(f"the plates and legs of the two sides on {axis} leave no room between them: each is "
+                          f"{thick + leg:g} mm deep, and the block {size:g} mm across")
+    if len(long_axes) == 2 and leg > _DEEPEST_RETURN * chord + _SLACK:
+        subject.error("end_plate_return is more than 0.84 x chord_od: the legs behind two neighbouring sides of a "
+                      "block would run through each other")
+
+
+def _check_side_braces(subject: _Subject, product: Product) -> None:
+    """The braces in the long sides of a block: where they are, and that they end clear of its frames."""
+    series, through = product.series, product.through
+    if through not in ("x", "y"):
+        subject.error('side_braces needs through = "x" or "y"')
+        return
+    if series.chord_wall is None:
+        subject.error("side_braces needs chord_wall")
+    across = "y" if through == "x" else "x"
+    sides = [brace.side for brace in product.side_braces]
+    for side in dict.fromkeys(sides):
+        if side not in (f"+{across}", f"-{across}"):
+            subject.error(f'side_braces: {side!r} is not a long side: with through = "{through}" those are '
+                          f"+{across} and -{across}")
+        if sides.count(side) > 1:
+            subject.error(f"side_braces has {side} more than once")
+    fine = True
+    for brace in product.side_braces:
+        if not (math.isfinite(brace.low) and math.isfinite(brace.high)):
+            subject.error(f"side_braces {brace.side}: low and high must be finite numbers")
+            fine = False
+        elif brace.low == brace.high:
+            subject.error(f"side_braces {brace.side}: low and high are the same place")
+            fine = False
+    chord, brace_od, wall = series.chord_od, series.brace_od, series.chord_wall
+    if not (all(map(_usable, (chord, brace_od, wall))) and 2 * wall.value < chord.value):
+        return
+    if brace_od.value > chord.value + _SLACK:
+        subject.error("brace_od is larger than chord_od: a brace cannot be cut to fit the chord")
+        return
+    needed = [series.width, series.height, series.end_plate]
+    if is_chamfered(series):
+        needed += [series.block_frame_depth or series.end_frame_depth,
+                   *(getattr(series, name) for name in ("end_plate_return", "end_plate_inset", "end_plate_bar"))]
+    ways = product.ways
+    # The places of the tubes follow from the ways, which have their own message if they cannot be read.
+    if (not fine or not ways or not all(way in _FACES for way in ways) or _block_reach(product) is None
+            or series.cross_section_reference not in _REFERENCES or not all(map(_usable, needed))
+            or series.end_plate_bars not in _PLATE_BARS):
+        return
+    near, far, rise = (metres * 1000 for metres in brace_room(product))
+    if rise <= 0:
+        return
+    for brace in product.side_braces:
+        # A brace meets the surface of a tube this share of its way from the tube's centre line, and there shows
+        # half its width along the tubes to either side.
+        share = chord.value / 2 / rise
+        feet = (brace.low + share * (brace.high - brace.low), brace.high - share * (brace.high - brace.low))
+        half = brace_od.value / 2 * math.hypot(rise, brace.high - brace.low) / rise
+        start, stop = min(feet) - half, max(feet) + half
+        if start < near - _SLACK or stop > far + _SLACK:
+            subject.error(f"side_braces {brace.side}: the brace reaches from {start:.1f} to {stop:.1f} mm on "
+                          f"{through} and runs into the frame at an end of the block: there is room from {near:g} "
+                          f"to {far:g} mm")
+        elif is_chamfered(series) and brace.side in (f"+{across}", f"-{across}"):
+            _check_brace_legs(subject, product, brace.side, start, stop, near, far)
+    if (series.end_plate_bars == CORNERS and _usable(series.end_plate_return) and _clean_series(subject, product)
+            and all(side in (f"+{across}", f"-{across}") for side in sides)):
+        for side, way in braces_meeting_strips(product):
+            subject.error(f"side_braces {side}: the brace would run into a strip behind the corner parts of {way}")
+
+
+def _check_brace_legs(
+    subject: _Subject, product: Product, side: str, start: float, stop: float, near: float, far: float
+) -> None:
+    """A brace in a side of a block with chamfered plates, which reaches from `start` to `stop` along the through
+    tubes, against the legs behind the bars. In mm."""
+    series, ways = product.series, product.ways
+    chord, rod = series.chord_od.value / 2, series.brace_od.value / 2
+    leg = series.end_plate_return.value
+    width = section_outside(series)[0] * 1000
+    # The inner faces of the legs, from the middle of the section.
+    inner = width / 2 - series.end_plate_inset.value - series.end_plate_bar.value
+
+    # The legs of the ends stand where the bars do. Where those reach a side's tubes, a leg deeper than the frame
+    # leaves the brace less room.
+    depth = (series.block_frame_depth or series.end_frame_depth).value
+    if inner + series.end_plate.value > width / 2 - chord - rod + _SLACK:
+        for end, gap in ((f"-{product.through}", start - near), (f"+{product.through}", far - stop)):
+            if end in ways and leg - depth > gap + _SLACK:
+                subject.error(f"side_braces {side}: the brace would run into the leg behind the bars of {end}")
+
+    # Those of the sides along the tubes run from one through tube to the next. A brace between them is clear.
+    if start >= -inner - _SLACK and stop <= inner + _SLACK:
+        return
+    if side in ways and leg > chord - rod + _SLACK:
+        subject.error(f"side_braces {side}: the side has a way, and the brace would run into the legs behind its bars")
+    # On the top and bottom they reach the brace only once they are past the tube it ends on.
+    for face in ("+z", "-z"):
+        if face in ways and leg > chord + math.sqrt(chord**2 - rod**2) + _SLACK:
+            subject.error(f"side_braces {side}: the brace would run into the legs behind the bars of {face}")
+
+
 def _check_plates_fit(subject: _Subject, product: Product) -> None:
     """The two plates at opposite ends of a straight, or of a way's axis, must leave room between them."""
     plate = product.series.end_plate
@@ -919,9 +1182,7 @@ def _check_plates_fit(subject: _Subject, product: Product) -> None:
         size = product.size or {}
         lengths = [size.get(way[1]) for way in product.ways or () if way in _FACES]
         chord = product.series.chord_od
-        # Deeper than this, the strips of two neighbouring faces cross outside the tube between them, which has 12
-        # flat sides: (1 + cos(15 degrees) / sqrt(2)) / 2 = 0.8415.
-        if strip is not None and _usable(chord) and strip > 0.84 * chord.value + _SLACK:
+        if strip is not None and _usable(chord) and strip > _DEEPEST_RETURN * chord.value + _SLACK:
             subject.error("end_plate_return is more than 0.84 x chord_od: the strips behind two neighbouring faces "
                           "of a block would run through each other")
         if strip is not None and any(

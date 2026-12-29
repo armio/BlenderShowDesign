@@ -231,6 +231,9 @@ round both.
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
+| `block_frame_depth` | depth of a frame member along the through tubes of a block, where it is not `end_frame_depth` | no; needs chamfered plates; blocks alone | quantity in `mm` |
+| `block_frame_width` | width of a frame member of a block seen end on, where it is not `end_frame_width` | no; needs chamfered plates; blocks alone | quantity in `mm`, up to `chord_od` |
+| `block_end_chamfer` | the corner cut of the bars between the ends of the through tubes of a block, where it is not `end_plate_chamfer` | no; needs chamfered plates; blocks alone | quantity in `mm` |
 | `bolt_centres` | distance between bolt hole centres; where a corner part has two holes, between the outer ones | no; needs `end_plate` | quantity in `mm` |
 | `bolt_centres_inner` | distance between the centres of the two inner holes of a row, where each corner part has two holes | no; needs `end_plate_bars = "corners"` and `bolt_centres` | quantity in `mm`, smaller than `bolt_centres` by more than twice `bolt_hole`, so that the two holes of a part do not touch |
 | `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars or corner parts |
@@ -262,8 +265,9 @@ receiver by at least half the frame tube diameter, measured to the
 tube centre. Leave space between the two frames and keep the panel
 boundaries and measured runs between their centres.
 
-**Chamfered plates.** For a series of straights with exposed chord ends,
-give the fields from `end_plate_inset` through `end_frame_alignment` together.
+**Chamfered plates.** For a series with exposed chord ends and bars with cut
+corners, give the fields from `end_plate_inset` through `end_frame_alignment`
+together.
 They need `end_plate`, `end_plate_bar`, `bolt_centres`, `bolt_hole`, `chord_od`
 and `chord_wall`. The wall must be thinner than the chord radius.
 Leave out `end_plate_recess`.
@@ -280,7 +284,63 @@ The whole of each bolt hole must clear the cut,
 the other edges, the return and the frame behind it. The plates, returns
 and frames at opposite ends must leave space between them.
 
-For rectangular bars, omit both `end_plate_recess` and the seven fields above.
+**Blocks with chamfered plates.** A corner block in such a series needs
+`end_plate_bars = "sides"` and `through = "x"` or `"y"`, also without a `size`.
+A block with top and bottom bars is refused for now. The sides where the
+through tubes end are the end sides. The other two upright sides are the long
+sides. Three series fields are for blocks alone, for a maker whose blocks
+differ from the straights: `block_frame_depth`, `block_frame_width` and
+`block_end_chamfer`. Where one is left out, the straights' figure holds.
+
+The model of such a block is this.
+
+- Four tubes run along `through` from face to face, open at both ends. Across,
+  each touches the back of the plate of its side, or stands at the face where
+  the side has no way.
+- A frame of flat members stands at each end of the tubes, with or without a
+  plate there. Its outer face is one plate thickness inside the tube ends.
+- An end side with a way has two upright bars, with `block_end_chamfer`, their
+  front level with the tube ends. The leg behind each bar ends on the frame.
+- A long side with a way has two upright bars side by side, with
+  `end_plate_chamfer`, lying on the tubes. The leg behind each bar is cut to the
+  round of the upper and lower tube.
+- The top or bottom with a way has the same bars, lying on the tubes and running
+  across them. A truss joins there with its bars running the same way.
+
+`validate` holds a block that has a `size` to these rules. The sizes are
+measured from the origin, with `extent` where it is given.
+
+- Each long side, the top and the bottom, less its plate where it has a way, is
+  half the section from the origin, within 0.25 mm.
+- Each end side, less one plate thickness whether or not it has a way, is at
+  least half the section width less 0.25 mm from the origin.
+- An end side with a way meets the rules of a straight's end, with the block's
+  own frame width and cut.
+- Where a side is a little short of the section, the tubes move in with it, and
+  so do the bars on the end sides; bars whose top or bottom that side is are
+  lower by as much. The rules on the bars, their holes and their cuts judge them
+  where they are drawn.
+- On the long sides, the top and the bottom, the bolt holes stand clear of the
+  through tubes and the bars reach them: half of `bolt_centres` plus half of
+  `bolt_hole` is less than, and half of `end_plate_height` more than, the
+  distance from the middle to the inner edge of the tubes (half the section
+  height for a long side, half the width for the top and bottom, less
+  `chord_od`). For the holes, that edge is where the nearer of those tubes is
+  drawn: further in by what a side there is short of the section, further out by
+  what both sides there are longer than it.
+- A leg behind one of those bars stays clear of the tubes of the opposite side.
+- The bolt holes of the bars on the long sides, the top and the bottom stand
+  clear of the uprights at the ends. The legs behind those bars stand clear of
+  the frame at each end, or of the leg of an end with a way where that is
+  deeper, and clear the corner cut.
+- With a way on the top or bottom, `end_plate_height` is not above the section
+  width.
+- The frames, plates and legs of opposite sides leave room between them.
+- With ways on two neighbouring sides along the tubes, `end_plate_return` is at
+  most 0.84 × `chord_od`.
+
+For rectangular bars, omit `end_plate_recess`, the seven fields above and the
+three block fields.
 
 **Corner parts.** With `end_plate_bars = "corners"` the plate is four flat
 parts. Give `end_plate_bar` with it.
@@ -340,7 +400,8 @@ All of these are needed.
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`; not with `diagonal_run` or `frame_every` | positive number in mm, estimated; the centre line of no diagonal reaches past an end of the straight, or with receivers past an end frame, so leave room for the thickness of the brace |
 | `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
-| `through` | the axis along which the tubes of a block run through from face to face | no, junction only; needs `end_plate_bars = "corners"` | `x`, `y` or `z` |
+| `through` | the axis along which the tubes of a block run through from face to face | junction only; needs `end_plate_bars = "corners"` or chamfered plates; a block with chamfered plates needs it | `x`, `y` or `z`; with chamfered plates `x` or `y` |
+| `side_braces` | braces in the long sides of a block; say in `notes` what you measured them on | no, junction only; needs `through` of `x` or `y` and `chord_wall` | list of `{ side = "+y", low = 90.0, high = -90.0 }`, see below |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
@@ -353,9 +414,42 @@ All of these are needed.
 | `not_recorded` | what the maker prints and the record leaves out | no | list of names; needs `notes` |
 | `notes` | what a reader should know, in your own words | required with `not_recorded` or `panel_nodes`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
-A straight may not have `ways`, `size`, `extent` or `through`. A junction may
+A straight may not have `ways`, `size`, `extent`, `through` or `side_braces`. A junction may
 not have `length`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`, `section_braces`,
 `section_directions` or `first_section_brace`.
+
+**Braces in a block.** A long side of a block is a side along its through
+tubes, other than the top and bottom: with `through = "x"` the sides `+y` and
+`-y`. Each entry of `side_braces` is one brace in such a side. `low` and `high`
+are places on the through axis, in mm from the origin of the block: where the
+centre line of the brace meets the centre line of the lower tube and of the
+upper tube of that side. They differ, and each side is listed once. The brace
+is a round tube of `brace_od`, not thicker than a chord, with both ends cut to
+the outside of the two tubes.
+
+A brace ends clear of the frame at each end of the block. Each foot is measured
+where the brace meets the surface of its tube, not on the tube's centre line,
+and is taken to reach half of `brace_od` divided by the sine of the brace's
+angle to the tubes to either side. That stays within the inner faces of the
+frames: with chamfered plates those of the flat frame members, with corner
+parts those of the tubes across. With chamfered plates, where the bars of an end
+side reach as far out as the brace, a leg there that is deeper than the frame
+takes its share of that room.
+
+With corner parts that have strips, a brace on a side with a way ends on the
+strips of that side, as far as they reach into it; the rest of it runs on to the
+tubes, and nothing is drawn between a strip and the tube behind it. `validate`
+refuses a brace that, as drawn, would run more than 0.1 mm into a strip: one of
+another face, or the end of one on its own side that stands clear of the tube,
+as it can where the block reaches further than the section above or below.
+
+With chamfered plates, a brace that runs between the two bars' inner edges on
+the through axis is clear of the legs on the long sides, the top and the bottom.
+Any other brace is refused in these cases: its side has a way and
+`end_plate_return` is more than half of `chord_od` less `brace_od`; or the top or
+bottom has a way and `end_plate_return` is more than half of `chord_od` plus half
+of the square root of `chord_od` squared less `brace_od` squared. A brace that
+fits past a leg in some other way is not supported.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side. The top starts at
@@ -455,7 +549,8 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `panel_run`, `first_diagonal`,
-`section_braces`, `section_directions`, `first_section_brace`, `weight` and `power`.
+`section_braces`, `section_directions`, `first_section_brace`, `side_braces`,
+`weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
@@ -463,7 +558,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
-`end_frame_alignment`, `bolt_centres`, `bolt_centres_inner`, `bolt_hole`,
+`end_frame_alignment`, `block_frame_depth`, `block_frame_width`,
+`block_end_chamfer`, `bolt_centres`, `bolt_centres_inner`, `bolt_hole`,
 `cross_od`, `diagonal_run`, `brace_inset`, `bay_top_od`, `bay_bottom_od`,
 `diagonal_foot`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,

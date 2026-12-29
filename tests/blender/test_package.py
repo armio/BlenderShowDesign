@@ -336,5 +336,5 @@ def test_the_guide_says_what_a_plate_of_corner_parts_draws():
                   "Then those are drawn on to the face at both ends, between the parts where there is a plate, as "
                   "round tubes whose ends show, open or closed in the same way.",
                   "Which tubes of a maker's block run through, and which stop between them, is drawn only at a plate "
-                  "of four corner parts, and only where the record says it."):
+                  "of four corner parts or of inset, chamfered bars, and only where the record says it."):
         assert words in guide

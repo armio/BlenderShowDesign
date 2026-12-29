@@ -1251,10 +1251,509 @@ def test_chamfered_plates_need_hollow_chords(mutate, tmp_path):
     assert _said(catalog) == [("test.boxb", "chord_wall must be less than half of chord_od")]
 
 
-def test_chamfered_plates_are_for_straights_alone(mutate, tmp_path):
-    line = 'diagonal_faces = "all"'
-    catalog = mutate(tmp_path, (BOX, line, "\n".join([line, *_chamfered()])))
-    assert _said(catalog) == [("test.box.c3", "chamfered end plates are only for straights")]
+NEEDS_THROUGH = 'a block with chamfered end plates needs through = "x" or "y"'
+
+
+def _cut_block(mutate, folder, *lines, through="x", bars="sides", alignment="outside", edits=(), **changes):
+    """What is said of the block of box.toml in a series with chamfered plates, with `lines` added to its record.
+
+    Its sides are on the section of 300 mm: its ends are 160 mm from the middle, +y has a way and -y none.
+    """
+    series = 'diagonal_faces = "all"'
+    edits = [(BOX, series, "\n".join([series, *_chamfered(alignment, bars, **changes)])), *edits]
+    record = [*([] if through is None else [f'through = "{through}"']), *lines]
+    if record:
+        edits.append((BOX, NAME_C3, "\n".join([NAME_C3, *record])))
+    return _said(mutate(folder, *edits))
+
+
+def _size(axis, old, new):
+    return (BOX, f'{axis} = {{ mm = {old}.0, published = "{old} mm"', f'{axis} = {{ mm = {new}, published = "{new} mm"')
+
+
+def _extent(face, old, new):
+    return (BOX, f'"{face}" = {{ mm = {old}.0', f'"{face}" = {{ mm = {new}')
+
+
+def test_a_block_may_have_chamfered_plates(mutate, tmp_path):
+    assert _cut_block(mutate, tmp_path) == []
+
+
+def test_a_block_with_chamfered_plates_needs_through_and_side_bars(mutate, tmp_path):
+    for through in (None, "z"):
+        said = _cut_block(mutate, tmp_path / str(through), through=through)
+        assert said == [("test.box.c3", NEEDS_THROUGH)]
+    # Without a size too, as of a draft.
+    draft = [(BOX, "size = {", "#size = {"), (BOX, 'status = "draft"\n', 'status = "draft"\nnot_published = ["size"]\n')]
+    assert ("test.box.c3", NEEDS_THROUGH) in _cut_block(mutate, tmp_path / "draft", through=None, edits=draft)
+    assert _cut_block(mutate, tmp_path / "draft through", edits=draft) == []
+    said = _cut_block(mutate, tmp_path / "flat", bars="top-bottom")
+    assert ("test.box.c3", 'a block cannot have end_plate_bars = "top-bottom" yet') in said
+
+
+@pytest.mark.parametrize("name", ["block_frame_depth", "block_frame_width", "block_end_chamfer"])
+def test_a_block_figure_needs_chamfered_plates(mutate, tmp_path, name):
+    assert _plate_said(mutate, tmp_path, PLATE, *_figures(**{name: 20})) == [
+        ("test.boxb", f"{name} needs chamfered end plates")]
+    assert _plate_said(mutate, tmp_path / "nan", *_chamfered(), *_figures(**{name: "nan"})) == [
+        ("test.boxb", f"{name} must be a finite number above zero")]
+    assert _plate_said(mutate, tmp_path / "cut", *_chamfered(), *_figures(**{name: 40})) == []
+
+
+def test_a_block_frame_is_no_wider_than_a_chord(mutate, tmp_path):
+    assert _plate_said(mutate, tmp_path, *_chamfered(), *_figures(block_frame_width=51)) == [
+        ("test.boxb", "block_frame_width is larger than chord_od")]
+
+
+@pytest.mark.parametrize(("edits", "face", "side"), [
+    ([_size("y", 310, 310.25), _extent("+y", 160, 160.25)], "+y", None),
+    ([_size("y", 310, 310.5), _extent("+y", 160, 160.5)], "+y", "150.5"),
+    ([_size("y", 310, 309.5), _extent("-y", 150, 149.5)], "-y", "149.5"),
+    ([_size("z", 300, 301.0)], "+z", "150.5"),
+])
+def test_the_sides_along_the_tubes_of_a_block_are_on_the_section(mutate, tmp_path, edits, face, side):
+    said = [message for ident, message in _cut_block(mutate, tmp_path, edits=edits) if ident == "test.box.c3"]
+    if side is None:
+        assert said == []
+    else:
+        assert (f"side {face} of the block, less its plate, is {side} mm from the middle: half the section there is "
+                "150 mm, and the two differ by no more than 0.25 mm") in said
+
+
+def test_plates_on_both_sides_of_an_axis_count_in_how_far_short_a_side_is(mutate, tmp_path):
+    # Ways on +y and -y: the plates are not part of the section, so 319.6 mm across is 0.2 mm short of it each side.
+    ways = (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+y", "-y"]')
+    changes = dict(end_plate_bar=90, bolt_hole=14, end_plate_chamfer=84)
+    for y, said in ((320.0, False), (319.6, True)):
+        edits = [ways, _size("y", 310, y), _extent("+y", 160, y / 2), _extent("-y", 150, y / 2)]
+        assert _cut_block(mutate, tmp_path / str(y), edits=edits, **changes) == ([(
+            "test.box.c3", "the bolt holes must clear the plate edges, returns and end frame (with the 0.2 mm by which "
+                           "a side of the block is short of the section)")] if said else [])
+
+
+@pytest.mark.parametrize(("reach", "said"), [(160.0, False), (159.75, False), (159.5, True), (200.0, False)])
+def test_the_ends_of_a_block_are_no_narrower_than_a_truss(mutate, tmp_path, reach, said):
+    edits = [_size("x", 320, 160 + reach), _extent("-x", 160, reach)]
+    expected = [("test.box.c3", "side -x of the block, less one plate thickness, is 149.5 mm from the middle: it is "
+                                "no nearer than 149.75 mm, half the width of the trusses on the sides along the tubes")]
+    assert _cut_block(mutate, tmp_path, edits=edits) == (expected if said else [])
+
+
+def test_the_end_of_a_block_is_judged_with_its_own_frame_and_cut(mutate, tmp_path):
+    # The straights fit; only the block's figures do not.
+    for name, value, message in (
+            ("block_end_chamfer", 45, "block_end_chamfer does not clear the chord ends"),
+            ("block_frame_width", 15, "the plate does not reach the end frame")):
+        series = 'diagonal_faces = "all"'
+        edits = [(BOX, series, "\n".join([series, *_chamfered(), *_figures(**{name: value})])),
+                 (BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"')]
+        assert _said(mutate(tmp_path / name, *edits)) == [("test.box.c3", message)]
+
+
+UPRIGHTS = ("the bolt holes of the bars on the sides along the tubes reach {} mm from the middle: they do not stand "
+            "clear of the uprights at the ends of the block, which start {} mm from it")
+
+
+def test_the_holes_on_a_side_stand_clear_of_the_uprights(mutate, tmp_path):
+    # The uprights start 160 - 10 - depth mm from the middle, and the holes reach 93 mm.
+    assert _cut_block(mutate, tmp_path / "clear", end_frame_depth=56) == []
+    assert _cut_block(mutate, tmp_path / "touch", end_frame_depth=57) == [("test.box.c3", UPRIGHTS.format(93, 93))]
+
+
+def test_the_legs_on_a_side_stand_clear_of_the_legs_at_the_ends(mutate, tmp_path):
+    # A leg deeper than the frame: the legs at the ends reach to 150 - 93 = 57 mm from the middle, where the legs
+    # on a side stand.
+    assert _cut_block(mutate, tmp_path / "clear", end_plate_return=93, end_frame_depth=40) == []
+    assert _cut_block(mutate, tmp_path / "deep", end_plate_return=95, end_frame_depth=40) == [("test.box.c3", (
+        "the legs behind the bars on the sides along the tubes reach 57 mm from the middle: they do not stand clear "
+        "of the ends of the block, where there is room to 55 mm"))]
+
+
+def _of_c3(said):
+    return [message for ident, message in said if ident == "test.box.c3"]
+
+
+LESS = " (with the 0.2 mm by which a side of the block is short of the section)"
+
+
+def test_the_holes_of_an_end_are_judged_where_a_short_side_puts_the_bars(mutate, tmp_path):
+    # The outer edge of a bar is 100 mm from the middle and its holes reach 99.95 mm. -y, 0.2 mm short of the
+    # section, moves the bars in that far.
+    figures = dict(end_plate_inset=50, end_plate_chamfer=30, bolt_centres=183.9, end_frame_depth=40)
+    short = [_size("y", 310, 309.8), _extent("-y", 150, 149.8)]
+    assert _cut_block(mutate, tmp_path / "full", **figures) == []
+    assert _of_c3(_cut_block(mutate, tmp_path / "short", edits=short, **figures)) == [
+        "the bolt holes must clear the plate edges, returns and end frame" + LESS]
+
+
+ENDS_ONLY = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x"]'), _size("y", 310, 300.0),
+             (BOX, '"+y" = { mm = 160.0', '"+y" = { mm = 150.0')]
+
+
+def test_the_cut_of_an_end_is_judged_on_the_bars_a_short_side_lowers(mutate, tmp_path):
+    # Bars 140 mm high with a cut of 69.9 mm. Top and bottom 0.2 mm short, the bars are lowered that far.
+    figures = dict(end_plate_bar=115, end_plate_height=140, end_plate_chamfer=69.9, bolt_centres=100)
+    assert _cut_block(mutate, tmp_path / "full", edits=ENDS_ONLY, **figures) == []
+    said = _of_c3(_cut_block(mutate, tmp_path / "short", edits=[*ENDS_ONLY, _size("z", 300, 299.6)], **figures))
+    assert said == ["end_plate_chamfer must be less than the bar width and half the plate height" + LESS]
+
+
+def test_the_bars_of_a_side_are_judged_as_low_as_a_short_side_draws_them(mutate, tmp_path):
+    # The cut of the side bars passes 0.1 mm outside their holes; the ends have their own, smaller cut.
+    figures = dict(end_plate_bar=90, bolt_hole=14, end_plate_chamfer=84)
+    lines = ['through = "x"']
+    series = 'diagonal_faces = "all"'
+    edits = [(BOX, series, "\n".join([series, *_chamfered(**figures), *_figures(block_end_chamfer=58)])),
+             (BOX, NAME_C3, "\n".join([NAME_C3, *lines]))]
+    assert _said(mutate(tmp_path / "full", *edits)) == []
+    assert _of_c3(_said(mutate(tmp_path / "short", *edits, _size("z", 300, 299.6)))) == [
+        "the bars on +y are drawn 0.2 mm lower than end_plate_height says, as a side of the block is that much short "
+        "of the section: their bolt holes and corner cut do not fit"]
+
+
+# Each end of a block is judged with its own leg.
+
+
+def test_the_room_at_each_end_of_a_block_counts_the_leg_of_that_end_alone(mutate, tmp_path):
+    # +x has a way and is 200 mm from the middle, -x is open and 160 mm from it. A leg of 95 mm leaves 95 mm at
+    # +x, and the frame of 40 mm leaves 110 mm at -x.
+    edits = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "+y"]'), _size("x", 320, 360.0),
+             (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 200.0')]
+    assert _cut_block(mutate, tmp_path, edits=edits, end_plate_return=95, end_frame_depth=40) == []
+    # The same with the way at the nearer end: there is room to 55 mm there.
+    near = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["-x", "+y"]'), *edits[1:]]
+    assert _of_c3(_cut_block(mutate, tmp_path / "near", edits=near, end_plate_return=95, end_frame_depth=40)) == [
+        "the legs behind the bars on the sides along the tubes reach 57 mm from the middle: they do not stand clear "
+        "of the ends of the block, where there is room to 55 mm"]
+
+
+def test_the_length_of_a_block_counts_the_leg_of_an_end_with_a_way_alone(mutate, tmp_path):
+    # +x, with a way: 10 mm of plate and the leg. -x, open: 10 + 50 mm of plate and frame. The block is 360 mm long.
+    edits = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "+y"]'), _size("x", 320, 360.0),
+             (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 200.0')]
+
+    def said(folder, leg):
+        return [m for m in _of_c3(_cut_block(mutate, tmp_path / folder, edits=edits, end_plate_return=leg))
+                if "no room between them" in m]
+
+    assert said("fits", 280) == []
+    assert said("over", 290) == [
+        "the frames, plates and legs of the two ends of the block leave no room between them: they are 300 and "
+        "60 mm deep, and the block 360 mm long"]
+
+
+def test_the_two_ends_of_a_block_leave_room_between_them(mutate, tmp_path):
+    said = _cut_block(mutate, tmp_path, end_frame_depth=150)
+    assert ("test.box.c3", "the frames, plates and legs of the two ends of the block leave no room between them: each "
+                           "is 160 mm deep, and the block 320 mm long") in said
+
+
+def test_the_legs_of_two_neighbouring_sides_do_not_cross(mutate, tmp_path):
+    ways = (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+y", "+z"]')
+    size = [_size("z", 300, 310.0), (BOX, 'extent = { ', 'extent = { "+z" = { mm = 160.0, estimated = true, '
+                                                        'basis = "plate" }, "-z" = { mm = 150.0, estimated = true, '
+                                                        'basis = "none" }, ')]
+    assert _cut_block(mutate, tmp_path / "fits", edits=[ways, *size], end_plate_return=42) == []
+    said = _cut_block(mutate, tmp_path / "cross", edits=[ways, *size], end_plate_return=43)
+    assert said == [("test.box.c3", "end_plate_return is more than 0.84 x chord_od: the legs behind two neighbouring "
+                                    "sides of a block would run through each other")]
+
+
+BRACE = 'side_braces = [{{ side = "{}", low = {}, high = {} }}]'
+
+
+def _braced(mutate, folder, side="-y", low=50.0, high=-50.0, **options):
+    return _cut_block(mutate, folder, BRACE.format(side, low, high), **options)
+
+
+def test_a_block_may_have_braces_in_a_side(mutate, tmp_path):
+    assert _braced(mutate, tmp_path) == []
+    assert _braced(mutate, tmp_path / "other lean", low=-50.0, high=50.0) == []
+
+
+def test_a_brace_stands_in_a_long_side_once(mutate, tmp_path):
+    for side in ("+x", "+z", "y"):
+        assert _braced(mutate, tmp_path / side, side=side) == [("test.box.c3", (
+            f'side_braces: {side!r} is not a long side: with through = "x" those are +y and -y'))]
+    twice = 'side_braces = [{ side = "-y", low = 50, high = -50 }, { side = "-y", low = -50, high = 50 }]'
+    assert _cut_block(mutate, tmp_path / "twice", twice) == [("test.box.c3", "side_braces has -y more than once")]
+
+
+@pytest.mark.parametrize(("low", "high", "message"), [
+    ("nan", -50, "side_braces -y: low and high must be finite numbers"),
+    (50, "inf", "side_braces -y: low and high must be finite numbers"),
+    (50, 50, "side_braces -y: low and high are the same place"),
+])
+def test_a_brace_has_two_places(mutate, tmp_path, low, high, message):
+    assert _braced(mutate, tmp_path, low=low, high=high) == [("test.box.c3", message)]
+
+
+@pytest.mark.parametrize(("entry", "message"), [
+    ('{ side = "-y", low = 50 }', "side_braces[1].high is missing"),
+    ('{ low = 50, high = -50 }', "side_braces[1].side is missing"),
+    ('{ side = "-y", low = "a", high = -50 }', "side_braces[1].low has the wrong type"),
+    ('{ side = "-y", low = 50, high = -50, od = 3 }', "unknown key 'side_braces[1].od'"),
+    ('3', "side_braces entry 1 is not a table"),
+])
+def test_a_brace_is_read_from_a_table_of_three_keys(mutate, tmp_path, entry, message):
+    assert _cut_block(mutate, tmp_path, f"side_braces = [{entry}]") == [("test.box.c3", message)]
+
+
+def _reaches(side, low, high, near, far):
+    return ("test.box.c3", f"side_braces {side}: the brace reaches from {low} to {high} mm on x and runs into the "
+                           f"frame at an end of the block: there is room from {near} to {far} mm")
+
+
+def test_the_leg_of_an_end_without_a_way_is_not_there_to_meet_a_brace(mutate, tmp_path):
+    # The block of the test above with feet at 135 mm, its way at -x turned into one at +y.
+    changes = dict(end_plate_bar=29, end_plate_height=304, end_plate_chamfer=20, bolt_centres=238, bolt_hole=8,
+                   end_plate_return=60)
+    figure = 'height = {{ mm = {0}.0, published = "{0} mm"'
+    series = 'diagonal_faces = "all"'
+    edits = [(BOX, series, "\n".join([series, *_chamfered(**changes)])),
+             (BOX, NAME_C3, f'{NAME_C3}\n{BRACE.format("-y", 135.0, -135.0)}'),
+             (BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"'), (BOX, figure.format(300), figure.format(400)),
+             _size("z", 300, 400.0), _size("x", 320, 400), (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 200.0'),
+             _extent("-x", 160, 200.0), (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "+y"]')]
+    assert [m for ident, m in _said(mutate(tmp_path, *edits)) if ident == "test.box.c3"] == [
+        "side_braces -y: the brace would run into the leg behind the bars of +x"]
+
+
+def test_a_brace_stops_at_the_frames(mutate, tmp_path):
+    # The frames' inner faces are 100 mm from the middle. A brace of 25 mm with feet at +-f on tube axes 250 mm
+    # apart meets the surface of a tube of 50 mm at +-0.8 f, and shows 12.5 * hypot(250, 2 f) / 250 mm wide there.
+    assert _braced(mutate, tmp_path / "clear", low=104.0, high=-104.0) == []
+    assert _braced(mutate, tmp_path / "in", low=105.0, high=-105.0) == [_reaches("-y", -100.3, 100.3, -100, 100)]
+    for low, high in ((120, 0), (0, 120), (-120, 0), (0, -120)):
+        assert len(_braced(mutate, tmp_path / f"{low}{high}", low=low, high=high)) == 1
+
+
+def test_a_brace_stops_at_the_frames_of_the_block_not_of_the_straights(mutate, tmp_path):
+    # A frame of 55 mm leaves 95 mm, and one of 40 mm 110 mm.
+    assert _braced(mutate, tmp_path / "deep", low=104.0, high=-104.0, block_frame_depth=55) == [
+        _reaches("-y", -99.5, 99.5, -95, 95)]
+    assert _braced(mutate, tmp_path / "shallow", low=115.0, high=-115.0, block_frame_depth=40) == []
+
+
+@pytest.mark.parametrize(("foot", "reach"), [(104.0, None), (105.0, "100.3")])
+def test_a_brace_between_corner_parts_stops_at_the_tubes_across(mutate, tmp_path, foot, reach):
+    # The tubes across stand behind the plates, 150 to 100 mm from the middle of the x axis.
+    line = 'through = "x"\n' + BRACE.format("-y", foot, -foot)
+    said = _box_said(mutate, tmp_path, line)
+    assert said == ([] if reach is None else [_reaches("-y", f"-{reach}", reach, -100, 100)])
+
+
+LEGS = "side_braces {}: the side has a way, and the brace would run into the legs behind its bars"
+
+
+def test_a_brace_in_a_side_with_a_way_passes_only_between_its_legs(mutate, tmp_path):
+    # The legs' inner faces are 47 mm from the middle; a brace with feet at +-40 reaches 45.1, at +-43 48.6.
+    assert _braced(mutate, tmp_path / "between", side="+y", low=40.0, high=-40.0) == []
+    assert _braced(mutate, tmp_path / "deep", side="+y", low=43.0, high=-43.0) == [("test.box.c3", LEGS.format("+y"))]
+    assert _braced(mutate, tmp_path / "shallow", side="+y", end_plate_return=12) == []
+
+
+def _on_top(mutate, folder, **options):
+    """The block of `_cut_block` with a way on +z too."""
+    ways = (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+y", "+z"]')
+    size = [_size("z", 300, 310.0), (BOX, 'extent = { ', 'extent = { "+z" = { mm = 160.0, estimated = true, '
+                                                        'basis = "plate" }, "-z" = { mm = 150.0, estimated = true, '
+                                                        'basis = "none" }, ')]
+    return _braced(mutate, folder, edits=[ways, *size], **options)
+
+
+@pytest.mark.parametrize("face", ["+z", "-z"])
+def test_a_brace_stays_clear_of_the_legs_of_a_neighbouring_side(mutate, tmp_path, face):
+    # A brace of 25 mm in the plane of chords of 50 mm is met by legs more than 25 + sqrt(625 - 156.25) deep.
+    message = [("test.box.c3", f"side_braces -y: the brace would run into the legs behind the bars of {face}")]
+    ways = (BOX, 'ways = ["+x", "-x", "+y"]', f'ways = ["+x", "-x", "+y", "{face}"]')
+    above, below = (160.0, 150.0) if face == "+z" else (150.0, 160.0)
+    size = [_size("z", 300, 310.0), (BOX, 'extent = { ', f'extent = {{ "+z" = {{ mm = {above}, estimated = true, '
+                                                        f'basis = "a" }}, "-z" = {{ mm = {below}, estimated = true, '
+                                                        'basis = "a" }, ')]
+    assert _braced(mutate, tmp_path / "shallow", edits=[ways, *size], end_plate_return=42) == []
+    thin = (BOX, 'brace_od   = { mm = 25.0, published = "25 mm"', 'brace_od = { mm = 48.0, published = "48 mm"')
+    assert _braced(mutate, tmp_path / "thick", edits=[thin, ways, *size], end_plate_return=32) == []
+    assert _braced(mutate, tmp_path / "met", edits=[thin, ways, *size], end_plate_return=33) == message
+    # Between the legs it is clear of them however deep they are.
+    assert _braced(mutate, tmp_path / "between", low=25.0, high=-25.0, edits=[thin, ways, *size],
+                   end_plate_return=33) == []
+
+
+BAD_WAYS = ['["+x", "-x", "y"]', '["+x", "-x", "+q"]', '"+x"', '["+x", 3]']
+
+
+@pytest.mark.parametrize("ways", BAD_WAYS)
+@pytest.mark.parametrize("plates", ["corners", "cut"])
+def test_braces_beside_ways_that_cannot_be_read_give_errors(mutate, tmp_path, ways, plates):
+    edit = (BOX, 'ways = ["+x", "-x", "+y"]', f"ways = {ways}")
+    line = 'through = "x"\n' + BRACE.format("-y", 50, -50)
+    if plates == "cut":
+        said = _cut_block(mutate, tmp_path, BRACE.format("-y", 50, -50), edits=[edit])
+    else:
+        catalog = mutate(tmp_path, edit, (BOX, NAME_C3, f"{NAME_C3}\n{line}"),
+                         (BOX, BRACE_LINE, "\n".join([BRACE_LINE, *_corner_lines()])))
+        said = _said(catalog)
+    assert any("ways" in message for _, message in said)
+
+
+HOLES = ("the bolt holes of the bars on {} reach {} mm from the middle: they do not stand clear of the through tubes "
+         "there, whose inner edge is {} mm from it")
+FLOAT = ("end_plate_height is {} mm: the bars on {} do not reach the through tubes there, whose inner edge is {} mm "
+         "from the middle")
+
+
+def _sized(mutate, folder, width=300, height=300, way="+y", longer=(0.0, 0.0), **changes):
+    """What is said of the block with a section of `width` by `height` and ways +x, -x and `way`. `longer` is added
+    to the two sides of the other axis across: z for a way on y, y for one on z."""
+    figure = 'width  = {{ mm = {0}.0, published = "{0} mm"'
+    edits = [(BOX, figure.format(300), figure.format(width)),
+             (BOX, figure.format(300).replace("width ", "height"), figure.format(height).replace("width ", "height"))]
+    y = (width / 2 + 10 * (way == "+y"), width / 2 + 10 * (way == "-y"))
+    z = (height / 2 + 10 * (way == "+z"), height / 2 + 10 * (way == "-z"))
+    if way[1] == "y":
+        z = (z[0] + longer[0], z[1] + longer[1])
+    else:
+        y = (y[0] + longer[0], y[1] + longer[1])
+    # Long enough that the ends are no matter here.
+    edits += [_size("x", 320, 400), (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 200.0'), _extent("-x", 160, 200.0),
+              _size("y", 310, sum(y)), _size("z", 300, sum(z)),
+              (BOX, 'ways = ["+x", "-x", "+y"]', f'ways = ["+x", "-x", "{way}"]'),
+              (BOX, '"+y" = { mm = 160.0', f'"+y" = {{ mm = {y[0]}'), _extent("-y", 150, y[1]),
+              (BOX, 'extent = { ', f'extent = {{ "+z" = {{ mm = {z[0]}, estimated = true, basis = "a" }}, "-z" = '
+                                   f'{{ mm = {z[1]}, estimated = true, basis = "a" }}, ')]
+    return [message for ident, message in _cut_block(mutate, folder, edits=edits, **changes) if ident == "test.box.c3"]
+
+
+@pytest.mark.parametrize(("way", "width", "height", "said"), [
+    ("+y", 300, 340, None), ("+y", 340, 300, HOLES.format("+y", 103, 100)),
+    ("+z", 340, 300, None), ("+z", 300, 340, HOLES.format("+z", 103, 100)),
+])
+def test_the_bolt_holes_stand_clear_of_the_through_tubes(mutate, tmp_path, way, width, height, said):
+    assert _sized(mutate, tmp_path, width, height, way, bolt_centres=190) == ([] if said is None else [said])
+
+
+@pytest.mark.parametrize("way", ["+y", "+z"])
+def test_the_holes_are_judged_where_longer_sides_put_the_tubes(mutate, tmp_path, way):
+    # Both sides 0.2 mm longer than the section draw both tubes that far out, so holes to 100.1 mm are clear.
+    assert _sized(mutate, tmp_path / "both", way=way, longer=(0.2, 0.2), bolt_centres=184.2) == []
+    # The nearer of the two tubes counts: with one side longer the other tube stays where it was.
+    assert _sized(mutate, tmp_path / "one", way=way, longer=(0.2, 0.0), bolt_centres=184.2) == [
+        HOLES.format(way, 100.1, 100)]
+
+
+@pytest.mark.parametrize(("height", "said"), [(202, None), (200, FLOAT.format(200, "+y", 100))])
+def test_the_bars_of_a_long_side_reach_its_tubes(mutate, tmp_path, height, said):
+    changes = dict(end_plate_height=height, end_plate_chamfer=30, bolt_centres=150)
+    assert _sized(mutate, tmp_path, **changes) == ([] if said is None else [said])
+
+
+def _one_side(mutate, folder, leg, way="+y"):
+    """A block 800 mm long on its section of 300 mm, with one side along the tubes that has a way."""
+    size = [_size("x", 320, 800), (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 400.0'), _extent("-x", 160, 400.0)]
+    if way == "+z":
+        size += [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+z"]'), _size("y", 310, 300.0),
+                 (BOX, '"+y" = { mm = 160.0', '"+y" = { mm = 150.0'), _size("z", 300, 310.0),
+                 (BOX, 'extent = { ', 'extent = { "+z" = { mm = 160.0, estimated = true, basis = "a" }, "-z" = '
+                                      '{ mm = 150.0, estimated = true, basis = "a" }, ')]
+    return [message for ident, message in _cut_block(mutate, folder, edits=size, end_plate_return=leg)
+            if ident == "test.box.c3"]
+
+
+@pytest.mark.parametrize("way", ["+y", "+z"])
+def test_the_legs_of_a_side_stay_clear_of_the_tubes_opposite(mutate, tmp_path, way):
+    # From the plate to the tubes of the opposite side there are 250 mm.
+    assert _one_side(mutate, tmp_path / "clear", 250, way) == []
+    assert _one_side(mutate, tmp_path / "in", 251, way) == [
+        f"the legs behind the bars on {way} run 251 mm in from the plate: there are 250 mm to the tubes of the "
+        "opposite side"]
+
+
+def test_the_two_sides_leave_room_between_their_plates_and_legs(mutate, tmp_path):
+    ways = (BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x", "+y", "-y"]')
+    size = [_size("x", 320, 800), (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 400.0'), _extent("-x", 160, 400.0),
+            _size("y", 310, 320.0), _extent("-y", 150, 160.0), ways]
+    said = [message for _, message in _cut_block(mutate, tmp_path, edits=size, end_plate_return=150)]
+    assert ("the plates and legs of the two sides on y leave no room between them: each is 160 mm deep, and the "
+            "block 320 mm across") in said
+    # With a way on both, that rule alone speaks of it, however deep the legs.
+    said = [message for _, message in _cut_block(mutate, tmp_path / "deeper", edits=size, end_plate_return=265)]
+    assert not [message for message in said if "to the tubes of the opposite side" in message]
+
+
+def test_a_leg_deeper_than_the_frame_counts_between_the_ends(mutate, tmp_path):
+    said = _cut_block(mutate, tmp_path, end_plate_return=150)
+    assert ("test.box.c3", "the frames, plates and legs of the two ends of the block leave no room between them: each "
+                           "is 160 mm deep, and the block 320 mm long") in said
+
+
+def test_the_uprights_are_those_of_the_block_at_its_nearer_end(mutate, tmp_path):
+    # The holes reach 93 mm. The uprights start 90 mm from the origin at the end 160 mm away, 100 mm at the other.
+    longer = [_size("x", 320, 330.0), (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 170.0')]
+    assert _cut_block(mutate, tmp_path / "near", edits=longer, end_frame_depth=60) == [
+        ("test.box.c3", UPRIGHTS.format(93, 90))]
+    assert _cut_block(mutate, tmp_path / "own", block_frame_depth=57) == [("test.box.c3", UPRIGHTS.format(93, 93))]
+
+
+def test_the_leg_of_a_side_clears_the_corner_cut(mutate, tmp_path):
+    # With the frames centred on the chords, the legs at the ends stop lower than those on the sides, which run up
+    # to the tube 125 mm from the middle. There the cut leaves room out to 81 mm: a bar of 61 puts the leg at it.
+    changes = dict(bolt_centres=182, alignment="centres")
+    assert _sized(mutate, tmp_path / "fits", end_plate_bar=61, **changes) == []
+    assert _sized(mutate, tmp_path / "over", end_plate_bar=60, **changes) == [
+        "the return extends beyond end_plate_chamfer"]
+
+
+def test_the_leg_of_a_side_runs_no_higher_than_its_bar(mutate, tmp_path):
+    # Bars 115 mm up and down, lower than the tube at 125 mm: the leg stops with them, where the cut leaves room.
+    changes = dict(end_plate_height=230, end_plate_chamfer=70, bolt_centres=160)
+    assert _cut_block(mutate, tmp_path, **changes) == []
+
+
+def test_bars_on_a_side_may_be_longer_than_the_block_is_wide(mutate, tmp_path):
+    # Only those on the top or bottom run across it.
+    assert _sized(mutate, tmp_path, 300, 360, "+y", end_plate_height=340) == []
+
+
+def test_the_leg_under_a_top_bar_runs_up_to_the_tubes_across_the_width(mutate, tmp_path):
+    # The section is 340 mm wide and 300 high. The tubes that a leg under a top bar runs between are 145 mm from
+    # the middle, further than the bars are high, so the cut leaves it room out to 94 mm: the leg is at 98.
+    changes = dict(end_plate_bar=64, bolt_centres=212, bolt_hole=8, alignment="centres")
+    assert _sized(mutate, tmp_path, 340, 300, "+z", **changes) == ["the return extends beyond end_plate_chamfer"]
+
+
+def test_the_bars_on_top_are_no_longer_than_the_block_is_wide(mutate, tmp_path):
+    assert ("end_plate_height is 302 mm: on the top or bottom of a block the bars run across it, which is 300 mm "
+            "wide") in _sized(mutate, tmp_path, 300, 340, "+z", end_plate_height=302)
+
+
+def test_a_series_may_list_the_block_figures_as_not_published(mutate, tmp_path):
+    edit = (BOXB, 'not_published = ["', 'not_published = ["block_frame_depth", "block_frame_width", '
+                                        '"block_end_chamfer", "')
+    assert _said(mutate(tmp_path, edit)) == []
+
+
+def test_a_product_may_list_braces_as_not_recorded(mutate, tmp_path):
+    line = 'not_recorded = ["side_braces"]\nnotes = "The picture shows one."'
+    assert _box_said(mutate, tmp_path, line) == []
+
+
+def test_a_brace_is_cut_to_an_open_chord(mutate, tmp_path):
+    thick = (BOX, 'brace_od   = { mm = 25.0, published = "25 mm"', 'brace_od = { mm = 51.0, published = "51 mm"')
+    said = _braced(mutate, tmp_path, edits=[thick])
+    assert ("test.box.c3", "brace_od is larger than chord_od: a brace cannot be cut to fit the chord") in said
+
+
+def test_braces_need_through_and_a_chord_wall(mutate, tmp_path):
+    line = BRACE.format("-y", 50, -50)
+    assert _box_said(mutate, tmp_path / "corners", f'through = "x"\n{line}') == []
+    for number, through in enumerate(("", 'through = "z"\n')):
+        said = _box_said(mutate, tmp_path / str(number), through + line)
+        assert ("test.box.c3", 'side_braces needs through = "x" or "y"') in said
+    catalog = mutate(tmp_path / "solid", (BOX, "chord_wall", "#chord_wall"),
+                     (BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"\n{line}'),
+                     (BOX, BRACE_LINE, "\n".join([BRACE_LINE, *_corner_lines()])))
+    assert ("test.box.c3", "side_braces needs chord_wall") in _said(catalog)
 
 
 def test_chamfered_end_facts_may_be_listed_unless_recorded(mutate, tmp_path):
@@ -2221,7 +2720,7 @@ def test_through_is_a_fact_of_a_block_alone(mutate, tmp_path):
         ("test.box.c3", "not_published names an unknown fact: through")]
 
 
-NEEDS_CORNERS = 'through needs end_plate_bars = "corners"'
+NEEDS_CORNERS = 'through needs end_plate_bars = "corners" or chamfered end plates'
 
 
 def test_through_needs_corner_parts(mutate, tmp_path):
@@ -2448,3 +2947,151 @@ def test_open_chords_between_corner_parts_need_a_wall_and_thin_members(mutate, t
     closed = (BOXB, "chord_wall =", "#chord_wall =")
     assert _said(mutate(tmp_path / "closed", closed, thick)) == []
     assert _said(mutate(tmp_path / "bars", wall, _added(PLATE))) == []
+
+
+def _strip_said(mutate, folder, side, low, high, ways='["+x", "-x", "+y"]', edits=(), **plate):
+    """What is said of a brace in the block of box.toml with corner parts that have a strip behind them."""
+    lines = _corner_lines(**NO_HOLES | plate)
+    edits = [(BOX, 'ways = ["+x", "-x", "+y"]', f"ways = {ways}"),
+             (BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"\n{BRACE.format(side, low, high)}'),
+             (BOX, BRACE_LINE, "\n".join([BRACE_LINE, *lines])), *edits]
+    return [message for ident, message in _said(mutate(folder, *edits)) if ident == "test.box.c3"]
+
+
+@pytest.mark.parametrize(("low", "high"), [(60.0, -60.0), (-60.0, 60.0), (104.0, -104.0)])
+def test_a_brace_may_end_on_the_strips_of_its_own_side(mutate, tmp_path, low, high):
+    assert _strip_said(mutate, tmp_path, "+y", low, high, end_plate_return=25) == []
+
+
+def test_a_brace_may_stand_opposite_a_way_with_strips(mutate, tmp_path):
+    assert _strip_said(mutate, tmp_path, "-y", 60.0, -60.0, end_plate_return=25) == []
+
+
+def test_a_brace_may_end_on_the_strips_of_a_minus_side(mutate, tmp_path):
+    edits = [_size("y", 310, 320.0), (BOX, '"-y" = { mm = 150.0', '"-y" = { mm = 160.0')]
+    ways = '["+x", "-x", "-y"]'
+    assert _strip_said(mutate, tmp_path, "-y", 60.0, -60.0, ways, edits, end_plate_return=25) == []
+
+
+def test_a_brace_stays_clear_of_the_strips_of_other_faces(mutate, tmp_path):
+    edits = [(BOX, 'brace_od   = { mm = 25.0, published = "25 mm"', 'brace_od = { mm = 50.0, published = "50 mm"'),
+             _size("y", 310, 300.0), (BOX, '"+y" = { mm = 160.0', '"+y" = { mm = 150.0'), _size("z", 300, 320.0),
+             (BOX, 'extent = { ', 'extent = { "+z" = { mm = 160.0, estimated = true, basis = "a" }, "-z" = '
+                                  '{ mm = 160.0, estimated = true, basis = "a" }, ')]
+    ways = '["+x", "-x", "+z", "-z"]'
+    assert _strip_said(mutate, tmp_path / "clear", "-y", -80, 40, ways, edits, end_plate_return=25) == []
+    assert _strip_said(mutate, tmp_path / "met", "-y", -80, 40, ways, edits, end_plate_return=42) == [
+        "side_braces -y: the brace would run into a strip behind the corner parts of +z"]
+
+
+def test_a_brace_stays_clear_of_a_deep_leg_at_an_end_where_the_bars_reach_its_side(mutate, tmp_path):
+    # A tall section, on whose ends the narrow bars stand out at the sides. Frames 50 mm deep leave a brace 140 mm
+    # either way, and legs of 60 mm leave it 130.
+    changes = dict(end_plate_bar=29, end_plate_height=304, end_plate_chamfer=20, bolt_centres=238, bolt_hole=8,
+                   end_plate_return=60)
+    line = BRACE.format
+    for name, foot, said in (("clear", 133.0, []), ("met", 135.0, ["the brace would run into the leg behind the bars "
+                                                                   "of -x", "the brace would run into the leg behind "
+                                                                            "the bars of +x"])):
+        edits = [(BOX, NAME_C3, f'{NAME_C3}\n{line("-y", foot, -foot)}')]
+        figure = 'height = {{ mm = {0}.0, published = "{0} mm"'
+        edits += [(BOX, figure.format(300), figure.format(400)), _size("z", 300, 400.0), _size("x", 320, 400),
+                  (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 200.0'), _extent("-x", 160, 200.0)]
+        series = 'diagonal_faces = "all"'
+        edits.insert(0, (BOX, series, "\n".join([series, *_chamfered(**changes)])))
+        edits.append((BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"'))
+        messages = [m for ident, m in _said(mutate(tmp_path / name, *edits)) if ident == "test.box.c3"]
+        assert messages == [f"side_braces -y: {text}" for text in said]
+
+
+@pytest.mark.parametrize(("old", "new", "message"), [
+    ("extent = {", "extent = 5 #", "extent has the wrong type"),
+    ("size = {", "size = 5 #", "size has the wrong type"),
+    ('ways = ["+x", "-x", "+y"]', "ways = 5", "ways has the wrong type"),
+])
+@pytest.mark.parametrize("plates", ["corners", "cut"])
+def test_a_braced_block_with_a_field_of_the_wrong_type_is_told_so(mutate, tmp_path, old, new, message, plates):
+    line = 'through = "x"\n' + BRACE.format("-y", 50, -50)
+    if plates == "cut":
+        said = _cut_block(mutate, tmp_path, BRACE.format("-y", 50, -50), edits=[(BOX, old, new)])
+    else:
+        catalog = mutate(tmp_path, (BOX, old, new), (BOX, NAME_C3, f"{NAME_C3}\n{line}"),
+                         (BOX, BRACE_LINE, "\n".join([BRACE_LINE, *_corner_lines()])))
+        said = _said(catalog)
+    assert ("test.box.c3", message) in said
+
+
+# The block of `_cut_block` with ways +y and -y alone, and so no way at either end of its tubes.
+SIDES_ONLY = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+y", "-y"]'), _size("y", 310, 320.0),
+              _extent("-y", 150, 160.0)]
+
+
+@pytest.mark.parametrize(("z", "inner"), [(300.0, None), (299.5, "99.75")])
+def test_the_holes_on_a_side_clear_the_tubes_where_a_short_side_draws_them(mutate, tmp_path, z, inner):
+    # The holes reach 99.95 mm from the middle, and the tubes of the section leave 100 mm.
+    figures = dict(end_plate_bar=110, end_plate_inset=20, bolt_centres=183.9)
+    said = _of_c3(_cut_block(mutate, tmp_path, edits=[*SIDES_ONLY, _size("z", 300, z)], **figures))
+    assert said == ([] if inner is None else [HOLES.format(face, "99.95", inner) for face in ("+y", "-y")])
+
+
+@pytest.mark.parametrize("figures", [
+    dict(block_end_chamfer=45),  # does not clear the chord ends
+    dict(block_frame_width=15),  # no bar would reach the frame
+], ids=["cut", "frame"])
+def test_a_block_without_a_way_at_an_end_has_no_end_bars_to_judge(mutate, tmp_path, figures):
+    series = 'diagonal_faces = "all"'
+    lines = [series, *_chamfered(), *_figures(**figures)]
+    edits = [(BOX, series, "\n".join(lines)), (BOX, NAME_C3, f'{NAME_C3}\nthrough = "x"')]
+    assert _said(mutate(tmp_path / "none", *edits, *SIDES_ONLY)) == []
+    # One end with a way is enough for them.
+    one = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "+y"]')]
+    assert len(_of_c3(_said(mutate(tmp_path / "one", *edits, *one)))) == 1
+
+
+def test_a_leg_of_an_end_that_stays_clear_of_the_side_is_not_met_by_a_brace(mutate, tmp_path):
+    # A leg 20 mm deeper than the frame, on bars that do not reach the tubes of the side: the brace passes beside it.
+    assert _braced(mutate, tmp_path, low=104.0, high=-104.0, end_plate_return=70) == []
+
+
+SHORT_Y = [ENDS_ONLY[0], _size("y", 310, 299.6), _extent("+y", 160, 149.8), _extent("-y", 150, 149.8)]
+SHORT_Z = [*ENDS_ONLY, _size("z", 300, 299.6)]
+
+
+@pytest.mark.parametrize("short", [SHORT_Y, SHORT_Z], ids=["across", "up"])
+def test_the_cut_past_the_holes_of_an_end_is_judged_on_the_bars_of_a_short_side(mutate, tmp_path, short):
+    # The cut passes 0.1 mm outside the holes. Either short side moves it 0.2 mm closer.
+    figures = dict(end_plate_bar=90, bolt_hole=14, end_plate_chamfer=84)
+    assert _cut_block(mutate, tmp_path / "full", edits=ENDS_ONLY, **figures) == []
+    assert _of_c3(_cut_block(mutate, tmp_path / "short", edits=short, **figures)) == [
+        "the bolt holes must clear the plate edges, returns and end frame" + LESS]
+
+
+def test_the_holes_of_an_end_clear_the_frame_above_them_on_the_bars_a_short_side_lowers(mutate, tmp_path):
+    # Bars 200 mm high, whose holes reach 99.95 mm up.
+    figures = dict(end_plate_height=200, end_plate_chamfer=30, bolt_centres=183.9)
+    assert _cut_block(mutate, tmp_path / "full", edits=ENDS_ONLY, **figures) == []
+    assert _of_c3(_cut_block(mutate, tmp_path / "short", edits=SHORT_Z, **figures)) == [
+        "the bolt holes must clear the plate edges, returns and end frame" + LESS]
+
+
+def test_the_bars_of_an_end_leave_a_gap_where_a_short_side_moves_them_in(mutate, tmp_path):
+    # 0.1 mm from the middle to each bar; the side 0.2 mm short moves them in by that.
+    assert _cut_block(mutate, tmp_path / "full", edits=ENDS_ONLY, end_plate_bar=131.9) == []
+    assert _of_c3(_cut_block(mutate, tmp_path / "short", edits=SHORT_Y, end_plate_bar=131.9)) == [
+        "end_plate_inset and end_plate_bar must leave a gap between the bars" + LESS]
+
+
+def test_a_side_longer_than_the_section_does_not_move_the_bars_of_an_end(mutate, tmp_path):
+    # The holes start 0.1 mm outside the legs, which bars moved out would take with them.
+    longer = [(BOX, 'ways = ["+x", "-x", "+y"]', 'ways = ["+x", "-x"]'), _size("y", 310, 300.4),
+              _extent("+y", 160, 150.2), _extent("-y", 150, 150.2)]
+    assert _cut_block(mutate, tmp_path, edits=longer, bolt_centres=130.2) == []
+
+
+@pytest.mark.parametrize(("z", "short"), [(360.0, False), (359.6, True)])
+def test_how_short_the_top_of_a_block_is_goes_by_the_height_of_the_section(mutate, tmp_path, z, short):
+    figures = dict(end_plate_bar=115, end_plate_height=140, end_plate_chamfer=69.9, bolt_centres=100)
+    taller = (BOX, 'height = { mm = 300.0, published = "300 mm"', 'height = { mm = 360.0, published = "360 mm"')
+    said = _cut_block(mutate, tmp_path, edits=[*ENDS_ONLY, taller, _size("z", 300, z)], **figures)
+    assert _of_c3(said) == (["end_plate_chamfer must be less than the bar width and half the plate height" + LESS]
+                            if short else [])

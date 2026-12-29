@@ -12,7 +12,7 @@ import pytest
 from bsd_library.cli import main
 from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.geometry import generate
-from bsd_library.model import Product, Series
+from bsd_library.model import Product, Series, SideBrace
 
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -502,9 +502,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bay_top_od = { mm = 21.0, estimated = true, basis = "walk" }\n'
          'bay_bottom_od = { mm = 42.0, estimated = true, basis = "walk" }\n'
          'diagonal_foot = { mm = 61.0, estimated = true, basis = "walk" }\n'
-         'brace_inset = { mm = 62.0, estimated = true, basis = "walk" }'),
+         'brace_inset = { mm = 62.0, estimated = true, basis = "walk" }\n'
+         'block_frame_depth = { mm = 43.0, estimated = true, basis = "walk" }\n'
+         'block_frame_width = { mm = 23.0, estimated = true, basis = "walk" }\n'
+         'block_end_chamfer = { mm = 53.0, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
-        (box, 'name = "3 way corner"', 'name = "3 way corner"\nthrough = "x"'),
+        (box, 'name = "3 way corner"',
+         'name = "3 way corner"\nthrough = "x"\nside_braces = [{ side = "-y", low = 71.5, high = -72.0 }]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
@@ -558,6 +562,10 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x",
+        "Product.side_braces": "side_braces: -y from 71.5 mm on x at the lower tube to -72 mm at the upper one",
+        "Series.block_frame_depth": "block_frame_depth: 43 mm, estimated, basis: walk",
+        "Series.block_frame_width": "block_frame_width: 23 mm, estimated, basis: walk",
+        "Series.block_end_chamfer": "block_end_chamfer: 53 mm, estimated, basis: walk",
         "Product.brace_panels": "brace_panels: 7",
         "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                "2974.5 mm from the start end",
@@ -1052,3 +1060,37 @@ def test_horizontal_plate_estimates_describe_the_bar_span(fixture_catalog, tmp_p
     marked = cell_marks(series, p, {})
     assert "span of the horizontal bars" in marked
     assert "side bars" not in marked
+
+
+def test_a_brace_is_placed_on_the_through_axis_of_its_block(fixture_catalog):
+    record = one(fixture_catalog.products, "test.box.c3")
+    record = dataclasses.replace(record, through="y", side_braces=(SideBrace("-x", 71.5, -72.0),))
+    shown = " ".join(texts(render_contact_sheet(record.series, [record], {}, {})))
+    assert "side_braces: -x from 71.5 mm on y at the lower tube to -72 mm at the upper one" in shown
+
+
+def test_a_block_has_its_own_words_for_the_frames_of_the_straights(fixture_catalog):
+    record = one(fixture_catalog.products, "test.box.c3")
+    guess = dataclasses.replace(record.series.chord_wall, value=40.0)
+    series = dataclasses.replace(record.series, end_plate_bars="sides", end_plate_inset=guess, end_frame_depth=guess,
+                                 end_frame_width=guess)
+    record = dataclasses.replace(record, series=series)
+    marked = cell_marks(series, record, {})
+    assert "depth of the frames" in marked and "width of a frame member" in marked
+    assert "end frame" not in marked
+
+
+def test_a_block_with_cut_plates_says_in_words_what_is_estimated(fixture_catalog):
+    record = one(fixture_catalog.products, "test.box.c3")
+    guess = dataclasses.replace(record.series.chord_wall, value=40.0)
+    names = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return", "block_frame_depth",
+             "block_frame_width", "block_end_chamfer")
+    series = dataclasses.replace(record.series, end_plate_bars="sides", **dict.fromkeys(names, guess))
+    record = dataclasses.replace(record, series=series)
+    shown = " ".join(texts(render_contact_sheet(series, [record], {}, {})))
+    for words in ("inset of the plate bars", "length of the plate bars", "cut at the outer corners of the plate bars",
+                  "depth of the legs behind the plate bars", "depth of the frames in a corner block",
+                  "width of a frame member in a corner block",
+                  "cut at the outer corners of the bars between the tube ends of a corner block"):
+        assert words in shown
+    assert "side bars" not in shown
