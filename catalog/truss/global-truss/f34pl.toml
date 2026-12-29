@@ -410,6 +410,22 @@ edition = "undated"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34024pl"
+url = "https://globaltruss.de/detail/23391251588640a190128b51e31c51bd/datasheet"
+title = "F34024PL · F34 PL 24cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view024"
+url = "https://globaltruss.de/F34-PL-24cm/F34024PL"
+title = "F34024PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -793,3 +809,19 @@ status = "draft"
 status_reason = "Confirm the unusual listed weight and the inferred frame positions."
 rev = 1
 notes = "The F34020PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in. The listed weight exceeds that of the 24 cm piece. Kept the Hardware figure."
+
+[[product]]
+id = "global-truss.f34pl.f34024pl"
+kind = "straight"
+name = "24 cm straight"
+part_numbers = ["F34024PL"]
+finish = "Aluminium"
+length = { mm = 240, published = "240 mm", published_alt = "24 cm", source = "f34024pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.8, published = "2,80 kg", source = "f34024pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 180]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify both frame positions and socket details on this short length."
+rev = 1
+notes = "The F34024PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in."
