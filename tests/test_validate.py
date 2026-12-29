@@ -8,7 +8,7 @@ import pytest
 from bsd_library.approval import fingerprint
 from bsd_library.geometry import generate
 from bsd_library.load import load_catalog
-from bsd_library.validate import check_sources, validate
+from bsd_library.validate import check_sources, display_name, validate
 
 BOX, BOXB = "truss/test/box.toml", "truss/test/boxb.toml"
 
@@ -30,6 +30,12 @@ def mutate(mutate):
 
 def test_fixture_is_clean(fixture_catalog):
     assert [p for p in validate(fixture_catalog) if p.level == "error"] == []
+
+def test_a_display_name_starts_with_the_pieces_own_name(fixture_catalog):
+    """Blender cuts long asset names in the middle, so what tells pieces of a series apart comes first."""
+    product = next(p for p in fixture_catalog.products if p.id == "test.boxb.2000")
+    assert display_name(product) == "2 m straight, Test Brand Test Box B"
+
 
 CASES = [  # file, old, new, fragment expected in an error message
     (BOX, 'id = "test.box.1000"', 'id = "test.box.3000"', "used twice"),
@@ -135,7 +141,7 @@ def test_more_rules(mutate, tmp_path, edits, fragment):
 
 def test_an_id_of_40_characters_and_a_name_of_120_are_allowed(mutate, tmp_path):
     ident = "test.boxb." + "2" * 30
-    name = "n" * (120 - len("Test Brand Test Box B "))
+    name = "n" * (120 - len(", Test Brand Test Box B"))
     cat = mutate(tmp_path, (BOXB, "test.boxb.2000", ident), (BOXB, "2 m straight", name))
     assert [p for p in validate(cat) if p.level == "error"] == []
 
@@ -481,16 +487,16 @@ def test_the_largest_32_bit_rev_is_allowed(mutate, tmp_path):
     assert _errors(mutate(tmp_path, _rev(2147483647))) == []
 
 
-def _product_name(name):  # after "Test Brand Test Box B ", which is 22 bytes
+def _product_name(name):  # before ", Test Brand Test Box B", which is 23 bytes
     return (BOXB, '"2 m straight"', f'"{name}"')
 
 
 def test_a_display_name_of_255_bytes_is_allowed(mutate, tmp_path):
-    assert _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "ab"))) == []
+    assert _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "a"))) == []
 
 
 def test_a_display_name_of_256_bytes_is_an_error(mutate, tmp_path):
-    errors = _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "abc")))
+    errors = _errors(mutate(tmp_path, _product_name("\u4e2d" * 77 + "ab")))
     assert [(p.id, p.message) for p in errors] == [("test.boxb.2000", "display name is longer than 255 bytes")]
 
 
