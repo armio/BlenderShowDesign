@@ -309,6 +309,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34150"
+url = "https://globaltruss.de/detail/3b9ba4cfd5a4439783d2e99965862f77/datasheet"
+title = "F34150 · F34 150cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34150-b"
+url = "https://globaltruss.de/detail/59454ddb461f432db1d9f8f71826461a/datasheet"
+title = "F34150-B · F34 150cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -618,3 +634,18 @@ status = "draft"
 status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-055 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.0934 mm and the planes by 0.1277 mm. The DWG gives 6,20 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F34150", "F34150-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f34150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 9.7, published = "9,70 kg", source = "f34150", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1420]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 5 diagonals per face in Global Truss F34-150 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 27 shows 8 end diagonals and 12 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. The older drawing lists 8.65 kg. Used the current Hardware figure, which agrees with the DWG. F34150-B has the same measured layout and Hardware mass."
