@@ -125,8 +125,16 @@ def not_published_names(product: "Product") -> list[str]:
     """What is not published of `product`: the series' names that its kind can hold, then its own."""
     other = OTHER_KIND_FIELDS.get(product.kind, ())
     of_series = [name for name in product.series.not_published or ()
-                 if name not in other and ONE_KIND_SERIES_FIELDS.get(name, product.kind) == product.kind]
+                 if name not in other and _of_kind(ONE_KIND_SERIES_FIELDS, name, product)]
     return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
+
+
+def _of_kind(one_kind: dict[str, str], name: str, product: "Product") -> bool:
+    """Whether a series fact is used by the product's kind, where `one_kind` holds the facts of one kind alone."""
+    # Behind corner parts, the return is the depth of their strips, which blocks have too.
+    if name == "end_plate_return" and product.series.end_plate_bars == "corners":
+        return True
+    return one_kind.get(name, product.kind) == product.kind
 
 
 def not_recorded_names(product: "Product") -> list[str]:
@@ -141,7 +149,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_inner",
              "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, *RECEIVER_SIZES)
     quantities = [(name, getattr(series, name)) for name in names
-                  if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
+                  if _of_kind(ONE_KIND_QUANTITIES, name, product)]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]

@@ -152,8 +152,8 @@ round both.
 | `width` | width of the section | yes | quantity in `mm`, never estimated; for a box, the outside width is at least twice `chord_od` |
 | `height` | height of the section | yes | quantity in `mm`, never estimated; for a box, the outside height is at least twice `chord_od` |
 | `chord_od` | outside diameter of a chord | yes, for a box | quantity in `mm`; not estimated with `centres` |
-| `chord_wall` | wall of a chord | warns, for a box | quantity in `mm` |
-| `brace_od` | diameter of a brace | yes, for a box | quantity in `mm`; with receivers, not above `chord_od` |
+| `chord_wall` | wall of a chord | warns, for a box | quantity in `mm`; with `corners`, below half of `chord_od`, and it opens the tube ends (see Corner parts below) |
+| `brace_od` | diameter of a brace | yes, for a box | quantity in `mm`; with receivers, and with `corners` and `chord_wall`, not above `chord_od` |
 | `brace_wall` | wall of a brace | no | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no; not with `frame_every` | `true` or `false` |
@@ -165,7 +165,7 @@ round both.
 | `bay_top_od` | diameter of the members across the top inside a bay | no; needs `frame_every` and `diagonal_faces = "sides"` | quantity in `mm`, not above `chord_od`; the drawn tube stands clear of the end frames, the full frames and the next member (see below) |
 | `bay_bottom_od` | the same across the bottom | no; needs `frame_every` and `diagonal_faces = "sides"` | quantity in `mm`, with the same limits as `bay_top_od` |
 | `diagonal_foot` | distance along the truss from a frame to the foot of a diagonal, centre line to centre line | no; needs `frame_every` | quantity in `mm`, shorter than a panel |
-| `cross_od` | diameter of cross tubes, and of end frames where those are round | no | quantity in `mm`, not above `chord_od` |
+| `cross_od` | diameter of cross tubes, of the full frames inside a straight, and of end frames where those are round | no | quantity in `mm`, not above `chord_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2 |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` |
@@ -180,7 +180,7 @@ round both.
 | `end_plate_inset` | gap from the section boundary to the outer edge of each bar | with chamfered plates | quantity in `mm` |
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for chamfered side bars, optional for chamfered horizontal bars and with `end_plate_recess` | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar; with `corners`, of the strip behind the long edge of each corner part | required for chamfered side bars; optional for chamfered horizontal bars, with `end_plate_recess` and with `corners` | quantity in `mm`; with `corners`, at most 0.84 × `chord_od` in a block, see Corner parts below |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
@@ -235,6 +235,34 @@ and frames at opposite ends must leave space between them.
 
 For rectangular bars, omit both `end_plate_recess` and the seven fields above.
 
+**Corner parts.** With `end_plate_bars = "corners"` the plate is four flat
+parts. Give `end_plate_bar` with it.
+
+A block with corner parts is hardly smaller than the trusses that join it.
+Where a way's truss joins across an axis, each side on that axis, less its plate
+where it has one, is at least half the truss section from the origin, less
+0.207 × `chord_od` (half a chord's diameter times √2 − 1). With `through`, where
+a way lies along it, a side across it is at least that half section less 0.1 mm;
+with `chord_wall`, the through tubes beside a side that is short by no more than
+this stay on the section. On a side without a way they then stand up to that
+much outside the published size.
+
+- `end_plate_return` adds a strip behind the long edge of each part. The strip
+  is as thick as the plate, flush with that edge and square to the plate, and
+  runs that far behind the plate's inner face. It is one solid with the part.
+  It needs `end_plate` and counts for blocks as well as straights. On a
+  straight it is no deeper than the cross tube it ends on is thick (`cross_od`,
+  else `brace_od`). In a block it is at most 0.84 × `chord_od`: beyond that
+  the strips of two neighbouring faces run through each other. `end_plate` and `end_plate_return` together are less than half the length of
+  every straight, and less than half the size of a block on each axis that has
+  a way. The bolt holes stand clear of the strips, and no member inside a
+  straight, apart from its end frames, meets one.
+- `chord_wall` opens tube ends. The chords of a straight are then open from end
+  to end, and the members that end on them are cut to fit their outside. In a
+  block, the tubes along `through` are open from face to face and the tubes
+  across them end on their outside; a block without `through` keeps closed
+  tubes. Without `chord_wall` all tubes are closed.
+
 ## `[[source]]`
 
 All of these are needed.
@@ -262,7 +290,7 @@ All of these are needed.
 | `ways` | the faces that take a truss end | yes, junction only | list of 2 to 6 different faces, such as `["+x", "-y"]` |
 | `brace_panels` | number of brace panels on one face: count the diagonals from end to end, one diagonal is one panel (a V is two); say in `notes` where you counted them | warns, box straight | whole number, 1 or more |
 | `panel_nodes` | estimated positions of the panel boundaries along x from the start end | optional on a straight with `brace_panels` and `notes`; not with `frame_every` | list of `brace_panels + 1` numbers in mm, strictly increasing and strictly inside the length |
-| `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`; not with `diagonal_run` or `frame_every` | positive number in mm, estimated; no diagonal reaches past an end of the straight, or with receivers past an end frame |
+| `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`; not with `diagonal_run` or `frame_every` | positive number in mm, estimated; the centre line of no diagonal reaches past an end of the straight, or with receivers past an end frame, so leave room for the thickness of the brace |
 | `first_diagonal` | direction of the first diagonal from the start end | straight only, optional with `diagonal_faces = "sides"` | `up` or `down` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `through` | the axis along which the tubes of a block run through from face to face | no, junction only; needs `end_plate_bars = "corners"` | `x`, `y` or `z` |
@@ -330,9 +358,10 @@ diameter of a cross tube. With two or more bays it is also longer than half the
 sum of the diameters of the cross tube and the member, and the first full frame
 inside the straight stands clear of the end frame. With `frame_every` above 2 a
 panel is longer than a member. A frame that is flush with the outside, and
-narrower than half of `chord_od`, lets a thin tube come closer: only the part of
+narrower than half of `chord_od`, lets a tube come closer: only the part of
 the tube that faces it counts. The returns of a plate (`end_plate_return`) are
-not checked against the full frames or the members inside bays.
+checked against the full frames and the members inside bays only where they
+are the strips of corner parts.
 
 For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs

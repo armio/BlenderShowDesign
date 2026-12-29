@@ -2,12 +2,13 @@ import collections
 import dataclasses
 import itertools
 import math
+import random
 
 import pytest
 
 from bsd_library.geometry import frame_inset, generate, joint_turns, panel_count, rectangle, size_errors
-from bsd_library.geometry.mesh import MeshData, bounds, digest
-from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, generate_straight
+from bsd_library.geometry.mesh import CORNERS_OF_SECTION, MeshData, _beside, bounds, corner_plate, digest, long_edge_depth
+from bsd_library.geometry.truss_box import BRACE_SIDES, CHORD_SIDES, _distance, generate_straight
 
 
 def _product(catalog):
@@ -1104,8 +1105,11 @@ def test_other_plates_build_these_meshes(fixture_catalog, ident, bars, standard,
 
 
 def _cornered(product, reach=140.0, centres=180.0, inner=140.0, hole=16.0, **changes):
-    """`product` with a 10 mm plate of four corner parts and these sizes in millimetres; None leaves one out."""
+    """`product` with a 10 mm plate of four corner parts and these sizes in millimetres; None leaves one out.
+
+    It records no chord wall, so its tubes are closed, unless `changes` gives one."""
     sizes = {} if inner is None else {"bolt_centres_inner": _quantity(product, inner)}
+    changes = {"chord_wall": None, **changes}
     return _plated(product, bar=reach, centres=centres, hole=hole, end_plate_bars="corners", **sizes, **changes)
 
 
@@ -1461,3 +1465,184 @@ def test_receivers_have_open_mouths_and_radial_pin_holes(
     edges = {tuple(sorted((a, b))) for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])}
     parts = _parts(g.standard)
     assert len(g.standard.vertices) - len(edges) + len(g.standard.faces) == 2 * len(parts) - 2 * 5 * 4
+
+
+# The strips behind corner parts. Invented: 10 mm plate, strips 30 mm behind it, on the 300 mm section, reach 140 mm.
+
+# The bore of a 50 mm chord with a 3 mm wall, within the flats of its forty sides.
+BORE = 0.022 * math.cos(math.pi / 40)
+# The long edge of a part runs 115 * sqrt(2) mm between the chord axis lines; its ends are cut at 45 degrees.
+STRIP_AREA = 0.010 * (0.115 * math.sqrt(2) - 0.010)
+
+
+def _stripped(product, deep=30.0, reach=140.0, **sizes):
+    sizes = {"inner": 150.0, "chord_wall": product.series.chord_wall, **sizes}
+    return _cornered(product, reach=reach, end_plate_return=_mm(product, deep), **sizes)
+
+
+def _faces_are_single(mesh):
+    """No face lies on another one."""
+    seen = collections.Counter(frozenset(tuple(round(c, 7) for c in mesh.vertices[i]) for i in f) for f in mesh.faces)
+    return set(seen.values()) == {1}
+
+
+def test_a_strip_stands_behind_the_long_edge_of_each_corner_part(assert_closed_and_outwards, fixture_catalog):
+    product = _product(fixture_catalog)
+    flat = generate_straight(_cornered(product, inner=150.0, chord_wall=product.series.chord_wall))
+    g = generate_straight(_stripped(product))
+    assert_closed_and_outwards(g.standard)
+    assert _faces_are_single(g.standard)
+    # Plate part and strip are one solid, so there are no more pieces than without the strips.
+    assert len(_shells(g.standard)) == len(_shells(flat.standard))
+    assert _volume(g.standard) - _volume(flat.standard) == pytest.approx(8 * STRIP_AREA * 0.030, rel=0, abs=1e-11)
+    assert (g.symbol, g.simple, g.connections, g.estimated) == (
+        flat.symbol, flat.simple, flat.connections, flat.estimated)
+    assert size_errors(g) == []
+    inner = 0.15 - (0.165 - 0.010 * math.sqrt(2) - 0.025)
+    for x0, deep in ((0.0, 0.040), (3.0, 2.960)):
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            found = {(round(y * sy, 6), round(z * sz, 6)) for x, y, z in g.standard.vertices
+                     if abs(x - deep) < 1e-9 and y * sy > 0 and z * sz > 0}
+            # The strip keeps the part's ends, and is as thick as the plate inwards of the long edge.
+            expected = {(0.01, 0.125), (0.125, 0.01), (round(inner, 6), 0.125), (0.125, round(inner, 6))}
+            assert expected <= found
+
+
+@pytest.mark.parametrize("sizes", [{}, {"centres": None, "inner": None, "hole": None}, {"inner": None}])
+def test_the_strips_weld_whatever_holes_the_parts_have(assert_closed_and_outwards, fixture_catalog, sizes):
+    product = _product(fixture_catalog)
+    g = generate_straight(_stripped(product, **sizes))
+    assert_closed_and_outwards(g.standard)
+    assert _faces_are_single(g.standard)
+
+
+def test_two_holes_a_part_and_a_strip_weld_whatever_the_figures(assert_closed_and_outwards, fixture_catalog):
+    # The two holed cells of a part hold their own copies of the point where their cut meets the strip, and the two
+    # often differ by a rounding step. Invented figures, all with room for two holes and a strip of 25 mm.
+    product = _product(fixture_catalog)
+    invented = random.Random(1)
+    for _ in range(200):
+        reach = round(invented.uniform(138.0, 146.0), 1)
+        centres = round(invented.uniform(178.0, 192.0), 1)
+        inner = round(centres - invented.uniform(30.0, 45.0), 1)
+        g = generate_straight(_stripped(product, deep=25.0, reach=reach, centres=centres, inner=inner,
+                                        hole=12.0))
+        assert_closed_and_outwards(g.standard)
+        assert _faces_are_single(g.standard)
+        # No edge of no length.
+        assert all(math.dist(g.standard.vertices[a], g.standard.vertices[b]) > 1e-9
+                   for face in g.standard.faces for a, b in zip(face, face[1:] + face[:1])), (reach, centres, inner)
+
+
+def test_a_cut_strip_stays_flush_with_the_long_edge(assert_closed_and_outwards, fixture_catalog):
+    # Cut off at a tube that lies under the strip's end, along y and then along z.
+    for across in (0, 1):
+        cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                                  back=0.030, tube=(across, (-0.125, 0.125), 0.025)))
+        for mesh, corner in zip(cells, CORNERS_OF_SECTION):
+            assert_closed_and_outwards(mesh)
+            behind = [(y, z) for x, y, z in mesh.vertices if x > 0.010 + 1e-9]
+            depths = [long_edge_depth(point, corner, 0.3, 0.3, 0.05, 0.14) for point in behind]
+            # Every point behind the plate is on the strip's visible face or on its hidden one.
+            assert all(abs(d) < 1e-9 or abs(d - 0.010) < 1e-9 for d in depths)
+
+
+def test_a_strip_is_cut_round_the_tube_past_its_centre_line(fixture_catalog):
+    # The tube of radius 25 mm lies against the plate: its centre line is 35 mm deep, and the strip ends 50 mm deep.
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                         back=0.040, tube=(0, (-0.125, 0.125), 0.025))
+    vertices = next(iter(cells)).vertices
+    for depth in (0.035, 0.050):
+        half = math.sqrt(0.025**2 - (depth - 0.035)**2)
+        assert max(abs(y) for x, y, z in vertices if abs(x - depth) < 1e-9) == pytest.approx(0.125 - half, abs=1e-9)
+
+
+def test_a_strip_never_reaches_past_its_part_towards_a_tube_further_out():
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.2, -0.2), (1.0, 0.2, 0.2), 1,
+                         back=0.030, tube=(0, (-0.175, 0.175), 0.025))
+    for mesh in cells:
+        assert max(max(abs(y), abs(z)) for _, y, z in mesh.vertices) == pytest.approx(0.125, abs=1e-12)
+
+
+def test_strips_are_cut_off_at_the_box(assert_closed_and_outwards):
+    # A box narrower than the parts and shallower than the strips; validation refuses this for a block.
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.1, -0.15), (0.025, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert min(y for _, y, _ in mesh.vertices) >= -0.1 - 1e-12
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.025, abs=1e-12)
+
+
+def test_no_strip_is_drawn_where_the_box_ends_within_the_plate(assert_closed_and_outwards):
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, -0.15, -0.15), (0.006, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.006, abs=1e-12)
+
+
+def test_a_part_that_lies_wholly_within_a_plate_thickness_of_its_long_edge_is_drawn(assert_closed_and_outwards):
+    cells = list(corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.07, (0.0, -0.15, -0.15), (1.0, 0.15, 0.15), 1,
+                              back=0.030))
+    assert len(cells) == 4
+    for mesh in cells:
+        assert_closed_and_outwards(mesh)
+        assert max(x for x, _, _ in mesh.vertices) == pytest.approx(0.040, abs=1e-12)
+
+
+def test_a_part_that_ends_at_the_box_leaves_no_strip_of_no_area():
+    # The box keeps of the lower left part only its end on the inner line of the band.
+    cells = corner_plate(0, (0.0, 0.010), 0.3, 0.3, 0.05, 0.14, (0.0, 0.0, 0.0), (1.0, 0.15, 0.15), 1, back=0.030)
+    assert len(list(cells)) == 1
+
+
+def test_an_outline_cut_down_to_a_line_is_nothing():
+    # Three points of the outline lie on the cut and the rest beyond it: points enough for an outline, but no area.
+    outline = ((0.0, -1.0), (2.0, -1.0), (2.0, 0.0), (1.0, 0.0), (0.0, 0.0))
+    assert _beside(outline, lambda point: point[1]) == ()
+
+
+def test_the_uprights_are_among_the_members_held_clear_of_the_strips(fixture_catalog):
+    product = _product(fixture_catalog)
+    product = dataclasses.replace(
+        product, brace_panels=4, series=dataclasses.replace(product.series, brace_verticals=True))
+    drawn = []
+    generate_straight(_stripped(product), drawn)
+    across = [(p0, p1) for p0, p1, _ in drawn if p0[0] == p1[0]]
+    # Three inner nodes, four faces.
+    assert len(across) == 12
+
+
+def test_corner_parts_show_open_chords_where_the_wall_is_recorded(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog):
+    product = _product(fixture_catalog)
+    # Cross tubes of their own size, so that the end frames have their own number of sides.
+    g = generate_straight(_stripped(product, cross_od=_mm(product, 40.0)))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    for y, z in itertools.product((-0.125, 0.125), repeat=2):
+        assert_bore_clear(g.standard, 0, (y, z), BORE)
+        for x in (0.0, 3.0):
+            for radius in (0.025, 0.022):
+                ring = [v for v in g.standard.vertices
+                        if abs(v[0] - x) < 1e-9 and abs(math.hypot(v[1] - y, v[2] - z) - radius) < 1e-9]
+                assert len(ring) >= 40
+    sides = collections.Counter(len(part) for part in _parts(g.standard))
+    # Four chords of two rings of 40 each way, the end frames of 24 sides and the diagonals of 16.
+    assert (sides[160], sides[48], sides[32]) == (4, 8, 40)
+
+
+def test_corner_parts_without_a_wall_keep_closed_tubes(fixture_catalog):
+    product = _product(fixture_catalog)
+    g = generate_straight(_no_holes(product))
+    tubes = _tubes(g.standard)
+    assert [tubes[(line, CHORD_SIDES, 0.05)] for line in _chord_lines(0.0, 3.0)] == [1] * 4
+
+
+def test_a_member_that_lies_wholly_inside_a_strip_is_no_distance_from_it():
+    outline = ((0.0, 0.0), (0.02, 0.0), (0.02, 0.02), (0.0, 0.02))
+    # Every point of the member is 5 mm or more from the sides of the outline, and inside it.
+    assert _distance((0.01, 0.005, 0.01), (0.02, 0.015, 0.01), (0.0, 0.03), outline) == 0.0

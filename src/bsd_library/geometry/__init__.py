@@ -119,14 +119,21 @@ def plate_bar(series: Series) -> float:
     return bar.value / 1000
 
 
-def plate_mesh(series: Series, axis: int, span: tuple[float, float], up: int, lo: Vec3, hi: Vec3) -> Iterator[MeshData]:
-    """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`."""
+def plate_mesh(
+    series: Series, axis: int, span: tuple[float, float], up: int, lo: Vec3, hi: Vec3,
+    *, outer: int = 0, tube: tuple[int, tuple[float, float], float] | None = None,
+) -> Iterator[MeshData]:
+    """The connection plate across the main axis `axis`, cut off at the box from `lo` to `hi`.
+
+    `outer` is which end of `span` is its outer face; `outer` and `tube` matter only to the strips of corner parts.
+    """
     centres, hole = series.bolt_centres, series.bolt_hole
     bolts = None if centres is None or hole is None else (centres.value / 1000, hole.value / 1000)
     if series.end_plate_bars == CORNERS:
-        inner = series.bolt_centres_inner
+        inner, back = series.bolt_centres_inner, series.end_plate_return
         return corner_plate(axis, span, *section_outside(series), series.chord_od.value / 1000, plate_bar(series),
-                            lo, hi, up, bolts, None if inner is None else inner.value / 1000)
+                            lo, hi, up, bolts, None if inner is None else inner.value / 1000,
+                            back=0.0 if back is None else back.value / 1000, outer=outer, tube=tube)
     if series.end_plate_recess is not None:
         return recessed_bars(axis, span, *section_outside(series), plate_bar(series), lo, hi, up, bolts,
                              series.chord_od.value / 2000, series.end_plate_recess.value / 1000)

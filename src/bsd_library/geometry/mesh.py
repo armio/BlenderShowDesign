@@ -3,7 +3,7 @@
 import collections
 import hashlib
 import math
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 Vec3 = tuple[float, float, float]
@@ -261,11 +261,18 @@ def corner_parts(width: float, height: float, od: float, reach: float) -> tuple[
     # Each corner as how far in from the two outer faces at its own corner of the section it is.
     inwards = ((cut, chord), (reach, chord), (chord, reach), (chord, cut))
     parts = []
-    for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+    for x, y in CORNERS_OF_SECTION:
         outline = tuple((x * (width / 2 - u), y * (height / 2 - v)) for u, v in inwards)
         # Mirrored once, the corners run the other way round.
         parts.append(outline if x == y else outline[::-1])
     return tuple(parts)
+
+
+def corner_bands(width: float, height: float, od: float, reach: float, thickness: float) -> tuple[Outline, ...]:
+    """What of each corner part lies within `thickness` of its long edge: the cross-sections of the strips."""
+    return tuple(
+        _beside(outline, lambda point: thickness - long_edge_depth(point, corner, width, height, od, reach))
+        for outline, corner in zip(corner_parts(width, height, od, reach), CORNERS_OF_SECTION))
 
 
 def corner_spans(width: float, od: float, reach: float) -> tuple[Span, Span]:
@@ -318,6 +325,14 @@ def clip_outline(outline: Outline, rect: Rect) -> Outline:
                 if after >= 0:
                     kept.append(b)
             points = kept
+    apart = _apart(points)
+    if len(apart) < 3 or any(max(values) - min(values) <= 1e-9 for values in zip(*apart)):
+        return ()
+    return apart
+
+
+def _apart(points: Sequence[Point]) -> Outline:
+    """`points` without those that fall on the one before them."""
     # A cut through a corner, or next to it but for noise of the arithmetic, gives the same point twice.
     apart: list[Point] = []
     for point in points:
@@ -325,9 +340,36 @@ def clip_outline(outline: Outline, rect: Rect) -> Outline:
             apart.append(point)
     while len(apart) > 1 and math.dist(apart[-1], apart[0]) <= 1e-9:
         apart.pop()
-    if len(apart) < 3 or any(max(values) - min(values) <= 1e-9 for values in zip(*apart)):
-        return ()
     return tuple(apart)
+
+
+def _beside(outline: Outline, value: Callable[[Point], float]) -> Outline:
+    """What of `outline` lies where `value`, which is linear, is not below zero, or () if nothing with an area does."""
+    kept = []
+    for a, b in zip(outline[-1:] + outline[:-1], outline):
+        before, after = value(a), value(b)
+        if (before < 0) != (after < 0):
+            t = before / (before - after)
+            kept.append(tuple(p + t * (q - p) for p, q in zip(a, b)))
+        if after >= 0:
+            kept.append(b)
+    apart = _apart(kept)
+    # More than the noise of the arithmetic: an outline cut at its edge leaves a line, which has no area.
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(apart, apart[1:] + apart[:1])) / 2
+    return apart if len(apart) >= 3 and area > 1e-12 else ()
+
+
+# Which corner of the section each of the four parts is in, in the order of `bolt_places`.
+CORNERS_OF_SECTION = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+
+
+def long_edge_depth(
+    point: Point, corner: tuple[int, int], width: float, height: float, od: float, reach: float
+) -> float:
+    """How far `point` is inside the long edge of the part in `corner`, square to that edge; the sizes are those
+    of `corner_parts`."""
+    inwards = width / 2 - corner[0] * point[0] + height / 2 - corner[1] * point[1]
+    return (reach + od / 2 - inwards) / math.sqrt(2)
 
 
 def plate_part(axis: int, span: Span, outline: Outline, hole: tuple[Point, float] | None = None) -> MeshData:
@@ -407,6 +449,7 @@ def _rays(outline: Outline, centre: Point, diameter: float) -> tuple[list[Point]
 def corner_plate(
     axis: int, span: Span, width: float, height: float, od: float, reach: float, lo: Vec3, hi: Vec3,
     up: int, bolts: tuple[float, float] | None = None, inner: float | None = None,
+    *, back: float = 0.0, outer: int = 0, tube: tuple[int, Span, float] | None = None,
 ) -> Iterator[MeshData]:
     """The four corner parts of a flat plate across the main axis `axis`, between the two places `span` on it.
 
@@ -417,15 +460,26 @@ def corner_plate(
     its two holes is built from two cells, one for each hole; every part is given as one solid. A hole that does not
     fit its cell as cut off is left out. There is one mesh for each part of which something is left, in the order of
     `corner_parts`.
+
+    With `back`, a strip stands behind the long edge of each part, part and strip being one solid. It is the band
+    of the part within one plate thickness of that edge, and runs `back` beyond the plate's inner face; `outer` is
+    which end of `span` is the plate's outer face. `tube` is an open tube that the strips must not stand in: which
+    of the two directions across the plate (0 or 1) leads to it from the middle, where on that direction its
+    centre line is on the low and the high side, and its radius. It lies along the other of the two directions,
+    its centre line one radius behind the plate, and the strips are cut off round its outside.
     """
     first, second = (k for k in range(3) if k != axis)
+    thickness = span[1] - span[0]
+    face, inwards = span[outer], -1 if outer else 1
+    # How far behind the outer face the strips end, cut off at the box.
+    deep = min(thickness + back, hi[axis] - face if inwards > 0 else face - lo[axis]) if back else 0.0
     ends = (max(span[0], lo[axis]), min(span[1], hi[axis]))
     # More than the noise of the arithmetic, so that no sliver is made.
     if not ends[1] - ends[0] > 1e-9:
         return
     level = 1 - up
     holes = ((None,),) * 4 if bolts is None else corner_holes(up, bolts[0], inner)
-    for outline, places in zip(corner_parts(width, height, od, reach), holes):
+    for outline, corner, places in zip(corner_parts(width, height, od, reach), CORNERS_OF_SECTION, holes):
         inside = [(lo[first], hi[first]), (lo[second], hi[second])]
         if len(places) == 1:
             cells = [(places[0], inside)]
@@ -442,18 +496,129 @@ def corner_plate(
                 rect = list(inside)
                 rect[level] = kept
                 cells.append((place, rect))
-        shapes = [(place, clip_outline(outline, tuple(rect))) for place, rect in cells]
+        def behind(point: Point) -> float:
+            return long_edge_depth(point, corner, width, height, od, reach) - thickness
+
+        band: Outline = ()
+        if deep > thickness + 1e-9:
+            band = _beside(outline, lambda point: -behind(point))
+            band = clip_outline(band, tuple(inside)) if band else ()
+
+        def plain(rect: Sequence[Span]) -> Outline:
+            shape = clip_outline(outline, tuple(rect))
+            # The strip's cell takes the band.
+            return _beside(shape, behind) if band and shape else shape
+
+        shapes = [(place, plain(rect)) for place, rect in cells]
         shapes = [(place, shape) for place, shape in shapes if shape]
-        if not shapes:
+        if not shapes and not band:
             continue
         fitting = [(place, bolts[1]) for place, shape in shapes
                    if place is not None and hole_inside(place, bolts[1], shape)]
         if len(fitting) == 2:
-            yield weld(plate_part(axis, ends, shape, hole) for (_, shape), hole in zip(shapes, fitting))
-        else:
+            parts = [plate_part(axis, ends, shape, hole) for (_, shape), hole in zip(shapes, fitting)]
+        elif shapes:
             # No cut is made where no second hole needs one.
-            shape = shapes[0][1] if len(shapes) == 1 else clip_outline(outline, tuple(inside))
-            yield plate_part(axis, ends, shape, fitting[0] if fitting else None)
+            shape = shapes[0][1] if len(shapes) == 1 else plain(inside)
+            parts = [plate_part(axis, ends, shape, fitting[0] if fitting else None)]
+        else:
+            parts = []
+        if not band:
+            yield parts[0] if len(parts) == 1 else weld(parts)
+            continue
+        # The points of the holed cells on the line that they share with the strip's cell.
+        points = [(v[first], v[second]) for part in parts for v in part.vertices]
+        shared = [point for point in points if abs(behind(point)) <= 1e-9]
+        cut = None
+        if tube is not None:
+            across, at, radius = tube
+            cut = (across, abs(at[corner[across] > 0]), radius)
+        levels = _strip_levels(thickness, deep, None if cut is None else cut[2])
+        outlines = [_strip_outline(band, shared, behind, corner, cut, depth - thickness) for depth in levels]
+        places = [face + inwards * depth for depth in levels]
+        if inwards < 0:
+            places, outlines = places[::-1], outlines[::-1]
+        yield weld([*parts, _loft(axis, places, outlines)])
+
+
+def _strip_levels(thickness: float, deep: float, radius: float | None) -> list[float]:
+    """The depths behind the plate's outer face at which a strip has a cross-section, from that face to `deep`.
+
+    With `radius`, the strip is cut round a tube of it that lies against the plate, sampled every 15 degrees.
+    """
+    levels = [0.0, thickness]
+    if radius is not None:
+        for step in range(1, 12):
+            depth = thickness + radius * (1 - math.cos(step * math.pi / 12))
+            if depth >= deep - 1e-9:
+                break
+            levels.append(depth)
+    return [*levels, deep]
+
+
+def _strip_outline(
+    band: Outline, shared: list[Point], behind: Callable[[Point], float], corner: tuple[int, int],
+    cut: tuple[int, float, float] | None, past: float,
+) -> Outline:
+    """The cross-section of a strip `past` metres behind the plate's inner face, the same number of points for each.
+
+    `band` is its outline at the plate. The edge of it that the holed cells share gets their points in `shared`,
+    each at the same share of the way along the edge. `cut` is which direction across leads to an open tube, how
+    far from the middle the tube's centre line is that way, and its radius. Only the ends of the part, on the centre
+    lines of the chords, reach into the tube.
+    """
+    def moved(point: Point) -> Point:
+        if cut is None or past <= 0:
+            return point
+        across, at, radius = cut
+        # Half the tube's width at this depth: nothing at the plate, its radius at its centre line.
+        half = math.sqrt(max(0.0, radius**2 - (radius - past)**2))
+        shift = max(0.0, corner[across] * point[across] - (at - half))
+        # Along the long edge, which keeps the point on its two faces.
+        new = list(point)
+        new[across] -= corner[across] * shift
+        new[1 - across] += corner[1 - across] * shift
+        return tuple(new)
+
+    outline = []
+    for a, b in zip(band, band[1:] + band[:1]):
+        outline.append(moved(a))
+        if abs(behind(a)) > 1e-9 or abs(behind(b)) > 1e-9:
+            continue
+        length = math.dist(a, b)
+        # Two cells that meet on the line have their own copies of a point there, often a rounding step apart.
+        shares: list[float] = []
+        along = 0.0
+        for distance in sorted(math.dist(a, p) for p in shared
+                               if 1e-9 < math.dist(a, p) < length - 1e-9):
+            if distance - along > 1e-9:
+                shares.append(distance / length)
+                along = distance
+        start, stop = moved(a), moved(b)
+        outline.extend(tuple(p + share * (q - p) for p, q in zip(start, stop)) for share in shares)
+    return tuple(outline)
+
+
+def _loft(axis: int, places: list[float], outlines: list[Outline]) -> MeshData:
+    """A closed part through the outlines across `axis` at the places on it, which rise.
+
+    The outlines have the same number of points, counterclockwise from the first direction towards the second.
+    """
+    first, second = (k for k in range(3) if k != axis)
+    vertices = []
+    for place, outline in zip(places, outlines):
+        for u, v in outline:
+            vertex = [0.0, 0.0, 0.0]
+            vertex[axis], vertex[first], vertex[second] = place, u, v
+            vertices.append(tuple(vertex))
+    n = len(outlines[0])
+    faces = [(a + i, a + (i + 1) % n, a + n + (i + 1) % n, a + n + i)
+             for a in range(0, n * (len(places) - 1), n) for i in range(n)]
+    faces += (tuple(range(n - 1, -1, -1)), tuple(range(len(vertices) - n, len(vertices))))
+    # As in `_cell`, the winding above is not outwards across y.
+    if axis == 1:
+        faces = [face[::-1] for face in faces]
+    return MeshData(tuple(vertices), tuple(faces))
 
 
 def weld(cells: Iterable[MeshData]) -> MeshData:

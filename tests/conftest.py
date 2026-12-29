@@ -55,3 +55,32 @@ def assert_closed_and_outwards():
         assert volume > 0
 
     return check
+
+
+def _to_triangle(point, a, b, c):
+    """How far `point` is from the triangle `a`, `b`, `c`, all in a plane."""
+    turns = [(q[0] - p[0]) * (point[1] - p[1]) - (q[1] - p[1]) * (point[0] - p[0]) for p, q in ((a, b), (b, c), (c, a))]
+    area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    if abs(area) > 1e-12 and (min(turns) >= 0 or max(turns) <= 0):
+        return 0.0
+    distances = []
+    for p, q in ((a, b), (b, c), (c, a)):
+        along = (q[0] - p[0], q[1] - p[1])
+        squared = math.sumprod(along, along)
+        t = 0.0 if squared == 0 else max(0.0, min(1.0, math.sumprod((point[0] - p[0], point[1] - p[1]), along) / squared))
+        distances.append(math.dist(point, (p[0] + t * along[0], p[1] + t * along[1])))
+    return min(distances)
+
+
+@pytest.fixture(scope="session")
+def assert_bore_clear():
+    """The check that, seen along `axis`, nothing of a mesh stands within `radius` of `place` on the other two axes."""
+
+    def check(mesh, axis, place, radius):
+        first, second = (k for k in range(3) if k != axis)
+        nearest = min(
+            _to_triangle(place, *((mesh.vertices[i][first], mesh.vertices[i][second]) for i in (face[0], a, b)))
+            for face in mesh.faces for a, b in zip(face[1:], face[2:]))
+        assert nearest >= radius - 1e-9, f"something stands {nearest * 1000:.2f} mm from the middle of the bore"
+
+    return check

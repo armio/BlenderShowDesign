@@ -727,9 +727,13 @@ def test_a_plated_block_without_a_way_keeps_its_frame_at_its_faces(fixture_catal
 # A plate of four corner parts.
 
 def _cornered(product, reach=140.0, centres=180.0, inner=140.0, hole=16.0, mm=10.0):
-    """`product` with a plate of four corner parts and these sizes in millimetres; None leaves one out."""
+    """`product` with a plate of four corner parts and these sizes in millimetres; None leaves one out.
+
+    It records no chord wall, so its tubes are closed; the open ones are tested with the strips, further down.
+    """
     changes = {} if inner is None else {
         "bolt_centres_inner": dataclasses.replace(product.series.brace_od, value=inner)}
+    changes["chord_wall"] = None
     product = dataclasses.replace(product, series=dataclasses.replace(product.series, **changes))
     return _sized_plate(product, "corners", bar=reach, centres=centres, hole=hole, mm=mm)
 
@@ -1084,3 +1088,184 @@ def test_a_tube_whose_ends_would_pass_each_other_is_left_out(fixture_catalog):
     lines = _tube_lines(generate_junction(_through(record, "x")).standard)[0]
     assert len(lines) == 8 and all(start[1] == end[1] for start, end in lines)
     assert len(_tube_lines(generate_junction(record).standard)[0]) == 12
+
+
+# Strips behind corner parts and open tube ends on a block. The bore of a 50 mm chord with a 3 mm wall.
+
+BORE = 0.022 * math.cos(math.pi / 40)
+# The block whose chords stand on the corners of the 300 mm section: its way sides reach a plate further.
+CUBE = dict.fromkeys(("px", "mx", "py", "my", "pz", "mz"), 160.0)
+
+
+def _stripped_block(catalog, ways=FACES, through=None, deep=30.0, wall=True):
+    """A block 320 mm each way with 10 mm corner parts that reach 140 mm, and strips `deep` behind them."""
+    product = _with_extents(_corner(catalog), **CUBE)
+    quantity = product.series.brace_od
+    sizes = {name: dataclasses.replace(quantity, value=value) for name, value in
+             (("end_plate_bar", 140.0), ("bolt_centres", 180.0), ("bolt_centres_inner", 150.0), ("bolt_hole", 16.0))}
+    if deep is not None:
+        sizes["end_plate_return"] = dataclasses.replace(quantity, value=deep)
+    if not wall:
+        sizes["chord_wall"] = None
+    product = _plated(product, end_plate_bars="corners", **sizes)
+    return dataclasses.replace(product, ways=ways, through=through)
+
+
+@pytest.mark.parametrize("ways", [("+x",), ("+x", "-y"), ("-x", "+y", "+z"), FACES], ids=",".join)
+def test_a_block_has_strips_on_every_way(assert_closed_and_outwards, fixture_catalog, ways):
+    flat = generate_junction(_stripped_block(fixture_catalog, ways, deep=None))
+    g = generate_junction(_stripped_block(fixture_catalog, ways))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == [] and len(_shells(g.standard)) == len(_shells(flat.standard))
+    assert (g.symbol, g.simple, g.connections) == (flat.symbol, flat.simple, flat.connections)
+    for way in ways:
+        axis, sign = "xyz".index(way[1]), 1 if way[0] == "+" else -1
+        # 160 mm out to the face, then the plate and the strip inwards.
+        deep = [v for v in g.standard.vertices if abs(v[axis] - sign * 0.12) < 1e-9
+                and all(abs(v[k]) <= 0.125 + 1e-9 for k in range(3) if k != axis)]
+        assert len(deep) >= 16
+
+
+@pytest.mark.parametrize("through", ["x", "y", "z"])
+def test_the_through_tubes_of_a_block_are_open_and_nothing_stands_in_them(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog, through):
+    axis = "xyz".index(through)
+    for ways in (FACES, ("+x", "-y"), ("+x", "-x", "+y", "-z")):
+        g = generate_junction(_stripped_block(fixture_catalog, ways, through))
+        assert_closed_and_outwards(g.standard)
+        assert size_errors(g) == []
+        for place in itertools.product((-0.125, 0.125), repeat=2):
+            first, second = (k for k in range(3) if k != axis)
+            # A side that is not a way is held to the section, so every tube stands on the corners of the section.
+            assert_bore_clear(g.standard, axis, place, BORE)
+            rings = [v for v in g.standard.vertices if abs(math.hypot(v[first] - place[0], v[second] - place[1]) - 0.022)
+                     < 1e-9 and abs(abs(v[axis]) - 0.16) < 1e-9]
+            assert len(rings) == 80
+
+
+def test_a_tube_that_runs_past_a_through_tube_stops_outside_it(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog):
+    # The block is larger than the section on -x, which has no way: the tubes along x run on past the tubes there.
+    for through in ("y", "z"):
+        product = dataclasses.replace(_with_extents(_corner(fixture_catalog), **LONG, ), ways=("+x", "-y"))
+        stripped = _stripped_block(fixture_catalog, ("+x", "-y"), through)
+        g = generate_junction(dataclasses.replace(stripped, extent=product.extent, size=product.size))
+        assert_closed_and_outwards(g.standard)
+        axis = "xyz".index(through)
+        for place in itertools.product((-0.125, 0.125), repeat=2):
+            # The tubes along y and z stand on the section on -x, inside the face of the block.
+            assert_bore_clear(g.standard, axis, place, BORE)
+        assert min(x for x, _, _ in g.standard.vertices) == pytest.approx(-0.16, abs=1e-9)
+
+
+@pytest.mark.parametrize("through", ["x", "y", "z"])
+def test_strips_are_cut_round_each_through_tube_where_it_stands(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog, through):
+    # Each way side stands out by its own amount, so the two through tubes on an axis are not alike.
+    sides = dict(px=160.0, mx=175.0, py=190.0, my=165.0, pz=200.0, mz=170.0)
+    product = _with_extents(_stripped_block(fixture_catalog, through=through), **sides)
+    size = {a: dataclasses.replace(product.size[a], value=product.extent["+" + a].value + product.extent["-" + a].value)
+            for a in "xyz"}
+    g = generate_junction(dataclasses.replace(product, size=size))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    axis = "xyz".index(through)
+    first, second = (k for k in "xyz" if k != through)
+    # A tube stands its radius of 25 mm inside the plate of 10 mm.
+    places = [[(sides["p" + k] - 35.0) / 1000, -(sides["m" + k] - 35.0) / 1000] for k in (first, second)]
+    for place in itertools.product(*places):
+        assert_bore_clear(g.standard, axis, place, BORE)
+
+
+def test_no_tube_is_drawn_between_through_tubes_that_touch(assert_closed_and_outwards, fixture_catalog):
+    # Both ways are along y, and the block is 120 mm that way: behind the plates it is two chords wide.
+    product = _with_extents(_stripped_block(fixture_catalog, ("+y", "-y"), "x"), **{**CUBE, "py": 60.0, "my": 60.0})
+    product = dataclasses.replace(product, size=product.size | {"y": dataclasses.replace(product.size["y"], value=120.0)})
+    g = generate_junction(product)
+    assert_closed_and_outwards(g.standard)
+    wide = generate_junction(_stripped_block(fixture_catalog, ("+y", "-y"), "x"))
+    # The four tubes along y are gone.
+    assert len(_shells(wide.standard)) - len(_shells(g.standard)) == 4
+
+
+def test_the_tubes_across_the_through_tubes_have_24_sides(fixture_catalog):
+    g = generate_junction(_stripped_block(fixture_catalog, ("+x", "-x"), "x", deep=None))
+    vertices = collections.Counter(len({i for face in faces for i in face}) for faces in _shells(g.standard))
+    # Four tubes along y and four along z, each between the through tubes and on from them to both faces, which
+    # stand further out than the section.
+    assert vertices[48] == 24 and vertices[80] == 0 and vertices[160] == 4
+
+
+def test_a_block_without_through_or_wall_keeps_closed_tubes(fixture_catalog):
+    closed = generate_junction(_stripped_block(fixture_catalog, through="x", wall=False))
+    lines, _ = _tube_lines(closed.standard)
+    assert len(lines) == 12
+    lines, _ = _tube_lines(generate_junction(_stripped_block(fixture_catalog)).standard)
+    assert len(lines) == 12
+
+
+@pytest.mark.parametrize("face", ["-y", "+y", "-z"])
+def test_a_through_tube_stays_on_the_section_when_a_side_is_a_rounding_step_short(
+        assert_closed_and_outwards, fixture_catalog, face):
+    # The tubes run along x. A side across them, with a way or without, is short by no more than an extent may be off.
+    def built(short):
+        sides = dict(px=160.0, mx=160.0, py=160.0, my=150.0, pz=150.0, mz=150.0)
+        sides[{"-y": "my", "+y": "py", "-z": "mz"}[face]] -= short
+        product = _with_extents(_stripped_block(fixture_catalog, ("+x", "-x", "+y"), "x"), **sides)
+        size = {a: dataclasses.replace(product.size[a], value=product.extent["+" + a].value
+                                       + product.extent["-" + a].value) for a in "xyz"}
+        return generate_junction(dataclasses.replace(product, size=size))
+
+    def centres(g):
+        """Where the rings of the through tubes' bores stand in the face +x."""
+        found = set()
+        for x, y, z in g.standard.vertices:
+            for place in itertools.product((-0.125, -0.12495, -0.1248, 0.1248, 0.12495, 0.125), repeat=2):
+                if abs(x - 0.16) < 1e-9 and abs(math.hypot(y - place[0], z - place[1]) - 0.022) < 1e-9:
+                    found.add(place)
+        return found
+
+    on_the_section = set(itertools.product((-0.125, 0.125), repeat=2))
+    level, g = built(0.0), built(0.05)
+    assert centres(level) == centres(g) == centres(built(0.1)) == on_the_section
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    assert len(_shells(g.standard)) == len(_shells(level.standard))
+    # No stub of a tube is left between a through tube and the face.
+    assert min(math.dist(g.standard.vertices[a], g.standard.vertices[b])
+               for f in g.standard.faces for a, b in zip(f, f[1:] + f[:1])) > 0.0005
+    # A side that is shorter still moves its tubes with it.
+    assert centres(built(0.2)) != on_the_section
+
+
+@pytest.mark.parametrize("deep", [25.0, 40.0], ids=["half-a-chord", "more"])
+@pytest.mark.parametrize(("through", "ways", "short"), [
+    ("x", ("+y", "-y", "+z"), "-z"),
+    ("y", ("+x", "-x", "+z"), "-z"),
+    ("z", ("+x", "-x", "+y"), "-y"),
+])
+def test_strips_are_cut_round_a_through_tube_that_stands_inside_the_section(
+        assert_closed_and_outwards, assert_bore_clear, fixture_catalog, through, ways, short, deep):
+    # The side `short` has no way and is 8 mm short of the section, so the tubes beside it reach into the parts.
+    sides = dict(CUBE) | {("p" if short[0] == "+" else "m") + short[1]: 142.0}
+    product = _with_extents(_stripped_block(fixture_catalog, ways, through, deep), **sides)
+    size = {a: dataclasses.replace(product.size[a], value=product.extent["+" + a].value + product.extent["-" + a].value)
+            for a in "xyz"}
+    g = generate_junction(dataclasses.replace(product, size=size))
+    assert_closed_and_outwards(g.standard)
+    assert size_errors(g) == []
+    assert min(math.dist(g.standard.vertices[a], g.standard.vertices[b])
+               for f in g.standard.faces for a, b in zip(f, f[1:] + f[:1])) > 1e-6
+    axis = "xyz".index(through)
+    places = [[-0.117 if "-" + k == short else -0.125, 0.117 if "+" + k == short else 0.125]
+              for k in "xyz" if k != through]
+    for place in itertools.product(*places):
+        assert_bore_clear(g.standard, axis, place, BORE)
+
+
+def test_a_side_on_the_through_axis_a_rounding_step_short_holds_its_tubes(fixture_catalog):
+    # Nothing is moved onto the section along the through tubes: the tubes across stay inside the face.
+    product = _with_extents(_stripped_block(fixture_catalog, ("+x", "+y", "-y"), "x"), **{**CUBE, "mx": 149.95})
+    size = dict(product.size, x=dataclasses.replace(product.size["x"], value=309.95))
+    g = generate_junction(dataclasses.replace(product, size=size))
+    assert min(x for x, _, _ in g.standard.vertices) == pytest.approx(-0.14995, abs=1e-9)

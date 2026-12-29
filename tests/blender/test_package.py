@@ -290,9 +290,10 @@ def test_the_guide_says_what_the_model_does_with_tube_ends():
     for words in ("On straights with inset, chamfered plates the four chords are open at both ends.",
                   "The standard mesh uses the recorded chord wall thickness.",
                   "All other tubes are solid with closed ends, also where the maker's part shows an open one.",
-                  "The simple mesh always uses solid chords.",
+                  "The simple mesh of a straight always uses solid chords.",
                   "so tube ends show on the sides without a plate",
-                  "Where the record says it, every other tube ends inside the through tubes it meets, as a maker welds "
+                  "Where the record says it, every other tube ends at the through tubes it meets, on their outside where "
+                  "they are open and inside them where they are closed, as a maker welds "
                   "it to their sides, and no end of it shows; only on a side without a connection where the block is "
                   "larger than the section of the truss that joins it do the tubes along that direction still run on "
                   "to the face.",
@@ -323,14 +324,17 @@ def test_the_guide_says_what_a_plate_of_corner_parts_draws():
     for words in ("Where the record says that the plate is four corner parts, the plate is drawn as four flat parts, "
                   "one in each corner of the section, each with its corner cut clear of the chord, and with the bolt "
                   "holes where the record gives their centres and size.",
-                  "A strip along the long edge of a maker's corner part is not drawn either.",
+                  "Where the record gives a depth for them, a strip that deep stands behind the long edge of each "
+                  "part, as thick as the plate and one solid with it.",
+                  "Its ends run into the frame tubes, and are cut round them only where such a tube is open.",
                   "The two holes of a corner part are drawn side by side, in a level row on every upright face and in "
                   "a row along y on +z and -z, whichever way the maker turns them.",
-                  "The chords of a straight run on to its end between the four corner parts, as closed round tubes.",
+                  "The chords of a straight run on to its end between the four corner parts, as round tubes, open "
+                  "where the record gives a chord wall and closed where it does not.",
                   "In a corner block the tubes stop behind such a plate as behind any other, unless the record says "
                   "along which direction the tubes of the block run through.",
                   "Then those are drawn on to the face at both ends, between the parts where there is a plate, as "
-                  "closed round tubes whose ends show.",
+                  "round tubes whose ends show, open or closed in the same way.",
                   "Which tubes of a maker's block run through, and which stop between them, is drawn only at a plate "
                   "of four corner parts, and only where the record says it."):
         assert words in guide

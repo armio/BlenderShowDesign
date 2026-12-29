@@ -6,7 +6,7 @@ from ..model import Product, Quantity
 from . import (CORNERS, Connection, Generated, frame_inset, joint_turns, panel_count, plate_bar, plate_mesh,
                rectangle, section_outside)
 from .inset import fitted_tube, fitted_upright, inset_ends, open_chord
-from .mesh import Vec3, box, corner_spans, merge, tube
+from .mesh import Outline, Vec3, box, corner_bands, corner_spans, merge, tube
 from .receiver import receiver_chord
 
 CHORD_SIDES = 12
@@ -32,7 +32,8 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
     return 2 * max(1, pairs)
 
 
-def generate_straight(product: Product) -> Generated:
+def generate_straight(product: Product, drawn: list[tuple[Vec3, Vec3, float]] | None = None) -> Generated:
+    """The model of a straight. `drawn` gets the centre line and diameter of each member inside the end frames."""
     series = product.series
     width, height = section_outside(series)
     length = product.length.value / 1000
@@ -42,7 +43,9 @@ def generate_straight(product: Product) -> Generated:
     # The diagonals and uprights, and the members straight across: the cross tubes and end frames.
     exposed = series.end_plate_inset is not None
     receivers = series.receiver_rings is not None
-    fitted = exposed or receivers
+    # Between four corner parts a chord of a known wall shows its open ends.
+    open_corners = series.end_plate_bars == CORNERS and series.chord_wall is not None
+    fitted = exposed or receivers or open_corners
     brace = (brace_od, 16 if fitted else BRACE_SIDES)
     cross_sides = 24 if fitted else CHORD_SIDES
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, cross_sides)
@@ -201,6 +204,10 @@ def generate_straight(product: Product) -> Generated:
     else:
         braces.extend(member(p0, p1, brace) for p0, p1 in uprights)
 
+    if drawn is not None:
+        drawn.extend((p0, p1, size[0]) for members, size in groups[1:] for p0, p1 in members)
+        drawn.extend((p0, p1, brace[0]) for p0, p1 in uprights)
+
     # Internal braces alternate across the section independently of the side diagonals.
     first_side = y if product.first_section_brace == "up" else -y
     for i, place in enumerate(product.section_braces):
@@ -208,6 +215,8 @@ def generate_straight(product: Product) -> Generated:
         if product.section_directions:
             side = y if product.section_directions[i] == "up" else -y
         braces.append(member((x, side, z), (x, -side, -z), brace))
+        if drawn is not None:
+            drawn.append(((x, side, z), (x, -side, -z), brace[0]))
     if product.section_braces:
         estimated.append("section_braces")
 
@@ -229,10 +238,10 @@ def generate_straight(product: Product) -> Generated:
 
     plates, plate_lines = [], []
     if series.end_plate is not None:
-        for x0, x1 in ((0.0, thickness), (length - thickness, length)):
+        for outer, (x0, x1) in enumerate(((0.0, thickness), (length - thickness, length))):
             # Up is z, the second of the two directions across.
             if not exposed:
-                plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi)
+                plates += plate_mesh(series, 0, (x0, x1), 1, lo, hi, outer=outer)
             if series.end_plate_bars == CORNERS:
                 plate_lines += [rectangle(x0, y0, x1, y1)
                                 for y0, y1 in corner_spans(width, chord_od, plate_bar(series))]
@@ -249,7 +258,7 @@ def generate_straight(product: Product) -> Generated:
         main = [receiver_chord(series, length, cy, cz) for cy in (-y, y) for cz in (-z, z)]
         estimated.append("receiver_profile")
         top_lines.extend(((x, -y), (x, y)) for x in frames)
-    elif exposed:
+    elif exposed or open_corners:
         wall = series.chord_wall.value / 1000
         main = [open_chord(cy, cz, length, chord_od / 2, wall) for cy in (-y, y) for cz in (-z, z)]
     else:
@@ -316,3 +325,49 @@ def _bay_members(
 ) -> list[Segment]:
     """One straight member across a face at each node inside a bay."""
     return [((x, *low), (x, *high)) for i, x in enumerate(nodes[1:-1], 1) if i % every]
+
+
+def strip_met(product: Product) -> bool:
+    """Whether a member inside a straight, as drawn, meets one of the strips behind its corner parts."""
+    series = product.series
+    drawn: list[tuple[Vec3, Vec3, float]] = []
+    generate_straight(product, drawn)
+    thickness, reach = series.end_plate.value / 1000, plate_bar(series)
+    deep = thickness + series.end_plate_return.value / 1000
+    length = product.length.value / 1000
+    bands = corner_bands(*section_outside(series), series.chord_od.value / 1000, reach, thickness)
+    return any(
+        _distance(p0, p1, span, band) <= od / 2 + 1e-9
+        for p0, p1, od in drawn
+        for span in ((0.0, deep), (length - deep, length))
+        # Most members are far from both ends.
+        if min(p0[0], p1[0]) - od / 2 <= span[1] and max(p0[0], p1[0]) + od / 2 >= span[0]
+        for band in bands)
+
+
+def _distance(p0: Vec3, p1: Vec3, span: tuple[float, float], outline: Outline) -> float:
+    """How far the segment is from the prism of `outline`, in (y, z), between the places `span` on x."""
+    def at(share: float) -> float:
+        x, y, z = (a + share * (b - a) for a, b in zip(p0, p1))
+        beyond = max(span[0] - x, 0.0, x - span[1])
+        across = 0.0
+        outside = False
+        nearest = math.inf
+        for a, b in zip(outline, outline[1:] + outline[:1]):
+            u, v, du, dv = y - a[0], z - a[1], b[0] - a[0], b[1] - a[1]
+            outside = outside or du * v - dv * u < 0
+            t = max(0.0, min(1.0, (u * du + v * dv) / (du * du + dv * dv)))
+            nearest = min(nearest, math.hypot(u - t * du, v - t * dv))
+        if outside:
+            across = nearest
+        return math.hypot(beyond, across)
+
+    # The distance to a convex solid is convex along a line, so thirds close in on the least.
+    low, high = 0.0, 1.0
+    for _ in range(60):
+        third = (high - low) / 3
+        if at(low + third) < at(high - third):
+            high -= third
+        else:
+            low += third
+    return at(low)

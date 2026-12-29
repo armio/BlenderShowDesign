@@ -10,7 +10,7 @@ import pytest
 from bsd_library import props
 from bsd_library.geometry import generate
 from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, OTHER_KIND_FIELDS, USER_KEYS, build_props, cited_sources,
-                               is_gear, not_published_names, read_float, read_json, read_str)
+                               estimated_quantities, is_gear, not_published_names, read_float, read_json, read_str)
 
 
 def _product(catalog, ident="test.box.3000"):
@@ -473,3 +473,17 @@ def test_the_inner_bolt_holes_are_a_fact_of_both_kinds(fixture_catalog, ident):
     series = dataclasses.replace(product.series, not_published=("bolt_centres_inner",))
     listed = dataclasses.replace(product, series=series)
     assert "bolt_centres_inner" in not_published_names(listed)
+
+
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_the_depth_of_the_strips_behind_corner_parts_is_a_fact_of_blocks_too(fixture_catalog, ident):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=20.0)
+    for bars, straights_only in (("corners", False), ("sides", True)):
+        series = dataclasses.replace(product.series, end_plate_bars=bars, end_plate_return=guess,
+                                     end_plate=guess, end_plate_bar=dataclasses.replace(guess, value=140.0))
+        named = not straights_only or product.kind == "straight"
+        record = dataclasses.replace(product, series=series)
+        assert ("end_plate_return" in estimated_quantities(record)) is named
+        listed = dataclasses.replace(series, end_plate_return=None, not_published=("end_plate_return",))
+        assert ("end_plate_return" in not_published_names(dataclasses.replace(product, series=listed))) is named

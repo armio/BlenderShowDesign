@@ -1018,6 +1018,11 @@ def test_the_lines_and_words_of_a_plate_of_corner_parts(fixture_catalog, tmp_pat
              "chord wall, connection plate thickness, reach of a corner part of the connection plate")
     assert cell_marks(series, straight, {}) == f"! Not published: number of brace panels; estimated: {plate}"
     assert cell_marks(series, corner, {}) == f"! estimated: {plate}, extent (see its lines)"
+    # The strips behind the corner parts are a fact of blocks as well.
+    series = dataclasses.replace(series, end_plate_return=guess)
+    for ident in ("test.box.3000", "test.box.c3"):
+        marked = cell_marks(series, dataclasses.replace(one(products, ident), series=series), {})
+        assert "depth of the strips behind the corner parts" in marked and "returns" not in marked
 
 
 KEY_PLATE_CORNERS = (" A connection plate is four corner parts, one in each corner of the section. On a side of a block "

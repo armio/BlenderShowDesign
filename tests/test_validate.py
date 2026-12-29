@@ -1666,8 +1666,9 @@ def test_a_full_frame_stands_clear_of_a_deep_end_frame(mutate, tmp_path):
     frame = dict(depth=150, cross_od=15.0)
     assert _framed(mutate, tmp_path / "clear", 44, **frame) == []
     assert _framed(mutate, tmp_path / "over", 46, **frame) == [FRAME_IN_THE_END_FRAME]
-    # One bay has no full frame inside it.
-    assert _framed(mutate, tmp_path / "one-bay", 46, every=46, **frame) == []
+    # One bay has no full frame inside it, also where an end frame is so deep that one two panels in would meet it.
+    assert _framed(mutate, tmp_path / "one-bay", 2, depth=1350, cross_od=15.0) == [
+        "end_plate and end_frame_depth together must be less than half the length"]
     # A narrow outside frame stands above a tube as thin as this.
     assert _framed(mutate, tmp_path / "narrow", 46, width=12, **frame) == []
 
@@ -1708,6 +1709,34 @@ def test_an_unusable_end_frame_depth_is_said_once_with_frames(mutate, tmp_path):
     assert said == ["end_frame_depth must be a finite number above zero"]
 
 
+def test_a_missing_end_frame_depth_is_said_once_with_frames(mutate, tmp_path):
+    # One bay of two panels of (92.8 - 2 * 17.5) / 2 = 28.9 mm, where a cross tube of 15 mm is taken for the depth:
+    # the member of 48 mm would then run into the end frame, being within (15 + 48) / 2 = 31.5 mm of its centre.
+    short = (BOXB, 'mm = 2000.0, published = "2 m"', 'mm = 92.8, published = "92.8 mm"')
+    ends = _chamfered(end_plate_inset=8, end_plate_chamfer=62, end_frame_depth=None, end_frame_width=25)
+    sizes = _figures(cross_od=15.0, bay_top_od=48.0)
+    said = _bays_said(mutate, tmp_path, *ends, *sizes, panels=2, edits=(short,))
+    assert said == ["chamfered end plates need end_frame_depth"]
+
+
+@pytest.mark.parametrize(("alignment", "width", "edits", "said"), [
+    ("outside", None, (), ["chamfered end plates need end_frame_width"]),
+    ("outside", "inf", (), ["end_frame_width must be a finite number above zero"]),
+    (None, 12, (), ["chamfered end plates need end_frame_alignment"]),
+    ("middle", 12, (), ["end_frame_alignment 'middle' is not one of: outside, centres"]),
+    ("outside", 12, (_without("chord_od   ="),), ["chamfered end plates need chord_od", "chord_od is missing"]),
+    ("outside", 12, ((BOXB, 'chord_od   = { mm = 50.0, published = "50 mm"',
+                      'chord_od   = { mm = inf, published = "50 mm"'),),
+     ["chord_od must be a finite number above zero"]),
+], ids=["no-width", "bad-width", "no-alignment", "bad-alignment", "no-chord", "bad-chord"])
+def test_an_unknown_reach_of_an_end_frame_is_said_once_with_frames(mutate, tmp_path, alignment, width, edits, said):
+    # 12 mm wide and outside, the frame stays clear of this member, but not if it reaches down to the axis.
+    ends = _chamfered(alignment, end_plate_inset=8, end_plate_chamfer=62, end_frame_depth=90, end_frame_width=width)
+    # A missing chord_od is named twice, by two rules: the end plates need it, and the series lacks a required
+    # fact. Only the first is said of a draft product that is excused from the fact.
+    assert _bays_said(mutate, tmp_path, *ends, *_figures(bay_top_od=20.0), panels=36, edits=edits) == said
+
+
 TWO_MEMBERS = "a member inside a bay runs into the next one"
 
 
@@ -1715,7 +1744,11 @@ def test_two_members_inside_a_bay_stand_clear_of_each_other(mutate, tmp_path):
     # Members of 40 mm and panels of 1975 / 48 = 41.1 mm and 1975 / 51 = 38.7 mm.
     member = _figures(bay_top_od=40.0)
     assert _bays_said(mutate, tmp_path / "clear", *member, every=3, panels=48) == []
-    assert _bays_said(mutate, tmp_path / "over", *member, every=3, panels=51) == [TWO_MEMBERS]
+    # The thicker of the two members decides.
+    two = _figures(bay_top_od=40.0, bay_bottom_od=20.0)
+    assert _bays_said(mutate, tmp_path / "over", *two, every=3, panels=51) == [TWO_MEMBERS]
+    swapped = _figures(bay_top_od=20.0, bay_bottom_od=40.0)
+    assert _bays_said(mutate, tmp_path / "swapped", *swapped, every=3, panels=51) == [TWO_MEMBERS]
     # A bay of two panels holds one member.
     assert _bays_said(mutate, tmp_path / "one", *member, panels=52) == []
 
@@ -1728,7 +1761,20 @@ def test_a_member_inside_a_bay_stands_clear_of_a_full_frame(mutate, tmp_path):
     # (10 + 48) / 2 = 29 mm, a full frame inside the straight above (15 + 48) / 2 = 31.5 mm.
     sizes = dict(depth=10, cross_od=15.0, bay_top_od=48.0)
     assert _framed(mutate, tmp_path / "clear", 62, **sizes) == []                          # 1970 / 62 = 31.8 mm
-    assert _framed(mutate, tmp_path / "over", 64, **sizes) == [IN_A_FULL_FRAME]            # 30.8 mm
+    # 30.8 mm; the thicker of the two members decides.
+    assert _framed(mutate, tmp_path / "over", 64, bay_bottom_od=15.0, **sizes) == [IN_A_FULL_FRAME]
+    swapped = sizes | dict(bay_top_od=15.0, bay_bottom_od=48.0)
+    assert _framed(mutate, tmp_path / "swapped", 64, **swapped) == [IN_A_FULL_FRAME]
+
+
+def test_the_other_clearances_are_judged_where_an_end_frame_cannot_be(mutate, tmp_path):
+    # Without its width, how far the end frame reaches is unknown; a full frame and the next member are not.
+    unknown = "chamfered end plates need end_frame_width"
+    said = _framed(mutate, tmp_path / "frame", 64, width=None, depth=10, cross_od=15.0, bay_top_od=48.0)
+    assert said == [unknown, IN_A_FULL_FRAME]
+    # Members of 40 mm and panels of 1890 / 51 = 37.1 mm.
+    said = _framed(mutate, tmp_path / "member", 51, width=None, every=3, bay_top_od=40.0)
+    assert said == [unknown, TWO_MEMBERS]
 
 
 def test_a_panel_thinner_than_a_cross_tube_is_said_once_with_a_member(mutate, tmp_path):
@@ -2056,7 +2102,7 @@ def test_the_rules_of_a_corner_part_say_nothing_of_a_value_that_is_no_size(mutat
 
 def test_the_rules_of_a_corner_part_say_nothing_without_the_chord(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOXB, "chord_od   =", "#chord_od ="), _added(*_corner_lines(end_plate_bar=60.3)))
-    assert [message for _, message in _said(catalog)] == ["chord_od is missing"]
+    assert {message for _, message in _said(catalog)} == {"chord_od is missing"}
 
 
 def test_an_absurd_section_gets_messages_and_no_traceback(mutate, tmp_path):
@@ -2132,3 +2178,191 @@ def test_horizontal_plate_holes_clear_the_inner_edge_without_a_flange(mutate, tm
     assert _plate_said(mutate, tmp_path / "fits", *_chamfered(**flat, bolt_centres=111)) == []
     said = _plate_said(mutate, tmp_path / "touch", *_chamfered(**flat, bolt_centres=110))
     assert len(said) == 1 and "bolt holes" in said[0][1]
+
+
+# The strips behind corner parts, and the open tubes between them. On boxb, whose chords have a wall of 3 mm.
+
+NOT_CLEAR = "the bolt holes do not stand clear of the strips behind the corner parts"
+DEEPER = "end_plate_return is deeper than the end frame's tube is thick"
+MET = "a member inside the truss meets a strip behind the corner parts"
+
+
+def test_a_plate_of_corner_parts_may_have_strips(mutate, tmp_path):
+    assert _corner_said(mutate, tmp_path / "alone", end_plate_return=25.0, **NO_HOLES) == []
+    assert _corner_said(mutate, tmp_path / "holes", end_plate_return=25.0, bolt_hole=14.0) == []
+    assert _corner_said(mutate, tmp_path / "bare", end_plate_return=25.0, end_plate=None, **NO_HOLES) == [
+        f"{name} needs end_plate" for name in ("end_plate_bars", "end_plate_bar", "end_plate_return")]
+    assert _corner_said(mutate, tmp_path / "zero", end_plate_return=0.0, **NO_HOLES) == [
+        "end_plate_return must be a finite number above zero"]
+
+
+def test_the_bolt_holes_stand_clear_of_the_strips(mutate, tmp_path):
+    # The inner holes are 7.7 mm inside the strip's side, and 8 mm in radius.
+    assert _corner_said(mutate, tmp_path / "over", end_plate_return=25.0) == [NOT_CLEAR]
+    assert _corner_said(mutate, tmp_path / "smaller", end_plate_return=25.0, bolt_hole=15.0) == []
+    assert _corner_said(mutate, tmp_path / "flat") == []
+
+
+def test_a_strip_ends_no_deeper_than_the_end_frame(mutate, tmp_path):
+    # The end frame is of braces, 25 mm thick, then of cross tubes of 40 mm.
+    assert _corner_said(mutate, tmp_path / "most", end_plate_return=25.0, **NO_HOLES) == []
+    assert _corner_said(mutate, tmp_path / "over", end_plate_return=25.1, **NO_HOLES) == [DEEPER]
+    assert _corner_said(mutate, tmp_path / "cross", end_plate_return=40.0, cross_od=40.0, **NO_HOLES) == []
+    assert _corner_said(mutate, tmp_path / "over cross", end_plate_return=40.1, cross_od=40.0, **NO_HOLES) == [DEEPER]
+
+
+def test_a_plate_and_its_strips_leave_room_in_every_product(mutate, tmp_path):
+    lines = _corner_lines(end_plate_return=25.0, **NO_HOLES)
+    edits = [(BOXB, "length = { mm = 2000.0, published = \"2 m\"", "length = { mm = 70.0, published = \"70 mm\""),
+             _added(*lines)]
+    assert ("test.boxb.2000", "end_plate and end_plate_return together must be less than half the length") in _said(
+        mutate(tmp_path, *edits))
+    block = (BOX, 'size = { x = { mm = 320.0, published = "320 mm"', 'size = { x = { mm = 120.0, published = "120 mm"')
+
+    def said(folder, deep):
+        lines = "\n".join([BRACE_LINE, *_corner_lines(end_plate=40.0, end_plate_return=deep, **NO_HOLES)])
+        extent = (BOX, '"+x" = { mm = 160.0', '"+x" = { mm = 60.0')
+        other = (BOX, '"-x" = { mm = 160.0', '"-x" = { mm = 60.0')
+        return [m for p, m in _said(mutate(folder, block, extent, other, (BOX, BRACE_LINE, lines)))
+                if p == "test.box.c3" and "half the block" in m]
+
+    assert said(tmp_path / "under", 19.0) == []
+    assert said(tmp_path / "half", 20.0) == ["end_plate and end_plate_return together must be less than half the block"]
+
+
+def _short_block(mutate, folder, *faces, through=None, deep=None, plate=10.0):
+    """What is said of test.box.c3 with corner parts and each of `faces`, as (face, mm), that much short.
+
+    As recorded, every side of the block less its plate of 10 mm is just half of the 300 mm section.
+    """
+    lines = "\n".join([BRACE_LINE, *_corner_lines(end_plate=plate, end_plate_return=deep, **NO_HOLES)])
+    edits = [(BOX, BRACE_LINE, lines)]
+    if through is not None:
+        edits.append((BOX, WAYS, f'{WAYS}\nthrough = "{through}"'))
+    for face, short in faces:
+        axis, size = face[1], {"x": 320.0, "y": 310.0}[face[1]]
+        side = 150.0 if face == "-y" else 160.0
+        edits += [(BOX, f'{axis} = {{ mm = {size}, published = "{size:g} mm"',
+                   f'{axis} = {{ mm = {size - short:g}, published = "{size - short:g} mm"'),
+                  (BOX, f'"{face}" = {{ mm = {side}', f'"{face}" = {{ mm = {side - short:g}')]
+    return [m for p, m in _said(mutate(folder, *edits)) if p == "test.box.c3"]
+
+
+WAYS = 'ways = ["+x", "-x", "+y"]'
+
+
+def _short(face, side, least):
+    return (f"side {face} of the block, less its plate, is {side} mm from the middle: with corner parts it is no "
+            f"nearer than {least} mm, as the trusses that join across it reach 150 mm")
+
+
+# Half a chord's diameter of 50 mm, less the cut corner of a part: 25 x (the square root of 2, less 1) is 10.355.
+@pytest.mark.parametrize("through", [None, "z"])
+def test_a_block_with_corner_parts_is_hardly_smaller_than_the_section(mutate, tmp_path, through):
+    def said(folder, *faces, deep=None):
+        return _short_block(mutate, tmp_path / folder, *faces, through=through, deep=deep)
+
+    assert said("level") == said("strips", deep=25.0) == []
+    assert said("open", ("-y", 10.3)) == said("way", ("+x", 10.3), deep=25.0) == []
+    assert said("open over", ("-y", 11.0)) == [_short("-y", "139", "139.645")]
+    assert said("way over", ("+x", 11.0), deep=25.0) == [_short("+x", "139", "139.645")]
+
+
+def test_across_the_through_tubes_of_a_way_a_block_is_short_by_a_rounding_step_at_most(mutate, tmp_path):
+    # The way +x lies along x, so the parts of its plate stand round the tubes that run through.
+    def said(folder, *faces):
+        return _short_block(mutate, tmp_path / folder, *faces, through="x")
+
+    assert said("step", ("-y", 0.1)) == said("way step", ("+y", 0.1)) == []
+    assert said("open", ("-y", 0.2)) == [_short("-y", "149.8", "149.9")]
+    assert said("way", ("+y", 0.2)) == [_short("+y", "149.8", "149.9")]
+    # Along the through tubes, not across them.
+    assert said("on the axis", ("+x", 5.0)) == []
+
+
+def test_a_plated_side_exactly_a_rounding_step_short_is_allowed(mutate, tmp_path):
+    # A side of 160.2 mm less a plate of 10.3 mm is 149.9 mm, which the arithmetic puts a hair under.
+    assert _short_block(mutate, tmp_path, ("+y", -0.2), through="x", plate=10.3) == []
+
+
+def test_on_the_through_axis_a_block_may_be_as_short_as_without_through_tubes(mutate, tmp_path):
+    # The way +y lies along y.
+    assert _short_block(mutate, tmp_path / "axis", ("-y", 5.0), through="y") == []
+    assert _short_block(mutate, tmp_path / "across", ("+x", 5.0), through="y") == [_short("+x", "145", "149.9")]
+
+
+def test_a_block_with_corner_parts_and_no_chord_od_is_only_told_so(mutate, tmp_path):
+    # Given by centres, the section needs chord_od to be measured.
+    lines = "\n".join([BRACE_LINE, *_corner_lines(**NO_HOLES)])
+    catalog = mutate(tmp_path, (BOX, BRACE_LINE, lines), (BOX, 'reference = "outside"', 'reference = "centres"'),
+                     (BOX, 'chord_od   = { mm = 50.0, published = "50 mm", source = "ds", page = "1" }\n', ""))
+    assert {message for _, message in _said(catalog)} == {"chord_od is missing"}
+
+
+def test_a_block_may_be_smaller_than_the_section_where_no_truss_joins_across(mutate, tmp_path):
+    # Both ways are along y, so nothing joins across y: the faces there stand where the block puts them.
+    lines = "\n".join([BRACE_LINE, *_corner_lines(**NO_HOLES)])
+    edits = [(BOX, BRACE_LINE, lines), (BOX, WAYS, 'ways = ["+y", "-y"]'),
+             (BOX, 'y = { mm = 310.0, published = "310 mm"', 'y = { mm = 120.0, published = "120 mm"'),
+             (BOX, '"+y" = { mm = 160.0', '"+y" = { mm = 60.0'), (BOX, '"-y" = { mm = 150.0', '"-y" = { mm = 60.0')]
+    assert [m for p, m in _said(mutate(tmp_path, *edits)) if p == "test.box.c3"] == []
+
+
+def test_the_strips_of_neighbouring_faces_of_a_block_stay_apart(mutate, tmp_path):
+    def said(folder, deep):
+        lines = "\n".join([BRACE_LINE, *_corner_lines(end_plate_return=deep, **NO_HOLES)])
+        return [m for p, m in _said(mutate(folder, (BOX, BRACE_LINE, lines))) if p == "test.box.c3"]
+
+    # 0.84 times a chord of 50 mm is 42.
+    assert said(tmp_path / "most", 42.0) == []
+    assert said(tmp_path / "over", 42.1) == [
+        "end_plate_return is more than 0.84 x chord_od: the strips behind two neighbouring faces of a block would "
+        "run through each other"]
+
+
+@pytest.mark.parametrize(("place", "refused"), [(30.0, True), (50.0, False), (1970.0, True)])
+def test_no_member_inside_the_truss_meets_a_strip(mutate, tmp_path, place, refused):
+    # A brace from corner to corner of the section runs through two strips, and has a radius of 12.5 mm.
+    lines = _corner_lines(end_plate_return=25.0, **NO_HOLES)
+    edits = [_added(*lines), (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [{place}]")]
+    assert _said(mutate(tmp_path, *edits)) == ([("test.boxb.2000", MET)] if refused else [])
+
+
+@pytest.mark.parametrize(("place", "refused"), [(45.0, True), (48.0, False)])
+def test_the_thickness_of_a_member_counts_when_it_is_held_clear(mutate, tmp_path, place, refused):
+    # The strips end 35 mm deep. A brace across the section has its centre line at `place` and a radius of 12.5 mm.
+    lines = _corner_lines(end_plate_return=25.0, **NO_HOLES)
+    edits = [_added(*lines), (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [{place}]")]
+    assert _said(mutate(tmp_path, *edits)) == ([("test.boxb.2000", MET)] if refused else [])
+
+
+def test_the_strips_are_judged_only_where_nothing_else_is_wrong(mutate, tmp_path):
+    lines = _corner_lines(end_plate_return=25.0, **NO_HOLES)
+    edits = [_added(*lines), (BOXB, NAME_2M, f"{NAME_2M}\nsection_braces = [30.0]\nbrace_panels = 0"),
+             (BOXB, 'not_published = ["brace_panels"]', "")]
+    assert _said(mutate(tmp_path, *edits)) == [("test.boxb.2000", "brace_panels is below 1")]
+
+
+def test_the_members_of_the_faces_are_held_clear_of_the_strips_too(mutate, tmp_path):
+    # Diagonals that end at the frames run near the strips only where a part reaches close to the chord.
+    lines = _corner_lines(end_plate_return=25.0, end_plate_bar=61.0, **NO_HOLES)
+    edits = [_added(*lines), (BOXB, NAME_2M, f"{NAME_2M}\nbrace_panels = 40"),
+             (BOXB, 'not_published = ["brace_panels"]', "")]
+    assert ("test.boxb.2000", MET) in _said(mutate(tmp_path, *edits))
+
+
+def test_open_chords_between_corner_parts_need_a_wall_and_thin_members(mutate, tmp_path):
+    wall = (BOXB, "chord_wall = { mm = 3.0", "chord_wall = { mm = 25.0")
+    brace = (BOXB, 'brace_od   = { mm = 25.0, published = "25 mm"', 'brace_od   = { mm = 51.0, published = "51 mm"')
+    lines = "\n".join(_corner_lines(**NO_HOLES))
+    assert _said(mutate(tmp_path / "wall", wall, _added(lines))) == [
+        ("test.boxb", "chord_wall must be less than half of chord_od")]
+    thick = (BOXB, brace[1], brace[2] + ', source = "ds", page = "1" }\n' + lines + "\n#")
+    assert _said(mutate(tmp_path / "brace", thick)) == [
+        ("test.boxb", "brace_od is larger than chord_od: a brace cannot be cut to fit the chord")]
+    # As thick as a chord is not too thick.
+    as_thick = (BOXB, brace[1], thick[2].replace("51", "50"))
+    assert _said(mutate(tmp_path / "as thick", as_thick)) == []
+    closed = (BOXB, "chord_wall =", "#chord_wall =")
+    assert _said(mutate(tmp_path / "closed", closed, thick)) == []
+    assert _said(mutate(tmp_path / "bars", wall, _added(PLATE))) == []

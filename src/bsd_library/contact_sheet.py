@@ -100,7 +100,10 @@ _WORDS_LEFT_OUT = _WORDS | {"end_plate": "connection plate thickness (no plate i
 # The words for a plate that is two bars, whose shape is not simplified to a ring.
 _WORDS_TWO_BARS = _WORDS | {"end_plate": "connection plate thickness"}
 # The words for a plate that is four corner parts.
-_WORDS_CORNERS = _WORDS_TWO_BARS | {"end_plate_bar": "reach of a corner part of the connection plate"}
+_WORDS_CORNERS = _WORDS_TWO_BARS | {
+    "end_plate_bar": "reach of a corner part of the connection plate",
+    "end_plate_return": "depth of the strips behind the corner parts",
+}
 _WORDS_HORIZONTAL = _WORDS_TWO_BARS | {
     "end_plate_inset": "inset of the horizontal bars",
     "end_plate_height": "span of the horizontal bars",

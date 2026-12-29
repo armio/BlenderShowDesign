@@ -13,8 +13,10 @@ from itertools import pairwise
 
 from bsd_library.approval import changed_message, fingerprint
 from bsd_library.geometry import CORNERS, TWO_BARS, bars_along, frame_inset, panel_count, section_outside
-from bsd_library.geometry.mesh import (bolt_places, corner_holes, corner_parts, hole_fits, hole_inside,
-                                      plate_bars)
+from bsd_library.geometry.mesh import (CORNERS_OF_SECTION, bolt_places, corner_holes, corner_parts, hole_fits,
+                                      hole_inside, long_edge_depth, plate_bars)
+from bsd_library.geometry.junction import EXTENT_TOLERANCE_MM, half_across
+from bsd_library.geometry.truss_box import strip_met
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series
 from bsd_library.props import BAY_SIZES, CHAMFERED_END_SIZES, OTHER_KIND_FIELDS, RECEIVER_SIZES, not_published_names
@@ -65,7 +67,6 @@ _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size
 
 # How far a published figure may be from the SI value beside it.
 _TOLERANCE = {"mm": 0.05, "kg": 0.005, "W": 0.5}
-_EXTENT_TOLERANCE_MM = 0.1
 # Room for the rounding of floating point arithmetic at a limit.
 _SLACK = 1e-9
 
@@ -372,14 +373,11 @@ def _check_plate(subject: _Subject, series: Series) -> None:
     bars, inner, centres = series.end_plate_bars, series.bolt_centres_inner, series.bolt_centres
     if inner is not None and bars != CORNERS:
         subject.error('bolt_centres_inner needs end_plate_bars = "corners"')
-    chamfered = [name for name in _CHAMFERED_END if getattr(series, name) is not None]
-    if series.end_plate_recess is not None and chamfered == ["end_plate_return"]:
-        chamfered = []  # Recessed bars can have inner returns of their own depth.
-    if chamfered:
+    if _is_chamfered(series):
         _check_chamfered_end(subject, series)
         return
     if series.end_plate is None:
-        for name in _OF_A_PLATE:
+        for name in _OF_A_PLATE + (("end_plate_return",) if bars == CORNERS else ()):
             if getattr(series, name) is not None:
                 subject.error(f"{name} needs end_plate")
     if series.bolt_hole is not None and series.bolt_centres is None:
@@ -392,6 +390,28 @@ def _check_plate(subject: _Subject, series: Series) -> None:
         subject.error("bolt_centres_inner is not smaller than bolt_centres")
     _check_plate_recess(subject, series)
     _check_plate_sizes(subject, series)
+    if bars == CORNERS:
+        _check_corner_tubes(subject, series)
+
+
+def _check_corner_tubes(subject: _Subject, series: Series) -> None:
+    """Between corner parts, chords with a wall are open: the wall leaves a bore, and the braces can be cut to fit."""
+    wall, chord = series.chord_wall, series.chord_od
+    if not (_usable(wall) and _usable(chord)):
+        return
+    if 2 * wall.value >= chord.value:
+        subject.error("chord_wall must be less than half of chord_od")
+    # The other members across are never thicker than a chord.
+    if _usable(series.brace_od) and series.brace_od.value > chord.value + _SLACK:
+        subject.error("brace_od is larger than chord_od: a brace cannot be cut to fit the chord")
+
+
+def _is_chamfered(series: Series) -> bool:
+    """Whether the series holds a fact of a chamfered end."""
+    held = [name for name in _CHAMFERED_END if getattr(series, name) is not None]
+    # Recessed bars can have inner returns of their own depth, and corner parts strips behind them.
+    own_return = series.end_plate_recess is not None or series.end_plate_bars == CORNERS
+    return bool(held) and not (own_return and held == ["end_plate_return"])
 
 
 def _check_plate_recess(subject: _Subject, series: Series) -> None:
@@ -522,6 +542,11 @@ def _check_corner_parts(subject: _Subject, series: Series, width: float, height:
     holes = corner_holes(1, centres.value, None if inner is None else inner.value)
     if not all(hole_inside(place, hole.value, part) for part, places in zip(parts, holes) for place in places):
         subject.error("the bolt holes do not lie in the corner parts of the plate")
+    elif _usable(series.end_plate_return) and any(
+            long_edge_depth(place, corner, width, height, chord.value, reach.value)
+            <= series.end_plate.value + hole.value / 2 + _SLACK
+            for corner, places in zip(CORNERS_OF_SECTION, holes) for place in places):
+        subject.error("the bolt holes do not stand clear of the strips behind the corner parts")
     # The centres of the two holes are half the difference apart, and the part is cut half way between them.
     if inner is not None and inner.value < centres.value - _SLACK and centres.value - inner.value <= (
             2 * hole.value + _SLACK):
@@ -628,8 +653,26 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 if _is_size(quantity.value):
                     _check_chords_fit(subject, f"size.{axis}", quantity.value, chord.value)
             _check_frame_fits(subject, product)
+        if series.end_plate_bars == CORNERS:
+            _check_block_covers_section(subject, product)
 
     _check_plates_fit(subject, product)
+    if product.kind == "straight" and series.end_plate_bars == CORNERS:
+        _check_strips_clear(subject, product)
+
+
+def _check_strips_clear(subject: _Subject, product: Product) -> None:
+    """No member inside a straight runs into a strip behind a corner part."""
+    series = product.series
+    needed = (series.width, series.height, series.chord_od, series.brace_od, series.end_plate, series.end_plate_bar,
+              series.end_plate_return, product.length)
+    if not all(map(_usable, needed)) or series.cross_section_reference not in _REFERENCES:
+        return
+    # What is drawn is only worth judging where nothing else is wrong with the record.
+    wrong = any(problem.level == "error" and problem.file == subject.file
+                and problem.id in (series.id, product.id) for problem in subject.problems)
+    if not wrong and strip_met(product):
+        subject.error("a member inside the truss meets a strip behind the corner parts")
 
 
 def _check_panel_nodes(subject: _Subject, product: Product) -> None:
@@ -757,21 +800,25 @@ def _check_bay_clearances(subject: _Subject, series: Series, panels: int, panel:
     members = []
     if series.diagonal_faces == "sides":
         members = [q.value for q in (series.bay_top_od, series.bay_bottom_od) if _usable(q)]
-    # The panels start half an end frame's depth in from its inner side. A frame is a cross tube deep unless the
-    # record says otherwise.
+    # The panels start at the centre of the end frame, half its depth before its inner side. A frame is a cross tube
+    # deep unless the record says otherwise.
     deep = cross if series.end_frame_depth is None else series.end_frame_depth.value
     # An end frame flush with the outside, narrower than half a chord, starts this far above the axis of a tube
     # across the truss. A tube of radius r is then only sqrt(r**2 - above**2) thick towards it.
     above = 0.0
     chord, width = series.chord_od, series.end_frame_width
-    if series.end_frame_alignment == "outside" and _usable(chord) and _usable(width):
+    # Where a fact that places a chamfered end frame, or its depth, is unknown, that is reported as such, and how
+    # far the frame reaches is not judged.
+    placed = _usable(chord) and _usable(width) and series.end_frame_alignment in _REFERENCES
+    judged = (placed and series.end_frame_depth is not None) or not _is_chamfered(series)
+    if series.end_frame_alignment == "outside" and placed:
         above = max(0.0, chord.value / 2 - width.value)
 
     def meets_end_frame(distance: float, od: float) -> bool:
         """Whether a tube of diameter `od`, so far from the centre of the end frame, runs into it."""
         radius = od / 2
         within = deep / 2 + math.sqrt(max(0.0, radius**2 - above**2)) + _SLACK
-        return radius >= above - _SLACK and distance <= within
+        return judged and radius >= above - _SLACK and distance <= within
 
     # The first full frame inside the straight, if there are two bays or more.
     full_frame = every < panels
@@ -797,13 +844,49 @@ def _check_frame_fits(subject: _Subject, product: Product) -> None:
                               chord.value)
 
 
+def _check_block_covers_section(subject: _Subject, product: Product) -> None:
+    """With corner parts, no side of a block is much nearer the middle than the section of the trusses joining across it.
+
+    Across the through tubes of a way, the parts of that way's plate stand round them, and a side that is short at all
+    moves the tubes into the parts: it may be off by a rounding step only. On any other side the parts and their strips
+    stay clear of the tubes until the side is short by (the square root of 2, less 1) times a chord's radius, where the
+    tube reaches the cut corner of a part.
+    """
+    series = product.series
+    needed = [series.width, series.height, series.chord_od]
+    if series.cross_section_reference not in _REFERENCES or not all(map(_usable, needed)):
+        return
+    ways = tuple(way for way in product.ways or () if way in _FACES)
+    through = product.through
+    along = any(way[1] == through for way in ways)
+    plate = series.end_plate.value if _usable(series.end_plate) else 0.0
+    for face in _FACES:
+        half = half_across(ways, face[1], section_outside(series))
+        quantity, extent = (product.size or {}).get(face[1]), (product.extent or {}).get(face)
+        if half is None or not _usable(quantity):
+            continue
+        short = EXTENT_TOLERANCE_MM if along and face[1] != through else (math.sqrt(2) - 1) * series.chord_od.value / 2
+        side = (quantity.value / 2 if extent is None else extent.value) - plate * (face in ways)
+        least = half * 1000 - short
+        if side < least - _SLACK:
+            subject.error(f"side {face} of the block, less its plate, is {side:g} mm from the middle: with corner "
+                          f"parts it is no nearer than {least:g} mm, as the trusses that join across it reach "
+                          f"{half * 1000:g} mm")
+
+
 def _check_plates_fit(subject: _Subject, product: Product) -> None:
     """The two plates at opposite ends of a straight, or of a way's axis, must leave room between them."""
     plate = product.series.end_plate
     if plate is None or not _is_size(plate.value):
         return
+    # The strips behind corner parts run on into the product, and end on the frame tube behind the plate.
+    strip = product.series.end_plate_return
+    strip = strip.value if product.series.end_plate_bars == CORNERS and _usable(strip) else None
     if product.kind == "straight":
         lengths = [product.length]
+        cross = product.series.cross_od or product.series.brace_od
+        if strip is not None and _usable(cross) and strip > cross.value + _SLACK:
+            subject.error("end_plate_return is deeper than the end frame's tube is thick")
         for name in ("end_frame_depth", "end_plate_return"):
             depth = getattr(product.series, name)
             if _usable(depth) and _usable(product.length) and 2 * (plate.value + depth.value) >= product.length.value:
@@ -811,6 +894,16 @@ def _check_plates_fit(subject: _Subject, product: Product) -> None:
     elif product.kind == "junction":
         size = product.size or {}
         lengths = [size.get(way[1]) for way in product.ways or () if way in _FACES]
+        chord = product.series.chord_od
+        # Deeper than this, the strips of two neighbouring faces cross outside the tube between them, which has 12
+        # flat sides: (1 + cos(15 degrees) / sqrt(2)) / 2 = 0.8415.
+        if strip is not None and _usable(chord) and strip > 0.84 * chord.value + _SLACK:
+            subject.error("end_plate_return is more than 0.84 x chord_od: the strips behind two neighbouring faces "
+                          "of a block would run through each other")
+        if strip is not None and any(
+                q is not None and _is_size(q.value) and q.value <= 2 * (plate.value + strip) + _SLACK
+                for q in lengths):
+            subject.error("end_plate and end_plate_return together must be less than half the block")
     else:
         return
     if any(q is not None and _is_size(q.value) and q.value <= 2 * plate.value for q in lengths):
@@ -831,7 +924,7 @@ def _check_extents(subject: _Subject, size: dict[str, Quantity], extent: dict[st
             for face in (f"+{axis}", f"-{axis}")
         ]
         # Written as "not within" so that a value of nan is an error too.
-        if not abs(sum(sides) - whole.value) <= _EXTENT_TOLERANCE_MM + _SLACK:
+        if not abs(sum(sides) - whole.value) <= EXTENT_TOLERANCE_MM + _SLACK:
             subject.error(f"extent on {axis} adds up to {sum(sides):g} mm, size is {whole.value:g} mm")
 
 
