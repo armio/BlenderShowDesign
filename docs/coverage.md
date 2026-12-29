@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 13 | 0 | 0 | 128 |
+| 3 | Global Truss | 13 | 0 | 0 | 129 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -145,6 +145,7 @@ Draft products:
 - `global-truss.f34pl.f34029pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
 - `global-truss.f34pl.f34050pl`: Check the conflicting weights and the estimated socket profile.
 - `global-truss.f34pl.f34055pl`: Confirm whether each end frame has a diagonal and check the socket profile.
+- `global-truss.f34pl.f34060pl`: Verify the web stations, starting directions, section diagonals and socket detail on this length.
 - `global-truss.f34pl.f34071pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
 - `global-truss.f34pl.f34075pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
 - `global-truss.f34pl.f34100pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
