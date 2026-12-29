@@ -155,3 +155,22 @@ status = "draft"
 status_reason = "Verify the radiused corner plates, tube counts and three published weights."
 rev = 1
 notes = "Cut96 gives a 15.542 in pitch. Measure six 54 degree diagonals on each side in cad96. The endpoint projections agree with the elevation within 0.027 in. The two internal braces at 26.8635 and 69.1366 in fall then rise across the section, matching the plan and isometric views. Items 2 and 3 label eleven vertical and eight horizontal tubes. The views and DWG show eight posts and eleven large cross tubes. Web gives 75 lb and cat p. 11 gives 76 lb. Use the drawing weight of 75.078 lbmass. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
+
+[[product]]
+id = "tyler.md205-bolt.830120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["830120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1" }
+weight = { kg = 37.843, published = "83.430 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[83.06186, 521.2507], [541.32104, 979.50988], [1075.78361, 1513.97245], [1534.04279, 1972.23163], [2068.50536, 2506.6942], [2526.76454, 2964.95338]]
+first_diagonal = "up"
+section_braces = [874.96504, 2173.0502]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan and elevation the shoulders extend 1.08 points past the chord tangent at 2.88 points per inch. Estimate flats 5/8 in from the axis." }
+corner_plate_offset = { mm = 29.67, estimated = true, source = "cut120", basis = "At 2.88 points per inch the two edges intercept the frame axes at about 1.63 to 1.69 and 8.69 to 8.75 in. Fit a 5 in strip normal to the cuts. The result matches cut60 and differs from the 1.0625 in offset in cad120." }
+status = "draft"
+status_reason = "Check the corner return, large camlock label, duplicate DWG tubes and drawing weight."
+rev = 1
+notes = "Cut120 gives a 19.542 in pitch and calls the plates large camlocks in item 7. Measure six 47 degree diagonals per side in cad120. The endpoint projections agree with the elevation within 0.049 in. The two internal braces at 34.4474 and 85.5532 in fall then rise across the section. Cad120 has two coincident small upper tubes near 60 in and three near 99.083 in. Use one per station, matching the three upper tubes in the parts list and plan. Web and cat give 87 lb. Use the drawing weight. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
