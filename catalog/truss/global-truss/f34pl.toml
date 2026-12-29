@@ -290,6 +290,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34250pl"
+url = "https://globaltruss.de/detail/5a9c691f385c455a8bed657dcbfcc838/datasheet"
+title = "F34250PL · F34 PL 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250pl-b"
+url = "https://globaltruss.de/detail/6c4e356054cd40578d18f0e6e6b5c0c8/datasheet"
+title = "F34250PL-B · F34 PL 250cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -513,3 +529,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-200 Straight.dwg. Counted 8 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34200PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34250pl"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F34250PL", "F34250PL-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f34250pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.2, published = "12,20 kg", source = "f34250pl", page = "1, Hardware" }
+brace_panels = 10
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2440]
+section_braces = [60, 2440]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the conflicting weights and the estimated socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-250 Straight.dwg. Counted 10 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. The F34250PL-B product sheet matches the silver size and weight. Its layout is inferred from the silver drawing. The DWG gives 14.00 kg. Used the Hardware table value of 12.20 kg."
