@@ -139,3 +139,20 @@ status = "draft"
 status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver. Confirm the conflicting STEP for 111110171."
 rev = 1
 notes = "Measured 2 panels on each side of S66V-L100.dwg and one intermediate cross tube on the bottom. Frame axes at 104.15 and 895.85 mm. The web item 111110171 points to a STEP with 299 by 299 mm centres and 25 mm diagonals. Use the DWG, which matches the S66V sheet. The 92 mm caps face outwards on both sides."
+
+[[product]]
+id = "prolyte.s66v.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["S66V-L150", "111110173"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "S66V-L150, item 111110173" }
+weight = { kg = 23.17, published = "23,17 kg", published_alt = "51.08 lbs", source = "web", page = "S66V-L150, item 111110173" }
+brace_panels = 4
+panel_nodes = [153.800717, 451.900358, 750.0, 1048.099642, 1346.199283]
+panel_run = 234.157062
+first_diagonal = "down"
+insert_cap_layout = "horizontal"
+status = "draft"
+status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 4 panels on each side of S66V-L150.dwg and 3 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 1395.85 mm. Brace axes agree with 111110173.stp. The 92 mm caps face outwards on both sides."
