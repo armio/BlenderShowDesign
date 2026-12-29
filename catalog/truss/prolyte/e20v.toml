@@ -228,3 +228,18 @@ status = "draft"
 status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
 rev = 1
 notes = "Measured 15 panels per face in E20V-L300.dwg. Frame axes at 45 and 2955 mm."
+
+[[product]]
+id = "prolyte.e20v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["E20V-L400", "111020090"]
+length = { mm = 4000, published = "4,00 m", source = "web", page = "E20V-L400, item 111020090" }
+weight = { kg = 8.50, published = "8,50 kg", published_alt = "18.74 lbs", source = "web", page = "E20V-L400, item 111020090" }
+brace_panels = 20
+panel_nodes = [60.88469, 254.79623, 448.70776, 642.61929, 836.53082, 1030.44235, 1224.35388, 1418.26541, 1612.17694, 1806.08847, 2000.0, 2193.91153, 2387.82306, 2581.73459, 2775.64612, 2969.55765, 3163.46918, 3357.38071, 3551.29224, 3745.20377, 3939.11531]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 20 panels per face in E20V-L400.dwg. Frame axes at 45 and 3955 mm."
