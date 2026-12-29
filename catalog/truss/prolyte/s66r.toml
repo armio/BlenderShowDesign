@@ -209,10 +209,13 @@ brace_panels = 8
 panel_nodes = [149.940611, 487.455458, 824.970305, 1162.485153, 1500.0, 1837.514847, 2175.029695, 2512.544542, 2850.059389]
 panel_run = 284.447672
 first_diagonal = "down"
+insert_cap_layout = "horizontal"
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "S66R-L300.dwg shows four outward faces at x = 92 mm and four at x = 2908 mm, all facing out along y." }
+insert_cap_diameter = { mm = 10, estimated = true, source = "drawings", basis = "S66R-L300.dwg shows a flat circular face of radius 5 mm tangent to each chord. Its cylindrical sides end at the chord surface." }
 status = "draft"
 status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
-notes = "Measured 8 panels on each side of S66R-L300.dwg and 7 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
+notes = "Measured 8 panels on each side of S66R-L300.dwg and 7 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2895.85 mm. The drawing represents the fixings with closed caps. The dark centres in the web photo are too small to confirm a slot or the internal geometry on this length."
 
 [[product]]
 id = "prolyte.s66r.l350"
