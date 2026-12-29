@@ -698,8 +698,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
 
     if product.kind == "straight":
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
-        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all", "all-rotated"):
-            subject.error('first_diagonal needs diagonal_faces = "sides", "all" or "all-rotated"')
+        _check_choice(subject, "first_top_diagonal", product.first_top_diagonal, ("up", "down"))
+        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all", "all-rotated", "all-opposed"):
+            subject.error('first_diagonal needs diagonal_faces = "sides", "all", "all-rotated" or "all-opposed"')
         count = product.brace_panels
         if count is None and product.panel_nodes:
             count = len(product.panel_nodes) - 1
@@ -710,7 +711,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error("brace_inset must be less than half the length")
         if product.panel_nodes:
             _check_panel_nodes(subject, product)
-        if product.top_panel_nodes or product.first_top_diagonal is not None:
+        if series.diagonal_faces == "all-opposed":
+            _check_opposed_directions(subject, product)
+        elif product.top_panel_nodes or product.first_top_diagonal is not None:
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
@@ -811,9 +814,21 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 
 
+def _check_opposed_directions(subject: _Subject, product: Product) -> None:
+    """Both opposed pairs share one measured grid when either direction is given."""
+    if product.top_panel_nodes:
+        subject.error('top_panel_nodes needs diagonal_faces = "all"')
+    for field in ("first_diagonal", "first_top_diagonal"):
+        if getattr(product, field) is None:
+            continue
+        if not product.panel_nodes:
+            subject.error(f"{field} needs panel_nodes on opposed faces")
+        if product.panel_run is not None or product.opposed_panel_offset is not None:
+            subject.error(f"{field} cannot be used with panel_run or opposed_panel_offset on opposed faces")
+
+
 def _check_top_panels(subject: _Subject, product: Product, series: Series) -> None:
     """A second zigzag describes both horizontal faces, with one diagonal per panel."""
-    _check_choice(subject, "first_top_diagonal", product.first_top_diagonal, ("up", "down"))
     field = "top_panel_nodes" if product.top_panel_nodes else "first_top_diagonal"
     if series.diagonal_faces != "all":
         subject.error(f'{field} needs diagonal_faces = "all"')

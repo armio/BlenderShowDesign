@@ -146,6 +146,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34025pl"
+url = "https://globaltruss.de/detail/634acbbee3dd4ce5a0dacd8d37d50726/datasheet"
+title = "F34025PL · F34 PL 25cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34025pl-b"
+url = "https://globaltruss.de/detail/a9730714135a4e47904449a88746915d/datasheet"
+title = "F34025PL-B · F34 PL 25cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -208,3 +224,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-023 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34025pl"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F34025PL", "F34025PL-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34025pl", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+first_top_diagonal = "up"
+panel_nodes = [76.7, 173.3]
+section_braces = [60, 190]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-025 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and up on top. Opposite faces reverse. The two end diagonals are parallel. F34025PL-B matches the silver geometry and hardware weight."

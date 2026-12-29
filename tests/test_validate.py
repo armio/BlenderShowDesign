@@ -765,8 +765,10 @@ def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, 
 def test_cross_tubes_and_first_diagonal_reject_other_faces(mutate, tmp_path, faces, layout):
     catalog = mutate(tmp_path, (BOXB, 'diagonal_faces = "all"', faces), _added(layout), _first_diagonal('"up"'))
     expected = [("test.boxb", 'cross_tubes needs diagonal_faces = "sides"')]
-    if faces != 'diagonal_faces = "all"':
-        expected.append(("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides", "all" or "all-rotated"'))
+    if faces == 'diagonal_faces = "all-opposed"':
+        expected.append(("test.boxb.2000", "first_diagonal needs panel_nodes on opposed faces"))
+    elif faces != 'diagonal_faces = "all"':
+        expected.append(("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides", "all", "all-rotated" or "all-opposed"'))
     assert _said(catalog) == expected
 
 
@@ -1923,6 +1925,28 @@ def test_a_panel_run_cannot_reach_past_the_end_of_a_straight(mutate, tmp_path):
 
 OPPOSED = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-opposed"')
 OPPOSED_FIELDS = NODE_FIELDS.replace(NODES, "panel_nodes = [150, 1000, 1850]") + "\npanel_run = 800"
+
+
+@pytest.mark.parametrize("field", ["first_diagonal", "first_top_diagonal"])
+def test_opposed_directions_need_a_shared_grid_without_measured_runs(mutate, tmp_path, field):
+    def check(name, fields, extra=""):
+        line = (BOXB, NAME_2M, f'{fields}\n{field} = "up"\n{extra}')
+        return _said(mutate(tmp_path / name, OPPOSED, (BOXB, PANELS, ""), line))
+
+    assert check("single", NODE_FIELDS) == []
+    missing = check("missing", f"{NAME_2M}\nbrace_panels = 2")
+    assert missing == [("test.boxb.2000", f"{field} needs panel_nodes on opposed faces")]
+    for name, extra in (("run", ""), ("offset", "opposed_panel_offset = 0")):
+        errors = check(name, OPPOSED_FIELDS, extra)
+        assert errors == [("test.boxb.2000", f"{field} cannot be used with panel_run or opposed_panel_offset on opposed faces")]
+
+
+def test_opposed_directions_do_not_allow_a_separate_top_grid(mutate, tmp_path):
+    fields = f'{NODE_FIELDS}\nfirst_diagonal = "up"\n{TOP_FIRST}'
+    assert _said(mutate(tmp_path / "both", OPPOSED, (BOXB, PANELS, ""), (BOXB, NAME_2M, fields))) == []
+    line = (BOXB, NAME_2M, f"{fields}\n{TOP_NODES}")
+    assert _said(mutate(tmp_path / "extra", OPPOSED, (BOXB, PANELS, ""), line)) == [
+        ("test.boxb.2000", 'top_panel_nodes needs diagonal_faces = "all"')]
 
 
 @pytest.mark.parametrize("sign", [-1, 1])

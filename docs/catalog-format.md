@@ -342,8 +342,8 @@ All of these are needed.
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | straight only, optional with `diagonal_faces` set to `sides`, `all` or `all-rotated` | `up` or `down` |
-| `first_top_diagonal` | direction of the first diagonal on top and underneath | optional with `diagonal_faces = "all"` and `panel_nodes` | `up` or `down`, defaults to the side direction |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
+| `first_top_diagonal` | direction of the first diagonal on top | optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
@@ -364,9 +364,16 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 or `first_section_brace`.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
-diagonal falls on the −y side and rises on the +y side. The top starts at
-−y and the bottom at +y. From the side or above, each pair of opposite
-faces projects as an X. Count the diagonals on just one face.
+diagonal falls on the −y side and rises on the +y side by default. The
+top starts at −y and the bottom at +y. From the side or above, each
+pair of opposite faces projects as an X. Count just one face.
+
+With measured `panel_nodes`, set `first_diagonal` for the −y side and
+`first_top_diagonal` for the top independently. On top, `up` runs from
+−y to +y as x increases. The opposite face always reverses direction.
+Omitting either field keeps that pair's default. Use one grid for all
+four faces and omit `panel_run` and `opposed_panel_offset` when giving
+either direction.
 
 If the drawing staggers opposite diagonals, measure `panel_nodes` and
 `panel_run` on the top and −y faces. Set `opposed_panel_offset` to shift
