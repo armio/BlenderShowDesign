@@ -519,6 +519,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'centre_frame_setback = { mm = 11, estimated = true, basis = "walk" }\n'
          'section_brace_rise = { mm = 218, estimated = true, basis = "walk" }\n'
          'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
+         'frame_plate_thickness = { mm = 5, estimated = true, basis = "walk" }\n'
+         'frame_plate_size = { mm = 191, estimated = true, basis = "walk" }\n'
+         'frame_opening_width = { mm = 145, estimated = true, basis = "walk" }\n'
+         'frame_opening_height = { mm = 145.134, estimated = true, basis = "walk" }\n'
+         'frame_corner_radius = { mm = 30.5, estimated = true, basis = "walk" }\n'
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
@@ -526,6 +531,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'top_panel_nodes = [31, 411, 834, 1280, 1720, 2166, 2589, 2969]\n'
          'first_top_diagonal = "up"\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
+         'frame_centres = [48.1728, 2951.8272]\n'
          'opposed_panel_offset = -8.5\n'
          'opposite_spans = [[152.5, 490], [482, 813]]\n'
          'diagonal_directions = ["down", "down"]\n'
@@ -582,6 +588,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
+        "Series.frame_plate_thickness": "frame_plate_thickness: 5 mm, estimated, basis: walk",
+        "Series.frame_plate_size": "frame_plate_size: 191 mm, estimated, basis: walk",
+        "Series.frame_opening_width": "frame_opening_width: 145 mm, estimated, basis: walk",
+        "Series.frame_opening_height": "frame_opening_height: 145.134 mm, estimated, basis: walk",
+        "Series.frame_corner_radius": "frame_corner_radius: 30.5 mm, estimated, basis: walk",
         "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
         "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
         "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
@@ -603,6 +614,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.first_top_diagonal": "first_top_diagonal: up",
         "Product.top_panel_nodes": "top_panel_nodes: 31 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                    "2969 mm from the start end",
+        "Product.frame_centres": "frame_centres: 48.1728 mm, 2951.8272 mm from the start end",
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.opposed_panel_offset": "opposed_panel_offset: -8.5 mm",
         "Product.opposite_spans": "opposite_spans: 152.5–490 mm, 482–813 mm from the start end",
@@ -675,6 +687,12 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
         "cross_positions": "positions of the cross tube pairs",
+        "frame_plate_thickness": "thickness of each end frame plate",
+        "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
+        "frame_opening_width": "width of the opening in the frame plate",
+        "frame_opening_height": "height of the opening in the frame plate",
+        "frame_corner_radius": "corner radius of the opening in the frame plate",
+        "frame_centres": "positions of the two end frame plates",
         "frame_inset": "distance from each end to the centre of the end frame",
         "chord_pitch": "distance between adjacent chord centres in the model",
         "frame_post_inset": "distance from each end to the vertical frame posts",

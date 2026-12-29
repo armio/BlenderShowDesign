@@ -10,8 +10,8 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities,
-                    not_published_names, not_recorded_names)
+from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FRAME_PLATE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES,
+                    estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -97,6 +97,12 @@ _WORDS = {
     "cross_od": "diameter of cross tubes and end frames",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
+    "frame_plate_thickness": "thickness of each end frame plate",
+    "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
+    "frame_opening_width": "width of the opening in the frame plate",
+    "frame_opening_height": "height of the opening in the frame plate",
+    "frame_corner_radius": "corner radius of the opening in the frame plate",
+    "frame_centres": "positions of the two end frame plates",
     "frame_inset": "distance from each end to the centre of the end frame",
     "chord_pitch": "distance between adjacent chord centres in the model",
     "frame_post_inset": "distance from each end to the vertical frame posts",
@@ -177,6 +183,10 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
+    if series.frame_plate_thickness is not None:
+        key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
+               "The narrow rectangles across the ends mark the frame plates. "
+               "The openings and receiver details appear only in the standard model.")
     return lines + [(_SIMPLIFIED, 12, False), (key, 12, False)]
 
 
@@ -187,7 +197,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES,
+                 "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
         if quantity is not None:
@@ -308,6 +319,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         if nodes:
             places = ", ".join(f"{place:g} mm" for place in nodes)
             lines.append((f"{name}: {places} from the start end", False))
+    if product.frame_centres:
+        places = ", ".join(f"{_number(x)} mm" for x in product.frame_centres)
+        lines.append((f"frame_centres: {places} from the start end", True))
     if product.panel_run is not None:
         lines.append((f"panel_run: {_number(product.panel_run)} mm", False))
     if product.opposed_panel_offset is not None:

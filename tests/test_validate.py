@@ -588,6 +588,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOXB, NAME_2M, f'extent = {{ "+x" = {FIGURE} }}', "extent", "straight"),
     (BOX, NAME_C3, f"length = {FIGURE}", "length", "junction"),
     (BOX, NAME_C3, "brace_panels = 2", "brace_panels", "junction"),
+    (BOX, NAME_C3, "frame_centres = [48, 212]", "frame_centres", "junction"),
     (BOX, NAME_C3, "panel_nodes = [10, 150]", "panel_nodes", "junction"),
     (BOX, NAME_C3, "top_panel_nodes = [10, 150]", "top_panel_nodes", "junction"),
     (BOX, NAME_C3, "panel_run = 80", "panel_run", "junction"),
@@ -1639,6 +1640,98 @@ def test_bend_radius_leaves_room_for_the_rod_and_neighbouring_bends(mutate, tmp_
 
 
 BEND = _figures(bend_radius=23)[0]
+
+
+# On boxb the pitch is 250 mm and the clear gap between chords is 200 mm.
+FRAME_PLATES = dict(frame_plate_thickness=5, frame_plate_size=256, frame_opening_width=145,
+                    frame_opening_height=145.134, frame_corner_radius=30.5)
+PLATED_NODES = NODE_FIELDS.replace(NODES, "panel_nodes = [180, 1000, 1820]")
+
+
+def _frame_plate_messages(mutate, folder, *, sizes=FRAME_PLATES, web=PLATED_NODES, fittings=None,
+                          extra=(), edits=(ROTATED,)):
+    if fittings is None:
+        fittings = _receivers(frame_inset=100)
+    catalog = mutate(folder, *edits, _added(*fittings, *_figures(**sizes), *extra),
+                     (BOXB, PANELS, ""), (BOXB, NAME_2M, web))
+    return [message for _, message in _said(catalog)]
+
+
+@pytest.mark.parametrize("name", FRAME_PLATES)
+def test_frame_plate_dimensions_are_recorded_together(mutate, tmp_path, name):
+    sizes = {k: v for k, v in FRAME_PLATES.items() if k != name}
+    assert f"frame plates need {name}" in _frame_plate_messages(mutate, tmp_path, sizes=sizes)
+
+
+@pytest.mark.parametrize("name,value", [
+    ("frame_plate_thickness", 0), ("frame_plate_size", 249.9), ("frame_plate_size", 285.36),
+    ("frame_opening_width", 200), ("frame_opening_height", 200), ("frame_corner_radius", 72.5),
+])
+def test_frame_plate_limits(mutate, tmp_path, name, value):
+    messages = _frame_plate_messages(mutate, tmp_path, sizes=FRAME_PLATES | {name: value})
+    assert any(name in m for m in messages)
+
+
+@pytest.mark.parametrize("options,reason", [
+    (dict(fittings=_figures(frame_inset=100)), "frame plates need receivers and frame_inset"),
+    (dict(fittings=_receivers()), "frame plates need receivers and frame_inset"),
+    (dict(edits=()), 'frame plates need diagonal_faces = "all-rotated"'),
+    (dict(edits=(ROTATED, (BOXB, "height = { mm = 300.0", "height = { mm = 310.0"))),
+     "frame plates need a square box with space between the chords"),
+    (dict(extra=_figures(frame_post_inset=100)), "frame plates cannot be used with frame_post_inset"),
+    (dict(web=PLATED_NODES.replace("panel_nodes = [180, 1000, 1820]", "")), "frame plates need panel_nodes"),
+    (dict(web=PLATED_NODES + "\nsection_braces = [100, 1900]"), "frame plates cannot be used with section_braces"),
+])
+def test_frame_plate_layout_needs_rotated_faces_and_measured_panels(mutate, tmp_path, options, reason):
+    assert reason in _frame_plate_messages(mutate, tmp_path, **options)
+
+
+def test_frame_plate_clearance_waits_for_the_section_dimensions(mutate, tmp_path):
+    messages = _frame_plate_messages(mutate, tmp_path, edits=(ROTATED, (BOXB, HEIGHT, "")),
+                                     web=PLATED_NODES + "\n" + BEND)
+    assert any("height" in m for m in messages)
+
+
+@pytest.mark.parametrize("centres", ["[100]", "[100, 110, 1900]", "[100, nan]", "[-inf, 1900]",
+                                      "[101, 100]", "[100, 100]"])
+def test_frame_centres_are_two_ordered_finite_positions(mutate, tmp_path, centres):
+    messages = _frame_plate_messages(mutate, tmp_path, web=PLATED_NODES + f"\nframe_centres = {centres}")
+    assert "frame_centres needs two strictly increasing finite positions" in messages
+
+
+def test_frame_centres_need_plates_and_notes(mutate, tmp_path):
+    web = PLATED_NODES + "\nframe_centres = [100, 1900]"
+    assert "frame_centres needs frame plates" in _frame_plate_messages(mutate, tmp_path / "tube", web=web, sizes={})
+    messages = _frame_plate_messages(mutate, tmp_path / "notes", web=web.replace(NODE_NOTES, ""))
+    assert "frame_centres needs notes that explain the measured positions" in messages
+
+
+@pytest.mark.parametrize("centres,reason", [
+    ("[82.5, 1900]", "frame_centres must leave both frame plates clear of the receivers"),
+    ("[100, 1917.5]", "frame_centres must leave both frame plates clear of the receivers"),
+    ("[995, 1000]", "frame_centres must leave a gap between the end frames"),
+])
+def test_frame_centres_clear_both_shoulders_and_each_other(mutate, tmp_path, centres, reason):
+    assert reason in _frame_plate_messages(mutate, tmp_path, web=PLATED_NODES + f"\nframe_centres = {centres}")
+
+
+def test_frame_centres_override_the_inset_and_use_the_actual_plate_thickness(mutate, tmp_path):
+    fittings = _receivers(frame_inset=82.5)
+    messages = _frame_plate_messages(mutate, tmp_path / "touch", fittings=fittings)
+    assert "frame_inset must leave both frame plates clear of the receivers" in messages
+    web = PLATED_NODES + "\nframe_centres = [84.1728, 1916]"
+    assert not _frame_plate_messages(mutate, tmp_path / "offset", fittings=fittings, web=web)
+
+
+@pytest.mark.parametrize("start,end,extra,valid", [
+    (180, 1820, "", True), (115, 1820, "", False), (180, 1885, "", False),
+    (180, 1820, BEND, True), (140, 1820, BEND, False), (180, 1890, BEND, False),
+    (180, 1890, BEND + "\nend_bend = true", True),
+])
+def test_frame_plates_clear_the_end_cuts_of_the_web(mutate, tmp_path, start, end, extra, valid):
+    web = NODE_FIELDS.replace(NODES, f"panel_nodes = [{start}, 1000, {end}]") + "\n" + extra
+    messages = _frame_plate_messages(mutate, tmp_path, web=web, sizes=FRAME_PLATES | dict(frame_plate_size=250))
+    assert messages == ([] if valid else ["panel_nodes must leave the end cuts clear of both frame plates"])
 
 
 @pytest.mark.parametrize("edits,extra,reason", [

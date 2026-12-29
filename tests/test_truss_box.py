@@ -1685,3 +1685,27 @@ def test_mitred_centre_frame_and_offset_diagonal(fixture_catalog, assert_closed_
         radii.append(math.hypot(x - .09, distance))
         assert math.hypot(x - .09, .12 - max(abs(y), abs(z))) == pytest.approx(.025)
     assert (min(radii), max(radii)) == pytest.approx((.007, .01))
+
+@pytest.mark.parametrize("centres", [(), (85.25, 913.75)])
+@pytest.mark.parametrize("bent", [False, True])
+def test_frame_plates_replace_cross_tubes_at_both_ends(fixture_catalog, centres, bent):
+    p = _smooth_receivers(fixture_catalog)
+    p = _series(p, frame_plate_size=_mm(p, 260), frame_plate_thickness=_mm(p, 5),
+                frame_opening_width=_mm(p, 190), frame_opening_height=_mm(p, 192),
+                frame_corner_radius=_mm(p, 30))
+    p = dataclasses.replace(p, frame_centres=centres, panel_nodes=(120, 500, 880), brace_panels=2,
+                            bend_radius=_mm(p, 16) if bent else None)
+    g = generate_straight(p)
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 2 + (4 if bent else 8)
+    assert len(_parts(g.simple)) == 4
+    assert size_errors(g) == []
+    assert ("frame_centres" in g.estimated) is bool(centres)
+    for mm, line in zip(centres or (81, 919), g.symbol[-2:], strict=True):
+        x = mm / 1000
+        lo, hi = x - .0025, x + .0025
+        assert line == rectangle(lo, -.13, hi, .13)
+        plate, = [part for part in parts if all(lo <= v[0] <= hi for v in part)]
+        assert {v[0] for v in plate} == {lo, hi}
+        for axis in (1, 2):
+            assert max(abs(v[axis]) for v in plate) == pytest.approx(.13)

@@ -4,6 +4,7 @@ import math
 
 from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
+from .frame_plate import frame_plate
 from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord, simple_receiver_chord
@@ -77,6 +78,8 @@ def generate_straight(product: Product) -> Generated:
     single = series.centre_frame_setback is not None and product.brace_panels == 0
     if single:
         frames = (length / 2, length / 2)
+    elif product.frame_centres:
+        frames = (product.frame_centres[0] / 1000, product.frame_centres[1] / 1000)
     elif series.frame_inset is not None:
         offset = series.frame_inset.value / 1000
         frames = (offset, length - offset)
@@ -87,6 +90,8 @@ def generate_straight(product: Product) -> Generated:
     span = frames[1] - inset if receivers and series.brace_inset is None else length - 2 * inset
 
     estimated = []
+    if product.frame_centres:
+        estimated.append("frame_centres")
     panels = product.brace_panels
     if panels is None:
         if product.panel_nodes:
@@ -135,6 +140,13 @@ def generate_straight(product: Product) -> Generated:
         end_parts.extend(centre_frame(series, length / 2, y, product.first_section_brace == "up"))
     elif exposed:
         end_parts.extend(inset_ends(series, length, y, z))
+    elif series.frame_plate_thickness is not None:
+        for x in frames:
+            end_parts.append(frame_plate(
+                x, 2 * y, chord_od / 2, series.frame_plate_thickness.value / 1000,
+                series.frame_plate_size.value / 1000, series.frame_opening_width.value / 1000,
+                series.frame_opening_height.value / 1000, series.frame_corner_radius.value / 1000,
+            ))
     elif series.frame_post_inset is not None:
         # Horizontal frame members are included with the other section supports.
         post = series.frame_post_inset.value / 1000
@@ -253,7 +265,7 @@ def generate_straight(product: Product) -> Generated:
     # On a measured face, panel boundaries can coincide with frame axes.
     # The opposite faces can start and end slightly inboard of the primary nodes.
     trim = set()
-    if series.frame_inset and product.panel_nodes:
+    if series.frame_inset and product.panel_nodes and series.frame_plate_thickness is None:
         trim.update((*frames, nodes[0], nodes[-1], top_nodes[0], top_nodes[-1]))
         if product.opposite_spans:
             trim.update((product.opposite_spans[0][0] / 1000, product.opposite_spans[-1][1] / 1000))
@@ -375,6 +387,10 @@ def generate_straight(product: Product) -> Generated:
         estimated.append("receiver_profile")
         if single:
             top_lines.append(((length / 2, -y), (length / 2, y)))
+        elif series.frame_plate_thickness is not None:
+            edge = series.frame_plate_size.value / 2000
+            half = series.frame_plate_thickness.value / 2000
+            plate_lines.extend(rectangle(x - half, -edge, x + half, edge) for x in frames)
         elif series.section_brace_span is None:
             top_lines.extend(((x, -y), (x, y)) for x in frames)
     elif exposed:

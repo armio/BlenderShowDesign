@@ -1,0 +1,143 @@
+schema = 1
+
+[series]
+id = "global-truss.f24-de"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F24 Germany"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f24-de"
+connection_system_published = "DMS-09-2A / DMS-09-3"
+joint_hardware = "Four DMS-09-3 connectors, eight DMS-09-4 pins and eight DMS-01-1C clips (report pp. 22–30 and kit 5014)"
+finishes = ["Aluminium"]
+cross_section_reference = "outside"
+width = { mm = 220, published = "22 cm", source = "f24400", page = "1, Kantenmaß" }
+height = { mm = 220, published = "22 cm", source = "f24400", page = "1, Kantenmaß" }
+chord_od = { mm = 35, published = "35 mm", source = "f24400", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 1.6, published = "1,60 mm", source = "f24400", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 8, published = "8 mm", source = "f24400", page = "1, Durchmesser Brace" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 48.5, estimated = true, source = "cad", basis = "On F24400 the two faces of each plate are 46 and 51 mm from the end. Use the individual plate centres where they differ." }
+frame_plate_thickness = { mm = 5, published = "5 mm", source = "certificate", page = "3, Endrahmen" }
+frame_plate_size = { mm = 191, estimated = true, source = "cad", basis = "The outer flats are 191 mm apart on both axes. Centre the plate on the 185 mm chord grid. Cut the corners against the 35 mm chords. The drawing placements vary by fractions of a millimetre. The opening centre on F24100 is about 0.666 mm low." }
+frame_opening_width = { mm = 145, estimated = true, source = "cad", basis = "Measured 84 mm between centres of the opening corner arcs across Y plus two 30.5 mm radii." }
+frame_opening_height = { mm = 145.1334, estimated = true, source = "cad", basis = "Measured about 84.1334 mm between arc centres in Z plus the same two radii. The longer opening dimension is vertical." }
+frame_corner_radius = { mm = 30.5, estimated = true, source = "cad", basis = "Measured the quarter circles at the four inside corners of each plate. The outer corners wrap around the chords." }
+receiver_rings = 0
+receiver_length = { mm = 31.8, estimated = true, source = "report", basis = "The cuts on pp. 22–30 leave 63.6 mm for the pair of DMS-09-2A sockets. The detailed SQ-F24-50 drawing shows a 30 mm land ahead of the weld bevel." }
+receiver_od = { mm = 35, estimated = true, source = "cad", basis = "The capped German solids keep the 35 mm tube diameter to each face. The related US fitting adds a small chamfer." }
+receiver_bore = { mm = 31, estimated = true, source = "socket", basis = "Estimated from the related US SQ-F24-50 socket. Its 31 mm mouth tapers to a 25 mm throat, with a radius at the transition. No section through the current German fitting was found." }
+pin_offset = { mm = 17.35, estimated = true, source = "socket", basis = "The US socket, report drawing and 5015 half cone support mirrored holes about 17.35 mm in. F24400 measures 17.381 mm at both ends. Other German drawings put the far hole at about 14.42 mm, close to 31.8 minus 17.38. Check the actual insertion depth and orientation." }
+pin_hole = { mm = 6.87556, estimated = true, source = "socket", basis = "Used the detailed US pin opening. The 5015 and ST5008-1 drawings show a 0.7 degree taper and 6.76 to 6.16 mm across 24.5 mm. Extrapolation to a 35 mm collar gives about 6.88 mm on the outside." }
+pin_exit = { mm = 6.02031, estimated = true, source = "socket", basis = "Measured the smaller opening on SQ-F24-50. The 0.7 degree taper gives about 6.04 mm from the companion sections. The simplified German solids narrow to about 5 mm instead." }
+# Estimated profile in mm from SQ-F24-50. Omit buried mating faces,
+# welds, lettering, connectors, pins and clips. The separate US catalog
+# series uses transverse rods in place of the two German plate frames.
+receiver_outer_profile = [[0, 17], [0.5, 17.5], [30, 17.5], [31.8, 15.75]]
+receiver_inner_profile = [
+    [0, 15.5], [0.48876, 14.89458], [11.27825, 12.56744],
+    [11.59272, 12.51691], [11.91076, 12.5], [55, 12.5],
+]
+load_document = { source = "system", page = "1, European F24 system" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+# The archived report drawings show eight transverse rods. The later
+# certificate and the individual DWGs show 5 mm plates. The web members
+# are solid 8 mm rods. The 250 and 400 mm items are outside the certificate.
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f9ceec789f8d4a06bcd00ab1f6838575"
+title = "Abstract of the Structural Report F24, earlier frame design"
+edition = "24 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=47ebe0502a754b1bb2859b6679d57290"
+title = "F24 TÜV NORD certificate 44 780 13013515"
+edition = "5 November 2026"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=d403becdddaa463b8af097acfbbfb28f"
+title = "F24 DWG, German silver straight sections by part number"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f19174d2378d4330b48fc3423f9a957b"
+title = "F24 System data sheet"
+edition = "December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10889/SQ-F24050.dwg"
+title = "SQ-F24-50, US DWG, socket section only"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "half"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=89f15dc87a7146bdb8e9002441a45cb7"
+title = "5015, F22 and F24 half cone"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=ba403c20743940faa86044c9c320db6e"
+title = "ST5008-1, F22 and F24 end fitting"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "kit"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=1976f1a09ee84b4d975202645a723adb"
+title = "5014, DMS-09-3 kit"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8ebe8439499847f5b4408760c12f51b7"
+title = "5016, DMS-09-4 pin and clip"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24400"
+url = "https://globaltruss.de/detail/5c7d3d4500c649dc998591c3754bbc44/datasheet"
+title = "F24400 · F24 400cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "global-truss.f24-de.f24400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F24400"]
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f24400", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 11.4, published = "11,40 kg", source = "f24400", page = "1, Hardware" }
+brace_panels = 26
+first_diagonal = "up"
+panel_nodes = [65.3836, 250.4153, 396.1403, 541.9471, 687.7537, 833.5603, 979.3669, 1125.1735, 1270.9797, 1416.7867, 1562.5933, 1708.3999, 1854.2065, 2000.0131, 2145.8197, 2291.6264, 2437.433, 2583.2396, 2729.0462, 2874.8524, 3020.6594, 3166.466, 3312.2726, 3458.0792, 3603.8858, 3749.6111, 3934.617]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24400. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Check the socket section and pin taper against current German hardware."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-400 Straight.dwg. Counted 26 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 28 gives 10.9 kg. Used the current Hardware figure for the plate version. The DWG pin axes are symmetric. Its holes measure about 6.775 and 5.056 mm at the collar surfaces."
