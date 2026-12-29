@@ -207,3 +207,20 @@ status = "draft"
 status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
 notes = "Measured 8 panels on each side of S66V-L300.dwg and 7 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 2895.85 mm. Brace axes agree with 111110182.stp. The 92 mm caps face outwards on both sides."
+
+[[product]]
+id = "prolyte.s66v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["S66V-L400", "111110325"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "S66V-L400, item 111110325" }
+weight = { kg = 53.50, published = "53,50 kg", published_alt = "117.95 lbs", source = "web", page = "S66V-L400, item 111110325" }
+brace_panels = 12
+panel_nodes = [158.231596, 465.192996, 772.154397, 1079.115798, 1386.077199, 1693.038599, 2000.0, 2306.961401, 2613.922801, 2920.884202, 3227.845603, 3534.807004, 3841.768404]
+panel_run = 234.157062
+first_diagonal = "down"
+insert_cap_layout = "horizontal"
+status = "draft"
+status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver. Check the STEP item number against the current listing."
+rev = 1
+notes = "Measured 12 panels on each side of S66V-L400.dwg and 11 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 3895.85 mm. The 4 m STEP 111110186.stp agrees on the brace axes. Its item number differs from the current web code 111110325. The 92 mm caps face outwards on both sides."
