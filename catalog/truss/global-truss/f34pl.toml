@@ -258,6 +258,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34150pl"
+url = "https://globaltruss.de/detail/7b1f00de00a04b3e9f58a6a19995fce1/datasheet"
+title = "F34150PL · F34 PL 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150pl-b"
+url = "https://globaltruss.de/detail/e10ae020763748388f564327c08ea9a8/datasheet"
+title = "F34150PL-B · F34 PL 150cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -445,3 +461,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-100 Straight.dwg. Counted 4 diagonals per face. The first runs down on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34100PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34150pl"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F34150PL", "F34150PL-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f34150pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 9.7, published = "9,70 kg", source = "f34150pl", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 500, 750, 1000, 1250, 1440]
+section_braces = [60, 1440]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-150 Straight.dwg. Counted 6 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. The F34150PL-B product sheet matches the silver size and weight. Its layout is inferred from the silver drawing."
