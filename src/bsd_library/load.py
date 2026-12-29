@@ -203,11 +203,11 @@ def _numbers(value):
     return None
 
 
-def _spans(value):
-    """A nonempty list of pairs of measurements."""
+def _spans(value, count=2):
+    """A nonempty list of fixed-length measurement rows."""
     if isinstance(value, list) and value:
         spans = tuple(map(_numbers, value))
-        if all(pair is not None and len(pair) == 2 for pair in spans):
+        if all(row is not None and len(row) == count for row in spans):
             return spans
     return None
 
@@ -414,6 +414,12 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         opposite_spans=table.take("opposite_spans", _spans) or (),
         diagonal_spans=table.take("diagonal_spans", _spans) or (),
         top_spans=table.take("top_spans", _spans) or (),
+        bottom_spans=table.take("bottom_spans", _spans) or (),
+        frame_cutback=table.quantity("frame_cutback", "mm"),
+        internal_frames=table.take("internal_frames", _numbers) or (),
+        castors=table.take("castors", lambda values: _spans(values, 3)) or (),
+        castor_diameter=table.quantity("castor_diameter", "mm"),
+        rolling_height=table.quantity("rolling_height", "mm"),
         plan_spans=table.take("plan_spans", _spans) or (),
         side_offsets=table.take("side_offsets", _spans) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),

@@ -456,6 +456,12 @@ All of these are needed.
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
+| `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
+| `frame_cutback` | distance from each chord axis to the flat cut on the frame tube | with gusseted frames only, required with `castors` | estimated quantity in `mm` |
+| `internal_frames` | centres of plain internal frames from the start end | optional on castor sections | strictly increasing estimated x positions in mm |
+| `castor_diameter` | outside diameter of one wheel | with `castors` | estimated quantity in `mm` |
+| `rolling_height` | overall height from the floor to the top of the chords or enlarged collars | with `castors` | published quantity in `mm` |
+| `castors` | swivel pivot positions and wheel directions | with `castor_diameter` and `rolling_height` | one estimated `[x, y, yaw]` triple per wheel, in mm, mm and degrees |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
 | `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
@@ -479,7 +485,8 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
-`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `rolling_height`, `castors`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
@@ -620,6 +627,54 @@ one pair per panel on each schedule. Keep the cut ends of the diagonals
 clear of each other and the frame tubes. Leave out the panel grids,
 `brace_pitch`, `cross_tubes`, `cross_positions` and `section_braces`.
 Explain the measurements in `notes`.
+
+**Flat cuts on gusseted frames.** If a drawing shows the tubes cut
+flat at the chords, give `frame_cutback` on that straight. Measure along
+the frame tube from the chord axis to the flat cut. The distance must be
+positive and less than both tube radii.
+
+**Straights on castors.** Use a receiver box with gusseted end frames,
+`cross_od` for the frame and mounting tubes and separate sizes for the
+horizontal diagonals as above. On each wheeled length, give
+`frame_cutback`, `castor_diameter`, `rolling_height` and `castors`. Explain the
+measurements and any estimates for the swivel, fork, tread and mounting
+details in `notes`. Omit the wheel sizes and placements on bare lengths.
+
+Keep the series width and height on the bare section. Give the published
+overall height in `rolling_height`. With wheel diameter D, the wheel
+axle sits 1.0715 D below the lower chord axis. The model extends
+1.5715 D minus the chord radius below the bare section. If the collars
+are wider than the chords, measure to the top of the collars and keep
+the lower collars off the floor. The overall height must agree with
+`rolling_height` to within 1 mm. The object's
+`bsd_height_mm` includes the wheels. The connector centres stay fixed.
+Connect keeps the castor side aligned across the joint. Record this
+estimated orientation in `notes`.
+
+For each pivot, measure x from the start end and y from the truss
+centreline, signed towards +y. Give the yaw of the line from pivot to
+wheel centre, measured from +x towards +y in degrees from −180 to 180.
+The wheel centre trails the pivot by 0.41 D. Record the pose shown in
+the drawing. Allow room for the wheels inside the length and width
+and keep them clear of each other.
+
+A pivot mounts on an arm running from the nearer lower chord towards
+the centreline, ending 0.5 D past the pivot. Keep the tip on the same
+side of the centreline. Two pivots at the same x with equal and opposite
+y share one full-width bottom tie instead. The arm radius must lie
+strictly between 0.2 D and 0.2915 D. The chord radius must exceed
+the arm radius. Leave more than a chord radius plus 0.2 D
+between pivot and chord axis. Check that the wider turntable also
+clears the chord. Keep the arms clear of the frames and
+the side and bottom diagonals.
+
+Give `internal_frames` only for complete frames between the ends.
+Each adds two posts and two ties without gussets. When the lower
+diagonals have different positions from the upper ones, give all
+`bottom_spans` separately. Keep the same count and `first_top_diagonal`
+for both horizontal faces. Check the cut ends against every internal
+frame and any full-width bottom tie. The plan shows the upper bracing,
+frame ties, castor supports and projected treads.
 
 **Side and top diagonals.** For a box with welded receivers and transverse
 tubes underneath, use `diagonal_faces = "sides-and-top"` together with
@@ -782,7 +837,8 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
-`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `rolling_height`, `castors`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 

@@ -10,10 +10,10 @@ import unicodedata
 from bisect import bisect_left
 from collections.abc import Callable, Iterator
 from datetime import date
-from itertools import pairwise
+from itertools import combinations, pairwise
 
 from bsd_library.approval import changed_message, fingerprint
-from bsd_library.geometry import TWO_BARS, bars_along, section_outside
+from bsd_library.geometry import SIZE_TOLERANCE_M, TWO_BARS, bars_along, castor, section_outside
 from bsd_library.geometry.truss_box import CROSS_STATION_TOLERANCE_MM
 from bsd_library.geometry.mesh import bolt_places, hole_fits, plate_bars
 from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_SETBACK_MM
@@ -65,7 +65,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *FORK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
-                  "plan_spans", "side_offsets",
+                  "bottom_spans", "internal_frames", "castors", "castor_diameter",
+                  "rolling_height", "frame_cutback", "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
@@ -996,9 +997,17 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
+        if product.frame_cutback is not None:
+            if series.corner_gusset_leg is None:
+                subject.error("frame_cutback needs corner gussets")
+            if not product.frame_cutback.estimated:
+                subject.error("frame_cutback must be estimated")
+            if any(_usable(q) and 2 * product.frame_cutback.value >= q.value for q in (series.chord_od, series.cross_od)):
+                subject.error("frame_cutback must be less than both the chord and frame tube radii")
+        ties = _check_castors(subject, product, series, frames)
         if paired_faces:
             _check_face_spans(subject, product, frames, "separate plan braces")
-            _check_plan_clearance(subject, product, series, frames)
+            _check_plan_clearance(subject, product, series, frames, ties)
         elif series.diagonal_faces == "sides-and-top" or series.cross_tubes == "top-ladder":
             _check_rail_layout(subject, product, series, frames)
         elif product.top_spans:
@@ -1008,6 +1017,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
     extent = product.extent or {}
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
     _check_quantity(subject, series, "bend_radius", product.bend_radius)
+    _check_quantity(subject, series, "frame_cutback", product.frame_cutback)
+    _check_quantity(subject, series, "castor_diameter", product.castor_diameter)
+    _check_quantity(subject, series, "rolling_height", product.rolling_height, may_estimate=False)
     for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
         _check_quantity(subject, series, name, getattr(product, name))
     for axis, quantity in size.items():
@@ -1395,8 +1407,137 @@ def _saddle_bounds(spans: tuple[tuple[float, float], ...], pitch: float, radius:
         yield a - reach, b + reach
 
 
+def _check_castors(subject: _Subject, product: Product, series: Series,
+                   frames: tuple[float, float] | None) -> set[float]:
+    """Check a rolling section and return the stations of its full-width bottom ties."""
+    wheels, diameter, height = product.castors, product.castor_diameter, product.rolling_height
+    if not wheels and diameter is None and height is None:
+        if product.bottom_spans or product.internal_frames:
+            subject.error("bottom_spans and internal_frames need castors")
+        return set()
+    if not wheels or diameter is None or height is None:
+        subject.error("give castors, castor_diameter and rolling_height together")
+        return set()
+    if not diameter.estimated:
+        subject.error("castor_diameter must be estimated")
+    if product.frame_cutback is None:
+        subject.error("castors need frame_cutback")
+    if (series.receiver_rings is None or series.corner_gusset_leg is None or series.cross_od is None or
+            series.plan_brace_od is None or not product.top_spans):
+        subject.error("castors need a gusseted receiver box with cross_od, plan_brace_od and top_spans")
+        return set()
+    if product.bottom_spans:
+        if len(product.bottom_spans) != product.brace_panels:
+            subject.error("bottom_spans must have as many pairs as brace_panels")
+        if product.bottom_spans == product.top_spans:
+            subject.error("omit bottom_spans when the bottom follows top_spans")
+        _check_span_positions(subject, "bottom_spans", product.bottom_spans, frames, product.length)
+    if not all(math.isfinite(v) for wheel in wheels for v in wheel):
+        subject.error("give finite castor positions and yaw angles")
+        return set()
+    if any(abs(yaw) > 180 for _, _, yaw in wheels):
+        subject.error("castor yaw must lie between -180 and 180 degrees")
+    sizes = (diameter, height, product.length, series.width, series.height, series.receiver_od,
+             series.chord_od, series.cross_od, series.brace_od, series.plan_brace_od)
+    if not frames or not all(_usable(q) for q in sizes):
+        return set()
+    width, body = (v * 1000 for v in section_outside(series))
+    d, chord, arm = diameter.value, series.chord_od.value / 2, series.cross_od.value / 2
+    # An enlarged collar raises the top without moving the lower chord grid.
+    outer = max(chord, series.receiver_od.value / 2)
+    drop = (castor.AXLE_DROP + 0.5) * d
+    expected = body - 2 * chord + outer + drop
+    if abs(expected - height.value) > 1000 * SIZE_TOLERANCE_M + _SLACK:
+        subject.error("rolling_height must agree with the overall height including the wheels within 1 mm")
+    if not castor.BOSS_RADIUS * d < arm < castor.BOSS_TOP * d:
+        subject.error("cross_od must fit the castor mounting boss")
+    if chord <= arm:
+        subject.error("the chord radius must exceed the arm radius")
+    if outer >= drop:
+        subject.error("the lower chords and receiver collars must clear the floor")
+    if body - 2 * chord <= castor.STEM_TOP * d + arm:
+        subject.error("castor stems must fit below the upper bracing")
+    inner = product.internal_frames
+    if any(not frames[0] < x < frames[1] for x in inner):
+        subject.error("internal_frames must lie between the end frames")
+    stations = (frames[0], *inner, frames[1])
+    if any(a >= b for a, b in pairwise(stations)):
+        subject.error("internal_frames must be strictly increasing")
+    elif any(b - a <= 2 * arm for a, b in pairwise(stations)):
+        subject.error("internal_frames must leave room for each frame")
+    ties = set()
+    reach = castor.REACH * d
+    for (x, y, _), (u, v, _) in combinations(wheels, 2):
+        if x == u:
+            if y != -v:
+                subject.error("castors at one x need matching opposite pivots")
+                return set()
+            ties.add(x)
+        if math.hypot(x - u, y - v) <= 2 * reach:
+            subject.error("castors must clear each other at the pivots and wheels")
+            return set()
+    half = width / 2 - chord
+    # Where the turntable starts below the boss, the chord may still
+    # extend sideways into its wider rim.
+    depth = castor.BOSS_TOP * d
+    rim = castor.TURNTABLE_RADIUS * d
+    if chord > depth:
+        rim += math.sqrt((chord - depth) * (chord + depth))
+    for x, y, _ in wheels:
+        if not frames[0] < x < frames[1] or min(x, product.length.value - x) <= reach:
+            subject.error("castors must fit inside the length and between the end frames")
+        if (not y or abs(y) + reach > width / 2 or half - abs(y) <= chord + castor.BOSS_RADIUS * d or
+                (x not in ties and abs(y) <= castor.OVERHANG * d)):
+            subject.error("castors must clear the chords, fit inside the width and leave room for their arms")
+        if chord > depth and half - abs(y) <= rim:
+            subject.error("each castor turntable must clear the lower chord")
+        if any(abs(x - frame) <= 2 * arm for frame in stations):
+            subject.error("castor supports must clear the end and internal frames")
+        _check_castor_webs(subject, product, x, y, d, half, body - 2 * chord, arm, x in ties)
+    for (x, y, _), (u, v, _) in combinations(wheels, 2):
+        if x != u and abs(x - u) <= 2 * arm and (x in ties or u in ties or y * v > 0):
+            subject.error("castor supports must clear each other")
+            break
+    return ties
+
+
+def _axis_distance(x: float, y: float, a: float, b: float, low: float, high: float) -> float:
+    """Distance from a point to a brace axis between (a, low) and (b, high)."""
+    dx, dy = b - a, high - low
+    length = math.hypot(dx, dy)
+    if not length:
+        return math.hypot(x - a, y - low)
+    dx, dy = dx / length, dy / length
+    t = min(length, max(0, (x - a) * dx + (y - low) * dy))
+    return math.hypot(x - a - t * dx, y - low - t * dy)
+
+
+def _check_castor_webs(subject: _Subject, product: Product, x: float, y: float, diameter: float,
+                       half: float, rise: float, arm: float, tie: bool) -> None:
+    """A short arm can share the axial range of a bottom diagonal on the far side."""
+    for i, (a, b) in enumerate(product.diagonal_spans):
+        if (i % 2 == 0) != (product.first_diagonal == "up"):
+            a, b = b, a
+        if _axis_distance(x, 0, a, b, 0, rise) <= arm + product.series.brace_od.value / 2:
+            subject.error("castor supports must clear the side diagonals")
+            break
+    if tie:
+        return  # Full-width ties are checked against the cut ends below.
+    tip = y - math.copysign(castor.OVERHANG * diameter, y)
+    edge = math.copysign(half, y)
+    for i, (a, b) in enumerate(product.bottom_spans or product.top_spans):
+        start = -half if (i % 2 == 0) == (product.first_top_diagonal == "up") else half
+        # A brace runs across the whole width. It either crosses this
+        # arm or comes closest at the arm tip or the chord centreline.
+        crosses = a < x < b and min(tip, edge) <= start * (1 - 2 * (x - a) / (b - a)) <= max(tip, edge)
+        gap = min(_axis_distance(x, end, a, b, start, -start) for end in (tip, edge))
+        if crosses or gap <= arm + product.series.plan_brace_od.value / 2:
+            subject.error("castor arms must clear the bottom diagonals")
+            break
+
+
 def _check_plan_clearance(subject: _Subject, product: Product, series: Series,
-                          frames: tuple[float, float] | None) -> None:
+                          frames: tuple[float, float] | None, ties: set[float]) -> None:
     """Check both pairs of faces between the two end frames."""
     if product.section_braces:
         subject.error("plan_brace_od cannot be used with section_braces")
@@ -1406,13 +1547,22 @@ def _check_plan_clearance(subject: _Subject, product: Product, series: Series,
         return
     width, height = section_outside(series)
     for field, diameter, outside in (("diagonal_spans", series.brace_od, height),
-                                     ("top_spans", series.plan_brace_od, width)):
+                                     ("top_spans", series.plan_brace_od, width),
+                                     ("bottom_spans", series.plan_brace_od, width)):
+        spans = getattr(product, field)
+        stations = product.internal_frames
+        if field == "bottom_spans":
+            if not spans and not ties:
+                continue
+            spans = spans or product.top_spans
+            stations = (*stations, *ties)
         pitch = outside * 1000 - series.chord_od.value
-        bounds = _saddle_bounds(getattr(product, field), pitch, diameter.value / 2, series.chord_od.value)
+        bounds = _saddle_bounds(spans, pitch, diameter.value / 2, series.chord_od.value)
+        obstacles = [(x - tube.value / 2, x + tube.value / 2) for x in stations]
         start = frames[0] + tube.value / 2
-        for a, b in bounds:
+        for a, b in sorted([*bounds, *obstacles]):
             if a < start - _SLACK or b > frames[1] - tube.value / 2 + _SLACK:
-                subject.error(f"{field} must keep the diagonal saddles clear of each other and the end frames")
+                subject.error(f"{field} must keep the diagonal saddles clear of each other, frame tubes and ties")
                 break
             start = b
 

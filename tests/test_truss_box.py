@@ -2045,3 +2045,86 @@ def test_horizontal_webs_share_their_own_diameter_and_stations(fixture_catalog, 
         for x, y, z in side:
             distance = (.95 * (x - .4) + .474 * z) / math.hypot(.95, .474)
             assert math.hypot(y - sign * .26, distance) == pytest.approx(.024)
+
+
+def _rolling_box(catalog):
+    p = _product(catalog)
+    p = _series(p, width=_mm(p, 596), height=_mm(p, 826), chord_od=_mm(p, 56), brace_od=_mm(p, 32),
+                plan_brace_od=_mm(p, 23), cross_od=_mm(p, 40), diagonal_faces="all",
+                corner_gusset_leg=_mm(p, 72), corner_gusset_thickness=_mm(p, 4), frame_inset=_mm(p, 112),
+                receiver_rings=1, receiver_length=_mm(p, 67), receiver_od=_mm(p, 54), receiver_bore=_mm(p, 39),
+                pin_hole=_mm(p, 15), pin_exit=_mm(p, 12), pin_offset=_mm(p, 31), pin_layout="horizontal")
+    return dataclasses.replace(
+        p, brace_panels=4, first_diagonal="up", first_top_diagonal="up",
+        diagonal_spans=((190, 643), (684, 1170), (1820, 2290), (2380, 2780)),
+        top_spans=((200, 600), (670, 1180), (1810, 2230), (2400, 2770)),
+        bottom_spans=((220, 560), (615, 1190), (1830, 2210), (2390, 2760)),
+        internal_frames=(1290, 1710), frame_cutback=_mm(p, 17),
+        castor_diameter=_mm(p, 84), rolling_height=_mm(p, 930),
+        castors=((388, -142, 13), (524, 142, 0), (1500, -121, -27),
+                 (1500, 121, 157), (2410, -142, 165), (2568, 142, 180)))
+
+
+def test_castors_preserve_the_joint_grid_and_roll_with_the_axles(fixture_catalog, assert_closed_and_outwards):
+    p = _rolling_box(fixture_catalog)
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert {"castors", "internal_frames", "bottom_spans"} <= set(g.estimated)
+    assert [joint.pos for joint in g.connections] == [(0, 0, 0), (3, 0, 0)]
+    assert all(joint.turns == 1 for joint in g.connections)
+    assert g.expected_hi == pytest.approx((3, .298, .413))
+    assert g.expected_lo == pytest.approx((0, -.298, .413 - .930))
+    for mesh in (g.standard, g.simple):
+        assert_closed_and_outwards(mesh)
+        # Each roller touches the floor at both edges of its tread. Its
+        # midpoint must trail the pivot in the measured direction.
+        floor = min(z for x, y, z in mesh.vertices)
+        assert abs(floor - g.expected_lo[2]) < .001
+        mounts = [part for part in _parts(mesh) if min(w for _, _, w in part) < -.5]
+        assert len(mounts) == 5
+        assert all(max(w for _, _, w in part) > -.37 for part in mounts)
+        for x, y, angle in p.castors:
+            a = math.radians(angle)
+            cx = x / 1000 + .084 * .41 * math.cos(a)
+            cy = y / 1000 + .084 * .41 * math.sin(a)
+            points = [(u, v) for u, v, w in mesh.vertices if abs(w - floor) < 1e-9 and math.hypot(u-cx, v-cy) < .05]
+            assert len(points) == 2
+            assert [(p+q)/2 for p, q in zip(*points)] == pytest.approx([cx, cy])
+            assert math.dist(*points) == pytest.approx(.084 * .444)
+    assert len(g.simple.faces) * 4 < len(g.standard.faces)
+
+
+def test_wheeled_box_has_independent_bottom_spans_and_plain_internal_frames(fixture_catalog):
+    p = _rolling_box(fixture_catalog)
+    g = generate_straight(p)
+    for x in p.internal_frames:
+        assert any(len(line) == 2 and line[0] == pytest.approx((x / 1000, -.27))
+                   and line[1] == pytest.approx((x / 1000, .27)) for line in g.symbol)
+    parts = _parts(g.standard)
+    for z, spans in ((.385, p.top_spans), (-.385, p.bottom_spans)):
+        a, b = (v / 1000 for v in spans[0])
+        member, = [part for part in parts if all(abs(h - z) < .012 and a < x < b for x, y, h in part)
+                   and min(y for x, y, h in part) < -.2 and max(y for x, y, h in part) > .2]
+        for x, y, h in member:
+            axis = ((x - a) * .54 - (y + .27) * (b - a)) / math.hypot(.54, b - a)
+            assert math.hypot(axis, h - z) == pytest.approx(.0115)
+    # Paired pivots share a single tie. Outboard arms end short of the centre.
+    mounts = [part for part in parts if min(h for x, y, h in part) < -.5
+              and all(h < -.34 for x, y, h in part) and max(h for x, y, h in part) > -.36]
+    assert len(mounts) == 5
+    assert sum(min(y for x, y, h in part) < 0 < max(y for x, y, h in part) for part in mounts) == 1
+
+
+def test_cutback_leaves_short_flats_at_the_saddle_on_both_sides_of_the_frame(assert_closed_and_outwards):
+    from bsd_library.geometry.fork_frame import receiver_frame
+
+    radius, cutback = .027, .026
+    rail = receiver_frame(.18, .29, .41, .034, radius, cutback)
+    assert_closed_and_outwards(rail)
+    # The two member ends meet on a straight line between the shoulders.
+    reach = math.sqrt(radius**2 - cutback**2)
+    for sy, sz, end in itertools.product((-1, 1), repeat=3):
+        corner = (.18 + end * reach, sy * (.29 - cutback), sz * (.41 - cutback))
+        assert min(math.dist(corner, p) for p in rail.vertices) < 1e-12
+        outer = (.18, sy * (.29 + radius), sz * (.41 - cutback))
+        assert min(math.dist(outer, p) for p in rail.vertices) < 1e-12

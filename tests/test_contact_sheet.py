@@ -554,6 +554,12 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'diagonal_directions = ["down", "down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
          'top_spans = [[148.5, 476], [482, 801]]\n'
+         'bottom_spans = [[152, 461], [510, 812]]\n'
+         'internal_frames = [651.125, 1826]\n'
+         'castors = [[326, -92.7, -4.625], [825, 93, 174]]\n'
+         'frame_cutback = { mm = 14, estimated = true, basis = "walk" }\n'
+         'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
+         'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
          'side_offsets = [[2.5, 0], [0, -2.5]]\n'
          'plan_spans = [[173.5, 633], [715, 1082]]\n'
          'cross_positions = [313, 2050.5]\n'
@@ -649,6 +655,12 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.diagonal_directions": "diagonal_directions: down, down",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
         "Product.top_spans": "top_spans: 148.5–476 mm, 482–801 mm from the start end",
+        "Product.bottom_spans": "bottom_spans: 152–461 mm, 510–812 mm from the start end",
+        "Product.internal_frames": "internal_frames: 651.125 mm, 1826 mm from the start end",
+        "Product.castors": "castors: (326 mm, -92.7 mm, -4.625°), (825 mm, 93 mm, 174°)",
+        "Product.frame_cutback": "frame_cutback: 14 mm, estimated, basis: walk",
+        "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
+        "Product.rolling_height": "rolling_height: 388 mm",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
         "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
@@ -689,6 +701,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "frame_cutback"):
+        assert expected[f"Product.{field}"] in marked(svg)
+    assert "rolling_height:" not in marked(svg)
     assert shown.count("end_bend:") == 1
     assert "end_fitting.receiver_inner_profile: (0, 17.5), (14, 13), (92, 13)" in marked(svg)
     assert "end_fitting.receiver_outer_profile: (0, 24), (62, 24), (72, 21)" in marked(svg)
@@ -730,6 +745,12 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
         "top_spans": "start and end positions of the top diagonals",
+        "bottom_spans": "start and end positions of the bottom diagonals",
+        "internal_frames": "positions of the internal frames",
+        "castors": "castor positions, directions, mounting details and single joining orientation",
+        "frame_cutback": "distance from each chord axis to the frame tube cut",
+        "castor_diameter": "wheel diameter",
+        "rolling_height": "overall height including castors",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
@@ -1041,6 +1062,24 @@ def test_plan_brace_sheet_links_the_horizontal_faces_and_separates_the_sides(fix
         assert f"{noun} of the top and bottom diagonals" in words
     assert "positions of the side diagonals" in words
     assert "direction of the first side diagonal" in words
+
+
+def test_castor_sheet_distinguishes_the_two_heights_and_the_lower_web(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=1, plan_brace_od=series.chord_wall)
+    record = dataclasses.replace(p, series=series, castors=((210.4, -87, -9.125), (2750, 87, 173.25)),
+                                 rolling_height=dataclasses.replace(series.height, value=392),
+                                 castor_diameter=dataclasses.replace(series.chord_wall, value=74),
+                                 top_spans=((171, 2829),), bottom_spans=((225, 2775),), internal_frames=(1480,))
+    model = dataclasses.replace(generate(p), estimated=("castors", "top_spans", "bottom_spans", "internal_frames"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "bottom diagonals follow the same spans" not in key(svg)
+    assert "projected treads" in key(svg) and "rolling_height" in key(svg)
+    assert "castors: (210.4 mm, -87 mm, -9.125°), (2750 mm, 87 mm, 173.25°)" in marked(svg)
+    words = cell_marks(series, record, {record.id: model})
+    for item in ("top diagonals", "bottom diagonals", "internal frames"):
+        assert f"positions of the {item}" in words
 
 
 def test_bottom_rails_are_distinct_from_top_bracing_in_the_plan_key_and_estimates(fixture_catalog, tmp_path):
