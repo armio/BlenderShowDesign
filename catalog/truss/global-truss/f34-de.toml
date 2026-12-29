@@ -261,6 +261,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34020"
+url = "https://globaltruss.de/detail/e54b52700d27483e81c6bf32bc076a8e/datasheet"
+title = "F34020 · F34 20cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -490,3 +498,18 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-019 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34020"
+kind = "straight"
+name = "20 cm straight"
+part_numbers = ["F34020"]
+finish = "Aluminium"
+length = { mm = 200, published = "200 mm", published_alt = "20 cm", source = "f34020", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.4, published = "2,40 kg", source = "f34020", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [70.0, 130.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-020 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
