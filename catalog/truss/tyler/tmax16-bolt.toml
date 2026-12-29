@@ -119,3 +119,22 @@ status = "draft"
 status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
 rev = 1
 notes = "Cut60 shows 15.188 in to the first edge and 13.813 in to the next. Fit a 13.8125 in pitch with three alternating ties, the first on top. At 3.6 points per inch the four side runs measure 12.22 to 12.25 in. Estimate 12.235 in. Web gives 52 lb and cat 52.2 lb. Use the title-block mass."
+
+[[product]]
+id = "tyler.tmax16-bolt.822096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["822096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 32.384, published = "71.395 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 6
+panel_nodes = [60.325, 446.616667, 832.908333, 1219.2, 1605.491667, 1991.783333, 2378.075]
+panel_run = 341.376
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "The top tie shoulders in plan extend about 0.35 to 0.40 in beyond the inner chord tangent. Estimate flats 5/8 in from each chord axis. Assume the hidden bottom shoulders match." }
+corner_plate_offset = { mm = 26.2636, estimated = true, source = "cut96", basis = "The short diagonal intercepts each outer edge about 10.62 points from the projected corner at 4.8 points per inch. Subtract two 0.375 in extensions past the chord axes and divide by the square root of two for about 1.034 in." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The two outlines at the short diagonal differ by 1.26 points along the edge at 4.8 points per inch. Estimate a 3/16 in front radius normal to both diagonal edges. Confirm the profile." }
+status = "draft"
+status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
+rev = 1
+notes = "Cut96 shows 16.583 in to the first edge and 15.208 in pitch. Fit five alternating ties beginning on top at 17.5833 in. At 3.6 points per inch the six side runs measure 13.42 to 13.48 in. Estimate 13.44 in. Web gives 71.5 lb and cat 71.4 lb. Use the title-block mass."
