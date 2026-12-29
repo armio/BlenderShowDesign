@@ -134,6 +134,30 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/821120-12x12x120_Stackmaster_Cut_Sheet.pdf"
+title = "12x12x120 Stackmaster cut sheet"
+edition = "revision A, 27 September 2012"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/stackmaster-12x12120-cad/"
+title = "Stackmaster 12x12 (120) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/12X12X120-STACKMASTER.jpg"
+title = "Stackmaster 12x12x120 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.stackmaster12-fh.821060-fhp"
 kind = "straight"
@@ -169,3 +193,21 @@ status = "draft"
 status_reason = "Confirm the crossing order against the end view and the estimated plate recesses."
 rev = 1
 notes = "Cut96 gives 97.875 in (2486.025 mm) overall and plan gaps of 18.656 and 19.906 in. Cad96 agrees to .001 in. Eight 45 degree side panels rise first. Keep the unequal stations at 32.3633 and 65.2228 in. Cad96 and view96 put the falling brace first from negative to positive Y. The sheet end view reverses which one crosses in front. Pin centres, side axes and ties follow cad96. Check against cut96 at 17.65 pixels per inch. Midpoints agree within one pixel. Keep the blocks underneath."
+
+[[product]]
+id = "tyler.stackmaster12-fh.821120-fhp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["821120-FHP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 50.349, published = "111 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[121.129, 375.129], [404.6544, 658.6544], [688.1816, 942.1816], [971.707, 1225.707], [1255.2341, 1509.2341], [1538.7595, 1792.7595], [1822.2867, 2076.2867], [2105.8121, 2359.8121], [2389.3392, 2643.3392], [2672.8646, 2926.8646]]
+first_diagonal = "up"
+cross_positions = [389.8917, 673.4189, 956.9443, 1240.4714, 1523.9968, 1807.524, 2091.0494, 2374.5765, 2658.1019]
+section_braces = [1078.5566, 1969.4358]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm the order code against 821120-AFH and check the measured joints and plates."
+rev = 1
+notes = "Cut120 gives 121.875 in (3095.625 mm) overall and gaps of 10.163 and 20.325 in. Cad120 agrees to .001 in. Ten 45 degree side panels rise first. Section braces fall then rise across Y at 42.4629 and 77.5368 in, consistent with view120. Use 821120-FHP from cat p. 25. The sheet title block says 821120-AFH. Confirm the suffix. Pin centres, side axes and ties follow cad120. Check against cut120 at 14.28 pixels per inch. Midpoints agree within one pixel. Keep the blocks underneath."
