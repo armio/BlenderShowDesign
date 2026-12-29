@@ -245,6 +245,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34018"
+url = "https://globaltruss.de/detail/6a166a2b184443b18cb4036c0a7ec6fc/datasheet"
+title = "F34018 · F34 18cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -444,3 +452,18 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-017 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34018"
+kind = "straight"
+name = "18 cm straight"
+part_numbers = ["F34018"]
+finish = "Aluminium"
+length = { mm = 180, published = "180 mm", published_alt = "18 cm", source = "f34018", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.2, published = "2,20 kg", source = "f34018", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [70.0, 110.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-018 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
