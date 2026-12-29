@@ -141,3 +141,23 @@ status = "draft"
 status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
 rev = 1
 notes = "Measured 3 diagonals on each side and the top, 4 lower rail axes and section diagonals at 60 and 940 mm in H40R-L100.dwg and 111050492.stp. Both sides finish with a rising diagonal. The top spans overlap slightly in projection."
+
+[[product]]
+id = "prolyte.h40r.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["H40R-L150", "111050502"]
+length = { mm = 1500, published = "1,50 m", source = "web", page = "H40R-L150, item 111050502" }
+weight = { kg = 10.91, published = "10,91 kg", published_alt = "24.05 lbs", source = "web", page = "H40R-L150, item 111050502" }
+brace_panels = 4
+diagonal_spans = [[73.6125, 412.6125], [411.5375, 750.5375], [749.4625, 1088.4625], [1087.3875, 1426.3875]]
+top_spans = [[72.448813, 413.776187], [410.373813, 751.701187], [748.298813, 1089.626187], [1086.223813, 1427.551187]]
+cross_positions = [74.15, 412.075, 750.0, 1087.925, 1425.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+section_braces = [60, 1440]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
+rev = 1
+notes = "Measured 4 diagonals on each side and the top, 5 lower rail axes and section diagonals at 60 and 1440 mm in H40R-L150.dwg and 111050502.stp. The web row gives 4,57 ft. Use 1,50 m as confirmed by the 1500 mm drawings and sheet p. 1 (4.92 ft)."
