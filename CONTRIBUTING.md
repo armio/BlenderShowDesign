@@ -36,15 +36,23 @@ has it already, the reply says who.
 - A claim does not end by itself. If nothing has been heard for 30 days, ask on
   the task. A maintainer can then free it.
 
-If what you want to do is not on the list, open an issue for it: for a series
-with [the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml),
-for anything else with
-[an empty issue](https://github.com/armio/BlenderShowDesign/issues/new). Say that
-you want to do it yourself. When a maintainer has added the label `task`, you can
-claim it.
+If what you want to do is not on the list:
 
-For maintainers: an issue becomes a task with the label `task`. To free a task,
-remove its assignee.
+- For a series, go to
+  [Before you start](#before-you-start-see-that-nobody-else-is-at-it).
+- For a wrong record, go to [Correct a record](#correct-a-record).
+- For anything else, search the
+  [open issues](https://github.com/armio/BlenderShowDesign/issues), then open
+  [an empty issue](https://github.com/armio/BlenderShowDesign/issues/new). Say
+  that you want to do it yourself. When a maintainer has added the label `task`,
+  look whether your name stands under **Assignees**. If it does not, write
+  `/claim`. Until you do, the list shows the task as free.
+
+For a spelling mistake in a page, you can open a pull request at once.
+
+For maintainers: an issue becomes a task with the label `task`. If its writer
+has said that they are doing it, assign it to them in the same step. To free a
+task, remove its assignee.
 
 ## Rules on facts and sources
 
@@ -52,7 +60,8 @@ Check your record against this list.
 
 - Every fact is one the maker publishes. Each has its source: document, edition,
   page, address and the day you read it.
-- The SI value stands beside the figure exactly as published.
+- The SI value stands beside the figure exactly as published; for commas, points
+  and spaces in it, see [the format](docs/catalog-format.md#a-quantity).
 - What the maker does not publish is listed as not published. What you had to
   measure from a drawing or picture is marked estimated, with its basis.
 - Nothing of the maker's is copied into the repository: no sentence, drawing,
@@ -84,7 +93,9 @@ Ask it for the record, not for a 3D file. The project draws every model from the
 record, so a mesh that a tool made cannot be used. Give it this page, the
 [description of the format](docs/catalog-format.md) and the maker's documents.
 [Tomcat's Light Duty 12 in](catalog/truss/tomcat/ld12-plated.toml) shows what a
-full record looks like.
+full record looks like. Its plates are drawn simpler than the maker's: it was
+approved before the [model accuracy check](#model-accuracy) was written. Do not
+take it as the standard for the shape.
 
 What it writes is your contribution. That the tool has checked its own work does
 not count as your check. Before you open the pull request:
@@ -111,8 +122,9 @@ can still hide a wrong plate or a missing brace.
 
 1. Check the outside dimensions, offsets, connection positions and directions
    against the dimensioned drawing. Compare the standard model with the
-   maker's end, side, top and angled views. Open it in Blender and zoom in
-   where the contact sheet is too small to tell.
+   maker's end, side, top and angled views. Where the contact sheet is too
+   small to tell, [look at the model in Blender](#look-at-the-model-in-blender)
+   and zoom in.
 2. Trace the outline of each connecting face. Check the corner radii, steps,
    recesses, returns, openings and bolt pattern. Check the number, spacing and
    direction of the braces on each face, including cross tubes and internal
@@ -120,7 +132,8 @@ can still hide a wrong plate or a missing brace.
    the drawing shows rounded shoulders and a recessed edge.
 3. Check each variant separately. Name the source pages or product views in
    the pull request and include a close-up of your generated model for details
-   the sheet cannot show. Link to the maker's originals without copying them.
+   the sheet cannot show. Attach the close-up to the pull request; you need
+   not commit it. Link to the maker's originals without copying them.
    Identify every estimate and its basis. Never describe an estimate as exact.
 4. If a view is missing, sources disagree or the generator cannot reproduce
    a feature, say which part and feature are affected. Keep that product
@@ -147,18 +160,37 @@ The example below adds an invented series, `example.sq333`. Use your own names.
 [docs/coverage.md](docs/coverage.md) shows what is entered. Search the
 [open issues](https://github.com/armio/BlenderShowDesign/issues) and
 [pull requests](https://github.com/armio/BlenderShowDesign/pulls) for the brand
-and the series. If the series is a task, [claim it](#take-a-task). If nobody has
-asked for it, open an issue with
+and the series.
+
+If there is an open pull request for this series, somebody is at it. Do not
+start; ask there whether you can help. A pull request for another series of the
+maker does not stop you: take `brand` and `brand_id` from it. If the series is a
+task, [claim it](#take-a-task).
+
+If there is an issue that is not a task, read it first. Its writer or somebody
+else may say there, or in an open pull request, that they are at it. Then do not
+start; ask there whether you can help. If nobody is at it, write in that issue
+that you will enter it. You can start at once. If the issue gets the label `task`
+later and your name does not stand under **Assignees**, write `/claim`.
+
+Only if there is no issue and no pull request for the series, open an issue with
 [the gear form](https://github.com/armio/BlenderShowDesign/issues/new?template=gear-request.yml)
 and answer that you will enter it yourself. You need not wait for the label
-before you start: the open issue already tells others.
+before you start: the open issue already tells others. When it gets the label
+`task` and your name is not under **Assignees**, write `/claim`.
 
 ### 1. Set up, once
 
 You need [git](https://git-scm.com/) and Python 3.13, not older and not newer:
 Blender's module in step 5 is made for 3.13 only. See whether you have it with
-`python3.13 --version`. This is enough to enter and check records. It does not
-need Blender.
+`python3.13 --version`, on Windows with `py -3.13 --version`. If the command is
+not found, get Python 3.13:
+
+- On Windows and macOS, from [python.org](https://www.python.org/downloads/).
+  Take the newest 3.13 release that has an installer; the very newest has none.
+- On Linux, with the system's package manager or `uv python install 3.13`.
+
+Git and Python are enough to enter and check records. They do not need Blender.
 
 Fork the repository on GitHub with the **Fork** button. Then, with your GitHub
 name in place of `YOUR-NAME`:
@@ -172,8 +204,9 @@ git checkout -b add-example-sq333
 ```
 
 The commands here are for Linux and macOS. On Windows, make the environment
-with `py -3.13 -m venv .venv`, and type `.venv\Scripts\python` where you see
-`.venv/bin/python`.
+with `py -3.13 -m venv .venv`. Where you see `.venv/bin/python`, type
+`.venv\Scripts\python` in PowerShell or the Command Prompt, and
+`.venv/Scripts/python` in Git Bash.
 
 For each later change, start a new branch from the newest state of the project.
 The first line is needed only once:
@@ -204,7 +237,8 @@ with the same form; do not invent an address.
 Make `catalog/truss/example/sq333.toml`: the category, then the brand, then the
 series. Copy the
 [starter file](docs/catalog-format.md#starter-file) into it and enter the facts.
-The same page explains every key.
+The same page explains every key. Before you choose an ID, read
+[how to choose the names](docs/catalog-format.md#names-that-are-never-changed).
 
 ### 4. Check it
 
@@ -212,9 +246,14 @@ The same page explains every key.
 .venv/bin/python -m bsd_library validate
 ```
 
-When all is well it prints nothing. Otherwise each line names the file, the ID,
-and what is wrong. Fix every `error`. Fix each `warning` too, or say in the pull
-request why it stays.
+When all is well, no line says `error` and no line names your file. Warnings
+about other files were there before; leave them. Each line names the file, the
+ID, and what is wrong. Fix every `error`. Fix each `warning` in your file too,
+or say in the pull request why it stays.
+
+An `error` can start with the name of a file you did not touch, for example when
+you spell a brand another way. It comes from your change too: further on, the
+line names your file or your ID. Correct your own file, never the other one.
 
 ### 5. Draw the contact sheet
 
@@ -225,16 +264,69 @@ This step needs Blender's Python module, `bpy`. It takes about 1 GB.
 .venv/bin/python -m bsd_library contact-sheet --out docs/contact-sheets --series example.sq333
 ```
 
-It prints `wrote docs/contact-sheets/truss/example/sq333.svg`. A line that
-starts with `skipped` names a piece that got no model, and why. On Linux the
-module may need system libraries; the list is in
-[ci.yml](.github/workflows/ci.yml).
+It prints `wrote docs/contact-sheets/truss/example/sq333.svg`. Warnings about
+other files can stand before that line. A line that starts with `skipped` names
+a piece that got no model, and why. On Linux the module may need system
+libraries; the list is in [ci.yml](.github/workflows/ci.yml).
 
 Open the file in a web browser. Follow the [model accuracy check](#model-accuracy)
-for every piece and draw the sheet again after any geometry change.
+for every piece. Draw the sheet again after any change to the record: it shows
+weights, notes and reasons too.
+
+The pictures of a sheet can differ a little from one computer to another. So Git
+may show your sheet as changed where no piece has changed. That is no fault;
+commit the sheet of your own series as it is.
+
+Always give `--series`; without it every sheet is drawn again. If Git shows the
+sheet of another series as changed, put it back. Use its path in place of this
+one:
+
+```sh
+git checkout docs/contact-sheets/truss/other/name.svg
+```
 
 If you cannot run this step, say so in the pull request. A maintainer draws the
 sheet.
+
+#### Look at the model in Blender
+
+You need Blender 5.2 or newer. First build the library with the drafts in it:
+
+```sh
+.venv/bin/python -m bsd_library build --out build/check
+```
+
+Open `build/check/truss/example.blend` in Blender. Use your `brand_id` in place
+of `example`. Blender 5.2 may warn that a newer version wrote the file; you can
+go on. Git ignores the folder `build`.
+
+Every piece is an object, and all of them stand at the same place. So show one
+piece alone:
+
+1. Click the piece in the list at the top right. If the names are cut off, drag
+   the left edge of the list to widen it. The full name of the piece you clicked
+   stands at the top left of the 3D view.
+2. Move the pointer over the large 3D view.
+3. In the menu of that view, choose **View > Local View > Toggle Local View**.
+   Or press `/` on the number pad.
+
+Do step 3 again to see all pieces.
+
+**View > Viewpoint** turns the view. For a truss that runs along x:
+
+- **Front** shows the side.
+- **Right** shows one end, **Left** the other.
+- **Top** shows the plan.
+
+For a corner block, **Top** shows it as the record describes it: `+x` to the
+right, `+y` up and `+z` towards you.
+
+To see the simple model of a piece, click the piece. Open the **Data** tab, a
+green triangle, at the bottom right. Open the list of meshes to the left of the
+mesh name. Choose the same name with `.simple` at the end.
+
+After a change to the record, run the build again and open the file again. Do
+not save it.
 
 ### 6. Update the coverage page
 
@@ -242,18 +334,26 @@ sheet.
 .venv/bin/python -m bsd_library coverage --out docs/coverage.md
 ```
 
-It prints `wrote docs/coverage.md`.
+It prints `wrote docs/coverage.md`. Warnings can stand before that line too.
+
+Open `docs/coverage.md` and look for your brand in the table. If a `-` stands in
+place of its rank and `rankings.toml` spells the maker another way, correct
+`brand` and run steps 4 to 6 again. If the maker is not in that file, leave the
+`-`.
 
 ### 7. Open the pull request
 
 ```sh
 git add catalog/truss/example/sq333.toml docs/coverage.md docs/contact-sheets/truss/example/sq333.svg
-git commit -m "Add the Example Maker Square 333 series"
+git commit -m "Add the Example Square 333 series"
 git push -u origin add-example-sq333
 ```
 
 Leave out the last file of `git add` if you did not draw the sheet. Then open a
 pull request from your branch on GitHub and fill in the text it offers.
+
+If you opened a draft pull request earlier, push to the same branch. Press
+**Ready for review** when you are done.
 
 If GitHub says that `docs/coverage.md` conflicts, leave it. A maintainer writes
 the page again.
@@ -263,8 +363,9 @@ the page again.
 You can also write or edit a record in the browser on GitHub, and let the pull
 request run the checks. In your fork, make or open the file, commit to a new
 branch and open a pull request. Then open its **Checks** tab and read the step
-`python -m bsd_library validate`, even when it is green: a warning does not make
-it fail. If the checks have not started, a maintainer has to start them.
+`python -m bsd_library validate`, even when it is green, and look for the name
+of your file: a warning does not make it fail. If the checks have not started, a
+maintainer has to start them.
 
 You cannot draw the sheet or write the coverage page there. If the check says that `docs/coverage.md` differs from the generated
 page, say in the pull request that you work in the browser. A maintainer writes
@@ -275,14 +376,47 @@ the page.
 If you only want to report it, use
 [the form](https://github.com/armio/BlenderShowDesign/issues/new?template=wrong-figure.yml).
 
-To fix it yourself, work as above, on a new branch: change the file, run `validate`, draw the
-sheet, update the coverage page, open a pull request. Say which document shows
-the right figure or shape. For a shape correction, show the same view of
-the generated model before and after the change.
+Before you fix it yourself, search the
+[open issues](https://github.com/armio/BlenderShowDesign/issues) and
+[pull requests](https://github.com/armio/BlenderShowDesign/pulls) for the
+product or series.
 
-A product that is `checked` goes back to `draft`, with a `status_reason`,
-because the new figure has had no second reader. Raise `rev` only for a product
-that has been approved.
+If there is an open pull request for it, somebody is at it. Do not start; ask
+there whether you can help.
+
+If you find an issue, read it first. Its writer or somebody else may say there
+that they are at it. Then do not start; ask there whether you can help. If it has
+the label `task`, [claim it](#take-a-task). If it is not a task and nobody is at
+it, write in that issue that you will fix it. You can start at once. If the issue
+gets the label `task` later and your name does not stand under **Assignees**,
+write `/claim`.
+
+Only if there is no issue and no pull request, fill in the form and answer that
+you will fix it yourself, or open a draft pull request at once.
+
+For a shape correction, take a picture of the old model before you change the
+file. See [Look at the model in Blender](#look-at-the-model-in-blender).
+
+To fix it yourself, work as above, on a new branch:
+
+1. Change the file. If the product is `checked`, set it to `draft` with a
+   `status_reason` in the same step, because the new figure has had no second
+   reader. For an approved one, see [below](#a-product-that-is-approved).
+2. Run `validate`.
+3. Draw the sheet of that series, with `--series` as in
+   [step 5](#5-draw-the-contact-sheet).
+4. Update the coverage page.
+5. Commit the record, the coverage page and that sheet, and open a pull request.
+
+Say which document shows the right figure or shape. For a shape correction,
+show the same view of the generated model before and after the change.
+
+The PNG pictures beside the contact sheets are close-ups and overviews made for
+an earlier check. No command draws them. If your change makes one wrong, say so
+in the pull request.
+
+Raise `rev` only for a product whose `status` is `approved` when you start, or
+where `validate` asks for it.
 
 ### A product that is approved
 
@@ -298,9 +432,9 @@ For each product it names:
 2. Set `status = "draft"`.
 3. Add `status_reason`, for example `"weight corrected, waiting for a second reader"`.
 
-`validate` then prints nothing. Write the coverage page again. Do not edit
-`catalog/approved.json` and do not run `approve`. The product stays out of
-releases until it is checked and the owner approves it again.
+`validate` then has no `error` for the product. Write the coverage page again.
+Do not edit `catalog/approved.json` and do not run `approve`. The product stays
+out of releases until it is checked and the owner approves it again.
 
 If you raise `rev` and leave `approved`, `validate` says
 `approved but not recorded`. Set it to `draft`.
@@ -317,8 +451,8 @@ approved product is never deleted, and its ID never changes.
 
 ## Change the code
 
-See the [task list](#take-a-task) first. If the change is large and not on it,
-open an issue before you start.
+See the [task list](#take-a-task) first. If the change is not on it, do as said
+there.
 
 You need git, [uv](https://docs.astral.sh/uv/) and bash, which runs the scripts
 in `tools/`. On Windows, type the commands in Git Bash, which comes with
@@ -350,7 +484,9 @@ Every change goes through a pull request. Nobody pushes to main.
    have to start them.
 2. A second reader verifies the figures and repeats the
    [model accuracy check](#model-accuracy) for each product with a model.
-   Only a product that passes becomes `checked`.
+   A maintainer sets a product that passes to `checked`; you need not change
+   it. If the reader finds a fault, correct it on the same branch, run steps 4
+   to 6 again, commit and push. The pull request takes it up.
 3. The owner reviews the contact sheet and any close-ups. A product with
    an unresolved shape difference cannot be approved.
 4. The pull request is merged. A product that cannot be approved, for example

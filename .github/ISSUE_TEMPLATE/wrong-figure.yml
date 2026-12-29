@@ -33,3 +33,10 @@ body:
       description: Document, edition or date, page or viewing angle and address.
     validations:
       required: true
+  - type: dropdown
+    id: fix
+    attributes:
+      label: Will you fix it yourself?
+      options:
+        - "No"
+        - "Yes, I am working on it"

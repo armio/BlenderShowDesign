@@ -52,13 +52,16 @@ invented product, see
 Run each command as `python -m bsd_library <command>`, from the top folder of
 the repository, with the Python of one of the environments below, or, for
 `validate`, `check-sources` and `coverage`, of the small one in
-[CONTRIBUTING.md](CONTRIBUTING.md#1-set-up-once). In the order they are used:
+[CONTRIBUTING.md](CONTRIBUTING.md#1-set-up-once). With `bpy` added, as its
+[step 5](CONTRIBUTING.md#5-draw-the-contact-sheet) says, the small one runs
+`contact-sheet` and `build` too. In the order they are used:
 
 | Command | What it does |
 |---------|--------------|
 | `validate` | check every catalog entry |
 | `check-sources` | check that every source address still answers |
-| `contact-sheet --out docs/contact-sheets` | draw a page of every product of each series, to check them |
+| `contact-sheet --out docs/contact-sheets` | draw a page of every product of each series, to check them; add `--series <id>` for one series |
+| `build --out <folder>` | build every product that has a model, drafts included, to look at in Blender |
 | `approve` | record what the owner has approved (the owner runs this) |
 | `coverage --out docs/coverage.md` | write the page of what each brand has and lacks |
 | `build --release --out <folder>` | build the Blender asset library |

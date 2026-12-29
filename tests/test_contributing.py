@@ -184,6 +184,9 @@ def test_issue_form_parses(form):
     assert len(ids) == len(set(ids))
     assert all(item["attributes"]["label"] for item in data["body"] if item["type"] != "markdown")
     for item in data["body"]:
+        # A misspelt key is taken without a word, and the field is then not required.
+        if "validations" in item:
+            assert set(item["validations"]) == {"required"} and isinstance(item["validations"]["required"], bool)
         if item["type"] == "dropdown":
             options = item["attributes"]["options"]
             assert options and all(isinstance(option, str) for option in options)
@@ -201,10 +204,13 @@ def test_the_task_list_is_the_one_the_claim_script_goes_by():
     script = (ROOT / "tools/claim.py").read_text(encoding="utf-8")
     query = re.search(r"/issues\?q=(\S+)\"$", script, re.MULTILINE)[1]
     free = f"https://github.com/armio/BlenderShowDesign/issues?q={query}"
-    for page in ("CONTRIBUTING.md", "README.md", ".github/ISSUE_TEMPLATE/config.yml"):
-        assert free in (ROOT / page).read_text(encoding="utf-8")
+    taken = free.replace("no%3Aassignee", "assignee%3A*")
+    # Each address as a whole: one with a longer ending would hold the right one too.
+    for page, wanted in (("CONTRIBUTING.md", {free, taken}), ("README.md", {free}),
+                         (".github/ISSUE_TEMPLATE/config.yml", {free})):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert set(re.findall(r"https://[^\s)>\"]+/issues\?q=[^\s)>\"]+", text)) == wanted, page
     guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    assert free.replace("no%3Aassignee", "assignee%3A*") in guide
     for word in ("`/claim`", "`/release`", "`task`", "30 days"):
         assert word in guide.split("## Take a task")[1].split("\n## ")[0]
         assert word.strip("`") in script
