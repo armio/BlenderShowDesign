@@ -123,6 +123,30 @@ edition = "DWG download updated 4 April 2022"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/845120-AFH-16x20x120_Centerline_Truss_Forkend_Cut_Sheet.pdf"
+title = "845120-AFH Centerline 16x20x120 fork cut sheet"
+edition = "revision A, 22 March 2012"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/centerline-16x20-120-cad/"
+title = "Centerline 16x20 (120) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/16X20X120-SPIGOT-CL-TRUSS.jpg"
+title = "Centerline 16x20x120 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.centerline16x20-fh.845060-fhp"
 kind = "straight"
@@ -154,3 +178,19 @@ status = "draft"
 status_reason = "Check the conflicting title, weight and slight offset at the far frame."
 rev = 1
 notes = "Cut96 says 16x16 in the title. The heading, 16 by 20 in end dimensions, 97.875 in overall length and 16.609 and 24.203 in plan gaps agree with cad96. Keep the feet and gussets symmetric. The far set in cad96 sits .001 in inboard. Use 106 lb from cut96. Cat gives 108 lb. Use cat p. 25 for 845096-FHP, cad96 for the axes, paired ties and lower rail. No paired side holes in the length-specific sources. Keep all four feet below."
+
+[[product]]
+id = "tyler.centerline16x20-fh.845120-fhp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["845120-FHP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 54.885, published = "121 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[124.6308, 573.3445], [584.4766, 1033.1903], [1069.7282, 1518.4418], [1529.574, 1978.2877], [2014.8255, 2463.5392], [2474.6713, 2923.385]]
+first_diagonal = "down"
+cross_positions = [441.6933, 1163.2311, 1884.7689, 2606.3067]
+status = "draft"
+status_reason = "Confirm the weight and order suffix against 845120-AFH."
+rev = 1
+notes = "Cut120 labels the part 845120-AFH. Its 121.875 in overall length, 26.407 and 12.202 in gaps and six panels match cad120. Projected side braces agree within .6 pixel median with view120 at 1920 by 1080. Use 121 lb from cut120. Cat gives 128 lb. Use cat p. 25 for 845120-FHP, cad120 for the axes, paired ties and lower rail. No paired side holes in the length-specific sources. Keep all four feet below."
