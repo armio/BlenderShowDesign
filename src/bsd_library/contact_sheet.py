@@ -11,8 +11,8 @@ from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES,
-                    INSERT_PIN_SIZES, PLAN_BRACE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, estimated_quantities,
-                    not_published_names, not_recorded_names)
+                    INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
+                    estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -100,6 +100,11 @@ _WORDS = {
     "end_plate_return": "depth of the returns on the side bars",
     "end_frame_depth": "depth of the end frame",
     "end_frame_width": "width of an end frame member",
+    "end_frame_wall": "wall thickness of the end frame tube",
+    "end_frame_cut": "change in length across each end of a frame tube",
+    "plate_corner_cut": "corner cut on this straight",
+    "plate_edge_radius": "radius around the front edge of the plate",
+    "bolt_edge_radius": "radius at the mouth of each bolt hole",
     "end_frame_alignment": "alignment of the end frame",
     "end_insert_bore": "inside diameter of the chord insert",
     "end_insert_depth": "depth of the chord insert",
@@ -257,7 +262,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
@@ -374,7 +379,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
-    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "frame_cutback"):
+    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "frame_cutback", *PLATE_EDGE_SIZES):
         quantity = getattr(product, name)
         if quantity is not None:
             lines.append(_line(name, quantity, ""))

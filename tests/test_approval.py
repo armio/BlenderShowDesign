@@ -537,3 +537,13 @@ def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product,
         series = dataclasses.replace(empty, **{name: product.series.chord_wall})
         assert fingerprint(dataclasses.replace(product, series=series)) != original
     assert fingerprint(dataclasses.replace(product, plan_spans=((173.5, 633),))) != original
+
+
+def test_each_frame_cut_and_plate_radius_changes_the_fingerprint_only_when_present(product, fixture_catalog):
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(product) == original
+    for name in ("end_frame_wall", "end_frame_cut"):
+        series = dataclasses.replace(product.series, **{name: product.series.chord_wall})
+        assert fingerprint(dataclasses.replace(product, series=series)) != original
+    for name in ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius"):
+        assert fingerprint(dataclasses.replace(product, **{name: product.series.chord_wall})) != original

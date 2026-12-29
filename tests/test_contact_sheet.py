@@ -496,6 +496,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_return = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_frame_wall = { mm = 3, estimated = true, basis = "walk" }\n'
+         'end_frame_cut = { mm = 11, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
          'end_insert_bore = { mm = 31.0, estimated = true, basis = "walk" }\n'
          'end_insert_depth = { mm = 73.0, estimated = true, basis = "walk" }\n'
@@ -558,6 +560,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'internal_frames = [651.125, 1826]\n'
          'castors = [[326, -92.7, -4.625], [825, 93, 174]]\n'
          'frame_cutback = { mm = 14, estimated = true, basis = "walk" }\n'
+         'plate_corner_cut = { mm = 56, estimated = true, basis = "walk" }\n'
+         'plate_edge_radius = { mm = 2, estimated = true, basis = "walk" }\n'
+         'bolt_edge_radius = { mm = 1, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
          'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
          'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
@@ -597,6 +602,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate_return": "end_plate_return: 25 mm, estimated, basis: walk",
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
+        "Series.end_frame_wall": "end_frame_wall: 3 mm, estimated, basis: walk",
+        "Series.end_frame_cut": "end_frame_cut: 11 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
         "Series.end_insert_bore": "end_insert_bore: 31 mm, estimated, basis: walk",
         "Series.end_insert_depth": "end_insert_depth: 73 mm, estimated, basis: walk",
@@ -660,6 +667,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.internal_frames": "internal_frames: 651.125 mm, 1826 mm from the start end",
         "Product.castors": "castors: (326 mm, -92.7 mm, -4.625°), (825 mm, 93 mm, 174°)",
         "Product.frame_cutback": "frame_cutback: 14 mm, estimated, basis: walk",
+        "Product.plate_corner_cut": "plate_corner_cut: 56 mm, estimated, basis: walk",
+        "Product.plate_edge_radius": "plate_edge_radius: 2 mm, estimated, basis: walk",
+        "Product.bolt_edge_radius": "bolt_edge_radius: 1 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
         "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
@@ -703,7 +713,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
-    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback"):
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback",
+                  "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius"):
         assert expected[f"Product.{field}"] in marked(svg)
     assert "rolling_height:" not in marked(svg)
     assert shown.count("end_bend:") == 1
@@ -751,6 +762,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "internal_frames": "positions of the internal frames",
         "castors": "castor positions, directions, mounting details and single joining orientation",
         "frame_cutback": "distance from each chord axis to the frame tube cut",
+        "plate_corner_cut": "corner cut on this straight",
+        "plate_edge_radius": "radius around the front edge of the plate",
+        "bolt_edge_radius": "radius at the mouth of each bolt hole",
         "castor_diameter": "wheel diameter",
         "castor_tie_wall": "wall thickness of the full-width castor tie",
         "rolling_height": "overall height including castors",
@@ -806,6 +820,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_return": "depth of the returns on the side bars",
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
+        "end_frame_wall": "wall thickness of the end frame tube",
+        "end_frame_cut": "change in length across each end of a frame tube",
         "end_frame_alignment": "alignment of the end frame",
         "end_insert_bore": "inside diameter of the chord insert",
         "end_insert_depth": "depth of the chord insert",

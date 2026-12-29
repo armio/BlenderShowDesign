@@ -78,3 +78,10 @@ def test_resolution():
     assert resolution("62 lbs") == pytest.approx(0.45359237)
     assert resolution("1/8 in") == pytest.approx(3.175)
     assert resolution("10'-0\"") == pytest.approx(25.4)
+
+
+def test_pound_mass_keeps_the_printed_resolution():
+    assert to_si("19.520 lbmass") == to_si("19.520 lb")
+    assert resolution("19.520 lbmass") == pytest.approx(.00045359237)
+    with pytest.raises(UnitError):
+        to_si("19.520 lbf")
