@@ -29,8 +29,8 @@ bolt_centres = { mm = 349.25, published = '13.750"', published_alt = "349.3 mm",
 bolt_hole = { mm = 17.4625, estimated = true, source = "cad120", basis = "Estimate 11/16 in from the eight 0.34375 in radius bores in the Standard Bolt DWG with the same bolt grid. Detail B of cut120 has an 8.10 point hole against a 23.94 point chord, about 0.68 in. The smaller end views scale to 0.65 in. The T-Max sheets dimension spacing only." }
 load_document = { source = "cut120", page = "1" }
 
-# The T-Max drawing numbers identify the bolted models without the
-# optional stacking blocks. Cat p. 11 gives the finishes, connection
+# Use the title blocks for the bolted models drawn without stacking
+# blocks. Cat p. 11 gives the finishes, connection
 # and nominal weights. The -SBP numbers on p. 27 include blocks.
 # The product photo on web shows feet below the bottom chords.
 # Use the bare ends and parts list on the individual cut sheet.
@@ -56,10 +56,34 @@ retrieved = "2026-12-29"
 access = "open"
 
 [[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, T-Max options and item number key"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
 key = "web"
 url = "https://tylertruss.com/product/t-max-20-5x20-5/"
 title = "T-Max 20.5x20.5"
 edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/833060-20.5x20.5x60-T-MAX-Truss-Bolted-CUT-SHEET.pdf"
+title = "833060 20.5x20.5x60 T-Max truss bolted, cut sheet"
+edition = "22 November 2023, October 2025 file"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "old60"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/836060-20.5x20.5x60_T-MAX_Truss_Bolted_cut_sheet.pdf"
+title = "836060 20.5x20.5x60 T-Max truss bolted, earlier cut sheet"
+edition = "22 November 2023, March 2025 file"
 retrieved = "2026-12-29"
 access = "open"
 
@@ -102,9 +126,9 @@ first_section_brace = "down"
 frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan and elevation the shoulders extend 1.08 points past the chord tangent at 2.88 points per inch. Estimate flats 5/8 in from the axis." }
 corner_plate_offset = { mm = 29.67, estimated = true, source = "cut120", basis = "At 3.6 points per inch the short and long edges intercept the frame axes about 1.65 and 8.725 in from a chord. Fit the 5 in strip normal to the two cuts. The end view and detail B show single edges." }
 status = "draft"
-status_reason = "Check the T-Max plate return, bore, frame wall, measured brace positions and website weight discrepancy."
+status_reason = "Check the bare part number, plate return, bore, frame wall, measured brace positions and website weight discrepancy."
 rev = 1
-notes = "Cut120 gives 39.083 and 19.541 in between stations. Fit six equal panels of 19.5417 in. Both faces rise first. At 2.88 points per inch, fit the side diagonals at 43 degrees from vertical with their upper intersections 0.346 in either side of the small ties. Endpoints match the projected axes within 0.053 in. The section braces fall then rise across the truss at 34.4375 and 85.50 in from the left. Cat p. 11 agrees with the 108 lb title block. Web lists 87 lb, also shown for Medium Duty in cat. Use one estimated joining orientation to align the smaller top tubes. The bolt grid itself is square."
+notes = "Follow the current 833120 title block and bare drawing. Cat24 p. 23 assigned 833120P to the version with blocks. Confirm the current number for the bare part. Cut120 gives 39.083 and 19.541 in between stations. Fit six equal panels of 19.5417 in. Both faces rise first. At 2.88 points per inch, fit the side diagonals at 43 degrees from vertical with their upper intersections 0.346 in either side of the small ties. Endpoints match the projected axes within 0.053 in. The section braces fall then rise across the truss at 34.4375 and 85.50 in from the left. Cat p. 11 agrees with the 108 lb title block. Web lists 87 lb, also shown for Medium Duty in cat. Use one estimated joining orientation to align the smaller top tubes. The bolt grid itself is square."
 
 [[product]]
 id = "tyler.tmax205-bolt.833096"
@@ -121,6 +145,25 @@ first_section_brace = "down"
 frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "In plan and elevation the shoulders extend about 1.35 points past the chord tangent at 3.6 points per inch. Estimate flats 5/8 in from the axis." }
 corner_plate_offset = { mm = 29.67, estimated = true, source = "cut96", basis = "At 3.6 points per inch the short and long edges intercept the frame axes about 1.65 and 8.725 in from a chord. Fit the 5 in strip normal to the two cuts. The end view shows single edges." }
 status = "draft"
-status_reason = "Check the T-Max plate dimensions, upper tie size and weight against the conflicting parts list and website."
+status_reason = "Check the bare part number, plate dimensions, upper tie size and weight against the conflicting parts list and website."
 rev = 1
-notes = "Cut96 shows a 13.542 in clear gap between 2 in tubes. Use six bays at 15.5417 in pitch. Fit the six side axes at 36 degrees from vertical, rising first, to within 0.020 in of the plotted axes at 3.6 points per inch. The section diagonals fall then rise at 26.45 and 69.55 in. Items 2 and 4 both list 2 in horizontals. The plan shows a 1 in upper tube over a 2 in lower at odd stations. Item 6 lists a 1.375 by 2.25 by .375 in plate. Follow the end view and the 5 in width in cut120. Use one estimated joining orientation to keep the small tubes on top. Cat gives 96.4 lb and web gives 75 lb. Use the drawing weight."
+notes = "Follow the current 833096 title block and bare drawing. Cat24 p. 23 assigned 833096P to the version with blocks. Confirm the current number for the bare part. Cut96 shows a 13.542 in clear gap between 2 in tubes. Use six bays at 15.5417 in pitch. Fit the six side axes at 36 degrees from vertical, rising first, to within 0.020 in of the plotted axes at 3.6 points per inch. The section diagonals fall then rise at 26.45 and 69.55 in. Items 2 and 4 both list 2 in horizontals. The plan shows a 1 in upper tube over a 2 in lower at odd stations. Item 6 lists a 1.375 by 2.25 by .375 in plate. Follow the end view and the 5 in width in cut120. Use one estimated joining orientation to keep the small tubes on top. Cat gives 96.4 lb and web gives 75 lb. Use the drawing weight."
+
+[[product]]
+id = "tyler.tmax205-bolt.836060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["836060"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1, elevation" }
+weight = { kg = 32.205, published = "71 LBS.", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[90.5182, 384.1443], [412.7807, 706.4068], [817.5932, 1111.2193], [1139.8557, 1433.4818]]
+first_diagonal = "up"
+section_braces = [914.4]
+first_section_brace = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The shoulders project about 1.08 points past the inner chord tangent at 2.88 points per inch. Estimate a flat 5/8 in from the chord axis." }
+corner_plate_offset = { mm = 29.67, estimated = true, source = "cut60", basis = "Fit the 5 in width in item 7 to the short and long diagonal intercepts, about 1.65 and 8.725 in from the chord axes at 3.6 points per inch in the end view. Detail A shows straight edges." }
+status = "draft"
+status_reason = "Verify 836060 without blocks against the 833060 heading, missing item 6, estimated bores and web weight."
+rev = 1
+notes = "Use 836060 from both title blocks. Cat24 p. 23 lists 836060P without blocks and 833060P with blocks. Its key drops P for mill finish. Cut60 instead names 833060 in the file and table heading. Both PDF properties mention blocks. Neither drawing shows them. Cat p. 11 offers both options and p. 27 lists 833060-SBP with blocks. Confirm the current number. Cut60 calls out 6 but skips it in the list. Old60 item 6 gives 1 by 1/8 in diagonals. Both side views match. Use four bays rising first with ties at 15.6875 and 44.3125 in and a full frame at 30 in. Fit the side axes at 32 degrees from vertical to within 0.033 in at 2.88 points per inch. The single section diagonal rises across the end at 36 in from the left in plan. Keep the small tubes on top with one estimated joining orientation. The catalogue agrees with the drawing mass. Web lists 57 lb."
