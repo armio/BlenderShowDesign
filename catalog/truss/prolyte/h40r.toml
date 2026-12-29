@@ -1,0 +1,123 @@
+schema = 1
+
+[series]
+id = "prolyte.h40r"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "H40R Rectangular"
+category = "truss"
+profile = "box"
+connection_system = "ccs6-h40r"
+connection_system_published = "CCS6"
+joint_hardware = "CCS6-600 conical couplers, CCS6-603 tapered pins and CCS6-605 R-springs (brochure p. 86, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 287, published = "287 mm", source = "sheet", page = "1, end view" }
+height = { mm = 387, published = "387 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 48, published = "48 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 20, published = "20 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 2, published = "2 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "sides-and-top"
+cross_tubes = "bottom"
+cross_od = { mm = 48, estimated = true, source = "symbols", basis = "Each lower rail measures 24.15 mm in radius, the same as the main tubes in every item drawing. Use the nominal 48 mm chord diameter for these rails. The sheet gives no separate rail wall thickness." }
+frame_inset = { mm = 60, estimated = true, source = "drawings", basis = "In each DWG both posts, the upper transverse and the section diagonal have 20 mm diameters and axes 60 mm from the nearest face. The first and last lower rails sit 74.15 mm from their respective faces." }
+pin_layout = "top-vertical"
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "symbols", basis = "The item drawings put the shoulder 40 mm from the joint face, with a 2 mm bevel from the 38 mm land to a 22.15 mm radius. Keep the bevel on the nominal tube." }
+receiver_od = { mm = 48, estimated = true, source = "sheet", basis = "The end view gives 287 by 387 mm overall on a 239 by 339 mm grid, also given in H40 manual p. 7, table 1. The CAD sockets and chords measure 48.3 mm. Keep both flush at the nominal 48 mm." }
+receiver_bore = { mm = 36, estimated = true, source = "brochure", basis = "On p. 86 the mating CCS6-650 half coupler is 35 mm across. The separate CCS6-651 opening scales to about 36 mm. Assume a 36 mm entrance tapering to 30 mm at the 40 mm shoulder. The H40R symbols omit the bore." }
+pin_offset = { mm = 25, estimated = true, source = "drawings", basis = "Measured the eight pin axes 25 mm from their nearest face in each DWG. Top pins enter vertically from above and bottom pins horizontally from outside in the sheet end view." }
+pin_hole = { mm = 12, estimated = true, source = "sheet", basis = "The larger pin outline spans about 0.73 points at 2.355 points per 40 mm in the top view on p. 1. Use 12 mm for the 11.75 mm CCS6-603 pin on brochure p. 86. Manual p. 17, figure 9 puts the larger opening outside." }
+pin_exit = { mm = 10, estimated = true, source = "symbols", basis = "The STEP files simplify the pin holes to 10 mm cylinders. Use that size at the exit. The smaller outline in the sheet top view measures about 0.62 points on the same scale, or 10.5 mm." }
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# The sheet top view shows bands at about 1.9 to 12.4 mm and 19 to
+# 30.5 mm. Estimate 2.5 to 12.5 mm and 18.5 to 31.5 mm with a 0.32 mm
+# relief, leaving room around the pin. The symbols omit the grooves.
+# The bolt-on CCS6-651 section on brochure p. 86 scales to about 28.6 mm
+# at its throat. The welded receiver taper and insert depth are estimates.
+#
+# Rotate each DWG 90 degrees about +X and centre the 239 by 339 mm grid.
+# Project each brace axis to the chord axes. The two sides match. The top
+# has its own spans, starting from -Y towards +Y. The bottom has transverse
+# rails only. Both section diagonals rise towards +Y. Enter measured spans
+# even when their projections overlap or leave gaps at the chord axes.
+# The sheet family table includes L025, L075 and L081. None has a current
+# H40R weight and item row on the product page.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/rectangular-truss/h40r-l100-rectangle-40-length-100cm-48x3"
+title = "H40R Rectangular Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/c3471244-d2e1-4943-9e7a-3b3ad204dc7d/Product-Data-Sheet-H40R.pdf.aspx"
+title = "H40R Rectangular Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40R-(1).zip.aspx?lang=en-US"
+title = "H40R drawing symbols, STEP files by item number"
+edition = "16 September 2016 (file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40R.zip.aspx?lang=en-US"
+title = "H40R drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "h40"
+url = "https://www.prolyte.com/getmedia/0a94e33b-3c41-4a06-ad5c-ec115cf80eef/3Prolyte_Trusses_H40_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "H40 Truss user manual, Part 2, product-specific instructions"
+edition = "DN00168 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS6, printed p. 86 (PDF page 84)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.h40r.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["H40R-L050", "211050055"]
+length = { mm = 500, published = "0,50 m", source = "web", page = "H40R-L050, item 211050055" }
+weight = { kg = 4.91, published = "4,91 kg", published_alt = "10.82 lbs", source = "web", page = "H40R-L050, item 211050055" }
+brace_panels = 2
+diagonal_spans = [[96.11418, 236.532578], [263.467422, 403.88582]]
+top_spans = [[98.807525, 236.794239], [263.205761, 401.192475]]
+cross_positions = [74.15, 250.0, 425.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+section_braces = [60, 440]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols."
+rev = 1
+notes = "Measured 2 diagonals on each side and the top, 3 lower rail axes and section diagonals at 60 and 440 mm in H40R-L050.dwg and 211050055.stp. The web row gives 1,90 ft and the sheet lists 1.90 ft. Both conflict with 0,50 m and the 500 mm drawings. The first side and top spans start well inside the lower rail stations."

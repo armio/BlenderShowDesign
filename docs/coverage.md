@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 10 | 0 | 0 | 104 |
+| 9 | Prolyte | 11 | 0 | 0 | 105 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -376,6 +376,7 @@ Draft products:
 - `prolyte.h30v.l250`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
 - `prolyte.h30v.l300`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
 - `prolyte.h30v.l400`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
+- `prolyte.h40r.l050`: Check the estimated CCS6 socket taper, groove depths and pin openings against a dimensioned welded receiver. Confirm the nominal 48 mm lower rails against the 48.3 mm symbols.
 - `prolyte.h40v.l025`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l050`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
 - `prolyte.h40v.l075`: Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter.
@@ -464,6 +465,7 @@ Not published by the maker:
 
 - `prolyte.e20v`: finishes, section_braces, first_section_brace
 - `prolyte.h30v`: finishes
+- `prolyte.h40r`: finishes
 - `prolyte.h40v`: finishes
 - `prolyte.s36r`: finishes
 - `prolyte.s36r.l050`: brace_panels
