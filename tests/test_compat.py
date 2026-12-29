@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from bsd_gear.core.compat import describe, matches, read_connections, shared_turns
+from bsd_gear.core.compat import describe, ends_fit, matches, read_connections, shared_turns
 
 
 def test_matches_needs_maker_and_system():
@@ -84,3 +84,14 @@ def test_a_point_without_turns_fits_one_way():
 def test_more_positions_than_could_be_tried_count_as_one():       # Review Focus 4: edited by hand
     many = {**POINT, "turns": 10**12}
     assert shared_turns(many, many) == 1 and shared_turns(many, {**POINT, "turns": 4}) == 1
+
+
+@pytest.mark.parametrize("a,b,fits", [
+    ("fork", "tongue", True), ("fork", "fork", False), ("tongue", "tongue", False),
+    ("fork", "end_b", False), ("+x", "tongue", False),
+    ("end_a", "end_a", True), ("end_b", "-z", True), ("+y", "forked", True),
+])
+def test_fork_and_tongue_are_the_only_directional_names(a, b, fits):
+    first, second = read({**POINT, "name": a}, {**POINT, "name": b})
+    assert ends_fit(first, second) is fits
+    assert ends_fit(second, first) is fits

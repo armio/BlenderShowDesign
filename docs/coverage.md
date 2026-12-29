@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 16 | 0 | 0 | 173 |
+| 3 | Global Truss | 17 | 0 | 0 | 177 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -235,6 +235,10 @@ Draft products:
 - `global-truss.f54.f54400`: Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket.
 - `global-truss.f54.f54450`: Confirm the submillimetre web offset in the drawing and the estimated socket detail.
 - `global-truss.f54.f54500`: Confirm the submillimetre web offset in the drawing and the estimated socket detail.
+- `global-truss.il-type.il-0600`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
+- `global-truss.il-type.il-1200`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
+- `global-truss.il-type.il-2400`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
+- `global-truss.il-type.il-3000`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
 
 Not published by the maker:
 

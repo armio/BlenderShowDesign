@@ -10,8 +10,8 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FRAME_PLATE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES,
-                    estimated_quantities, not_published_names, not_recorded_names)
+from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, RECEIVER_PROFILES,
+                    RECEIVER_SIZES, estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -55,6 +55,21 @@ _WORDS = {
     "diagonal_directions": "directions of individual face diagonals",
     "opposite_spans": "start and end positions of the bottom and +y face diagonals",
     "diagonal_spans": "start and end positions of the diagonals",
+    "fork_slot": "clear width of the fork slot",
+    "tongue_thickness": "thickness of the tongue",
+    "fork_reach": "distance from the pin centre to the fitting tip",
+    "fork_nose_radius": "radius of the rounded fitting tip",
+    "fork_root": "distance from the pin centre to the start of the root curve",
+    "fork_root_radius": "radius at the root of the fork and tongue",
+    "fork_pin": "diameter of the pin holes in the fork and tongue",
+    "fork_spotface": "diameter of the flat recess around each fork pin hole",
+    "fork_fillet": "fillet radius at the bottom of each recess",
+    "fork_outer_floor": "distance from the chord axis to the outer recess floor",
+    "fork_inner_floor": "distance from the chord axis to the inner recess floor",
+    "fork_shank": "distance from the pin centre to the chord joint",
+    "plan_brace_od": "diameter of the top and bottom diagonals",
+    "side_offsets": "lateral offsets of the side diagonals",
+    "plan_spans": "start and end positions of the top and bottom diagonals",
     "cross_positions": "positions of the cross tube pairs",
     "section_directions": "directions of the braces inside the truss",
     "brace_pitch": "brace panel spacing",
@@ -184,7 +199,10 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
-    if series.frame_plate_thickness is not None:
+    if series.fork_reach is not None:
+        key = ("Key: length is measured between the fork and tongue pin centres. "
+               "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.frame_plate_thickness is not None:
         key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
                "The narrow rectangles across the ends mark the frame plates. "
                "The openings and receiver details appear only in the standard model.")
@@ -198,7 +216,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FRAME_PLATE_SIZES, "frame_edge_radius",
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES, *FRAME_PLATE_SIZES, "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -337,10 +355,14 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
             lines.append(_profile_line(label, value))
         else:
             lines.append(_line(label, value, ""))
-    for name, pairs in (("diagonal_spans", product.diagonal_spans), ("opposite_spans", product.opposite_spans)):
+    if product.side_offsets:
+        offsets = ", ".join(f"({_number(a)}, {_number(b)})" for a, b in product.side_offsets)
+        lines.append((f"side_offsets: {offsets} mm along y", True))
+    for name, pairs in (("diagonal_spans", product.diagonal_spans), ("opposite_spans", product.opposite_spans),
+                        ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            lines.append((f"{name}: {spans} from the start end", name == "opposite_spans"))
+            lines.append((f"{name}: {spans} from the start end", name in ("opposite_spans", "plan_spans")))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", False))

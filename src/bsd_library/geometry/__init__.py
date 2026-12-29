@@ -77,6 +77,9 @@ def joint_turns(series: Series) -> int:
     if series.pin_layout == "top-vertical":
         # Top and bottom receivers take their pins along different axes.
         return 1
+    if series.fork_slot is not None:
+        # A quarter turn would put the tongue across the fork slot.
+        return 2
     if series.end_plate_bars in TWO_BARS:
         return 2
     width, height = section_outside(series)

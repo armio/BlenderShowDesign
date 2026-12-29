@@ -91,6 +91,19 @@ class Series:
     end_insert_depth: Quantity | None = field(default=None, kw_only=True)
     end_insert_lip: Quantity | None = field(default=None, kw_only=True)
     end_insert_clearance: Quantity | None = field(default=None, kw_only=True)
+    fork_slot: Quantity | None = field(default=None, kw_only=True)
+    tongue_thickness: Quantity | None = field(default=None, kw_only=True)
+    fork_reach: Quantity | None = field(default=None, kw_only=True)
+    fork_nose_radius: Quantity | None = field(default=None, kw_only=True)
+    fork_root: Quantity | None = field(default=None, kw_only=True)
+    fork_root_radius: Quantity | None = field(default=None, kw_only=True)
+    fork_pin: Quantity | None = field(default=None, kw_only=True)
+    fork_spotface: Quantity | None = field(default=None, kw_only=True)
+    fork_fillet: Quantity | None = field(default=None, kw_only=True)
+    fork_outer_floor: Quantity | None = field(default=None, kw_only=True)
+    fork_inner_floor: Quantity | None = field(default=None, kw_only=True)
+    fork_shank: Quantity | None = field(default=None, kw_only=True)
+    plan_brace_od: Quantity | None = field(default=None, kw_only=True)
     receiver_rings: int | None = None
     receiver_length: Quantity | None = None
     receiver_od: Quantity | None = None
@@ -133,6 +146,10 @@ class Product:
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
+    plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # Signed offsets along Y at the start and end of each side diagonal, in mm.
+    side_offsets: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Paired cross tubes, in mm from the start end. None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)

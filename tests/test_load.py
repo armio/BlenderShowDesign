@@ -206,17 +206,18 @@ def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutat
     assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
 
 
-def test_opposite_spans_are_optional_pairs_of_distances(mutate, tmp_path):
-    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\nopposite_spans = [[103.5, 1410], [1400, 2900]]"))
+@pytest.mark.parametrize("field", ["opposite_spans", "plan_spans", "side_offsets"])
+def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = [[103.5, 1410], [1400, 2900]]"))
     assert cat.problems == () and cat.raw_keys == {}
-    spans = {p.id: p.opposite_spans for p in cat.products}
+    spans = {p.id: getattr(p, field) for p in cat.products}
     given = spans.pop("test.box.3000")
     assert given == ((103.5, 1410.0), (1400.0, 2900.0))
     assert all(type(x) is float for pair in given for x in pair)
     assert set(spans.values()) == {()}
 
 
-@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans"])
+@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "plan_spans", "side_offsets"])
 @pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
 def test_spans_need_pairs_of_numbers(mutate, tmp_path, field, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = {value}"))
@@ -278,3 +279,17 @@ def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
         ("error", "test.box.3000", f"{name} has the wrong type")]
     assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()
+
+
+def test_fork_sizes_retain_the_measurement_and_source(mutate, tmp_path):
+    from bsd_library.props import FORK_SIZES
+
+    lines = [f'{name} = {{ mm = {i}, estimated = true, basis = "drawing", source = "ds" }}'
+             for i, name in enumerate(FORK_SIZES, 1)]
+    faces = 'diagonal_faces = "all"'
+    catalog = mutate(tmp_path, (BOX, faces, "\n".join([faces, *lines])))
+    assert not catalog.problems and not catalog.raw_keys
+    series = next(s for s in catalog.series if s.id == "test.box")
+    for i, name in enumerate(FORK_SIZES, 1):
+        q = getattr(series, name)
+        assert (q.value, q.unit, q.source, q.estimated, q.basis) == (i, "mm", "ds", True, "drawing")
