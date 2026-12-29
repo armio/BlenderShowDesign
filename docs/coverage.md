@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 2 | 0 | 0 | 10 |
+| 2 | Tyler Truss | 3 | 0 | 0 | 11 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -36,6 +36,7 @@ Published by the maker but not recorded:
 
 Draft products:
 
+- `tyler.avplus12-bolt.817060`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.standard12-bolt.820024p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
 - `tyler.standard12-bolt.820036p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
 - `tyler.standard12-bolt.820048p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
@@ -49,6 +50,7 @@ Draft products:
 
 Not published by the maker:
 
+- `tyler.avplus12-bolt`: section_braces, first_section_brace
 - `tyler.standard12-bolt.820024p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
