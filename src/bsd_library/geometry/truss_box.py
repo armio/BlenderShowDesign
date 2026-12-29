@@ -64,7 +64,8 @@ def generate_straight(product: Product) -> Generated:
     brace = (brace_od, 16 if fitted else BRACE_SIDES)
     # The wider diagonals wrap farther around the supporting tubes.
     wide_brace = receivers and 2 * brace_od > chord_od
-    if wide_brace:
+    lower_rails = series.cross_tubes == "bottom"
+    if wide_brace or lower_rails:
         brace = (brace_od, 48)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
     if series.section_brace_span is not None:
@@ -167,7 +168,12 @@ def generate_straight(product: Product) -> Generated:
     elif series.end_plate_recess is None:
         for x in frames:
             corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
-            end_frames += zip(corners, corners[1:] + corners[:1])
+            # On an open lower face the first and last rails replace
+            # the lower ties and sit inboard of the end frames.
+            loop = corners + corners[:1]
+            if lower_rails:
+                loop = loop[1:]
+            end_frames += zip(loop, loop[1:])
     else:
         # The flat returns stand behind the plate, between the chords. The top
         # and bottom members bridge the opening behind the recessed ledges.
@@ -196,8 +202,8 @@ def generate_straight(product: Product) -> Generated:
         estimated.append("panel_run")
     rotated = diagonals == "all-rotated"
     opposed = diagonals == "all-opposed" or rotated
-    top_has_diagonals = opposed or diagonals in ("all", "top-bottom")
-    sides_have_diagonals = opposed or diagonals in ("all", "sides")
+    top_has_diagonals = opposed or diagonals in ("all", "top-bottom", "sides-and-top")
+    sides_have_diagonals = opposed or diagonals in ("all", "sides", "sides-and-top")
     # Opposed faces have independent side and top directions. The two
     # other four-face layouts normally repeat the side direction on top.
     if diagonals == "all-opposed":
@@ -209,6 +215,8 @@ def generate_straight(product: Product) -> Generated:
 
     if product.diagonal_spans:
         estimated.append("diagonal_spans")
+    if product.top_spans:
+        estimated.append("top_spans")
     if product.opposite_spans:
         estimated.append("opposite_spans")
 
@@ -231,20 +239,22 @@ def generate_straight(product: Product) -> Generated:
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
-    top_start = y if top_descending and (opposed or diagonals == "all") else -y
+    top_start = y if top_descending and (opposed or diagonals in ("all", "sides-and-top")) else -y
     bottom_start = -top_start if opposed else top_start
     left_start = z if descending else -z
     right_start = -left_start if opposed else left_start
-    top = face(top_nodes, (top_start, z), (-top_start, z), top_has_diagonals)
-    bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
+    top = face(top_nodes, (top_start, z), (-top_start, z), top_has_diagonals, product.top_spans or product.diagonal_spans)
     left = face(nodes, (-y, left_start), (-y, -left_start), sides_have_diagonals)
     right = face(opposite_nodes, (y, right_start), (y, -right_start), sides_have_diagonals, opposite)
     if product.cross_positions is not None:
         # A paired cross tube need not sit at a bend of the side zigzag.
         estimated.append("cross_positions")
-        top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
+        if not lower_rails:
+            top = [((x / 1000, -y, z), (x / 1000, y, z)) for x in product.cross_positions]
         bottom = [((x / 1000, -y, -z), (x / 1000, y, -z)) for x in product.cross_positions]
-    elif series.cross_tubes == "alternating":
+    else:
+        bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)
+    if series.cross_tubes == "alternating":
         # At each bend, join the chord pair where the two side diagonals meet.
         top = top[int(descending)::2]
         bottom = bottom[int(not descending)::2]
@@ -271,7 +281,9 @@ def generate_straight(product: Product) -> Generated:
     # A face without diagonals is made of cross tubes.
     top_size = brace if top_has_diagonals else cross
     side_size = brace if sides_have_diagonals else cross
-    groups = ((end_frames, cross), (top, top_size), (bottom, top_size), (left, side_size), (right, side_size))
+    frame_size = brace if lower_rails else cross
+    bottom_size = cross if lower_rails else top_size
+    groups = ((end_frames, frame_size), (top, top_size), (bottom, bottom_size), (left, side_size), (right, side_size))
 
     # On a measured face, panel boundaries can coincide with frame axes.
     # The opposite faces can start and end slightly inboard of the primary nodes.
@@ -283,7 +295,8 @@ def generate_straight(product: Product) -> Generated:
 
     def member(p0, p1, size):
         if fitted:
-            if series.corner_gusset_leg is not None and p0[0] == p1[0] and p0[2] == p1[2]:
+            rail = series.corner_gusset_leg is not None or (lower_rails and p0[2] < 0)
+            if rail and p0[0] == p1[0] and p0[2] == p1[2]:
                 return cross_tube(p0[0], y, p0[2], chord_od / 2, size[0] / 2)
             # Sample the crease where the end saddle changes from chord to frame.
             if p0[0] in trim or p1[0] in trim:
@@ -332,7 +345,13 @@ def generate_straight(product: Product) -> Generated:
         # Subtracting an inset from the length can round differently
         # from converting the same section station directly to metres.
         frame = receivers and any(math.isclose(x, at, abs_tol=1e-12) for at in frames)
-        if frame or x in top_stations or x in bottom_stations:
+        if lower_rails:
+            # At either end, the diagonal meets the top tie in its own
+            # plane, and a larger rail displaced towards the span below.
+            rail = product.cross_positions[0 if i == 0 else -1] / 1000
+            braces.append(fitted_tube(a, b, brace_od, 96, chord_od / 2, (brace_od / 2, cross_radius),
+                                      frame_radius=brace_od / 2, cross_offsets=(0.0, rail - x)))
+        elif frame or x in top_stations or x in bottom_stations:
             # On an alternating layout the unsupported end stays seated
             # against the chord. Only the other end needs a second cut.
             radii = (cross_radius if frame or x in top_stations else 0.0,

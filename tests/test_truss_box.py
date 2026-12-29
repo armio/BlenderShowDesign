@@ -1839,3 +1839,47 @@ def test_tubular_frame_centres_position_the_four_tubes_and_plan(fixture_catalog,
         assert all(sum(v[0] for v in part) / len(part) == pytest.approx(x) for part in tubes)
         assert line[0] == pytest.approx((x, -CHORD_YZ))
         assert line[1] == pytest.approx((x, CHORD_YZ))
+
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_three_braced_faces_and_offset_lower_rails(fixture_catalog, assert_closed_and_outwards, direction):
+    p = _product(fixture_catalog)
+    p = _series(p, width=_mm(p, 287), height=_mm(p, 387), chord_od=_mm(p, 48), brace_od=_mm(p, 20),
+                receiver_rings=2, receiver_length=_mm(p, 40), receiver_od=_mm(p, 48), receiver_bore=_mm(p, 36),
+                pin_offset=_mm(p, 25), pin_hole=_mm(p, 12), pin_exit=_mm(p, 10), pin_layout="top-vertical",
+                diagonal_faces="sides-and-top", frame_inset=_mm(p, 60), cross_tubes="bottom", cross_od=_mm(p, 48))
+    p = dataclasses.replace(p, length=_mm(p, 500), brace_panels=2, first_diagonal="up", first_top_diagonal=direction,
+                            diagonal_spans=((96, 236), (264, 404)), top_spans=((99, 237), (263, 401)),
+                            cross_positions=(74.15, 250, 425.85), section_braces=(60, 440),
+                            section_directions=(direction, direction))
+    g = generate_straight(p)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert "top_spans" in g.estimated
+    # The plan shows the top zigzag and two thin end ties, without the bottom rails.
+    side = .1195 if direction == "up" else -.1195
+    assert g.symbol[3:] == (((.099, -side), (.237, side)), ((.263, side), (.401, -side)),
+                            ((.06, -.1195), (.06, .1195)), ((.44, -.1195), (.44, .1195)))
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 6 + 3 + 6 + 2  # chords, frames, rails, face and section diagonals
+    rails = [part for part in parts if max(z for _, _, z in part) < -.14
+             and min(y for _, y, _ in part) < 0 < max(y for _, y, _ in part)]
+    assert len(rails) == 3
+    for part, station in zip(sorted(rails, key=lambda part: part[0][0]), (.07415, .25, .42585)):
+        for x, _, z in part:
+            assert math.hypot(x - station, z + .1695) == pytest.approx(.024, abs=1e-9)
+
+    for frame, rail in ((.06, .07415), (.44, .42585)):
+        section, = [part for part in parts if all(abs(x - frame) < .011 for x, _, _ in part)
+                    and all(min(axis) < 0 < max(axis) for axis in list(zip(*part))[1:])]
+        # The smaller top tie stays clear. The larger offset rail cuts the lower saddle.
+        sides = len(section) // 2 - 1
+        for sign, rim in ((1, section[:sides]), (-1, section[sides:-2])):
+            contact = set()
+            for x, y, z in rim:
+                dy, dz = .1195 - abs(y), .1695 - abs(z)
+                assert y * side * sign > 0
+                distances = (math.hypot(dy, dz) - .024, math.hypot(x - frame, dy) - .01,
+                             math.hypot(x - frame, dz) - .01 if sign > 0 else math.hypot(x - rail, dz) - .024)
+                assert min(distances) == pytest.approx(0, abs=1e-9)
+                contact.add(distances.index(min(distances)))
+            assert contact == ({0, 1} if sign > 0 else {0, 1, 2})

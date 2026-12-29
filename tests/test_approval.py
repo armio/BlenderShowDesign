@@ -510,6 +510,12 @@ def test_the_places_of_braces_inside_the_truss_are_part_of_the_fingerprint(produ
     assert marks[0] == fingerprint(product) and len(set(marks)) == 4
 
 
+def test_only_recorded_top_spans_change_the_fingerprint(product):
+    marks = [fingerprint(dataclasses.replace(product, top_spans=spans))
+             for spans in ((), ((120.0, 970.0),), ((120.5, 970.0),))]
+    assert marks[0] == fingerprint(product) and len(set(marks)) == 3
+
+
 def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
     from bsd_library.props import FORK_SIZES
 

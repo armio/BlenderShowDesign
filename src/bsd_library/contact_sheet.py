@@ -55,6 +55,7 @@ _WORDS = {
     "diagonal_directions": "directions of individual face diagonals",
     "opposite_spans": "start and end positions of the bottom and +y face diagonals",
     "diagonal_spans": "start and end positions of the diagonals",
+    "top_spans": "start and end positions of the top diagonals",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
     "fork_reach": "distance from the pin centre to the fitting tip",
@@ -207,6 +208,9 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.cross_tubes == "bottom":
+        key = ("Key: the plan symbol shows the outline, inner chord edges, top diagonals and top tubes of the end "
+               "frames. The bottom rails, inner diagonals and receiver details appear only in the standard model.")
     elif series.corner_gusset_leg is not None:
         key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
                "The lines across the ends mark the top tubes of the end frames. "
@@ -370,14 +374,15 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.side_offsets:
         offsets = ", ".join(f"({_number(a)}, {_number(b)})" for a, b in product.side_offsets)
         lines.append((f"side_offsets: {offsets} mm along y", True))
-    for name, pairs in (("diagonal_spans", product.diagonal_spans), ("opposite_spans", product.opposite_spans),
-                        ("plan_spans", product.plan_spans)):
+    bottom_rails = product.series.cross_tubes == "bottom"
+    for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
+                        ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            lines.append((f"{name}: {spans} from the start end", name in ("opposite_spans", "plan_spans")))
+            lines.append((f"{name}: {spans} from the start end", bottom_rails or name != "diagonal_spans"))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
-        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", False))
+        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", bottom_rails))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
@@ -444,6 +449,13 @@ def _marked(product: Product, gen: Generated | None) -> str:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     if product.series.frame_plate_thickness is not None:
         estimated_words = estimated_words | {"frame_centres": "positions of the two end frame plates"}
+    if product.series.cross_tubes == "bottom":
+        estimated_words = estimated_words | {
+            "cross_od": "diameter of the bottom rails",
+            "cross_positions": "positions of the bottom rails",
+            "diagonal_spans": "start and end positions of the side diagonals",
+            "first_top_diagonal": "direction of the first diagonal on top",
+        }
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

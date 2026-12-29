@@ -206,7 +206,7 @@ def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutat
     assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
 
 
-@pytest.mark.parametrize("field", ["opposite_spans", "plan_spans", "side_offsets"])
+@pytest.mark.parametrize("field", ["opposite_spans", "top_spans", "plan_spans", "side_offsets"])
 def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = [[103.5, 1410], [1400, 2900]]"))
     assert cat.problems == () and cat.raw_keys == {}
@@ -217,7 +217,7 @@ def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
     assert set(spans.values()) == {()}
 
 
-@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "plan_spans", "side_offsets"])
+@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "top_spans", "plan_spans", "side_offsets"])
 @pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
 def test_spans_need_pairs_of_numbers(mutate, tmp_path, field, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = {value}"))

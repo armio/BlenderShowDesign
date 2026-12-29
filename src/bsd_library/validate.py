@@ -40,7 +40,7 @@ _MAX_REV = 2**31 - 1
 
 _PROFILES = ("box", "triangle", "ladder", "pre-rig", "other")
 _REFERENCES = ("outside", "centres")
-_DIAGONAL_FACES = ("all", "all-opposed", "all-rotated", "sides", "top-bottom")
+_DIAGONAL_FACES = ("all", "all-opposed", "all-rotated", "sides", "sides-and-top", "top-bottom")
 _PLATE_BARS = ("all", *TWO_BARS)
 # What a series may only record of a plate that it records.
 _OF_A_PLATE = ("end_plate_bars", "end_plate_bar", "end_plate_recess", "bolt_centres", "bolt_hole")
@@ -63,7 +63,8 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  *FORK_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
-                  "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
+                  "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
+                  "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", "insert_cap_layout", "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
@@ -334,7 +335,19 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
     layouts = ("alternating", "paired-every-second", "paired-every-third")
-    _check_choice(subject, "cross_tubes", series.cross_tubes, layouts)
+    _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom"))
+    if series.cross_tubes == "bottom" or series.diagonal_faces == "sides-and-top":
+        if series.cross_tubes != "bottom" or series.diagonal_faces != "sides-and-top":
+            subject.error('give cross_tubes = "bottom" and diagonal_faces = "sides-and-top" together')
+        if series.profile != "box" or series.receiver_rings is None or series.frame_inset is None:
+            subject.error("bottom rails need a box with receivers and frame_inset")
+        if cross is None or (_usable(cross) and _usable(chord) and cross.value != chord.value):
+            subject.error("bottom rails need cross_od equal to chord_od")
+        if _usable(chord) and _usable(series.brace_od) and series.brace_od.value >= chord.value / math.sqrt(2):
+            subject.error("the upper frame tubes need brace_od below chord_od divided by the square root of 2")
+        for name in ("corner_gusset_leg", "brace_pitch"):
+            if getattr(series, name) is not None:
+                subject.error(f"bottom rails cannot be used with {name}")
     if series.cross_tubes in layouts:
         if series.diagonal_faces != "sides":
             subject.error('cross_tubes needs diagonal_faces = "sides"')
@@ -879,8 +892,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
     if product.kind == "straight":
         _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
         _check_choice(subject, "first_top_diagonal", product.first_top_diagonal, ("up", "down"))
-        if product.first_diagonal is not None and series.diagonal_faces not in ("sides", "all", "all-rotated", "all-opposed"):
-            subject.error('first_diagonal needs diagonal_faces = "sides", "all", "all-rotated" or "all-opposed"')
+        if product.first_diagonal is not None and series.diagonal_faces not in (
+                "sides", "sides-and-top", "all", "all-rotated", "all-opposed"):
+            subject.error('first_diagonal needs diagonal_faces = "sides", "sides-and-top", "all", '
+                          '"all-rotated" or "all-opposed"')
         count = product.brace_panels
         if count is None and product.panel_nodes:
             count = len(product.panel_nodes) - 1
@@ -893,7 +908,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_panel_nodes(subject, product)
         if series.diagonal_faces == "all-opposed":
             _check_opposed_directions(subject, product)
-        elif product.top_panel_nodes or product.first_top_diagonal is not None:
+        elif product.top_panel_nodes or (product.first_top_diagonal is not None and series.diagonal_faces != "sides-and-top"):
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
@@ -924,6 +939,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
+        if series.diagonal_faces == "sides-and-top":
+            _check_bottom_rails(subject, product, series, frames)
+        elif product.top_spans:
+            subject.error('top_spans needs diagonal_faces = "sides-and-top"')
 
     size = product.size or {}
     extent = product.extent or {}
@@ -1128,7 +1147,8 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         subject.error("section_braces must be strictly increasing for receivers")
         return None
     plate = series.frame_plate_thickness
-    cross = plate or series.cross_od or series.brace_od
+    # With bottom rails the uprights and the upper rung are the smaller tubes.
+    cross = series.brace_od if series.cross_tubes == "bottom" else plate or series.cross_od or series.brace_od
     if not all(_usable(q) for q in (product.length, series.receiver_length, cross)):
         return None
     if series.receiver_inner_profile and series.receiver_inner_profile[-1][0] >= product.length.value / 2:
@@ -1192,11 +1212,11 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
 
 
 def _check_cross_positions(subject: _Subject, product: Product) -> None:
-    """Explicit pairs replace all cross tubes between the end frames, even if the list is empty."""
+    """Measured cross tubes replace the default pairs or locate every bottom rail."""
     series, places = product.series, product.cross_positions
-    if series.diagonal_faces != "sides":
-        subject.error('cross_positions needs diagonal_faces = "sides"')
-    if series.cross_tubes is not None:
+    if series.diagonal_faces not in ("sides", "sides-and-top"):
+        subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top"')
+    if series.cross_tubes not in (None, "bottom"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")
@@ -1209,12 +1229,50 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
         subject.error("cross_positions must be strictly increasing")
 
 
+def _check_bottom_rails(subject: _Subject, product: Product, series: Series,
+                        frames: tuple[float, float] | None) -> None:
+    """One top and two side diagonals per bay, with a full-size rail at each boundary."""
+    if not product.diagonal_spans or not product.top_spans:
+        subject.error("bottom rails need diagonal_spans and top_spans")
+    if product.first_diagonal is None or product.first_top_diagonal is None:
+        subject.error("bottom rails need first_diagonal and first_top_diagonal")
+    if product.top_spans:
+        if len(product.top_spans) != product.brace_panels:
+            subject.error("top_spans must have as many pairs as brace_panels")
+        _check_span_positions(subject, "top_spans", product.top_spans, frames, product.length)
+    if len(product.section_directions) != 2:
+        subject.error("bottom rails need section_directions for both end frames")
+    if frames and (len(product.section_braces) != 2 or
+                   any(abs(x - frame) > _SLACK for x, frame in zip(product.section_braces, frames))):
+        subject.error("bottom rails need section_braces at the two end frames")
+    places, tube = product.cross_positions, series.cross_od
+    if not places or len(places) - 1 != product.brace_panels:
+        subject.error("bottom rails need one more cross_positions entry than brace_panels")
+        return
+    # A projected end may pass a rail axis. Compare the centres of the
+    # measured spans to the bays so adjacent diagonals can overlap.
+    for name in ("diagonal_spans", "top_spans"):
+        bays = zip(pairwise(places), getattr(product, name))
+        if any(not left < (a + b) / 2 < right for (left, right), (a, b) in bays):
+            subject.error(f"{name} needs one diagonal midpoint in each bay between bottom rails")
+    if not frames or not all(_usable(q) for q in (tube, series.brace_od, series.receiver_length, product.length)):
+        return
+    if any(b - a < tube.value - _SLACK for a, b in pairwise(places)):
+        subject.error("cross_positions must leave room for each bottom rail")
+    if min(places[0], product.length.value - places[-1]) < series.receiver_length.value + tube.value / 2 - _SLACK:
+        subject.error("cross_positions must keep the bottom rails clear of the receivers")
+    # On equal cylinders the lower saddle follows a 45 degree line.
+    # The nearest part of the post is a radius away from that line.
+    if min(places[0] - frames[0], frames[1] - places[-1]) < series.brace_od.value / math.sqrt(2) - _SLACK:
+        subject.error("cross_positions must keep the bottom rails inside and clear of the frame posts")
+
+
 def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[float, float] | None) -> None:
     """Consecutive diagonals may overlap or leave a gap, but both ends advance along the truss."""
     spans, series = product.diagonal_spans, product.series
     paired = series.diagonal_faces == "sides" and product.cross_positions is not None
-    if series.diagonal_faces != "all-rotated" and not paired:
-        subject.error('diagonal_spans needs diagonal_faces = "all-rotated" or "sides" with cross_positions')
+    if series.diagonal_faces not in ("all-rotated", "sides-and-top") and not paired:
+        subject.error('diagonal_spans needs diagonal_faces = "all-rotated", "sides-and-top" or "sides" with cross_positions')
     if product.brace_panels is None:
         subject.error("diagonal_spans needs brace_panels")
     elif len(spans) != product.brace_panels:
