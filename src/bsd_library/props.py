@@ -19,12 +19,13 @@ INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
+PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius")
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "castor_tie_wall", "rolling_height", "frame_cutback",
+                                  "castor_tie_wall", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
                                   "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
@@ -34,6 +35,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
+SLOPED_FRAME_SIZES = ("end_frame_wall", "end_frame_cut")
 FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
               "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
               "fork_inner_floor", "fork_shank")
@@ -48,7 +50,8 @@ END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                      "frame_post_inset", "section_brace_span", "cross_wall",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
-                                     *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
+                                     *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
+                                     *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                                      *FORK_SIZES, *PLAN_BRACE_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", "pin_layout": "straight",
@@ -163,7 +166,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
+             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES,
+             "bolt_centres", "bolt_hole", "cross_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES)
@@ -174,7 +178,7 @@ def estimated_quantities(product: "Product") -> set[str]:
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                                                              *INSERT_PIN_SIZES, "castor_diameter",
                                                              "castor_tie_wall", "rolling_height",
-                                                             "frame_cutback")]
+                                                             "frame_cutback", *PLATE_EDGE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}

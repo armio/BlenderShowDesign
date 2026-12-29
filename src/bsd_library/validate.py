@@ -21,7 +21,8 @@ from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES,
                                GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS, PLAN_BRACE_SIZES,
-                               RECEIVER_PROFILES, RECEIVER_SIZES, not_published_names)
+                               PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
+                               not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -58,7 +59,8 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout", *INSERT_CAP_SIZES,
+                 *_CHAMFERED_END, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
+                 "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
@@ -66,7 +68,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                  "castor_tie_wall", "rolling_height", "frame_cutback",
+                  "castor_tie_wall", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
                   "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -237,7 +239,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
-    for name in (*CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
+    for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
@@ -253,7 +255,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     for name in ("centre_frame_setback", "cross_wall", "section_brace_rise"):
         _check_quantity(subject, series, name, getattr(series, name))
     if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
-            (series.cross_wall is not None and series.cross_tubes not in ("ladder", "top-ladder"))):
+            (series.cross_wall is not None and series.cross_tubes not in ("ladder", "top-ladder", "alternating"))):
         _check_centre_frame(subject, series)
     if any(getattr(series, name) is not None for name in GUSSET_SIZES):
         _check_gussets(subject, series)
@@ -280,6 +282,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         subject.error("receiver profiles need receivers")
     _check_section(subject, series)
     _check_plate(subject, series)
+    _check_frame_cuts(subject, series)
     if any(getattr(series, name) is not None for name in END_INSERT_SIZES):
         _check_end_insert(subject, series)
     if any(getattr(series, name) is not None for name in _RECEIVER):
@@ -345,6 +348,11 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
     layouts = ("alternating", "paired-every-second", "paired-every-third")
+    if series.cross_tubes == "alternating" and series.cross_wall is not None:
+        if cross is None:
+            subject.error("cross_wall needs cross_od on alternating tubes")
+        elif _usable(cross) and _usable(series.cross_wall) and 2 * series.cross_wall.value >= cross.value:
+            subject.error("cross_wall must be less than half of cross_od")
     _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom", "ladder", "top-ladder"))
     rails = series.cross_tubes in ("bottom", "ladder")
     top = series.cross_tubes == "top-ladder"
@@ -786,7 +794,52 @@ def _check_end_insert(subject: _Subject, series: Series) -> None:
         subject.error("end_insert_lip must be less than end_insert_depth")
 
 
-def _check_chamfered_end(subject: _Subject, series: Series) -> None:
+def _check_frame_cuts(subject: _Subject, series: Series) -> None:
+    wall, cut = series.end_frame_wall, series.end_frame_cut
+    if wall is None and cut is None:
+        return
+    if wall is None or cut is None:
+        subject.error("end_frame_wall and end_frame_cut must be given together")
+        return
+    if not cut.estimated:
+        subject.error("end_frame_cut must be estimated")
+    if series.end_plate_chamfer is None or series.end_frame_alignment != "outside":
+        subject.error('sloped end frame cuts need chamfered end plates and end_frame_alignment = "outside"')
+    if not all(map(_usable, (wall, cut, series.end_frame_depth, series.end_frame_width, series.chord_od))):
+        return
+    width = series.end_frame_width.value
+    if abs(width - series.chord_od.value / 2) > _SLACK:
+        subject.error("sloped end frame cuts need end_frame_width equal to half of chord_od")
+    if 2 * wall.value >= min(width, series.end_frame_depth.value):
+        subject.error("end_frame_wall must be less than half of both end_frame_width and end_frame_depth")
+    if cut.value >= width:
+        subject.error("end_frame_cut must be less than end_frame_width")
+    if series.cross_section_reference in _REFERENCES and _usable(series.width) and _usable(series.height):
+        # A tangent to a circular chord has this reach at the inner edge of the frame tube.
+        reach = math.hypot(width, cut.value)
+        pitch = min(section_outside(series)) * 1000 - series.chord_od.value
+        if pitch <= 2 * reach + _SLACK:
+            subject.error("opposite end frame cuts must leave room between them")
+
+
+def _check_plate_edges(subject: _Subject, product: Product, series: Series) -> None:
+    sizes = [getattr(product, name) for name in PLATE_EDGE_SIZES]
+    if all(q is None for q in sizes):
+        return
+    if any(q is None for q in sizes):
+        subject.error("plate_corner_cut, plate_edge_radius and bolt_edge_radius must be given together")
+        return
+    for name, q in zip(PLATE_EDGE_SIZES, sizes):
+        if not q.estimated:
+            subject.error(f"{name} must be estimated")
+    if series.end_plate_chamfer is None or series.end_plate_inset is None:
+        subject.error("rounded plate edges need chamfered end plates")
+        return
+    if all(map(_usable, sizes)):
+        _check_chamfered_end(subject, series, product)
+
+
+def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | None = None) -> None:
     """Check the end in the same bar-local coordinates as the generator."""
     horizontal = series.end_plate_bars == "top-bottom"
     if series.end_plate_bars not in TWO_BARS:
@@ -817,19 +870,21 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     # By symmetry it is enough to check the upper half of the right bar, measured from the section centre.
     outer = width / 2 - series.end_plate_inset.value
     inner = outer - series.end_plate_bar.value
-    top, chamfer = series.end_plate_height.value / 2, series.end_plate_chamfer.value
+    top = series.end_plate_height.value / 2
+    chamfer = rounded.plate_corner_cut.value if rounded else series.end_plate_chamfer.value
+    name = "plate_corner_cut" if rounded else "end_plate_chamfer"
     if inner <= _SLACK:
         subject.error("end_plate_inset and end_plate_bar must leave a gap between the bars")
     if 2 * top > height + _SLACK:
         subject.error("end_plate_height exceeds the section " + ("width" if horizontal else "height"))
     if chamfer >= min(top, series.end_plate_bar.value):
-        subject.error("end_plate_chamfer must be less than the bar width and half the plate height")
+        subject.error(f"{name} must be less than the bar width and half the plate height")
 
     # The cut is y + z = limit. A circle projects its radius times sqrt(2) onto y + z.
     limit = outer + top - chamfer
     chord_centre_sum = (width + height) / 2 - chord
     if limit > chord_centre_sum - chord / math.sqrt(2) + _SLACK:
-        subject.error("end_plate_chamfer does not clear the chord ends")
+        subject.error(f"{name} does not clear the chord ends")
 
     setback = frame if series.end_frame_alignment == "outside" else (chord + frame) / 2
     frame_y, frame_z = width / 2 - setback, height / 2 - setback
@@ -839,11 +894,29 @@ def _check_chamfered_end(subject: _Subject, series: Series) -> None:
     lip = inner + (series.end_plate.value if series.end_plate_return else 0.0)
     rise = min(top, frame_z)
     if series.end_plate_return and lip + rise > limit + _SLACK:
-        subject.error("the return extends beyond end_plate_chamfer")
+        subject.error(f"the return extends beyond {name}")
     clear = ((lip, min(outer, frame_y)), (0, rise))
     centres, hole = series.bolt_centres.value, series.bolt_hole.value
     if centres + hole / math.sqrt(2) >= limit - _SLACK or not hole_fits((centres / 2, centres / 2), hole, clear):
         subject.error("the bolt holes must clear the plate edges, returns and end frame")
+
+    if rounded is None:
+        return
+    for name in ("plate_edge_radius", "bolt_edge_radius"):
+        if getattr(rounded, name).value >= series.end_plate.value:
+            subject.error(f"{name} must be less than end_plate")
+    # At the front face the perimeter retreats normally by the radius.
+    # The midline at z = 0 is a mirror plane and stays in place.
+    radius = rounded.plate_edge_radius.value
+    inner, outer, top = inner + radius, outer - radius, top - radius
+    limit -= math.sqrt(2) * radius
+    cut = outer + top - limit
+    if not _SLACK < cut < min(top, outer - inner) - _SLACK:
+        subject.error("plate_edge_radius must leave every edge of the front perimeter intact")
+    mouth = hole + 2 * rounded.bolt_edge_radius.value
+    front = ((inner, outer), (0, top))
+    if centres + mouth / math.sqrt(2) >= limit - _SLACK or not hole_fits((centres / 2, centres / 2), mouth, front):
+        subject.error("the bolt mouths must clear the rounded plate edges")
 
 
 def _check_plate_sizes(subject: _Subject, series: Series) -> None:
@@ -969,6 +1042,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 subject.error(f"{name} needs top_spans instead of top_panel_nodes")
         elif product.top_panel_nodes or (product.first_top_diagonal is not None and series.diagonal_faces != "sides-and-top"):
             _check_top_panels(subject, product, series)
+        _check_plate_edges(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
         if series.corner_gusset_leg is not None and product.section_braces:
@@ -999,8 +1073,12 @@ def _check_product(subject: _Subject, product: Product) -> None:
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
         if product.frame_cutback is not None:
-            if series.corner_gusset_leg is None:
-                subject.error("frame_cutback needs corner gussets")
+            if series.end_frame_wall is not None:
+                if (series.cross_tubes != "alternating" or not _usable(series.cross_od) or
+                        not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
+                    subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
+            elif series.corner_gusset_leg is None:
+                subject.error("frame_cutback needs corner gussets or sloped end frames")
             if not product.frame_cutback.estimated:
                 subject.error("frame_cutback must be estimated")
             if any(_usable(q) and 2 * product.frame_cutback.value >= q.value for q in (series.chord_od, series.cross_od)):
@@ -1024,7 +1102,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "castor_diameter", product.castor_diameter)
     _check_quantity(subject, series, "castor_tie_wall", product.castor_tie_wall)
     _check_quantity(subject, series, "rolling_height", product.rolling_height, may_estimate=False)
-    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
+    for name in (*PLATE_EDGE_SIZES, *INSERT_CAP_SIZES, "insert_cap_inner_diameter", *INSERT_PIN_SIZES):
         _check_quantity(subject, series, name, getattr(product, name))
     for axis, quantity in size.items():
         _check_quantity(subject, series, f"size.{axis}", quantity, may_estimate=False)

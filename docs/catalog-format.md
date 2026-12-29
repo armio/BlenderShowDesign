@@ -110,7 +110,7 @@ An estimated quantity has no `published` or `published_alt`.
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
 `cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
-`lb`, `lbs` and `W`. The marks `′` and `’` also mean feet, and `″` and `”`
+`lb`, `lbs`, `lbmass` and `W`. The marks `′` and `’` also mean feet, and `″` and `”`
 mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
@@ -198,7 +198,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with fork and tongue ends, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes or ladder rungs | required on a single mitred centre frame or with `ladder` or `top-ladder` | quantity in `mm` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder` or `top-ladder`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -214,6 +214,8 @@ round both.
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
+| `end_frame_wall` | wall thickness of each rectangular end frame tube | with `end_frame_cut` | quantity in `mm` |
+| `end_frame_cut` | change in tube length across the width at one sloped end | with `end_frame_wall` | estimated quantity in `mm` |
 | `end_insert_bore` | inside diameter of the hollow chord insert | with end inserts | quantity in `mm`, smaller than the inside diameter of the chord |
 | `end_insert_depth` | total depth from the end face to the back of the insert | with end inserts | quantity in `mm`, below half the length of every straight |
 | `end_insert_lip` | exposed length of the insert | with end inserts | quantity in `mm`, below `end_insert_depth` |
@@ -404,6 +406,16 @@ and frames at opposite ends must leave space between them.
 
 For rectangular bars, omit both `end_plate_recess` and the seven fields above.
 
+**Sloped frame cuts.** If the rectangular tubes behind chamfered plates
+have sloping ends, give both `end_frame_wall` and `end_frame_cut` on the
+series. Use `end_frame_alignment = "outside"` and a frame width equal to
+the chord radius. The wall must be thinner than half the smaller of
+`end_frame_width` and `end_frame_depth`. Measure the difference between
+the inner and outer ends of one cut along the tube. It must be positive
+and less than `end_frame_width`. To keep opposite cuts apart, the distance
+between adjacent chord centres must exceed twice the diagonal of a
+rectangle with sides `end_frame_width` and `end_frame_cut`.
+
 **End inserts.** On straights with chamfered plates and thickened chord
 ends, give all four fields from `end_insert_bore` to `end_insert_clearance`
 together. Include the exposed lip in the depth. To allow room for the
@@ -442,6 +454,9 @@ All of these are needed.
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
+| `plate_corner_cut` | length cut off along each edge of an outer plate corner on this straight | with both radii below | estimated quantity in `mm` |
+| `plate_edge_radius` | radius around the front perimeter of each plate bar | with `plate_corner_cut` | estimated quantity in `mm` |
+| `bolt_edge_radius` | radius at the front mouth of each bolt hole | with `plate_corner_cut` | estimated quantity in `mm` |
 | `insert_cap_offset` | distance from each end face to the cap centre along x | with `insert_cap_diameter` when cap sizes vary by straight | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of the cap face | with `insert_cap_offset` when the series omits both sizes | quantity in `mm` |
 | `insert_cap_layout` | directions the insert caps face on both ends | required when the series or straight gives cap sizes | `horizontal`, `negative-y-vertical` or `top-vertical` |
@@ -457,7 +472,7 @@ All of these are needed.
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
-| `frame_cutback` | distance from each chord axis to the flat cut on the frame tube | with gusseted frames only, required with `castors` | estimated quantity in `mm` |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames from the start end | optional on castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | estimated quantity in `mm` |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | optional with paired castors at the same x | estimated quantity in `mm` |
@@ -484,6 +499,7 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
@@ -491,6 +507,17 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
+
+**Rounded plate edges.** Give `plate_corner_cut`, `plate_edge_radius` and
+`bolt_edge_radius` together on a straight with chamfered plates.
+`plate_corner_cut` replaces `end_plate_chamfer` for this straight alone.
+Measure it at the full outline behind the rounded front edge. Both radii
+must be smaller than the plate thickness. The flat front face must retain
+part of each edge after the perimeter moves inward by `plate_edge_radius`,
+measured perpendicular to each edge including the 45° cuts. At the front
+face the hole diameter increases by twice `bolt_edge_radius`. Each wider
+mouth must clear the reduced outline. The through bore must still clear
+the return and frame.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side by default. The
@@ -630,10 +657,12 @@ clear of each other and the frame tubes. Leave out the panel grids,
 `brace_pitch`, `cross_tubes`, `cross_positions` and `section_braces`.
 Explain the measurements in `notes`.
 
-**Flat cuts on gusseted frames.** If a drawing shows the tubes cut
+**Flat cuts.** If a drawing shows the tubes of a gusseted frame cut
 flat at the chords, give `frame_cutback` on that straight. Measure along
 the frame tube from the chord axis to the flat cut. The distance must be
-positive and less than both tube radii.
+positive and less than both tube radii. With sloped rectangular end frames,
+this field applies only to the alternating round cross tubes. Their
+outside diameter must equal the chord diameter.
 
 **Straights on castors.** Use a receiver box with gusseted end frames,
 `cross_od` for the frame and mounting tubes and separate sizes for the
@@ -845,6 +874,7 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
@@ -859,7 +889,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
-`end_frame_alignment`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
+`end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,

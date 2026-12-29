@@ -7,7 +7,7 @@ from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectang
 from .castor import assemblies
 from .fork_frame import cross_tube, gusseted_frame, receiver_frame
 from .frame_plate import frame_plate
-from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
+from .inset import SLOPED_CHORD_SIDES, end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
 from .mesh import Vec3, box, merge, tube
 from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
@@ -149,7 +149,7 @@ def generate_straight(product: Product) -> Generated:
     if single:
         end_parts.extend(centre_frame(series, length / 2, y, product.first_section_brace == "up"))
     elif exposed:
-        end_parts.extend(inset_ends(series, length, y, z))
+        end_parts.extend(inset_ends(product, length, y, z))
     elif series.corner_gusset_leg is not None:
         for x in frames:
             end_parts.extend(gusseted_frame(x, y, z, chord_od / 2, cross[0] / 2,
@@ -312,6 +312,10 @@ def generate_straight(product: Product) -> Generated:
 
     def member(p0, p1, size):
         if fitted:
+            if series.end_frame_wall:
+                flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
+                return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,
+                                   chord_sides=SLOPED_CHORD_SIDES, cutback=flat)
             rail = series.corner_gusset_leg is not None or (lower_rails and p0[2] < 0)
             if rail and p0[0] == p1[0] and p0[2] == p1[2]:
                 return cross_tube(p0[0], y, p0[2], chord_od / 2, size[0] / 2)
@@ -468,7 +472,8 @@ def generate_straight(product: Product) -> Generated:
     elif exposed:
         wall = series.chord_wall.value / 1000
         setback = series.end_insert_lip.value / 1000 if series.end_insert_lip else 0.0
-        main = [open_chord(cy, cz, length, chord_od / 2, wall, setback) for cy in (-y, y) for cz in (-z, z)]
+        sides = SLOPED_CHORD_SIDES if series.end_frame_wall else 40
+        main = [open_chord(cy, cz, length, chord_od / 2, wall, setback, sides) for cy in (-y, y) for cz in (-z, z)]
         if setback:
             estimated.append("end_insert_profile")
             main.extend(end_insert(series, cy, cz, length, far)

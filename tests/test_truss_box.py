@@ -2155,3 +2155,79 @@ def test_castors_share_an_open_tie_only_where_specified(assert_closed_and_outwar
             stem = (.72, side * (.1 + .084 * .1096966), -.385 + sign * .084 * .1915)
             assert present(stem, tie)
             assert not present(stem, solid)
+
+
+def test_rolled_inset_bars_keep_the_plate_back_and_open_the_bolt_mouth(
+    fixture_catalog, assert_closed_and_outwards,
+):
+    p = _inset_product(fixture_catalog)
+    rolled = dataclasses.replace(p, plate_corner_cut=_mm(p, 58), plate_edge_radius=_mm(p, 4),
+                                 bolt_edge_radius=_mm(p, 1.5))
+    g = generate_straight(rolled)
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == generate_straight(p).simple
+    assert not size_errors(g)
+    for sy, sz in itertools.product((-1, 1), repeat=2):
+        for x, sign in ((0., 1), (3., -1)):
+            def has(depth, y, z):
+                target = x + sign * depth, sy * y, sz * z
+                return any(math.dist(v, target) < 1e-9 for v in g.standard.vertices)
+
+            assert has(.010, .132, .074)
+            assert has(.004, .132, .074)
+            assert has(0, .128, .074 - .004 * (math.sqrt(2) - 1))
+            assert has(0, .056, .128)
+            assert has(0, .0965, .087)
+            assert has(.0015, .095, .087)
+            assert has(.010, .095, .087)
+            assert not has(0, .095, .087)
+
+
+def test_open_frame_tubes_have_sloping_cuts_tangent_to_the_chords(
+    fixture_catalog, assert_closed_and_outwards,
+):
+    p = _inset_product(fixture_catalog)
+    p = _series(p, end_frame_wall=_mm(p, 3), end_frame_cut=_mm(p, 12.5), end_frame_width=_mm(p, 25))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    tubes = [part for part in _parts(g.standard) if len(part) == 16 and
+             abs(max(x for x, y, z in part) - min(x for x, y, z in part) - .048) < 1e-9]
+    assert len(tubes) == 8
+    for tube in tubes:
+        assert len({round(x, 6) for x, y, z in tube}) == 4
+        for _, y, z in tube:
+            along, across = sorted((abs(y), abs(z)))
+            d = across - .125
+            assert round(d, 6) in {0, .003, .022, .025}
+            # The 1 in 2 cut touches the nearest vertex at 27 degrees.
+            angle = math.radians(27)
+            reach = .025 * math.cos(angle) + .5 * (.025 * math.sin(angle) - d)
+            assert .125 - along == pytest.approx(reach, abs=1e-10)
+
+
+@pytest.mark.parametrize("diameter", [.048, .024])
+def test_sloped_frame_web_follows_the_chord_facets_between_rim_points(diameter):
+    from bsd_library.geometry.inset import fitted_tube
+
+    start = (0, 0, 0)
+    end = (.24, 0, .24) if diameter < .048 else (0, .24, 0)
+    step = math.tau / 120
+    tube = fitted_tube(start, end, diameter, 120, .024, chord_sides=120)
+    n = len(tube.vertices) // 2
+    for ring, origin in ((tube.vertices[:n], start), (tube.vertices[n:], end)):
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            # The whole edge lies on one plane even where two facets meet.
+            y, z = ((a[k] + b[k]) / 2 - origin[k] for k in (1, 2))
+            support = max(y * math.cos(t) + z * math.sin(t) for t in ((i + .5) * step for i in range(120)))
+            assert support == pytest.approx(.024 * math.cos(step / 2), abs=1e-10)
+
+
+def test_flat_tie_ends_on_the_chord_facet_at_each_shoulder(assert_closed_and_outwards):
+    from bsd_library.geometry.inset import fitted_tube
+
+    tie = fitted_tube((0, -.15, 0), (0, .15, 0), .048, 120, .024, chord_sides=120, cutback=.014)
+    assert_closed_and_outwards(tie)
+    assert max(abs(y) for x, y, z in tie.vertices) == pytest.approx(.136)
+    ends = [(x, z) for x, y, z in tie.vertices if abs(y - .136) < 1e-9]
+    assert max(abs(x) for x, z in ends) == pytest.approx(.014, abs=.00002)
+    assert min(abs(y) for x, y, z in tie.vertices) == pytest.approx(.126)

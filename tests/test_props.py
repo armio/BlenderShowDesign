@@ -381,6 +381,7 @@ def test_the_fields_of_one_kind():
                                               "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                               "bottom_spans", "internal_frames", "castors", "castor_diameter",
                                               "castor_tie_wall", "rolling_height", "frame_cutback",
+                                              "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                                               "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
@@ -419,7 +420,8 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
     ({"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
-      "end_frame_depth", "end_frame_width", "end_insert_bore", "end_insert_depth", "end_insert_lip",
+      "end_frame_depth", "end_frame_width", "end_frame_wall", "end_frame_cut",
+      "end_insert_bore", "end_insert_depth", "end_insert_lip",
       "end_insert_clearance"}, "end_frame_alignment"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
     ({"insert_cap_offset", "insert_cap_diameter"}, "insert_cap_layout"),
@@ -543,3 +545,16 @@ def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):
         record = dataclasses.replace(product, section_braces=places)
         written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
         assert ("section_braces" in written) is named
+
+
+def test_estimated_front_plate_dimensions_are_written_for_one_length(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    guess = product.series.chord_wall
+    rounded = dataclasses.replace(product, plate_corner_cut=dataclasses.replace(guess, value=56),
+                                  plate_edge_radius=dataclasses.replace(guess, value=2),
+                                  bolt_edge_radius=dataclasses.replace(guess, value=1))
+    model = generate(product)
+    original = build_props(product, model, "0.1.0")
+    written = build_props(rounded, model, "0.1.0")
+    assert set(json.loads(written["bsd_estimated"])) - set(json.loads(original["bsd_estimated"])) == {
+        "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius"}

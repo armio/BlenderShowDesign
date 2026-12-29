@@ -88,6 +88,8 @@ class Series:
     end_plate_return: Quantity | None = None
     end_frame_depth: Quantity | None = None
     end_frame_width: Quantity | None = None
+    end_frame_wall: Quantity | None = field(default=None, kw_only=True)
+    end_frame_cut: Quantity | None = field(default=None, kw_only=True)
     end_frame_alignment: str | None = None
     end_insert_bore: Quantity | None = field(default=None, kw_only=True)
     end_insert_depth: Quantity | None = field(default=None, kw_only=True)
@@ -169,6 +171,9 @@ class Product:
     bottom_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Distance from a chord axis to the flat tube cut in the frame, in mm.
     frame_cutback: Quantity | None = field(default=None, kw_only=True)
+    plate_corner_cut: Quantity | None = field(default=None, kw_only=True)
+    plate_edge_radius: Quantity | None = field(default=None, kw_only=True)
+    bolt_edge_radius: Quantity | None = field(default=None, kw_only=True)
     internal_frames: tuple[float, ...] = field(default=(), kw_only=True)
     # Pivot x from the start and y from the centreline (mm), then yaw in degrees.
     castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)

@@ -31,7 +31,7 @@ _WHOLE = r"(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)"
 # A decimal ("20.5"), a fraction ("1/8") or a mixed number ("20 1/2").
 _NUMBER = rf"(?:(?:{_WHOLE} +)?\d+/\d+|{_WHOLE}(?:\.\d+)?)"
 # Pounds are printed in any letter case, with or without a full stop.
-_UNIT = "|".join([r"(?i:lbs?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
+_UNIT = "|".join([r"(?i:lb(?:s|mass)?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
 _SIMPLE = re.compile(rf"({_NUMBER}) *({_UNIT})", re.ASCII)
 _FEET_INCHES = re.compile(rf"""({_WHOLE}) *['\u2032] *(?:- *)?({_NUMBER}) *["\u2033]""", re.ASCII)
 

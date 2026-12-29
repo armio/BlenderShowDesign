@@ -600,6 +600,9 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "bottom_spans = [[15, 60]]", "bottom_spans", "junction"),
     (BOX, NAME_C3, "internal_frames = [91]", "internal_frames", "junction"),
     (BOX, NAME_C3, 'frame_cutback = { mm = 18, estimated = true, basis = "drawing" }', "frame_cutback", "junction"),
+    (BOX, NAME_C3, f"plate_corner_cut = {FIGURE}", "plate_corner_cut", "junction"),
+    (BOX, NAME_C3, f"plate_edge_radius = {FIGURE}", "plate_edge_radius", "junction"),
+    (BOX, NAME_C3, f"bolt_edge_radius = {FIGURE}", "bolt_edge_radius", "junction"),
     (BOX, NAME_C3, "castors = [[81, -74, 13]]", "castors", "junction"),
     (BOX, NAME_C3, 'castor_diameter = { mm = 76, estimated = true, basis = "drawing" }', "castor_diameter", "junction"),
     (BOX, NAME_C3, 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "cut" }', "castor_tie_wall", "junction"),
@@ -760,6 +763,15 @@ def test_first_diagonal_with_each_cross_tube_arrangement(mutate, tmp_path, first
     assert _said(mutate(tmp_path / "alternating", *edits, _added(ALTERNATING))) == []
     assert _said(mutate(tmp_path / "every-second", *edits, _added('cross_tubes = "paired-every-second"'))) == []
     assert _said(mutate(tmp_path / "every-third", *edits, _added(EVERY_THIRD))) == []
+
+
+def test_alternating_tube_wall_needs_a_larger_outside_diameter(mutate, tmp_path):
+    wall = 'cross_wall = { mm = 2, published = "2 mm", source = "ds", page = "1" }'
+    od = 'cross_od = { mm = 34, published = "34 mm", source = "ds", page = "1" }'
+    assert _said(mutate(tmp_path / "good", SIDES, _added(ALTERNATING, od, wall))) == []
+    for path, fields in (("missing", []), ("small", [od.replace("34", "4")])):
+        problems = _said(mutate(tmp_path / path, SIDES, _added(ALTERNATING, wall, *fields)))
+        assert any("cross_wall" in msg for _, msg in problems)
 
 
 def test_centre_cross_pair_needs_even_panels_and_allows_short_diagonals(mutate, tmp_path):
@@ -1091,6 +1103,95 @@ def _chamfered(alignment="outside", bars="sides", **changes):
     if alignment is not None:
         lines.append(f'end_frame_alignment = "{alignment}"')
     return lines
+
+
+PLATE_EDGES = dict(plate_corner_cut=56, plate_edge_radius=2, bolt_edge_radius=1)
+
+
+def _rounded(**changes):
+    sizes = PLATE_EDGES | changes
+    lines = _figures(**{name: mm for name, mm in sizes.items() if mm is not None})
+    return BOXB, NAME_2M, "\n".join([NAME_2M, *lines])
+
+
+@pytest.mark.parametrize("bars", ["sides", "top-bottom"])
+def test_rounded_plate_edges_apply_to_one_straight_only(mutate, tmp_path, bars):
+    cat = mutate(tmp_path, _added(*_chamfered(bars=bars, end_frame_wall=3, end_frame_cut=11)), _rounded())
+    assert validate(cat) == []
+    p = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert p.series.end_plate_chamfer.value == 58
+    assert p.series.end_frame_wall.value == 3 and p.series.end_frame_cut.value == 11
+    for name, mm in PLATE_EDGES.items():
+        q = getattr(p, name)
+        assert (q.value, q.unit, q.estimated) == (mm, "mm", True)
+
+
+@pytest.mark.parametrize("name", PLATE_EDGES)
+def test_rounded_plate_sizes_need_all_three_estimates(mutate, tmp_path, name):
+    plates = _added(*_chamfered())
+    cat = mutate(tmp_path, plates, _rounded(**{name: None}))
+    assert any("must be given together" in msg for _, msg in _said(cat))
+    cat = mutate(tmp_path, plates, _rounded(**{name: "nan"}))
+    assert ("test.boxb.2000", f"{name} must be a finite number above zero") in _said(cat)
+
+
+@pytest.mark.parametrize("name,mm", [*PLATE_EDGES.items(), ("end_frame_cut", 11)])
+def test_rounded_plate_sizes_and_end_cut_must_be_estimated(mutate, tmp_path, name, mm):
+    plates = _added(*_chamfered(end_frame_cut=11, end_frame_wall=3))
+    published = f'{name} = {{ mm = {mm}, published = "{mm} mm", source = "ds", page = "1" }}'
+    edit = (BOXB, _figures(**{name: mm})[0], published)
+    cat = mutate(tmp_path, plates, _rounded(), edit)
+    assert any(msg == f"{name} must be estimated" for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("width, fits", [(102, False), (105, True)])
+def test_sloped_frame_cuts_leave_space_between_opposite_ends(mutate, tmp_path, width, fits):
+    narrow = (BOXB, 'width  = { mm = 300.0, published = "300 mm"',
+              f'width  = {{ mm = {width}, published = "{width} mm"')
+    lines = _chamfered(end_frame_cut=11, end_frame_wall=2, end_plate=3, end_plate_bar=25,
+                       end_plate_height=198, end_plate_chamfer=19, bolt_centres=37, bolt_hole=6)
+    said = _said(mutate(tmp_path, narrow, _added(*lines)))
+    assert said == ([] if fits else [("test.boxb", "opposite end frame cuts must leave room between them")])
+
+
+def test_sloped_frame_accepts_a_published_tube_wall(mutate, tmp_path):
+    lines = _chamfered(end_frame_cut=11)
+    lines.append('end_frame_wall = { mm = 3, published = "3 mm", source = "ds", page = "1" }')
+    assert _plate_said(mutate, tmp_path, *lines) == []
+
+
+def test_rounded_plate_edges_need_chamfered_plates(mutate, tmp_path):
+    assert any("need chamfered end plates" in msg for _, msg in _said(mutate(tmp_path, _rounded())))
+
+
+@pytest.mark.parametrize("plate,edges,why", [
+    ({}, {"plate_corner_cut": 48}, "chord ends"),
+    ({}, {"plate_corner_cut": 83}, "bolt holes"),
+    ({}, {"plate_edge_radius": 10}, "plate_edge_radius"),
+    ({}, {"bolt_edge_radius": 10}, "bolt_edge_radius"),
+    ({"bolt_centres": 155}, {"plate_corner_cut": 84}, "perimeter"),
+    ({}, {"plate_corner_cut": 80}, "bolt mouths"),
+    ({"bolt_centres": 132}, {"plate_edge_radius": 9, "bolt_edge_radius": 2}, "bolt mouths"),
+])
+def test_plate_rounding_must_leave_room_for_the_bolt_mouth_and_perimeter(mutate, tmp_path, plate, edges, why):
+    cat = mutate(tmp_path, _added(*_chamfered(**plate)), _rounded(**edges))
+    assert any(ident == "test.boxb.2000" and why in msg for ident, msg in _said(cat))
+
+
+@pytest.mark.parametrize("changes,why", [
+    ({"end_frame_wall": None}, "must be given together"),
+    ({"end_frame_cut": None}, "must be given together"),
+    ({"alignment": "centres"}, "outside"),
+    ({"end_frame_width": 24}, "chord_od"),
+    ({"end_frame_wall": 12.5}, "end_frame_wall"),
+    ({"end_frame_depth": 6}, "end_frame_wall"),
+    ({"end_frame_cut": 25}, "end_frame_cut"),
+    ({"end_frame_cut": 0}, "finite number above zero"),
+])
+def test_sloped_frame_tube_needs_wall_and_end_cut_that_fit(mutate, tmp_path, changes, why):
+    sizes = dict(end_frame_wall=3, end_frame_cut=11) | changes
+    said = _plate_said(mutate, tmp_path, *_chamfered(**sizes))
+    assert any(ident == "test.boxb" and why in msg for ident, msg in said)
 
 
 @pytest.mark.parametrize("alignment", ["centres", "outside"])
@@ -2892,3 +2993,14 @@ def test_centre_frame_is_a_single_section_at_half_length(mutate, tmp_path):
 def test_centre_frame_sizes(mutate, tmp_path, change, wording):
     catalog = mutate(tmp_path, (BOXB, PANELS, ""), _centre_frame(**change), _centre_line())
     assert any(wording in msg for _, msg in _said(catalog))
+
+
+@pytest.mark.parametrize("cross", [48, 50])
+def test_alternating_shoulder_needs_equal_diameters(mutate, tmp_path, cross):
+    lines = _chamfered(end_frame_cut=11, end_frame_wall=2, cross_od=cross)
+    flat = (BOXB, NAME_2M, f'{NAME_2M}\nframe_cutback = {{ mm = 15, estimated = true, basis = "plan" }}')
+    said = _said(mutate(tmp_path, SIDES, _added(*lines, ALTERNATING), flat))
+    if cross == 50:
+        assert said == []
+    else:
+        assert any("frame_cutback" in msg for _, msg in said)
