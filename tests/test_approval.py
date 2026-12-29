@@ -527,10 +527,10 @@ def test_only_recorded_castor_and_frame_details_change_the_fingerprint(product, 
 
 
 def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
-    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES, STACK_SIZES
 
     original = fixture_catalog.approved[product.id]["fingerprint"]
-    sizes = (*FORK_SIZES, *PLAN_BRACE_SIZES)
+    sizes = (*FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
     empty = dataclasses.replace(product.series, **dict.fromkeys(sizes))
     assert fingerprint(dataclasses.replace(product, series=empty, plan_spans=())) == original
     for name in sizes:

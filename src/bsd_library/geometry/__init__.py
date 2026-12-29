@@ -74,6 +74,8 @@ def joint_turns(series: Series) -> int:
 
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     """
+    if series.stack_inset is not None:
+        return 1  # Leave the stacking blocks underneath, even for a square section.
     if series.cross_tubes in ("ladder", "top-ladder", "alternating-frames"):
         # The rung face must continue on the same side of the assembly.
         return 1

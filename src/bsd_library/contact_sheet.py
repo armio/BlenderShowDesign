@@ -12,7 +12,8 @@ from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
 from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
-                    RECEIVER_SIZES, SLOPED_FRAME_SIZES, estimated_quantities, not_published_names, not_recorded_names)
+                    RECEIVER_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
+                    not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -64,6 +65,22 @@ _WORDS = {
     "castor_diameter": "wheel diameter",
     "castor_tie_wall": "wall thickness of the full-width castor tie",
     "rolling_height": "overall height including castors",
+    "tongue_root": "distance from the pin to the start of the tongue shoulder",
+    "tongue_root_radius": "radius at the tongue shoulder",
+    "tongue_nose_radius": "radius of the rounded tongue tip",
+    "gusset_setback": "perpendicular distance from the chord axis to the near edge of the diagonal gusset",
+    "gusset_width": "width across the diagonal gusset",
+    "gusset_plate": "thickness of the diagonal gusset",
+    "stack_inset": "distance from the pin to the stacking block centre",
+    "stack_width": "length of the stacking block along the truss",
+    "stack_depth": "projection of the stacking block below the chords",
+    "stack_plate": "thickness of the seat above the stacking block",
+    "stack_bevel": "horizontal run of the bevel on each side of the seat",
+    "stack_lip": "projection of the lip beyond the chord axis",
+    "stack_foot": "height of the straight side below the lower round",
+    "stack_hole_pitch": "distance between the stacking plate hole centres",
+    "stack_hole": "diameter of each stacking plate hole",
+    "stack_countersink": "outside diameter of the stacking plate countersink",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
     "fork_reach": "distance from the pin centre to the fitting tip",
@@ -226,7 +243,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
-    if series.fork_reach is not None:
+    if series.stack_inset is not None:
+        key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
+               "Both tips project beyond the pins. Measure positions from the start pin plane. "
+               "The ties alternate between top and bottom. The stacking blocks stay below.")
+    elif series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
     elif series.end_plate_bars == "corners" and series.cross_tubes == "alternating":
@@ -272,7 +293,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_hole",
-                 *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES,
+                 *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
@@ -443,12 +464,13 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            measured = (rails or paired_faces or product.series.cross_tubes == "alternating-frames" or
-                        name != "diagonal_spans")
+            measured = (rails or paired_faces or product.series.stack_inset is not None or
+                        product.series.cross_tubes == "alternating-frames" or name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
-        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none", rails))
+        lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
+                      rails or product.series.stack_inset is not None))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.first_diagonal:
@@ -458,7 +480,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.section_braces:
         # A ladder rung and a section brace can share a station. Print
         # both with the same precision so their coincidence stays visible.
-        measured = product.series.cross_tubes in ("ladder", "alternating-frames")
+        measured = product.series.cross_tubes in ("ladder", "alternating-frames") or product.series.stack_inset is not None
         places = ", ".join(f"{_number(x) if measured else format(x, 'g')} mm" for x in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", measured))
     if product.first_section_brace:
@@ -543,6 +565,12 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": f"positions of the {rails}",
             "diagonal_spans": f"start and end positions of the {faces} diagonals",
             "first_top_diagonal": "direction of the first diagonal on top",
+        }
+    if product.series.stack_inset is not None:
+        estimated_words = estimated_words | {
+            "fork_root_radius": "radius at the root of the slot",
+            "fork_outer_floor": "distance from the chord axis to the upper recess floor",
+            "cross_positions": "positions of the alternating upper and lower ties",
         }
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),

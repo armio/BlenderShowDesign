@@ -478,7 +478,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     power = 'power = { w = 150.0, published = "150 W", source = "ds", page = "6" }'
     fork = dict(fork_slot=19, tongue_thickness=16, fork_reach=28, fork_nose_radius=14, fork_root=33,
                 fork_root_radius=7, fork_pin=13, fork_spotface=31, fork_fillet=1.75, fork_outer_floor=19.75,
-                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27, plan_brace_wall=2.5)
+                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27, plan_brace_wall=2.5,
+                tongue_root=34, tongue_root_radius=12, tongue_nose_radius=9,
+                gusset_setback=26, gusset_width=39, gusset_plate=7, stack_inset=138,
+                stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
+                stack_hole_pitch=130, stack_hole=8, stack_countersink=16)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -774,6 +778,22 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "castor_diameter": "wheel diameter",
         "castor_tie_wall": "wall thickness of the full-width castor tie",
         "rolling_height": "overall height including castors",
+        "tongue_root": "distance from the pin to the start of the tongue shoulder",
+        "tongue_root_radius": "radius at the tongue shoulder",
+        "tongue_nose_radius": "radius of the rounded tongue tip",
+        "gusset_setback": "perpendicular distance from the chord axis to the near edge of the diagonal gusset",
+        "gusset_width": "width across the diagonal gusset",
+        "gusset_plate": "thickness of the diagonal gusset",
+        "stack_inset": "distance from the pin to the stacking block centre",
+        "stack_width": "length of the stacking block along the truss",
+        "stack_depth": "projection of the stacking block below the chords",
+        "stack_plate": "thickness of the seat above the stacking block",
+        "stack_bevel": "horizontal run of the bevel on each side of the seat",
+        "stack_lip": "projection of the lip beyond the chord axis",
+        "stack_foot": "height of the straight side below the lower round",
+        "stack_hole_pitch": "distance between the stacking plate hole centres",
+        "stack_hole": "diameter of each stacking plate hole",
+        "stack_countersink": "outside diameter of the stacking plate countersink",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
@@ -1287,6 +1307,15 @@ def test_fork_lengths_are_measured_between_pin_planes(fixture_catalog):
     series = next(s for s in fixture_catalog.series if s.id == "test.box")
     series = dataclasses.replace(series, fork_reach=series.chord_wall)
     assert "between the fork and tongue pin centres" in key(render_contact_sheet(series, [], {}, {}))
+
+
+def test_stacked_forks_use_the_start_pin_plane_and_staggered_ties(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, fork_reach=series.chord_od, stack_inset=series.chord_od)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "two forks and two tongues" in legend
+    assert "start pin plane" in legend
+    assert "alternate" in legend
 
 
 def test_key_identifies_triangular_gussets_in_the_standard_model(fixture_catalog, tmp_path):
