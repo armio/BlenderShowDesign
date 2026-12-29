@@ -269,6 +269,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34021"
+url = "https://globaltruss.de/detail/823afc24229e44d6bbe290850ee57679/datasheet"
+title = "F34021 · F34 21cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34021-b"
+url = "https://globaltruss.de/detail/3a3730aaf4024cbc9df23a1d77d9102a/datasheet"
+title = "F34021-B · F34 21cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -513,3 +529,17 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-020 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34021"
+kind = "straight"
+name = "21 cm straight"
+part_numbers = ["F34021", "F34021-B"]
+length = { mm = 210, published = "210 mm", published_alt = "21 cm", source = "f34021", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.5, published = "2,50 kg", source = "f34021", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [80.24458, 130.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-021 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. F34021-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
