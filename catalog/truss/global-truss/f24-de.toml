@@ -182,6 +182,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24150"
+url = "https://globaltruss.de/detail/45df4c19344f4347bf0688b51d90bcaa/datasheet"
+title = "F24150 · F24 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -312,3 +320,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-100 Straight.dwg. Counted 6 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F24150"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f24150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.8, published = "4,80 kg", source = "f24150", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "up"
+panel_nodes = [65.1585, 239.7327, 385.4899, 531.2971, 677.1037, 822.9103, 968.7169, 1114.524, 1260.2813, 1434.8418]
+frame_centres = [47.5, 1452.4072]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24150. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-150 Straight.dwg. Counted 9 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
