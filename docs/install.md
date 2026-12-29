@@ -11,8 +11,9 @@ You need Blender 5.2 or newer. You download two files:
 2. In Blender, open **Edit > Preferences > Asset Libraries**.
 3. Click **+** (**Add Asset Library**). If Blender asks which kind, choose
    **Add Local Asset Library**.
-4. Choose the folder you unzipped. It is the one that holds
-   `blender_assets.cats.txt`.
+4. Open the folder you unzipped, so that you see `LICENSES` and `truss` in it,
+   and confirm. This window lists folders only, no files. The library gets the
+   name of the folder.
 
 ## Install the add-on
 
@@ -29,6 +30,11 @@ the **Show Design** tab.
 
 Open an **Asset Browser**, choose the library you added, and drag a piece into
 the 3D Viewport.
+
+The name of a piece starts with its length or its kind of corner, then the
+brand and the series: `10 ft straight, Tomcat Light Duty 12 in Plated`. Blender
+shortens long names under the pictures. Rest the pointer on a picture to read
+the whole name, or pick a series in the list on the left.
 
 Leave the import method on **Follow Asset or Preferences**. You find it in the
 Asset Browser under **Import Settings > Import Method**. Every piece then

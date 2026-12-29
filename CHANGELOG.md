@@ -34,6 +34,9 @@ It is in the **Show Design** tab of the sidebar of the 3D Viewport.
 - Medium Duty 20.5 in Plated: straights of 2, 3, 4, 5, 6, 8 and 10 ft, and the
   2 way, 3 way and 4 way corners.
 
+The name of a piece starts with its length or its kind of corner, for example
+`10 ft straight, Tomcat Light Duty 12 in Plated`.
+
 Approved means that the project owner reviewed the record. It says nothing about
 whether a piece is safe to use.
 
@@ -52,5 +55,6 @@ See [docs/install.md](https://github.com/armio/BlenderShowDesign/blob/v0.1.0/doc
   rigging.
 - The pieces are simplified models. [docs/install.md](https://github.com/armio/BlenderShowDesign/blob/v0.1.0/docs/install.md)
   says what is left out or estimated, and has the other limits of this version.
-- The two files were tested with scripts, without a screen. Those tests did not
-  include a real drag from the Asset Browser.
+- The install steps were followed in a Blender 5.2.6 window on Linux, up to two
+  dragged pieces joined with Connect. They have not been tried on Windows or
+  macOS.
