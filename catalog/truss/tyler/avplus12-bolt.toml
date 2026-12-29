@@ -152,3 +152,23 @@ status = "draft"
 status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
 rev = 1
 notes = "Cut96 gives 13.781 and 25.188 in from the end with 22.813 in between tubes on one face. Use seven alternating stations starting on the bottom. Cad96 only shows three paired stations. The load table names 819096 T-Max, while the AV+ link and title block give 817096. The plate rim and bore mouth have separate outlines. Treat the radii as estimates. Estimate 8 equal side panels of 11.40625 in, with the 10 in diagonal runs centred in each panel. Web and cat give 53 lbs. Use 47.954 lbmass as printed for this drawing."
+
+[[product]]
+id = "tyler.avplus12-bolt.817120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["817120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1" }
+weight = { kg = 26.399, published = "58.200 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 10
+panel_nodes = [60.325, 353.06, 645.795, 938.53, 1231.265, 1524.0, 1816.735, 2109.47, 2402.205, 2694.94, 2987.675]
+panel_run = 254
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan the cross tube flattens about 4.376 in from centre. Estimate a 5/8 in shoulder from each chord axis on all alternating tubes. The bottom shoulders are hidden and assumed to match the top ones." }
+plate_corner_cut = { mm = 58.801, estimated = true, source = "cut120", basis = "The outside chamfer legs measure about 11.16 points at 4.806 points per inch in the end view. Estimate 2.315 in along both edges." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The end view shows about 0.90 points of edge relief. Estimate a 3/16 in round on the mating face from the plan transition near half plate depth. The section profile is unconfirmed." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut120", basis = "The apparent bolt circles span 3.42 and 3.78 points on the end view. Estimate a 1/16 in round at the mouth of the 11/16 in bore. The larger circle is clearest on cut96. Confirm round versus bevel." }
+status = "draft"
+status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
+rev = 1
+notes = "Cut120 gives 13.900 in to the first top tube and 25.425 in to the first bottom tube. Bottom tubes are 23.050 in apart. The side web rises first. There is no matching CAD link on the AV+ page. Estimate 10 equal side panels of 11.525 in, with the 10 in diagonal runs centred in each panel. Web and cat give 58 lbs. Use 58.200 lbmass as printed for this drawing."
