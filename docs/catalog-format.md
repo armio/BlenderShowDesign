@@ -208,8 +208,8 @@ round both.
 | `stack_depth` | projection of the stacking block below the chords | with stacked forks | quantity in `mm` |
 | `stack_plate` | thickness of the seat above the stacking block | with stacked forks | quantity in `mm` |
 | `stack_bevel` | horizontal run of the bevel on each side of the seat | with full-width blocks | quantity in `mm` |
-| `stack_lip` | projection of the lip beyond the chord axis | with stacked forks | quantity in `mm` |
-| `stack_foot` | height of the straight side below the lower round | with stacked forks | quantity in `mm` |
+| `stack_lip` | projection of the lip beyond the chord axis | with a full-width block or recessed foot | quantity in `mm` |
+| `stack_foot` | height of the straight side below the lower round | with a full-width block or recessed foot | quantity in `mm` |
 | `stack_hole_pitch` | distance between the stacking plate hole centres | with full-width blocks | quantity in `mm` |
 | `stack_hole` | diameter of each stacking plate hole | with stacked forks | quantity in `mm` |
 | `stack_countersink` | outside diameter of the stacking plate countersink | with stacked forks | quantity in `mm` |
@@ -217,8 +217,10 @@ round both.
 | `backbone_od` | outside diameter of the lower centre rail | with individual corner feet | quantity in `mm` |
 | `backbone_wall` | wall thickness of the lower centre rail | with individual corner feet | quantity in `mm` |
 | `stack_offset` | inward distance to the foot bore from each corner tube axis | with individual corner feet | quantity in `mm` |
-| `stack_counterbore` | diameter of the lower recess in each foot | with individual corner feet | quantity in `mm` |
-| `stack_counterbore_depth` | depth of the recess from the underside of each foot | with individual corner feet | quantity in `mm` |
+| `stack_counterbore` | diameter of the lower recess in each foot | with a lower centre rail | quantity in `mm` |
+| `stack_counterbore_depth` | depth of the recess from the underside of each foot | with a lower centre rail | quantity in `mm` |
+| `stack_block_hole` | diameter through the entire block below the plate | with short corner feet | quantity in `mm` |
+| `stack_saddle_drop` | distance from the flat underside down to the lower saddle axis | with short corner feet | quantity in `mm` |
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
@@ -300,6 +302,17 @@ Measure the lip outwards from the chord centre and the foot downwards
 from the lower saddle centre. Locate two holes across the seat at the block
 centre. The Standard model uses the measured taper above a straight
 bore that stops at the block surface. Explain the fit in the record.
+
+**Short corner feet with alternating ties.** Keep the fork sizes,
+alternating ties and internal braces. Replace `stack_inset`, `stack_bevel`,
+`stack_hole_pitch`, `stack_lip` and `stack_foot` with `stack_offset`,
+`stack_block_hole` and `stack_saddle_drop`. Give `stack_width` perpendicular
+to the diagonal edges. Place the bore `stack_offset` inwards from both
+rail axes. The plate sits directly above the lower chord axis. In Standard
+its tapered opening narrows to `stack_hole` then steps out to
+`stack_block_hole` at the plate underside. The lower saddle has the
+chord radius. Its centre lies below the foot by `stack_saddle_drop`.
+Omit the centre rail and the recess sizes.
 
 **Individual corner feet and a lower centre rail.** Use the horizontal
 fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel`
@@ -1049,6 +1062,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `stack_bevel`, `stack_lip`, `stack_foot`,
 `stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
 `backbone_od`, `backbone_wall`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
+`stack_block_hole`, `stack_saddle_drop`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

@@ -36,6 +36,19 @@ def _profile(radius, plate, depth, lip, foot, sides):
     yield radius, base
 
 
+def _short_profile(radius, plate, depth, drop, sides):
+    """The plate rests at axis height. Both saddle arcs end on the flat base or the waist."""
+    base = -radius - depth
+    yield radius, plate
+    angles = [i * math.tau / sides for i in range(sides // 4 + 1)]
+    for a in angles:
+        yield radius * math.cos(a), -radius * math.sin(a)
+    for a in angles:
+        if radius * math.cos(a) > drop + 1e-10:
+            yield radius * math.sin(a), base - drop + radius * math.cos(a)
+    yield math.sqrt(radius**2 - drop**2), base
+
+
 def _cap(corners, rim):
     """Fill the flat between a trapezoid and the circular opening, facing up."""
     # The outward normals are at -135, -90, 45 and 180 degrees.
@@ -55,9 +68,13 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
     radius = series.chord_od.value / 2000
     offset = series.stack_offset.value / 1000
     half = series.stack_width.value / (1000 * math.sqrt(2))
-    profile = list(_profile(radius, series.stack_plate.value / 1000,
-                            series.stack_depth.value / 1000, series.stack_lip.value / 1000,
-                            series.stack_foot.value / 1000, 16 if simple else 64))
+    plate, depth = series.stack_plate.value / 1000, series.stack_depth.value / 1000
+    sides = 16 if simple else 64
+    if series.stack_block_hole is not None:
+        profile = list(_short_profile(radius, plate, depth, series.stack_saddle_drop.value / 1000, sides))
+    else:
+        profile = list(_profile(radius, plate, depth, series.stack_lip.value / 1000,
+                                series.stack_foot.value / 1000, sides))
     vertices, faces = [], []
 
     def point(u, v, z):
@@ -83,8 +100,12 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
     else:
         top, base = profile[0][1], profile[-1][1]
         bore = series.stack_hole.value / 2000
-        shoulder = base + series.stack_counterbore_depth.value / 1000
-        counterbore = series.stack_counterbore.value / 2000
+        if series.stack_block_hole is not None:
+            # The through hole in the block is wider than the plate bore.
+            shoulder, counterbore = 0., series.stack_block_hole.value / 2000
+        else:
+            shoulder = base + series.stack_counterbore_depth.value / 1000
+            counterbore = series.stack_counterbore.value / 2000
         levels = ((top, series.stack_countersink.value / 2000),
                   (top - series.stack_sink_depth.value / 1000, bore),
                   (shoulder, bore), (shoulder, counterbore), (base, counterbore))

@@ -87,6 +87,8 @@ _WORDS = {
     "stack_offset": "inward distance to the foot bore from each corner tube axis",
     "stack_counterbore": "diameter of the lower recess in each foot",
     "stack_counterbore_depth": "depth of the recess from the underside of each foot",
+    "stack_block_hole": "diameter of the through bore in each foot",
+    "stack_saddle_drop": "distance from the base to the lower saddle axis below it",
     "side_hole_diameter": "diameter of the transverse chord holes",
     "side_hole_inset": "distance from the pin plane to the first transverse hole",
     "side_hole_pitch": "spacing between the two transverse holes",
@@ -252,7 +254,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
-    if series.stack_offset is not None:
+    if series.stack_block_hole is not None:
+        key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
+               "Measure positions from the start pin plane. The ties alternate between top and bottom. "
+               "The plan shows four feet. Both tips project beyond the pins.")
+    elif series.stack_offset is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
@@ -586,10 +592,9 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": "positions of the alternating upper and lower ties",
         }
     if product.series.stack_offset is not None:
-        estimated_words = estimated_words | {
-            "stack_width": "width across the diagonal foot",
-            "cross_positions": "positions of the paired upper and lower ties",
-        }
+        estimated_words = estimated_words | {"stack_width": "width across the diagonal foot"}
+        if product.series.backbone_od is not None:
+            estimated_words["cross_positions"] = "positions of the paired upper and lower ties"
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

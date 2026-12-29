@@ -118,6 +118,8 @@ class Series:
     backbone_od: Quantity | None = field(default=None, kw_only=True)
     backbone_wall: Quantity | None = field(default=None, kw_only=True)
     stack_offset: Quantity | None = field(default=None, kw_only=True)
+    stack_block_hole: Quantity | None = field(default=None, kw_only=True)
+    stack_saddle_drop: Quantity | None = field(default=None, kw_only=True)
     stack_counterbore: Quantity | None = field(default=None, kw_only=True)
     stack_counterbore_depth: Quantity | None = field(default=None, kw_only=True)
     stack_plate: Quantity | None = field(default=None, kw_only=True)

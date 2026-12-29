@@ -75,3 +75,31 @@ def test_top_countersink_and_lower_counterbore_are_coaxial(seat):
             a, b, c = points
             area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
             assert area2 > 0 if math.isclose(a[2], -.181) else area2 < 0
+
+
+@pytest.mark.parametrize("simple", [False, True])
+def test_foot_with_plate_at_axis_level_and_through_bore(seat, simple, assert_closed_and_outwards):
+    series = replace(seat, stack_lip=None, stack_foot=None, stack_counterbore=None,
+                     stack_counterbore_depth=None, stack_depth=replace(seat.stack_depth, value=35),
+                     stack_saddle_drop=replace(seat.stack_depth, value=8),
+                     stack_block_hole=replace(seat.stack_hole, value=12))
+    mesh = corner_foot(series, .114, 1, -1, simple)
+    assert_closed_and_outwards(mesh)
+    assert len(set(mesh.vertices)) == len(mesh.vertices)
+    assert len(mesh.vertices) - sum(map(len, mesh.faces)) // 2 + len(mesh.faces) == (2 if simple else 0)
+    # The plate sits above the axes. The lower arcs stop on the base
+    # before reaching the centre of the chord of the stacked truss.
+    local = [(x - .114, y + .175, z + .165) for x, y, z in mesh.vertices]
+    span = .110 + .058 / math.sqrt(2)
+    for level, cut in ((.007, .030), (0, .030), (-.030, 0), (-.043, 0),
+                       (-.065, math.sqrt(.030**2 - .008**2))):
+        for a, b in ((cut, span - cut), (span - cut, cut)):
+            assert any(q == pytest.approx((a, b, level)) for q in local)
+    for level, radius in ((.007, .010), (.0018, .0055), (0, .0055), (0, .006), (-.065, .006)):
+        rim = [1 for u, v, z in local if abs(z - level) < 1e-10 and
+               math.isclose(math.hypot(u - .055, v - .055), radius)]
+        assert len(rim) == (0 if simple else 64)
+    for u, v, z in local:
+        if min(u, v) < .030 - 1e-10:
+            centre = 0 if z > -.035 else -.073
+            assert math.hypot(min(u, v), z - centre) == pytest.approx(.030)
