@@ -242,6 +242,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34100pl"
+url = "https://globaltruss.de/detail/5d61cde6fa0646c5aa3173904bf2b04b/datasheet"
+title = "F34100PL · F34 PL 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34100pl-b"
+url = "https://globaltruss.de/detail/41ea424553f049db8085f46fe8d5bcd8/datasheet"
+title = "F34100PL-B · F34 PL 100cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -411,3 +427,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-075 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34075PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34100pl"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F34100PL", "F34100PL-B"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f34100pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.5, published = "7,50 kg", source = "f34100pl", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 500, 750, 940]
+section_braces = [60, 940]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-100 Straight.dwg. Counted 4 diagonals per face. The first runs down on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34100PL-B matches the silver geometry and hardware weight."
