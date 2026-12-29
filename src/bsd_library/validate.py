@@ -59,7 +59,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES, "pin_layout",
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
-                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, "load_document")
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, "frame_edge_radius", "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
@@ -237,6 +237,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
     _check_quantity(subject, series, "frame_inset", series.frame_inset)
+    _check_quantity(subject, series, "frame_edge_radius", series.frame_edge_radius)
     _check_quantity(subject, series, "chord_pitch", series.chord_pitch)
     _check_quantity(subject, series, "frame_post_inset", series.frame_post_inset)
     _check_quantity(subject, series, "section_brace_span", series.section_brace_span)
@@ -246,6 +247,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_centre_frame(subject, series)
     if any(getattr(series, name) is not None for name in FRAME_PLATE_SIZES):
         _check_frame_plates(subject, series)
+    elif series.frame_edge_radius is not None:
+        subject.error("frame_edge_radius needs frame plates")
     if series.frame_post_inset is not None or series.section_brace_span is not None:
         _check_frame_posts(subject, series)
     if series.frame_inset is not None and series.receiver_rings is None:
@@ -360,9 +363,22 @@ def _check_frame_plates(subject: _Subject, series: Series) -> None:
     if not pitch - _SLACK <= series.frame_plate_size.value < pitch + chord / math.sqrt(2) - _SLACK:
         subject.error("frame_plate_size must reach the chord centres and keep the corners inside the chords")
     width, height = series.frame_opening_width.value, series.frame_opening_height.value
-    if max(width, height) >= pitch - chord - _SLACK:
+    corner = series.frame_corner_radius.value
+    if _usable(series.frame_edge_radius):
+        radius = series.frame_edge_radius.value
+        if abs(2 * radius - series.frame_plate_thickness.value) > _SLACK:
+            subject.error("frame_edge_radius must be half the plate thickness")
+        if series.frame_plate_size.value - 2 * radius < pitch - _SLACK:
+            subject.error("frame_plate_size must leave the flat faces reaching the chord centres")
+        # The opening can extend past the inside tangents if its bounding
+        # square clears all four chords and the straight runs end in the gap.
+        if max(width, height) >= pitch - chord / math.sqrt(2) - _SLACK:
+            subject.error("frame_opening_width and frame_opening_height must keep the opening clear of the chords")
+        if max(width, height) - 2 * corner >= pitch - chord - _SLACK:
+            subject.error("frame_corner_radius must keep the straight runs between the chords")
+    elif max(width, height) >= pitch - chord - _SLACK:
         subject.error("frame_opening_width and frame_opening_height must fit inside the clear gap between chords")
-    if series.frame_corner_radius.value * 2 >= min(width, height) - _SLACK:
+    if corner * 2 >= min(width, height) - _SLACK:
         subject.error("frame_corner_radius must be less than half of each opening dimension")
 
 

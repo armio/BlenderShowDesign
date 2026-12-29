@@ -146,6 +146,7 @@ def generate_straight(product: Product) -> Generated:
                 x, 2 * y, chord_od / 2, series.frame_plate_thickness.value / 1000,
                 series.frame_plate_size.value / 1000, series.frame_opening_width.value / 1000,
                 series.frame_opening_height.value / 1000, series.frame_corner_radius.value / 1000,
+                edge_radius=series.frame_edge_radius.value / 1000 if series.frame_edge_radius else 0.0,
             ))
     elif series.frame_post_inset is not None:
         # Horizontal frame members are included with the other section supports.

@@ -341,6 +341,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         frame_opening_width=table.quantity("frame_opening_width", "mm"),
         frame_opening_height=table.quantity("frame_opening_height", "mm"),
         frame_corner_radius=table.quantity("frame_corner_radius", "mm"),
+        frame_edge_radius=table.quantity("frame_edge_radius", "mm"),
         chord_pitch=table.quantity("chord_pitch", "mm"),
         frame_post_inset=table.quantity("frame_post_inset", "mm"),
         section_brace_span=table.quantity("section_brace_span", "mm"),

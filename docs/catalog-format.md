@@ -178,6 +178,7 @@ round both.
 | `frame_opening_width` | width of the centred opening along y | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_opening_height` | height of the centred opening along z | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_corner_radius` | inside radius at each corner of the opening | with `frame_plate_thickness` | quantity in `mm` |
+| `frame_edge_radius` | semicircular radius of the outer edge between the flat faces | optional with all five frame plate dimensions | quantity in `mm` |
 | `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
 | `cross_wall` | wall thickness of the frame tubes | on a single mitred centre frame | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
@@ -274,9 +275,18 @@ For a square receiver series with a plate at each end frame, give all
 five frame plate dimensions and `frame_inset`. The pitch between chord
 axes must exceed the chord diameter. The plate must be at least as wide
 as the pitch and narrower than the pitch plus the chord diameter divided
-by √2. This keeps each outer corner within its chord notch. Both opening
-dimensions must be smaller than the clear gap between chords. The corner
-radius must be less than half the smaller opening dimension.
+by √2. This keeps each outer corner within its chord notch. The opening
+corner radius must be less than half the smaller opening dimension.
+For square edges, keep both opening dimensions smaller than the clear
+gap between chords.
+
+For a fully rounded outer edge, give `frame_edge_radius` equal to half
+the plate thickness. Measure `frame_plate_size` over the widest part of
+the round. Subtracting twice the radius gives the width of each flat
+face, which must still reach the chord centres. The opening may extend
+past the inside tangents of the chords if its straight runs are shorter
+than the clear gap. Both opening dimensions must be smaller than the
+pitch minus the chord diameter divided by √2 to clear all four notches.
 
 Use `diagonal_faces = "all-rotated"` and measured `panel_nodes`. For bent
 rods, give `bend_radius` and, where present, `end_bend`. Omit frame posts,
@@ -579,7 +589,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
 `frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,
-`frame_corner_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
+`frame_corner_radius`, `frame_edge_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
 `centre_frame_setback`, `section_brace_rise`
 and `load_document`.
 

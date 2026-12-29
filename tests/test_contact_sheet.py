@@ -524,6 +524,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'frame_opening_width = { mm = 145, estimated = true, basis = "walk" }\n'
          'frame_opening_height = { mm = 145.134, estimated = true, basis = "walk" }\n'
          'frame_corner_radius = { mm = 30.5, estimated = true, basis = "walk" }\n'
+         'frame_edge_radius = { mm = 3, estimated = true, basis = "walk" }\n'
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
@@ -593,6 +594,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.frame_opening_width": "frame_opening_width: 145 mm, estimated, basis: walk",
         "Series.frame_opening_height": "frame_opening_height: 145.134 mm, estimated, basis: walk",
         "Series.frame_corner_radius": "frame_corner_radius: 30.5 mm, estimated, basis: walk",
+        "Series.frame_edge_radius": "frame_edge_radius: 3 mm, estimated, basis: walk",
         "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
         "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
         "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
@@ -692,6 +694,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "frame_opening_width": "width of the opening in the frame plate",
         "frame_opening_height": "height of the opening in the frame plate",
         "frame_corner_radius": "corner radius of the opening in the frame plate",
+        "frame_edge_radius": "radius of the rolled outer edge of the frame plate",
         "frame_centres": "positions of the two end frame plates",
         "frame_inset": "distance from each end to the centre of the end frame",
         "chord_pitch": "distance between adjacent chord centres in the model",
