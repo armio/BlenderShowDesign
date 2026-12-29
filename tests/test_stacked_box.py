@@ -122,6 +122,17 @@ def test_side_brace_clears_both_the_chord_and_a_nearby_perpendicular_tie(assert_
     cut = _side_brace(start, end, .027, radius, [tie])
     assert cut != plain
     assert_closed_and_outwards(cut)
+    # A rim crossing two supports follows both sets of flats through
+    # their intersections, without bridging a corner or leaving a gap.
+    flat = radius * math.cos(math.pi / 64)
+    def clearance(u, v):
+        return max(u * math.cos(angle) + v * math.sin(angle)
+                   for angle in ((i + .5) * math.tau / 64 for i in range(64))) - flat
+
+    for x, y, z in cut.vertices[:-2]:
+        chord = clearance(y + .16, abs(z) - .16)
+        transverse = clearance(x - tie, z + .16)
+        assert min(abs(chord), abs(transverse)) < 1e-10
     # Even the midpoints of the edges must stay outside the faceted tie.
     for face in cut.faces:
         for i, j in zip(face, (*face[1:], face[0])):

@@ -52,23 +52,58 @@ def _rail(start, end, z, radius):
     return MeshData(tuple((mid + v, -u, w) for u, v, w in mesh.vertices), mesh.faces)
 
 
+def _tie_cuts(edge, other, planes, dx, dz):
+    """Split corresponding rim edges where the cut moves onto a different flat."""
+    (x, y, z), (u, v, w) = edge
+    # Distance along the brace to each exit plane varies linearly across
+    # the edge. The first plane reached sets the cut, unless the chord
+    # saddle is already clear of the tie.
+    lines = [((d - a * x - b * z) / speed, (a * (x - u) + b * (z - w)) / speed)
+             for a, b, d, speed in planes]
+    if any(max(h, h + slope) <= 0 for h, slope in lines):
+        yield edge[0], other[0]
+        return
+
+    cuts = {0.}
+    for h, slope in lines:
+        # Keep the interval where this line is positive and lowest.
+        lo, hi = 0., 1.
+        for c, m in [(h, slope), *((k - h, s - slope) for k, s in lines)]:
+            if m > 0:
+                lo = max(lo, -c / m)
+            elif m < 0:
+                hi = min(hi, -c / m)
+            elif c < 0:
+                hi = -1.
+            if lo >= hi:
+                break
+        if lo < hi:
+            cuts.update((lo, hi))
+
+    previous = -1.
+    for t in sorted(cuts):
+        if t - previous < 1e-7 or 1 - t < 1e-7:
+            continue
+        previous = t
+        shift = max(0., min(h + slope * t for h, slope in lines))
+        point = (x + (u - x) * t + dx * shift, y + (v - y) * t, z + (w - z) * t + dz * shift)
+        yield point, tuple(a + (b - a) * t for a, b in zip(*other))
+
+
 def _side_brace(start, end, diameter, radius, ties):
     """Cut a side saddle back where a transverse tie projects past the chord."""
     mesh = fitted_tube(start, end, diameter, _SIDES, radius, chord_sides=_SIDES)
+    if not ties:
+        return mesh
     count = len(mesh.vertices) // 2
-    vertices = list(mesh.vertices)
-    changed = False
+    rims = [mesh.vertices[:count], mesh.vertices[count:]]
     centres = []
     for i, (p, q) in enumerate(((start, end), (end, start))):
-        first = i * count
         dx, dz = q[0] - p[0], q[2] - p[2]
         centres.append((p[0] + dx / 3, p[1], p[2] + dz / 3))
         for tie in ties:
             if abs(tie - p[0]) > radius * (1 + abs(dx / dz)) + diameter * math.hypot(1, dx / dz) / 2:
                 continue
-            # Find an exit plane of the faceted tube for each edge. Both
-            # endpoints must clear the same plane, or the edge itself could
-            # slice through the tie even if its two vertices were clear.
             flat = radius * math.cos(math.pi / _SIDES)
             planes = []
             for k in range(_SIDES):
@@ -76,26 +111,18 @@ def _side_brace(start, end, diameter, radius, ties):
                 a, b = math.cos(angle), math.sin(angle)
                 speed = a * dx + b * dz
                 if speed > 0 and speed / 3 + a * (p[0] - tie) >= flat:
-                    planes.append((a, b, speed))
-            steps = [0.] * count
-            for j in range(count):
-                h = (j + 1) % count
-                x, _, z = vertices[first + j]
-                u, _, w = vertices[first + h]
-                left, right = min((((flat - a * (x - tie) - b * (z - p[2])) / speed,
-                                    (flat - a * (u - tie) - b * (w - p[2])) / speed)
-                                   for a, b, speed in planes), key=max)
-                steps[j] = max(steps[j], left)
-                steps[h] = max(steps[h], right)
-            for j, step in enumerate(steps, first):
-                if step > 1e-12:
-                    x, y, z = vertices[j]
-                    vertices[j] = (x + dx * step, y, z + dz * step)
-                    changed = True
-    if not changed:
+                    planes.append((a, b, flat + a * tie + b * p[2], speed))
+            here, there = rims[i], rims[1 - i]
+            pairs = []
+            for j in range(len(here)):
+                h = (j + 1) % len(here)
+                pairs.extend(_tie_cuts((here[j], here[h]), (there[j], there[h]), planes, dx, dz))
+            rims[i], rims[1 - i] = zip(*pairs)
+    vertices = rims[0] + rims[1]
+    if vertices == mesh.vertices:
         return mesh
     # A cap strip parallel to the chord would pass through the tie.
-    return _close_brace(vertices, count, centres=tuple(centres))
+    return _close_brace(list(vertices), len(rims[0]), centres=tuple(centres))
 
 
 def _foot_plan(series, frames, half, radius, circle):
