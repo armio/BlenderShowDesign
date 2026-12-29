@@ -134,6 +134,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24040"
+url = "https://globaltruss.de/detail/7fd64eb67fd74df7bf0424ecfa688e93/datasheet"
+title = "F24040 · F24 40cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -165,3 +173,20 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-025 Straight.dwg. One straight rod crosses each face. Extended its axis to the chord centres. At the inner chord surfaces the contacts are 71.97 and 177.38 mm. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24040"
+kind = "straight"
+name = "40 cm straight"
+part_numbers = ["F24040"]
+length = { mm = 400, published = "400 mm", published_alt = "40 cm", source = "f24040", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.6, published = "2,60 kg", source = "f24040", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [72.27742, 200.0189, 327.72258]
+frame_centres = [47.5, 352.5]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24040. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-040 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. First contacts differ by up to 0.076 mm between faces. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
