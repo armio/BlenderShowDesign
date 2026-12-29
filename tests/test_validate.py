@@ -311,6 +311,88 @@ def test_series_fields_that_become_paths_and_tags(mutate, tmp_path, line, new, f
                for p in errors)
 
 
+# boxb.toml is loaded after box.toml, which says brand "Test Brand" and brand_id "test".
+@pytest.mark.parametrize("brand", ["Test Brand", "Test brand", "TEST BRAND"])
+def test_a_brand_has_one_brand_id(mutate, tmp_path, brand):
+    errors = _errors(mutate(tmp_path, (BOXB, BRAND, f'brand = "{brand}"'), (BOXB, BRAND_ID, 'brand_id = "testb"'),
+                            (BOXB, 'id = "test.boxb"', 'id = "testb.boxb"'),
+                            (BOXB, 'id = "test.boxb.2000"', 'id = "testb.boxb.2000"')))
+    # The later file is named in the error, and it names the other. The folder is a fault of the edit.
+    assert [(p.file, p.id, p.message) for p in errors if "folder" not in p.message] == [
+        (BOXB, "testb.boxb",
+         f"brand {brand!r} has brand_id 'testb', but {BOX} gives brand 'Test Brand' the brand_id 'test'")]
+
+
+@pytest.mark.parametrize("brand", ["Test brand", "Third Brand"])
+def test_a_brand_id_has_one_brand_name(mutate, tmp_path, brand):
+    errors = _errors(mutate(tmp_path, (BOXB, BRAND, f'brand = "{brand}"')))
+    assert [(p.file, p.id, p.message) for p in errors] == [
+        (BOXB, "test.boxb",
+         f"brand_id 'test' has brand {brand!r}, but {BOX} gives brand_id 'test' the brand 'Test Brand'")]
+
+
+def _more_of_boxb(dest, path, *edits):
+    """A further series made of boxb.toml, at `path` in the copy, then the copy loaded again."""
+    text = (dest / BOXB).read_text(encoding="utf-8")
+    series = path.rsplit("/", 1)[1].removesuffix(".toml")
+    for old, new in (("test.boxb", f"test.{series}"), ('name = "Test Box B"', f'name = "Test {series}"'), *edits):
+        assert old in text
+        text = text.replace(old, new)
+    (dest / path).parent.mkdir(parents=True, exist_ok=True)
+    (dest / path).write_text(text, encoding="utf-8")
+    return load_catalog(dest)
+
+
+def test_the_brand_rule_holds_across_categories(mutate, tmp_path):
+    mutate(tmp_path)
+    deck = "staging/test/deck.toml"  # loaded before the truss files, so it sets the pair
+    catalog = _more_of_boxb(tmp_path, deck, (CATEGORY, 'category = "staging"'), (BRAND, 'brand = "Third Brand"'))
+    assert [(p.file, p.message) for p in _errors(catalog) if p.message.startswith("brand")] == [
+        (file, f"brand_id 'test' has brand 'Test Brand', but {deck} gives brand_id 'test' the brand 'Third Brand'")
+        for file in (BOX, BOXB)]
+
+
+def test_a_third_file_is_held_against_the_first(mutate, tmp_path):
+    mutate(tmp_path, (BOXB, BRAND, 'brand = "Second Brand"'))
+    boxc = "truss/test/boxc.toml"
+    catalog = _more_of_boxb(tmp_path, boxc, ('brand = "Second Brand"', 'brand = "Third Brand"'))
+    assert [(p.file, p.message) for p in _errors(catalog) if p.message.startswith("brand")] == [
+        (file, f"brand_id 'test' has brand {brand!r}, but {BOX} gives brand_id 'test' the brand 'Test Brand'")
+        for file, brand in ((BOXB, "Second Brand"), (boxc, "Third Brand"))]
+
+
+def test_one_brand_has_one_brand_id_across_categories(mutate, tmp_path):
+    mutate(tmp_path)
+    deck = "staging/testb/deck.toml"  # loaded before the truss files, so it sets the pair
+    catalog = _more_of_boxb(tmp_path, deck, (CATEGORY, 'category = "staging"'), (BRAND_ID, 'brand_id = "testb"'),
+                            ("test.deck", "testb.deck"))
+    assert [(p.file, p.message) for p in _errors(catalog) if p.message.startswith("brand")] == [
+        (file, f"brand 'Test Brand' has brand_id 'test', but {deck} gives brand 'Test Brand' the brand_id 'testb'")
+        for file in (BOX, BOXB)]
+
+
+def test_a_third_brand_id_is_held_against_the_first_file(mutate, tmp_path):
+    mutate(tmp_path, (BOXB, BRAND_ID, 'brand_id = "testb"'))
+    boxc = "truss/testc/boxc.toml"
+    catalog = _more_of_boxb(tmp_path, boxc, ('brand_id = "testb"', 'brand_id = "testc"'))
+    assert [(p.file, p.message) for p in _errors(catalog) if p.message.startswith("brand ")] == [
+        (file, f"brand 'Test Brand' has brand_id {brand_id!r}, but {BOX} gives brand 'Test Brand' the brand_id 'test'")
+        for file, brand_id in ((BOXB, "testb"), (boxc, "testc"))]
+
+
+def test_a_brand_id_that_cannot_be_a_folder_is_not_held_against_the_brand(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, (BOXB, BRAND_ID, 'brand_id = "Two Words"')))
+    assert any(p.message.startswith("brand_id 'Two Words'") for p in errors)
+    assert [p.message for p in errors if "gives" in p.message] == []
+
+
+def test_a_blank_brand_is_only_reported_as_missing(mutate, tmp_path):
+    errors = _errors(mutate(tmp_path, (BOX, BRAND, 'brand = "  "'), (BOXB, BRAND, 'brand = "  "'),
+                            (BOXB, BRAND_ID, 'brand_id = "testb"')))
+    assert [p.file for p in errors if p.message == "brand is missing"] == [BOX, BOXB]
+    assert [p.message for p in errors if "gives" in p.message] == []
+
+
 @pytest.mark.parametrize("new", ["", 'name = ""', 'name = "  "'])
 def test_product_without_a_name(mutate, tmp_path, new):
     errors = [p for p in validate(mutate(tmp_path, (BOXB, 'name = "2 m straight"', new))) if p.level == "error"]
