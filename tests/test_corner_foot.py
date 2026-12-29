@@ -6,7 +6,9 @@ from itertools import product
 
 import pytest
 
+from bsd_library.geometry import generate, size_errors
 from bsd_library.geometry.corner_foot import corner_foot
+from bsd_library.validate import validate
 
 
 @pytest.fixture
@@ -103,3 +105,91 @@ def test_foot_with_plate_at_axis_level_and_through_bore(seat, simple, assert_clo
         if min(u, v) < .030 - 1e-10:
             centre = 0 if z > -.035 else -.073
             assert math.hypot(min(u, v), z - centre) == pytest.approx(.030)
+
+
+@pytest.fixture
+def bolted(mutate, tmp_path):
+    sizes = dict(end_plate=10, end_plate_bar=85, bolt_centres=170, bolt_hole=16,
+                 end_plate_inset=18, end_plate_height=264, end_plate_chamfer=58, end_plate_return=25,
+                 end_frame_depth=50, end_frame_width=25, end_frame_wall=3, end_frame_cut=11,
+                 cross_od=50, cross_wall=3, brace_wall=3, stack_width=48, stack_depth=44, stack_plate=6,
+                 stack_lip=2, stack_foot=16, stack_offset=47, stack_countersink=20,
+                 stack_sink_depth=5, stack_hole=10, stack_counterbore=28, stack_counterbore_depth=37)
+    dimensions = "\n".join(f'{k} = {{ mm = {v}, estimated = true, basis = "from ds p1" }}'
+                           for k, v in sizes.items())
+    path = "truss/test/boxb.toml"
+    return mutate(tmp_path, (path, "rev = 1", "rev = 2"),
+                  (path, 'diagonal_faces = "all"', '''diagonal_faces = "sides"
+end_plate_bars = "sides"
+end_frame_alignment = "outside"'''),
+                  (path, 'not_published = ["brace_panels"]', dimensions),
+                  (path, 'status = "approved"', '''status = "draft"
+status_reason = "check stations"
+notes = "Read stations from ds p1."
+brace_panels = 4
+first_diagonal = "up"
+frame_cutback = { mm = 14, estimated = true, basis = "from ds p1" }
+diagonal_spans = [[155, 405], [600, 850], [1150, 1400], [1595, 1845]]
+cross_positions = [1000]'''))
+
+
+def test_bolted_frame_and_four_flat_lipped_feet(bolted, assert_closed_and_outwards):
+    part = next(p for p in bolted.products if p.id == "test.boxb.2000")
+    assert [e.message for e in validate(bolted) if e.level == "error"] == []
+    gen = generate(part)
+    assert not size_errors(gen)
+    assert gen.expected_lo == pytest.approx((0., -.15, -.194))
+    assert all(c.turns == 1 for c in gen.connections)
+    clip = .125 - (.094 + .048 / math.sqrt(2) - .025)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        pts = {tuple(round(a, 8) for a in p) for p in mesh.vertices}
+        for x, sign in ((0, 1), (2, -1)):
+            for sy in (-1, 1):
+                for z in (-.15, -.153):
+                    assert (round(x + sign * .033, 8), round(sy * clip, 8), z) in pts
+                assert (round(x + sign * .060, 8), round(sy * clip, 8), -.138) in pts
+                assert ((round(x + sign * .092, 8), sy * .078, -.138) in pts) == (mesh is gen.standard)
+    # 45 degree side tubes have elliptical open ends at the chord tangents.
+    for x, z in ((.18, -.10), (.38, .10), (.625, .10), (.825, -.10)):
+        rim = [(u, v) for u, v, w in gen.standard.vertices if abs(w - z) < 1e-9 and
+               abs(u - x) < .02 and abs(v - .125) < .013]
+        radii = {round(math.hypot((u - x) / math.sqrt(2), v - .125), 7) for u, v in rim}
+        assert radii == {.0125, .0095}
+    assert any((.060, clip) == pytest.approx(p) for line in gen.symbol for p in line)
+
+
+@pytest.mark.parametrize("field", ["stack_counterbore", "end_frame_cut", "cross_wall", "brace_wall"])
+def test_bolted_stacking_requires_the_full_hardware(bolted, field):
+    series = tuple(replace(s, **{field: None}) if s.id == "test.boxb" else s for s in bolted.series)
+    assert any(field in e.message for e in validate(replace(bolted, series=series)))
+
+
+def test_bolted_ties_clear_the_lips(bolted):
+    parts = tuple(replace(p, cross_positions=(173,)) if p.id == "test.boxb.2000" else p for p in bolted.products)
+    assert any("cross_positions" in e.message for e in validate(replace(bolted, products=parts)))
+
+
+@pytest.mark.parametrize("left, right, clear", [(386, 636, False), (391, 641, True)])
+def test_bolted_diagonals_clear_one_another_at_the_flat_ends(bolted, left, right, clear):
+    # For each 45-degree tube, subtract 25 mm from the centre-line run
+    # at each end and add back a projected radius of 12.5 * sqrt(2) mm.
+    def resized(p):
+        return replace(p, diagonal_spans=(p.diagonal_spans[0], (left, right), *p.diagonal_spans[2:]))
+
+    parts = tuple(resized(p) if p.id == "test.boxb.2000" else p for p in bolted.products)
+    errors = [e.message for e in validate(replace(bolted, products=parts)) if e.level == "error"]
+    if clear:
+        assert errors == []
+    else:
+        assert any("diagonal_spans" in e for e in errors)
+
+
+def test_bolted_sloped_members_observe_the_flat_shoulder(bolted):
+    from bsd_library.geometry.inset import inset_ends
+
+    part = next(p for p in bolted.products if p.id == "test.boxb.2000")
+    part = replace(part, frame_cutback=replace(part.frame_cutback, value=18.))
+    first = next(inset_ends(part, 2., .125, .125))
+    outer = [abs(y) for x, y, z in first.vertices if abs(abs(z) - .150) < 1e-9]
+    assert max(outer) == pytest.approx(.125 - .018)

@@ -421,7 +421,7 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
-    ({"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
+    ({"end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return", "end_plate_return_height",
       "end_frame_depth", "end_frame_width", "end_frame_wall", "end_frame_cut",
       "end_insert_bore", "end_insert_depth", "end_insert_lip",
       "end_insert_clearance"}, "end_frame_alignment"),

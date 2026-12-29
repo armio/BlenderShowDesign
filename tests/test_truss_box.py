@@ -912,6 +912,17 @@ def test_frame_depth_alignment_and_return_behind_each_inset_plate(fixture_catalo
         assert any(lo[0] == x0 and lo[2] == h and hi[2] == outer for lo, hi in parts)
 
 
+def test_shorter_returns_leave_equal_gaps_at_top_and_bottom(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    g = generate_straight(_series(p, end_plate_return_height=_mm(p, 240)))
+    parts = _rounded(bounds(MeshData(part, ())) for part in _parts(g.standard))
+    assert_closed_and_outwards(g.standard)
+    for a, b in ((.01, .034), (2.966, 2.99)):
+        assert ((a, .052, -.12), (b, .062, .12)) in parts
+        assert ((a, -.062, -.12), (b, -.052, .12)) in parts
+    assert g.simple == generate_straight(p).simple
+
+
 def test_panel_inset_is_independent_of_end_frames_and_internal_brace_direction(fixture_catalog):
     p = _product(fixture_catalog)
     p = _series(p, diagonal_faces="sides", brace_inset=_mm(p, 60))

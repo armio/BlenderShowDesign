@@ -500,6 +500,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_height = { mm = 264.0, estimated = true, basis = "walk" }\n'
          'end_plate_chamfer = { mm = 58.0, estimated = true, basis = "walk" }\n'
          'end_plate_return = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_plate_return_height = { mm = 232.0, estimated = true, basis = "walk" }\n'
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_wall = { mm = 3, estimated = true, basis = "walk" }\n'
@@ -611,6 +612,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate_height": "end_plate_height: 264 mm, estimated, basis: walk",
         "Series.end_plate_chamfer": "end_plate_chamfer: 58 mm, estimated, basis: walk",
         "Series.end_plate_return": "end_plate_return: 25 mm, estimated, basis: walk",
+        "Series.end_plate_return_height": "end_plate_return_height: 232 mm, estimated, basis: walk",
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
         "Series.end_frame_wall": "end_frame_wall: 3 mm, estimated, basis: walk",
@@ -860,6 +862,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_height": "height of the side bars",
         "end_plate_chamfer": "cut at the outer corners of the side bars",
         "end_plate_return": "depth of the returns on the side bars",
+        "end_plate_return_height": "height of the returns on the side bars",
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
         "end_frame_wall": "wall thickness of the end frame tube",
@@ -1373,3 +1376,12 @@ def test_corner_plate_sheet_marks_the_stations_and_joint_orientation(fixture_cat
     words = cell_marks(series, record, {record.id: model})
     assert "depth of the returns on the corner plates" in words
     assert "frame and tie positions and single joining orientation" in words
+
+
+def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
+    box = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(box, stack_offset=box.chord_od, stack_plate=box.chord_wall,
+                                 end_plate=box.chord_wall, end_plate_bars="sides")
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "paired ties" in legend and "plate faces" in legend
+    assert "fork" not in legend and "centre rail" not in legend

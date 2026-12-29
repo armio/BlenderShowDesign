@@ -5,6 +5,7 @@ from itertools import pairwise
 
 from ..model import Series
 from . import section_outside
+from .inset import SLOPED_CHORD_SIDES
 from .mesh import MeshData
 
 
@@ -62,6 +63,51 @@ def _cap(corners, rim):
             yield b, rim[k + 1], rim[k]
 
 
+def foot_plan(series, frames, half, radius, circle):
+    offset = series.stack_offset.value / 1000
+    width = series.stack_width.value / (1000 * math.sqrt(2))
+    edge = (radius if series.stack_block_hole is not None else
+            math.sqrt(radius**2 - (radius - series.stack_plate.value / 500)**2))
+    near, far = 2 * offset - width, 2 * offset + width
+    frame = radius if series.end_frame_depth is not None else edge
+    outline = ((near - edge, edge), (far - edge, edge), (frame, far - frame),
+               (frame, near - frame), (near - edge, edge))
+    for x, direction in zip(frames, (1, -1)):
+        for sy in (-1, 1):
+            yield tuple((x + direction * u, sy * (half - v)) for u, v in outline)
+            for size in (series.stack_hole, series.stack_countersink):
+                r = size.value / 2000
+                yield tuple((x + direction * offset + r * du, sy * (half - offset) + r * dv)
+                            for du, dv in (*circle, circle[0]))
+    if series.backbone_od is not None:
+        for y in (-radius, radius):
+            yield ((frames[0], y), (frames[1], y))
+
+
+def _rectangular_end(series, radius, depth, near, far, profile, point, faces):
+    # The frame is rectangular. Its inner wall receives the plate
+    # and its underside rests on a lip trimmed to the end of the plate.
+    lip = series.stack_lip.value / 1000
+    base = -radius - depth
+    # The flat below the lip meets the upper frame of the next truss
+    # at the crown height of the lower saddle.
+    bottom = base + series.stack_foot.value / 1000 + radius
+    levels = (profile[0][1], profile[1][1], -radius, bottom, base)
+    frame = [(point(radius, near - radius, z), point(radius, far - radius, z)) for z in levels]
+    flange = [(point(-lip, near + lip, z), point(-lip, far - radius, z)) for z in levels[2:4]]
+    faces.append((frame[3][1], flange[1][1], flange[0][1], frame[2][1]))
+    ends = [*frame[:3], *flange, *frame[3:]]
+    for (i, j), (k, l) in pairwise(ends):
+        faces.append((j, l, k, i))
+    chord = [(point(near - v, v, z), point(far - v, v, z)) for v, z in profile]
+    for (i, j), (k, l) in pairwise(chord):
+        faces.append((i, k, l, j))
+    for side in (slice(0, 2), slice(1, None)):
+        faces.append(tuple(i for i, _ in ends[side]) + tuple(i for i, _ in reversed(chord[side])))
+        faces.append(tuple(j for _, j in chord[side]) + tuple(j for _, j in reversed(frame[side])))
+    return tuple((frame[i][0], *chord[i], frame[i][1]) for i in (0, -1))
+
+
 def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool) -> MeshData:
     """One closed plate and foot. X locates the frame, direction points into the span."""
     width, height = section_outside(series)
@@ -69,7 +115,8 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
     offset = series.stack_offset.value / 1000
     half = series.stack_width.value / (1000 * math.sqrt(2))
     plate, depth = series.stack_plate.value / 1000, series.stack_depth.value / 1000
-    sides = 16 if simple else 64
+    flat = series.end_frame_depth is not None
+    sides = 16 if simple else (SLOPED_CHORD_SIDES if flat else 64)
     if series.stack_block_hole is not None:
         profile = list(_short_profile(radius, plate, depth, series.stack_saddle_drop.value / 1000, sides))
     else:
@@ -82,21 +129,24 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
         return len(vertices) - 1
 
     # Inward distances u and v from the frame and chord axes have
-    # constant sum on each long side of the diagonal strip. Clip both
-    # ends of that strip to the same height-dependent saddle profile.
+    # constant sum on each long side of the diagonal strip.
     near, far = 2 * offset - half, 2 * offset + half
-    rows = [(point(d, near - d, z), point(near - d, d, z),
-             point(far - d, d, z), point(d, far - d, z)) for d, z in profile]
-    for upper, lower in pairwise(rows):
-        for i, j in ((1, 2), (3, 0)):
-            faces.append((upper[i], lower[i], lower[j], upper[j]))
-    # Keep the joint visible on both sides without burying a cap inside.
-    for side in (rows[:2], rows[1:]):
-        for i, j in ((0, 1), (2, 3)):
-            faces.append(tuple(row[i] for row in side) + tuple(row[j] for row in reversed(side)))
+    if flat:
+        top_row, base_row = _rectangular_end(series, radius, depth, near, far, profile, point, faces)
+    else:
+        rows = [(point(d, near - d, z), point(near - d, d, z),
+                 point(far - d, d, z), point(d, far - d, z)) for d, z in profile]
+        for upper, lower in pairwise(rows):
+            for i, j in ((1, 2), (3, 0)):
+                faces.append((upper[i], lower[i], lower[j], upper[j]))
+        # Keep the joint visible on both sides without burying a cap inside.
+        for side in (rows[:2], rows[1:]):
+            for i, j in ((0, 1), (2, 3)):
+                faces.append(tuple(row[i] for row in side) + tuple(row[j] for row in reversed(side)))
+        top_row, base_row = rows[0], rows[-1]
 
     if simple:
-        faces.extend((rows[0], rows[-1][::-1]))
+        faces.extend((top_row, base_row[::-1]))
     else:
         top, base = profile[0][1], profile[-1][1]
         bore = series.stack_hole.value / 2000
@@ -111,8 +161,8 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
                   (shoulder, bore), (shoulder, counterbore), (base, counterbore))
         circle = [(math.cos(i * math.tau / 64), math.sin(i * math.tau / 64)) for i in range(64)]
         rings = [tuple(point(offset + r * a, offset + r * b, z) for a, b in circle) for z, r in levels]
-        faces.extend(_cap(rows[0], rings[0]))
-        faces.extend(face[::-1] for face in _cap(rows[-1], rings[-1]))
+        faces.extend(_cap(top_row, rings[0]))
+        faces.extend(face[::-1] for face in _cap(base_row, rings[-1]))
         for upper, lower in pairwise(rings):
             for i in range(64):
                 j = (i + 1) % 64

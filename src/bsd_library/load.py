@@ -313,6 +313,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         end_plate_height=table.quantity("end_plate_height", "mm"),
         end_plate_chamfer=table.quantity("end_plate_chamfer", "mm"),
         end_plate_return=table.quantity("end_plate_return", "mm"),
+        end_plate_return_height=table.quantity("end_plate_return_height", "mm"),
         end_frame_depth=table.quantity("end_frame_depth", "mm"),
         end_frame_width=table.quantity("end_frame_width", "mm"),
         end_frame_wall=table.quantity("end_frame_wall", "mm"),

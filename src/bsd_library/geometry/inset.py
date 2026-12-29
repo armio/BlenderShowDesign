@@ -267,13 +267,15 @@ def _member(span: Span, half: float, axis: float, radius: float, width: float,
     return MeshData(vertices, tuple(faces))
 
 
-def _sloped_member(span, half, axis, width, wall, cut, side, vertical):
-    """Open rectangular tube with both end cuts tangent to the open chords."""
+def _sloped_member(span, half, axis, width, wall, cut, side, vertical, *, cutback=0.):
+    """Keep both sloped ends clear of the chords and respect the measured outside cut."""
     slope = cut / width
     # The support line along - slope * across touches a vertex of the
     # open chord. Use that same plane for both the rim and the bore.
     reach = max(width * (math.cos(a) + slope * math.sin(a))
                 for a in (i * math.tau / SLOPED_CHORD_SIDES for i in range(SLOPED_CHORD_SIDES // 4 + 1)))
+
+    reach = max(reach, cut + cutback)
 
     def rectangle(inset):
         a, b = span[0] + inset, span[1] - inset
@@ -395,6 +397,8 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
     hole = series.bolt_hole.value / 2000
     reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.0
     rise = min(height, z + radius - width if outside else z - width / 2)
+    if series.end_plate_return_height is not None:
+        rise = series.end_plate_return_height.value / 2000
     for start, end in ((0.0, thick), (length - thick, length)):
         frame = (end, end + depth) if start == 0 else (start - depth, start)
         x0, x1 = (end, end + reach) if start == 0 else (start - reach, start)
@@ -402,7 +406,8 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
             for half, axis, vertical in ((y, z, False), (z, y, True)):
                 if series.end_frame_wall:
                     yield _sloped_member(frame, half, axis, width, series.end_frame_wall.value / 1000,
-                                         series.end_frame_cut.value / 1000, side, vertical)
+                                         series.end_frame_cut.value / 1000, side, vertical,
+                                         cutback=product.frame_cutback.value / 1000 if series.stack_plate else 0.)
                 else:
                     yield _member(frame, half, axis, radius, width, outside, side, vertical)
             if reach:

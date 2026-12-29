@@ -59,7 +59,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
+                 *_CHAMFERED_END, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
@@ -239,6 +239,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate", series.end_plate)
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
+    _check_quantity(subject, series, "end_plate_return_height", series.end_plate_return_height)
     for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
@@ -423,7 +424,10 @@ def _check_plan_braces(subject: _Subject, series: Series) -> None:
 
 
 def _check_stacked_series(subject: _Subject, series: Series) -> None:
-    """Two forks on opposite corners of each face, with blocks below the chords."""
+    """Forks or bolted end bars, with blocks below the chords."""
+    if series.end_plate is not None:
+        _check_bolted_feet(subject, series)
+        return
     omit = ("fork_fillet", "fork_inner_floor")
     through = any(getattr(series, name) is not None for name in THROUGH_FOOT_SIZES)
     corner = through or any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES)
@@ -531,15 +535,49 @@ def _check_short_foot(subject: _Subject, series: Series, half: float, radius: fl
         subject.error("stack_hole must open into stack_block_hole and stack_countersink within the flat seat")
 
 
+def _check_bolted_feet(subject: _Subject, series: Series) -> None:
+    foot = ("stack_width", "stack_depth", "stack_plate", "stack_lip", "stack_foot", "stack_offset",
+            "stack_hole", "stack_countersink", "stack_sink_depth", "stack_counterbore", "stack_counterbore_depth")
+    required = (*foot, *SLOPED_FRAME_SIZES, *CHAMFERED_END_SIZES, "width", "height", "chord_od", "cross_od",
+                "cross_wall", "brace_od", "brace_wall")
+    for name in required:
+        if getattr(series, name) is None:
+            subject.error(f"bolted stacking feet need {name}")
+    for name in (*STACK_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES, "cross_tubes", "frame_inset",
+                 "receiver_rings", "chord_pitch", "brace_pitch"):
+        if name not in foot and getattr(series, name) is not None:
+            subject.error(f"bolted stacking feet cannot be used with {name}")
+    if (series.profile != "box" or series.diagonal_faces != "sides" or
+            series.cross_section_reference != "outside" or series.end_plate_bars != "sides"):
+        subject.error("bolted stacking feet need an outside box with side bars and side diagonals")
+    if not all(_usable(getattr(series, name)) for name in required):
+        return
+    chord = series.chord_od.value
+    if series.end_frame_depth.value != chord or series.cross_od.value != chord:
+        subject.error("end_frame_depth and cross_od must equal chord_od for bolted stacking feet")
+    if series.cross_wall.value * 2 >= chord:
+        subject.error("cross_wall must be less than half cross_od")
+    if series.brace_od.value >= chord:
+        subject.error("brace_od must be smaller than chord_od")
+    if series.brace_wall.value * 2 >= series.brace_od.value:
+        subject.error("brace_wall must be less than half brace_od")
+    _check_corner_foot(subject, series, (series.width.value - chord) / 2, chord / 2)
+
+
 def _check_corner_foot(subject: _Subject, series: Series, half: float, radius: float) -> None:
-    if series.backbone_od.value != 2 * radius:
-        subject.error("backbone_od must equal cross_od")
-    if series.backbone_wall.value >= radius:
-        subject.error("backbone_wall must be less than half backbone_od")
     offset = series.stack_offset.value
     reach = series.stack_width.value / math.sqrt(2)
-    if 2 * offset - reach <= 2 * radius or 2 * offset + reach + series.stack_lip.value >= half - radius:
-        subject.error("stack_width and stack_offset must leave a lower flat and clear the centre rail")
+    if series.end_plate is not None:
+        if (2 * offset - reach <= 2 * radius or 2 * offset + reach - radius >= half or
+                2 * reach <= radius + series.stack_lip.value):
+            subject.error("stack_width and stack_offset must separate the feet and leave a flat lip")
+    else:
+        if series.backbone_od.value != 2 * radius:
+            subject.error("backbone_od must equal cross_od")
+        if series.backbone_wall.value >= radius:
+            subject.error("backbone_wall must be less than half backbone_od")
+        if 2 * offset - reach <= 2 * radius or 2 * offset + reach + series.stack_lip.value >= half - radius:
+            subject.error("stack_width and stack_offset must leave a lower flat and clear the centre rail")
     if series.stack_lip.value >= radius or series.stack_plate.value >= radius / 2:
         subject.error("stack_lip and stack_plate must fit below the corner tubes")
     if series.stack_depth.value <= series.stack_foot.value + radius:
@@ -556,7 +594,7 @@ def _check_corner_foot(subject: _Subject, series: Series, half: float, radius: f
 
 def _check_side_holes(subject: _Subject, product: Product) -> None:
     series = product.series
-    if series.stack_offset is None:
+    if series.stack_offset is None or series.end_plate is not None:
         subject.error("side_hole_diameter needs a straight with corner feet")
     for field in SIDE_HOLE_SIZES:
         q = getattr(product, field)
@@ -574,33 +612,52 @@ def _check_side_holes(subject: _Subject, product: Product) -> None:
         subject.error("side_hole_inset and side_hole_pitch must keep both pairs apart and beyond the frames")
 
 
-def _check_backbone_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
-    """Each internal station has an upper tie and a seat for the lower rail."""
+def _check_paired_feet_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    """Each internal station has an upper and a lower tie."""
     series = product.series
     ties, spans = product.cross_positions, product.diagonal_spans
+    bolted = series.end_plate is not None
+    label = "the bolted frame" if bolted else "the centre rail"
     if not spans or not product.first_diagonal:
-        subject.error("the centre rail needs diagonal_spans and first_diagonal")
+        subject.error(f"{label} needs diagonal_spans and first_diagonal")
     if not ties:
-        subject.error("the centre rail needs cross_positions for the paired ties")
+        subject.error(f"{label} needs cross_positions for the paired ties")
     for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
         if getattr(product, field):
-            subject.error(f"the centre rail cannot be used with {field}")
-    if not all(_usable(q) for q in (series.height, series.chord_od, product.length, series.frame_inset,
+            subject.error(f"{label} cannot be used with {field}")
+    inset = (series.end_plate, series.end_frame_depth) if bolted else (series.frame_inset,)
+    if not all(_usable(q) for q in (series.height, series.chord_od, product.length, *inset,
                                     series.stack_offset, series.stack_width, series.stack_lip, series.brace_od)):
         return None
-    start = series.frame_inset.value
+    start = series.end_plate.value + series.end_frame_depth.value / 2 if bolted else series.frame_inset.value
     end = product.length.value - start
     chord = series.chord_od.value
     reach = 2 * series.stack_offset.value + series.stack_width.value / math.sqrt(2) + series.stack_lip.value
     if (end - start <= 2 * reach or
             any(not start + reach + chord / 2 < x < end - reach - chord / 2 for x in ties or ()) or
             any(b - a <= chord for a, b in pairwise(ties or ()))):
-        subject.error("cross_positions must leave room for the feet and the rail between each pair of ties")
+        subject.error("cross_positions must clear the feet and other ties" if bolted else
+                      "cross_positions must leave room for the feet and the rail between each pair of ties")
     pitch = series.height.value - chord
-    for lo, hi in _saddle_bounds(spans, pitch, series.brace_od.value / 2, chord):
-        if lo <= start + chord / 2 or hi >= end - chord / 2:
-            subject.error("diagonal_spans must clear the end posts")
-            break
+    if bolted:
+        if pitch <= chord:
+            subject.error("height must leave space for diagonal_spans between the chord tangents")
+            return None
+        # The horizontal end cuts are ellipses. Their outer X extremes
+        # must clear the rectangular frames and the adjacent diagonals.
+        previous = start + chord / 2
+        for a, b in spans:
+            slope = (b - a) / pitch
+            trim = (chord * slope - series.brace_od.value * math.hypot(1, slope)) / 2
+            if a + trim <= previous or b - trim >= end - chord / 2:
+                subject.error("diagonal_spans must separate the flat ends and clear the end posts")
+                break
+            previous = b - trim
+    else:
+        for lo, hi in _saddle_bounds(spans, pitch, series.brace_od.value / 2, chord):
+            if lo <= start + chord / 2 or hi >= end - chord / 2:
+                subject.error("diagonal_spans must clear the end posts")
+                break
     return start, end
 
 
@@ -978,6 +1035,8 @@ def _radius_at(profile: tuple[tuple[float, float], ...], x: float) -> float:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
+    if series.end_plate_return_height is not None and (series.end_plate_bars != "sides" or series.end_plate_return is None):
+        subject.error('end_plate_return_height needs end_plate_return and end_plate_bars = "sides"')
     if series.cross_tubes == "alternating-frames" and series.end_plate_bars != "corners":
         subject.error('alternating-frames needs end_plate_bars = "corners"')
     if series.end_plate_bars == "corners":
@@ -1215,7 +1274,10 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
     # The inner return is as thick as the plate. Both it and the frame must leave the hole open.
     lip = inner + (series.end_plate.value if series.end_plate_return else 0.0)
     rise = min(top, frame_z)
-    if series.end_plate_return and lip + rise > limit + _SLACK:
+    return_rise = series.end_plate_return_height.value / 2 if _usable(series.end_plate_return_height) else rise
+    if return_rise > rise + _SLACK:
+        subject.error("end_plate_return_height must fit within the bar and the frame opening")
+    if series.end_plate_return and lip + return_rise > limit + _SLACK:
         subject.error(f"the return extends beyond {name}")
     clear = ((lip, min(outer, frame_y)), (0, rise))
     centres, hole = series.bolt_centres.value, series.bolt_hole.value
@@ -1380,8 +1442,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if any(getattr(product, name) is not None for name in SIDE_HOLE_SIZES):
             _check_side_holes(subject, product)
-        if series.backbone_od is not None:
-            frames = _check_backbone_layout(subject, product)
+        if series.backbone_od is not None or (series.end_plate is not None and series.stack_plate is not None):
+            frames = _check_paired_feet_layout(subject, product)
         elif series.stack_inset is not None or series.stack_offset is not None:
             frames = _check_stacked_layout(subject, product)
         elif series.fork_slot is not None:
@@ -1405,7 +1467,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_cross_positions(subject, product)
         if product.frame_cutback is not None:
             if series.end_frame_wall is not None:
-                if (series.cross_tubes != "alternating" or not _usable(series.cross_od) or
+                paired_feet = series.stack_plate is not None and series.end_plate is not None
+                if ((series.cross_tubes != "alternating" and not paired_feet) or not _usable(series.cross_od) or
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
                     subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
             elif series.corner_gusset_leg is None and series.cross_tubes != "alternating-frames":

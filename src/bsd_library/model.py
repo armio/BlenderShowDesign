@@ -86,6 +86,7 @@ class Series:
     end_plate_height: Quantity | None = None
     end_plate_chamfer: Quantity | None = None
     end_plate_return: Quantity | None = None
+    end_plate_return_height: Quantity | None = field(default=None, kw_only=True)
     end_frame_depth: Quantity | None = None
     end_frame_width: Quantity | None = None
     end_frame_wall: Quantity | None = field(default=None, kw_only=True)

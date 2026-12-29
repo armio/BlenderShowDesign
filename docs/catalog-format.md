@@ -237,6 +237,7 @@ round both.
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
 | `end_plate_return` | depth of the flange behind the inner edge of each bar | required for corner plates and chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
+| `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates or rectangular frames with corner plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates or rectangular frames with corner plates | `outside` or `centres` |
@@ -302,6 +303,18 @@ Measure the lip outwards from the chord centre and the foot downwards
 from the lower saddle centre. Locate two holes across the seat at the block
 centre. The Standard model uses the measured taper above a straight
 bore that stops at the block surface. Explain the fit in the record.
+
+**Inset bolted frames with stacking feet.** With two inset side bars
+and sloped frame ends, the four foot plates can sit against flat
+rectangular tubes. Give the same foot sizes as for the lower centre
+rail layout below. Leave out the rail itself. Measure `stack_offset`
+from the centre lines of the end frame and the chord. Each interior
+station in `cross_positions` carries a top and a bottom tie. Give
+`frame_cutback` for the flat on each tie and the outside edge of each
+sloped frame member. The cut must still clear the chord. The side
+diagonals have hollow ends cut at the inside chord tangents. Measure
+`diagonal_spans` on their axes extended to the chord centres.
+Both details keep the feet under the bottom chords.
 
 **Short corner feet with alternating ties.** Keep the fork sizes,
 alternating ties and internal braces. Replace `stack_inset`, `stack_bevel`,
@@ -482,12 +495,15 @@ The ordinary cross tubes alternate at inner panel boundaries. Wherever
 a section diagonal meets a single cross tube, the model adds its partner.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
-give the fields from `end_plate_inset` through `end_frame_alignment` together.
+give the fields from `end_plate_inset` through `end_frame_alignment` together,
+apart from the optional `end_plate_return_height`.
 They need `end_plate`, `end_plate_bar`, `bolt_centres`, `bolt_hole`, `chord_od`
 and `chord_wall`. The wall must be thinner than the chord radius.
 Leave out `end_plate_recess`.
 
 - With `end_plate_bars = "sides"`, `end_plate_height` runs vertically.
+  By default the return fills the space behind the bar between the frame
+  members. Give `end_plate_return_height` to leave equal gaps at both ends.
 - With `end_plate_bars = "top-bottom"`, the same profile is turned a quarter
   turn. Measure `end_plate_height` across the section and `end_plate_inset`
   down from the top. Omit `end_plate_return` for flat bars without a flange.
@@ -1047,7 +1063,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `joint_hardware`, `finishes`, `cross_section_reference`, `width`, `height`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
-`end_plate_chamfer`, `end_plate_return`, `end_frame_depth`, `end_frame_width`,
+`end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
