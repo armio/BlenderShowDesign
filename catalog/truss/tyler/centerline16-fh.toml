@@ -114,6 +114,22 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/centerline-16x16-96/"
+title = "Centerline 16x16 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view96"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/16X16X96-SPIGOT-CL-TRUSS.jpg"
+title = "Centerline 16x16x96 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.centerline16-fh.841060-fhp"
 kind = "straight"
@@ -129,3 +145,22 @@ status = "draft"
 status_reason = "Confirm the fork code, weight and different brace stations in the drawing and CAD."
 rev = 1
 notes = "Cut60 equates 60.000 in to 1524.003 mm. Use the inch conversion. Overall 61.875 in (1571.625 mm). The 12.203 and 23.219 in gaps agree with cad60. The four side axes in cut60 cross mid-height at 10.87, 23.27, 36.69 and 49.08 in. Cad60 gives 10.64, 23.55, 36.45 and 49.36 in. Use cad60. A perspective fit to view60 using the chords, posts and ties puts the brace edges within about 0.2 pixel median against 3.4 for cut60. Neither view shows paired holes in the chords. Cat and web give 85 lb. Follow 841060-AFH for weight and cat p. 25 for 841060-FHP. Use cad60 for the measured side and tie axes. Keep the four feet below."
+
+[[product]]
+id = "tyler.centerline16-fh.841096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["841096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 48.988, published = "108 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[118.4273, 372.5085], [396.6352, 650.7165], [674.846, 928.9273], [953.054, 1207.1352], [1231.2648, 1485.346], [1509.4727, 1763.554], [1787.6835, 2041.7648], [2065.8915, 2319.9727]]
+first_diagonal = "down"
+cross_positions = [441.7179, 1219.1992, 1996.6729]
+side_hole_diameter = { mm = 9.525, estimated = true, source = "cut96", basis = "The circular marks in the side elevation are also visible in view96. The clearer 841120-AFH drawing scales to about .36 to .37 in across the rings. Fit 3/8 in openings along Y. The chord solids omit them. The full depth through the chord is an assumption." }
+side_hole_inset = { mm = 196.85, estimated = true, source = "cut96", basis = "Scale the nearer mark from both pins using the pin pitch. The two longer sheets give 7.74 to 7.78 in. Use 7.75 in." }
+side_hole_pitch = { mm = 25.4, estimated = true, source = "cut96", basis = "The second centres scale to 8.74 to 8.78 in from the pin planes. Use a 1 in pitch at both ends." }
+status = "draft"
+status_reason = "Confirm the fork code, weight, transverse openings and lower rail alignment."
+rev = 1
+notes = "Overall 97.875 in (2486.025 mm). The 12.203 and 28.609 in gaps and eight side diagonals agree with cad96. Use the paired marks in cut96 and view96. Cat gives 106 lb. Web gives 108 lb for bolting. Centre the lower rail. Its DWG axis lies .00115 in towards negative Y. Fit each span separately between the ties to avoid crossing solids. Follow 841096-AFH for weight and cat p. 25 for 841096-FHP. Use cad96 for the measured side and tie axes. Keep the four feet below."

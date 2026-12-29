@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 8 | 0 | 0 | 26 |
+| 2 | Tyler Truss | 8 | 0 | 0 | 27 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -40,6 +40,7 @@ Draft products:
 - `tyler.avplus12-bolt.817096`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.avplus12-bolt.817120`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.centerline16-fh.841060-fhp`: Confirm the fork code, weight and different brace stations in the drawing and CAD.
+- `tyler.centerline16-fh.841096-fhp`: Confirm the fork code, weight, transverse openings and lower rail alignment.
 - `tyler.md205-bolt.830060`: Check the revised brace positions, corner plates and mass against the older DWG and catalog.
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.
 - `tyler.md205-bolt.830120`: Check the corner return, large camlock label, duplicate DWG tubes and drawing weight.
