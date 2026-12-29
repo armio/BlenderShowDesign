@@ -218,6 +218,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f14300"
+url = "https://globaltruss.de/detail/ca393b3bae2c49a290c2e2815382c43d/datasheet"
+title = "F14300 · F14 300cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f14300-b"
+url = "https://globaltruss.de/detail/bc4ce44551a64185ac9b68da56f31710/datasheet"
+title = "F14300-B · F14 300cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f14.f14050"
 kind = "straight"
@@ -345,3 +361,19 @@ status = "draft"
 status_reason = "Check the pin taper and the estimated socket bore against physical hardware."
 rev = 1
 notes = "Both F14250 finishes have identical geometry. Measured 27 panels per face between rod end contacts and bend peaks in Global Truss F14-250 Straight.dwg and its black counterpart. Report p. 30 lists 4.1 kg. Used the current Hardware weight shared by both finishes."
+
+[[product]]
+id = "global-truss.f14.f14300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F14300", "F14300-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f14300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6, published = "6 kg", source = "f14300", page = "1, Hardware" }
+brace_panels = 32
+first_diagonal = "down"
+panel_nodes = [57.7562, 149.5312, 239.5625, 329.5937, 419.625, 509.6562, 599.6875, 689.7187, 779.75, 869.7812, 959.8125, 1049.8437, 1139.875, 1229.9062, 1319.9375, 1409.9687, 1500.0, 1590.0313, 1680.0625, 1770.0938, 1860.125, 1950.1563, 2040.1875, 2130.2188, 2220.25, 2310.2813, 2400.3125, 2490.3438, 2580.375, 2670.4063, 2760.4375, 2850.4688, 2942.2438]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Measured the centreline arcs between successive runs in both F14300 drawings. Report p. 22 shows R10 on F14050." }
+status = "draft"
+status_reason = "Check the pin taper and the estimated socket bore against physical hardware."
+rev = 1
+notes = "Both F14300 finishes have identical geometry. Measured 32 panels per face between rod end contacts and bend peaks in Global Truss F14-300 Straight.dwg and its black counterpart. Report p. 31 lists 4.89 kg. Used the current Hardware weight shared by both finishes."
