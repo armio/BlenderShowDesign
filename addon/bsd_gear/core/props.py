@@ -17,14 +17,15 @@ if TYPE_CHECKING:
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
-OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
+OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through"),
                      "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
                                   "section_braces", "first_section_brace", "section_directions")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
-ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset",
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES,
                                      *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight"}
@@ -73,11 +74,11 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
     connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up, "turns": c.turns}
                    for c in gen.connections]
-    cited = cited_sources(product)
-    # By key, so that the order of the sources in the file does not show.
+    # Every source of the series, because a fact without a figure names none. By key, so that their order in the
+    # file does not show.
     sources = [
         {"title": s.title, "edition": s.edition, "url": s.url, "access": s.access, "retrieved": s.retrieved}
-        for key, s in sorted(series.sources.items()) if key in cited
+        for _, s in sorted(series.sources.items())
     ]
     load_document = None
     if series.load_source is not None:
@@ -124,8 +125,16 @@ def not_published_names(product: "Product") -> list[str]:
     """What is not published of `product`: the series' names that its kind can hold, then its own."""
     other = OTHER_KIND_FIELDS.get(product.kind, ())
     of_series = [name for name in product.series.not_published or ()
-                 if name not in other and ONE_KIND_SERIES_FIELDS.get(name, product.kind) == product.kind]
+                 if name not in other and _of_kind(ONE_KIND_SERIES_FIELDS, name, product)]
     return list(dict.fromkeys([*of_series, *(product.not_published or ())]))
+
+
+def _of_kind(one_kind: dict[str, str], name: str, product: "Product") -> bool:
+    """Whether a series fact is used by the product's kind, where `one_kind` holds the facts of one kind alone."""
+    # Behind corner parts, the return is the depth of their strips, which blocks have too.
+    if name == "end_plate_return" and product.series.end_plate_bars == "corners":
+        return True
+    return one_kind.get(name, product.kind) == product.kind
 
 
 def not_recorded_names(product: "Product") -> list[str]:
@@ -137,10 +146,10 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
-             "diagonal_run", "brace_inset", *RECEIVER_SIZES)
+             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_centres_inner",
+             "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, *RECEIVER_SIZES)
     quantities = [(name, getattr(series, name)) for name in names
-                  if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]
+                  if _of_kind(ONE_KIND_QUANTITIES, name, product)]
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]

@@ -120,7 +120,7 @@ def test_cited_sources_count_and_their_order_does_not(mutate, tmp_path, cites_we
     assert fingerprint(_box(mutate(tmp_path / "newer", after, cites_web, newer))) != last
 
 
-def test_the_asset_and_the_fingerprint_move_with_the_same_sources(fixture_catalog):
+def test_a_source_that_nothing_cites_moves_the_asset_and_not_the_fingerprint(fixture_catalog):
     added = Source("aaa", "https://example.invalid/new", "New", "2026", "2026-12-26", "open")
 
     def both(product, sources):
@@ -130,14 +130,22 @@ def test_the_asset_and_the_fingerprint_move_with_the_same_sources(fixture_catalo
     assert fixture_catalog.products
     for product in fixture_catalog.products:
         sources = product.series.sources
-        before = both(product, sources)
-        newer = dataclasses.replace(added, edition="2027")
-        for uncited in ({**sources, "aaa": added}, {"aaa": added, **sources},           # added, either end
-                        {**sources, "aaa": newer}, dict(reversed([*sources.items(), ("aaa", added)]))):
-            assert both(product, uncited) == before, product.id
+        props, mark = both(product, sources)
+        entries = json.loads(props["bsd_sources"])
+        newer = dataclasses.replace(added, title="Newer")
+        for source, uncited in ((added, {**sources, "aaa": added}), (added, {"aaa": added, **sources}),
+                                (newer, {**sources, "aaa": newer})):
+            entry = {name: getattr(source, name) for name in ("title", "edition", "url", "access", "retrieved")}
+            now, same = both(product, uncited)
+            assert json.loads(now["bsd_sources"]) == [entry, *entries], product.id
+            assert {**now, "bsd_sources": props["bsd_sources"]} == props and same == mark, product.id
         changed = {**sources, "ds": dataclasses.replace(sources["ds"], edition="2027-01")}
-        props, mark = both(product, changed)
-        assert props != before[0] and mark != before[1], product.id
+        now, other = both(product, changed)
+        assert now["bsd_sources"] != props["bsd_sources"] and other != mark, product.id
+
+    product = next(p for p in fixture_catalog.products if p.id == "test.box.3000")
+    _, mark = both(product, {**product.series.sources, "aaa": added})
+    assert mark == fixture_catalog.approved["test.box.3000"]["fingerprint"]
 
 
 def test_the_order_of_size_tables_does_not_count(product):
@@ -500,3 +508,39 @@ def test_the_places_of_braces_inside_the_truss_are_part_of_the_fingerprint(produ
     marks = [fingerprint(dataclasses.replace(product, section_braces=places))
              for places in ((), (1000.0,), (1000.5,), (1000.0, 2000.0))]
     assert marks[0] == fingerprint(product) and len(set(marks)) == 4
+
+
+def test_a_record_without_bays_keeps_its_fingerprint(product):
+    defaults = {field.name: field.default for field in dataclasses.fields(Series)}
+    assert [defaults[name] for name in ("frame_every", "bay_top_od", "bay_bottom_od", "diagonal_foot")] == [None] * 4
+    assert fingerprint(product) == "2cdccdad7b9953cc1203562fbb91a86c72b9cec26f4417efec2a35f09b950b96"
+
+
+def test_the_facts_of_bays_are_part_of_the_fingerprint(product):
+    def marked(**changes):
+        return fingerprint(dataclasses.replace(product, series=dataclasses.replace(product.series, **changes)))
+
+    marks = [fingerprint(product), marked(frame_every=2), marked(frame_every=3)]
+    marks += [marked(**{name: product.series.brace_od})
+              for name in ("bay_top_od", "bay_bottom_od", "diagonal_foot")]
+    assert len(set(marks)) == 6
+
+
+def test_a_record_without_inner_holes_keeps_its_fingerprint(product, fixture_catalog):
+    assert {field.name: field.default for field in dataclasses.fields(Series)}["bolt_centres_inner"] is None
+    corner = next(p for p in fixture_catalog.products if p.id == "test.box.c3")
+    assert fingerprint(product) == "2cdccdad7b9953cc1203562fbb91a86c72b9cec26f4417efec2a35f09b950b96"
+    assert fingerprint(corner) == "e5b063b89c8abbd440666f52e3a4a3aa42ade4af559bd1d76c335a81a86b2685"
+
+
+def test_the_inner_holes_are_part_of_the_fingerprint(product):
+    series = dataclasses.replace(product.series, bolt_centres_inner=product.series.brace_od)
+    assert fingerprint(dataclasses.replace(product, series=series)) != fingerprint(product)
+
+
+def test_the_through_axis_is_part_of_the_fingerprint(fixture_catalog):
+    assert {field.name: field.default for field in dataclasses.fields(Product)}["through"] is None
+    corner = next(p for p in fixture_catalog.products if p.id == "test.box.c3")
+    marks = [fingerprint(corner)] + [fingerprint(dataclasses.replace(corner, through=axis)) for axis in "xyz"]
+    assert len(set(marks)) == 4
+    assert marks[0] == "e5b063b89c8abbd440666f52e3a4a3aa42ade4af559bd1d76c335a81a86b2685"

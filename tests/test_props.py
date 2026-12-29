@@ -10,7 +10,7 @@ import pytest
 from bsd_library import props
 from bsd_library.geometry import generate
 from bsd_library.props import (INDEX_FILENAME, INDEX_SCHEMA, KEYS, OTHER_KIND_FIELDS, USER_KEYS, build_props, cited_sources,
-                               is_gear, not_published_names, read_float, read_json, read_str)
+                               estimated_quantities, is_gear, not_published_names, read_float, read_json, read_str)
 
 
 def _product(catalog, ident="test.box.3000"):
@@ -101,21 +101,21 @@ def _titles(catalog, ident):
     return [s["title"] for s in json.loads(build_props(product, generate(product), "0.1.0")["bsd_sources"])]
 
 
-def test_a_source_that_nothing_cites_is_not_carried(mutate, tmp_path):
+def test_a_source_that_nothing_cites_is_carried(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOX, DS_START, f"{WEB}\n{DS_START}"))
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]  # by key: ds, web
 
 
-def test_a_source_that_only_another_product_cites_is_not_carried(mutate, tmp_path):
+def test_a_source_that_only_another_product_cites_is_carried(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), CITE_WEB)
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet"]
-    assert _titles(catalog, "test.box.1000") == ["Test Box 300 data sheet", "Page"]  # by key: ds, web
+    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]
+    assert _titles(catalog, "test.box.1000") == ["Test Box 300 data sheet", "Page"]
 
 
-def test_the_source_of_the_load_document_is_carried(mutate, tmp_path):
+def test_the_source_of_the_load_document_is_cited(mutate, tmp_path):
     cite = (BOX, 'load_document = { source = "ds"', 'load_document = { source = "web"')
     catalog = mutate(tmp_path, (BOX, DS_END, f"{DS_END}\n{WEB}"), cite)
-    assert _titles(catalog, "test.box.3000") == ["Test Box 300 data sheet", "Page"]
+    assert "web" in cited_sources(_product(catalog, "test.box.3000"))
 
 
 def test_the_order_of_the_sources_in_the_file_does_not_change_the_asset(mutate, tmp_path):
@@ -312,7 +312,7 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
 
 
 @pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                                  "cross_od"])
+                                  "bolt_centres_inner", "cross_od", "bay_top_od", "bay_bottom_od", "diagonal_foot"])
 def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
     product = _product(fixture_catalog)
     quantity = dataclasses.replace(product.series.brace_od, value=40.0)
@@ -362,7 +362,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 
 def test_the_fields_of_one_kind():
-    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
+    assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
                                               "section_braces", "first_section_brace", "section_directions")}
 
@@ -392,6 +392,7 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
         props = build_props(record, generate(record), "0.1.0")
         assert {"end_plate_bar", "end_plate_recess", "bolt_hole"} <= set(json.loads(props["bsd_estimated"]))
         assert "Hole sheet" in [source["title"] for source in json.loads(props["bsd_sources"])]
+        assert "holes" in cited_sources(record)
 
 
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
@@ -449,3 +450,40 @@ def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):
         record = dataclasses.replace(product, section_braces=places)
         written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
         assert ("section_braces" in written) is named
+
+
+@pytest.mark.parametrize("name", ["bay_top_od", "bay_bottom_od", "diagonal_foot"])
+@pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
+def test_the_sizes_of_a_bay_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=40.0)
+    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: guess}))
+    written = json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
+    assert (name in written) is named
+    listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=(name,)))
+    assert (name in not_published_names(listed)) is named
+
+
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_the_inner_bolt_holes_are_a_fact_of_both_kinds(fixture_catalog, ident):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=140.0)
+    estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, bolt_centres_inner=guess))
+    assert "bolt_centres_inner" in json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
+    series = dataclasses.replace(product.series, not_published=("bolt_centres_inner",))
+    listed = dataclasses.replace(product, series=series)
+    assert "bolt_centres_inner" in not_published_names(listed)
+
+
+@pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
+def test_the_depth_of_the_strips_behind_corner_parts_is_a_fact_of_blocks_too(fixture_catalog, ident):
+    product = _product(fixture_catalog, ident)
+    guess = dataclasses.replace(product.series.chord_wall, value=20.0)
+    for bars, straights_only in (("corners", False), ("sides", True)):
+        series = dataclasses.replace(product.series, end_plate_bars=bars, end_plate_return=guess,
+                                     end_plate=guess, end_plate_bar=dataclasses.replace(guess, value=140.0))
+        named = not straights_only or product.kind == "straight"
+        record = dataclasses.replace(product, series=series)
+        assert ("end_plate_return" in estimated_quantities(record)) is named
+        listed = dataclasses.replace(series, end_plate_return=None, not_published=("end_plate_return",))
+        assert ("end_plate_return" in not_published_names(dataclasses.replace(product, series=listed))) is named

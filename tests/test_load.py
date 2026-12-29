@@ -183,3 +183,63 @@ def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_
     assert [(p.level, p.id, p.message) for p in cat.problems] == [
         ("error", "test.box.3000", f"{name} has the wrong type")]
     assert getattr(next(p for p in cat.products if p.id == "test.box.3000"), name) == ()
+
+
+BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
+
+
+def test_the_facts_of_bays_are_read(mutate, tmp_path, fixture_catalog):
+    line = 'diagonal_faces = "all"'
+    sizes = "\n".join(f'{name} = {{ mm = {value}, published = "{value:g} mm", source = "ds", page = "1" }}'
+                      for name, value in zip(BAY_SIZES, (20.0, 40.0, 60.0)))
+    cat = mutate(tmp_path, (BOX, line, f"{line}\nframe_every = 2\n{sizes}"))
+    series = next(s for s in cat.series if s.id == "test.box")
+    assert series.frame_every == 2
+    assert [getattr(series, name).value for name in BAY_SIZES] == [20.0, 40.0, 60.0]
+    assert cat.problems == () and cat.raw_keys == {}
+    for series in fixture_catalog.series:
+        assert [getattr(series, name) for name in ("frame_every", *BAY_SIZES)] == [None] * 4
+
+
+@pytest.mark.parametrize("value", ['"2"', "2.0", "true", "[2]"])
+def test_a_frame_every_that_is_no_whole_number_is_a_problem(mutate, tmp_path, value):
+    line = 'diagonal_faces = "all"'
+    cat = mutate(tmp_path, (BOX, line, f"{line}\nframe_every = {value}"))
+    assert [(p.level, p.id, p.message) for p in cat.problems] == [
+        ("error", "test.box", "frame_every has the wrong type")]
+    assert next(s for s in cat.series if s.id == "test.box").frame_every is None
+
+
+def test_a_plate_of_corner_parts_is_read(mutate, tmp_path):
+    line = 'diagonal_faces = "all"'
+    cat = mutate(tmp_path, (BOX, line, line + """
+end_plate = { mm = 10.0, published = "10 mm", source = "ds", page = "1" }
+end_plate_bars = "corners"
+end_plate_bar = { mm = 140.0, published = "140 mm", source = "ds", page = "1" }
+bolt_centres = { mm = 180.0, published = "180 mm", source = "ds", page = "1" }
+bolt_centres_inner = { mm = 140.0, published = "140 mm", source = "ds", page = "1" }
+bolt_hole = { mm = 16.0, estimated = true, basis = "drawn" }"""))
+    series = next(s for s in cat.series if s.id == "test.box")
+    assert (series.end_plate_bars, series.end_plate_bar.value, series.bolt_centres_inner.value) == (
+        "corners", 140.0, 140.0)
+    assert cat.problems == () and cat.raw_keys == {}
+
+
+def test_a_series_without_inner_holes_has_none_for_them(fixture_catalog):
+    assert [series.bolt_centres_inner for series in fixture_catalog.series] == [None] * len(fixture_catalog.series)
+
+
+def test_the_through_axis_of_a_block_is_read(mutate, tmp_path):
+    name = 'name = "3 way corner"'
+    cat = mutate(tmp_path / "read", (BOX, name, f'{name}\nthrough = "y"'))
+    assert next(p for p in cat.products if p.id == "test.box.c3").through == "y"
+    assert cat.problems == () and cat.raw_keys == {}
+    for number, value in enumerate(("1", "true", '["x"]')):
+        cat = mutate(tmp_path / str(number), (BOX, name, f"{name}\nthrough = {value}"))
+        assert next(p for p in cat.products if p.id == "test.box.c3").through is None
+        assert [(p.level, p.id, p.message) for p in cat.problems] == [
+            ("error", "test.box.c3", "through has the wrong type")]
+
+
+def test_a_product_without_a_through_axis_has_none(fixture_catalog):
+    assert [product.through for product in fixture_catalog.products] == [None] * len(fixture_catalog.products)
