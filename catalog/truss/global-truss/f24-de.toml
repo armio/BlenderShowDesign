@@ -150,6 +150,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24500"
+url = "https://globaltruss.de/detail/092c5b538fb3402fba7adac433107f5a/datasheet"
+title = "F24500 · F24 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -214,3 +222,19 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-450 Straight.dwg. Counted 30 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 29 gives 12.25 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F24500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f24500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 14.0, published = "14 kg", source = "f24500", page = "1, Hardware" }
+brace_panels = 33
+first_diagonal = "up"
+panel_nodes = [65.1648, 240.0335, 385.7899, 531.5971, 677.4037, 823.2103, 969.0169, 1114.8235, 1260.6297, 1406.4367, 1552.2433, 1698.0499, 1843.8565, 1989.6631, 2135.4697, 2281.2764, 2427.083, 2572.8896, 2718.6962, 2864.5024, 3010.3094, 3156.116, 3301.9226, 3447.7292, 3593.5358, 3739.342, 3885.149, 4030.9557, 4176.7623, 4322.5685, 4468.3755, 4614.1821, 4759.7883, 4934.8277]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24500. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-500 Straight.dwg. Counted 33 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 4759.788 mm lies 70.811 mm from centre in the drawing. Seated the rod at 71 mm. The older rod-frame drawing on report p. 30 gives 12.11 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
