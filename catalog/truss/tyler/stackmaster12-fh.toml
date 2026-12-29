@@ -110,6 +110,30 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-96-Stackmaster-Cut-Sheet.pdf"
+title = "12x12x96 Stackmaster cut sheet"
+edition = "revision A, 27 September 2012"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/stackmaster-12x1296-cad/"
+title = "Stackmaster 12x12 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view96"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/12X12X96-STACKMASTER.jpg"
+title = "Stackmaster 12x12x96 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.stackmaster12-fh.821060-fhp"
 kind = "straight"
@@ -127,3 +151,21 @@ status = "draft"
 status_reason = "Verify the fork and plate cuts, saddle profile and measured stations."
 rev = 1
 notes = "Cut60 labels 15.208 in between upper ties and 13.958 in from the last bottom tie to the seat. Cad60 agrees to .001 in after removing both half widths. Six side panels rise first, 39 degrees from vertical. One section brace rises from negative to positive Y at 34.3022 in, also seen in view60. Pin centres, side axes and ties follow cad60. Check against cut60 at 18.03 pixels per inch. Midpoints agree within one pixel. Keep the blocks underneath."
+
+[[product]]
+id = "tyler.stackmaster12-fh.821096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["821096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 45.359, published = "100 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[118.4646, 372.4646], [396.6763, 650.6763], [674.8872, 928.8872], [953.0989, 1207.0989], [1231.3099, 1485.3099], [1509.5216, 1763.5216], [1787.73, 2041.73], [2065.9417, 2319.9417]]
+first_diagonal = "up"
+cross_positions = [384.5704, 662.7814, 940.9931, 1219.204, 1497.4157, 1775.6266, 2053.8358]
+section_braces = [822.0267, 1656.6602]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm the crossing order against the end view and the estimated plate recesses."
+rev = 1
+notes = "Cut96 gives 97.875 in (2486.025 mm) overall and plan gaps of 18.656 and 19.906 in. Cad96 agrees to .001 in. Eight 45 degree side panels rise first. Keep the unequal stations at 32.3633 and 65.2228 in. Cad96 and view96 put the falling brace first from negative to positive Y. The sheet end view reverses which one crosses in front. Pin centres, side axes and ties follow cad96. Check against cut96 at 17.65 pixels per inch. Midpoints agree within one pixel. Keep the blocks underneath."
