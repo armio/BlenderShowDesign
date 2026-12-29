@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 8 | 0 | 0 | 84 |
+| 9 | Prolyte | 8 | 0 | 0 | 85 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -357,6 +357,7 @@ Draft products:
 
 - `prolyte.e20v.l025`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
 - `prolyte.e20v.l050`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
+- `prolyte.e20v.l058`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
 - `prolyte.e20v.l100`: Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing.
 - `prolyte.h30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
 - `prolyte.h30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol and current sheet differ on chord diameter.
