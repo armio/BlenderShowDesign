@@ -3098,3 +3098,31 @@ def test_corner_plate_dimensions_must_be_estimated(mutate, tmp_path, name, value
     edit = (BOXB, _figures(**{name: value})[0], actual)
     cat = _corner_record(mutate, tmp_path, edits=(edit,))
     assert any(f"{name} must be estimated" in msg for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("changes, problem", [
+    ({}, None),
+    ({"end_plate_inset": None}, "end_plate_inset"),
+    ({"end_plate_inset": 25}, "resting"),
+    ({"end_plate_inset": 10}, "midline"),
+    ({"end_plate_bar": 55}, "midline"),
+    ({"end_plate_return": 51}, "end_frame_depth"),
+    ({"end_plate_return": None}, "end_plate_return"),
+    ({"end_frame_width": None}, "end_frame_width"),
+    ({"end_frame_cut": None}, "end_frame_cut"),
+    ({"end_frame_wall": 13}, "end_frame_wall"),
+    ({"end_plate_chamfer": 14}, "end_plate_chamfer"),
+    ({"alignment": "centres"}, "end_frame_alignment"),
+])
+def test_corner_plates_on_rectangular_frames(mutate, tmp_path, changes, problem):
+    # The plate extends 10 mm beyond each chord axis, leaving 4.69 mm to the midline.
+    sizes = dict(end_plate_height=None, end_plate_chamfer=None, end_plate_bar=50, end_plate_inset=15,
+                 end_frame_wall=3, end_frame_cut=12, cross_od=50, cross_wall=3, brace_wall=2) | changes
+    lines = _chamfered(bars="corners", **sizes)
+    plate = _figures(corner_plate_offset=28, corner_plate_radius=4, frame_cutback=15)
+    catalog = mutate(tmp_path, SIDES, _added(*lines, ALTERNATING),
+                     (BOXB, NAME_2M, "\n".join([NAME_2M, *plate])))
+    if problem is None:
+        assert _said(catalog) == []
+    else:
+        assert any(problem in msg for _, msg in _said(catalog))

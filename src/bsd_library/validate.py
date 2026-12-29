@@ -746,8 +746,8 @@ def _radius_at(profile: tuple[tuple[float, float], ...], x: float) -> float:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
-    if (series.end_plate_bars == "corners") != (series.cross_tubes == "alternating-frames"):
-        subject.error('give end_plate_bars = "corners" and cross_tubes = "alternating-frames" together')
+    if series.cross_tubes == "alternating-frames" and series.end_plate_bars != "corners":
+        subject.error('alternating-frames needs end_plate_bars = "corners"')
     if series.end_plate_bars == "corners":
         _check_corner_plates(subject, series)
         return
@@ -765,7 +765,22 @@ def _check_plate(subject: _Subject, series: Series) -> None:
 
 
 def _check_corner_plates(subject: _Subject, series: Series) -> None:
-    """Four diagonal corner plates seat against a square frame of chord-size tubes."""
+    """Four diagonal plates on round frames or sloped rectangular end tubes."""
+    rectangular = series.cross_tubes == "alternating"
+    if rectangular:
+        if series.end_frame_alignment != "outside":
+            subject.error('corner plates without alternating-frames need end_frame_alignment = "outside"')
+        for name in ("end_plate_inset", "end_frame_width", "end_frame_depth", *SLOPED_FRAME_SIZES):
+            if getattr(series, name) is None:
+                subject.error(f"corner plates on rectangular frames need {name}")
+        if (_usable(series.end_plate_inset) and _usable(series.end_frame_width) and
+                series.end_plate_inset.value >= series.end_frame_width.value - _SLACK):
+            subject.error("end_plate_inset must leave the plate resting on both frame tubes")
+        if (_usable(series.end_plate_return) and _usable(series.end_frame_depth) and
+                series.end_plate_return.value > series.end_frame_depth.value + _SLACK):
+            subject.error("end_plate_return must stay within end_frame_depth")
+    elif series.cross_tubes != "alternating-frames":
+        subject.error("corner plates need alternating or alternating-frames cross tubes")
     if (series.profile != "box" or series.cross_section_reference != "outside" or
             (_usable(series.width) and _usable(series.height) and series.width.value != series.height.value)):
         subject.error("corner plates need a square box with outside dimensions")
@@ -773,7 +788,8 @@ def _check_corner_plates(subject: _Subject, series: Series) -> None:
                  "chord_od", "chord_wall", "cross_od", "cross_wall", "brace_od", "brace_wall"):
         if getattr(series, name) is None:
             subject.error(f"corner plates need {name}")
-    for name in (*_CHAMFERED_END, "end_plate_recess", "brace_pitch", "receiver_rings"):
+    excluded = ("end_plate_chamfer", "end_plate_height") if rectangular else _CHAMFERED_END
+    for name in (*excluded, "end_plate_recess", "brace_pitch", "receiver_rings"):
         if name != "end_plate_return" and getattr(series, name) is not None:
             subject.error(f"corner plates cannot be used with {name}")
     for tube in ("chord", "brace", "cross"):
@@ -787,7 +803,7 @@ def _check_corner_plates(subject: _Subject, series: Series) -> None:
         subject.error("corner plates need cross_od equal to chord_od")
     if _usable(series.brace_od) and series.brace_od.value > chord / 2 + _SLACK:
         subject.error("alternating frames need brace_od at most half of chord_od")
-    if _usable(series.end_plate_return) and abs(2 * series.end_plate_return.value - chord) > _SLACK:
+    if not rectangular and _usable(series.end_plate_return) and abs(2 * series.end_plate_return.value - chord) > _SLACK:
         subject.error("end_plate_return must reach the frame axis at half of chord_od")
 
 
@@ -816,7 +832,9 @@ def _check_corner_fit(subject: _Subject, product: Product, series: Series) -> No
     radius = edge.value if _usable(edge) else 0.
     if near <= chord / 2 + _SLACK:
         subject.error("corner_plate_offset must clear the chord radius")
-    if far * math.sqrt(2) >= half - _SLACK:
+    # With rectangular frames each plate extends past the chord axes on both sides.
+    extra = chord / 2 - series.end_plate_inset.value if _usable(series.end_plate_inset) else 0.
+    if far * math.sqrt(2) + extra >= half - _SLACK:
         subject.error("corner_plate_offset and end_plate_bar must leave a gap at the midline")
     if radius >= thickness - _SLACK:
         subject.error("corner_plate_radius must be less than end_plate")
@@ -874,8 +892,9 @@ def _check_frame_cuts(subject: _Subject, series: Series) -> None:
         return
     if not cut.estimated:
         subject.error("end_frame_cut must be estimated")
-    if series.end_plate_chamfer is None or series.end_frame_alignment != "outside":
-        subject.error('sloped end frame cuts need chamfered end plates and end_frame_alignment = "outside"')
+    corners = series.end_plate_bars == "corners" and series.cross_tubes == "alternating"
+    if (not corners and series.end_plate_chamfer is None) or series.end_frame_alignment != "outside":
+        subject.error('sloped end frame cuts need chamfered end plates or corner plates and end_frame_alignment = "outside"')
     if not all(map(_usable, (wall, cut, series.end_frame_depth, series.end_frame_width, series.chord_od))):
         return
     width = series.end_frame_width.value

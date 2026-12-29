@@ -13,8 +13,8 @@ from .mesh import MeshData, merge, tube
 _SIDES = 120
 
 
-def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, radius, seat):
-    """A drilled plate with a return following both round frame members.
+def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, radius, seat, overhang=0.):
+    """A drilled plate with a return following both frame members.
 
     In plate coordinates d and e measure inwards from a chord centre.
     The two long edges run along d + e = constant.
@@ -31,9 +31,10 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
     def face(*loop, reverse=False):
         faces.append(loop[::-1] if (direction * sy * sz < 0) != reverse else loop)
 
-    def outline(depth, inset):
-        a, b = near + inset * math.sqrt(2), far - inset * math.sqrt(2)
-        return (point(depth, a, 0), point(depth, b, 0), point(depth, 0, b), point(depth, 0, a))
+    def outline(depth, inset, extra=overhang):
+        a, b = near + inset * math.sqrt(2) + extra, far - inset * math.sqrt(2) + extra
+        return (point(depth, a, -extra), point(depth, b, -extra),
+                point(depth, -extra, b), point(depth, -extra, a))
 
     def join(a, b):
         for i in range(len(a)):
@@ -63,12 +64,31 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
 
     # The rear face stops at the inside of the lip. Share the two
     # vertices where its edge meets the return on the frame.
-    a, b, c, d = outline(thick, 0.)
+    a, b, c, d = outline(thick, 0., 0.)
     u, v = point(thick, lip, 0), point(thick, 0, lip)
-    face(row[0], row[1], b, u, a)
-    face(row[1], row[2], c, b)
-    face(row[2], row[3], d, v, c)
-    face(row[3], row[0], a, d)
+    if overhang:
+        # The plate overlaps the rectangular rails but its return fits
+        # between their inner flats. Close the two strips over the rails.
+        p, q, r, s = outline(thick, 0.)
+        face(row[0], row[1], q, p)
+        # Split at the rail edges so triangulation never takes three
+        # collinear points along the back of the plate.
+        face(row[1], row[2], c, b)
+        face(row[1], b, q)
+        face(row[2], r, c)
+        face(row[2], row[3], s, r)
+        face(row[3], row[0], a, d)
+        face(row[0], p, a)
+        face(row[3], d, s)
+        face(p, q, b, u)
+        face(p, u, a)
+        face(c, r, v)
+        face(r, s, d, v)
+    else:
+        face(row[0], row[1], b, u, a)
+        face(row[1], row[2], c, b)
+        face(row[2], row[3], d, v, c)
+        face(row[3], row[0], a, d)
     first, last = bore(0), bore(thick)
     cap(front, first, True)
     cap((a, u, v, d), last, False)
@@ -84,6 +104,20 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
     return MeshData(tuple(vertices), tuple(faces))
 
 
+def corner_plates(product, x, direction, half, seat, overhang=0.):
+    """Four individual plates on either a round or a rectangular frame."""
+    series = product.series
+    offset = product.corner_plate_offset.value / 1000
+    edge = product.corner_plate_radius
+    rounding = edge.value / 1000 if edge else 0.
+    width = series.end_plate_bar.value / 1000
+    thick = series.end_plate.value / 1000
+    bolt = half - series.bolt_centres.value / 2000
+    bore = series.bolt_hole.value / 2000
+    for sy, sz in pairs((-1, 1), repeat=2):
+        yield _plate(x, direction, sy, sz, half, offset, width, thick, rounding, bolt, bore, seat, overhang)
+
+
 def generate_corner_box(product):
     """Complete frames at even stations, a light upper tube at each odd one."""
     series = product.series
@@ -96,11 +130,7 @@ def generate_corner_box(product):
     thick = series.end_plate.value / 1000
     inset = thick + series.end_plate_return.value / 1000
     offset = product.corner_plate_offset.value / 1000
-    edge = product.corner_plate_radius
-    rounding = edge.value / 1000 if edge else 0.
     plate_width = series.end_plate_bar.value / 1000
-    bolt = half - series.bolt_centres.value / 2000
-    bore = series.bolt_hole.value / 2000
     flat = product.frame_cutback.value / 1000
     parts, simple = [], []
     plan = [rectangle(0., -width / 2, length, width / 2)]
@@ -125,8 +155,7 @@ def generate_corner_box(product):
             parts.append(frame)
 
     for x, direction in ((0., 1), (length, -1)):
-        for sy, sz in pairs((-1, 1), repeat=2):
-            parts.append(_plate(x, direction, sy, sz, half, offset, plate_width, thick, rounding, bolt, bore, seat))
+        parts.extend(corner_plates(product, x, direction, half, seat))
         for sy in (-1, 1):
             inside = sy * (half - math.sqrt(2) * (offset + plate_width))
             plan.append(rectangle(x, inside, x + direction * thick, sy * half))

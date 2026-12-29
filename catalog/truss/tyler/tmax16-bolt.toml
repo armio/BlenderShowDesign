@@ -1,0 +1,159 @@
+schema = 1
+
+[series]
+id = "tyler.tmax16-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 T-Max Bolt"
+category = "truss"
+profile = "box"
+connection_system = "tmax-bolt-16"
+connection_system_published = "Bolt"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.4 mm", source = "cut96", page = "1, end view" }
+height = { mm = 406.4, published = '16.000"', published_alt = "406.4 mm", source = "cut96", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '3/16"', source = "cut96", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut96", page = "1, item 3" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "cut96", page = "1, item 3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '1/8"', source = "cut96", page = "1, item 2" }
+end_plate = { mm = 9.525, published = '3/8"', source = "cut96", page = "1, item 5" }
+end_plate_bars = "corners"
+end_plate_bar = { mm = 85.725, estimated = true, source = "cut96", basis = "At 4.8 points per inch the two diagonal edges intercept the same outer edge 22.86 points apart. Divide by the square root of two for about 3.37 in perpendicular to the cuts. Fit a 3.375 in strip to all three end views." }
+end_plate_inset = { mm = 15.875, estimated = true, source = "cut96", basis = "The opposite plates span 70.74 points overall at 4.8 points per inch in both directions. Estimate 14.75 in across the plates, leaving 0.625 in each side inside the 16 in envelope." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cut60", basis = "The isometric view shows an angled lip behind each long diagonal edge between the rectangular members. Its projection at the lower far corner reaches about halfway across their 2 in depth. Estimate a 1 in return of the same thickness as the plate. The ends of the lip appear relieved." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut96", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, estimated = true, source = "av60", basis = "The T-Max sheets give the 1 by 2 in section but omit its wall. Estimate 1/8 in from the same size rectangular ends on Tyler AV+ item 4, consistent with the T-Max horizontal tube wall. Confirm this separately." }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut96", basis = "The end view shows the outside ends about 6.5 in from centre and the inner edge meeting the chord near 6 in. Estimate a half-inch slope across the inch width and seat the sloping end tangent to the chord. The plate hides part of the cut." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 273.05, published = '10.750"', published_alt = "273.1 mm", source = "cut60", page = "1, end view" }
+bolt_hole = { mm = 17.4752, published = '.688"', published_alt = "17.5 mm", source = "cut60", page = "1, end view" }
+load_document = { source = "cut120", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+
+# Cat p. 10 supplies the finish choices, connection and nominal weights.
+# Web offers stacking blocks separately. Use the three unsuffixed part
+# numbers in the title blocks and load tables. None of their views or
+# parts lists shows blocks. Exclude the -SBP items in the catalog.
+# Keep this bolt family separate until Tyler confirms interchangeability.
+#
+# Measure between the inner frame edges, 2.375 in from either end.
+# Each plan dimension to the first cross tube ends at its near edge.
+# Add the 1 in tube radius for the centre. Divide the frame interval
+# into equal panels, fit one tube at each inside node and alternate faces
+# starting on top, as shown in the isometrics. Both side webs rise first.
+# Fit each diagonal midway between nodes. Average the two visible edges
+# in side view and extend from the 12 in clear gap to 14 in chord pitch.
+# The cut sheets do not give section views of the lip, its corner relief,
+# the front edge rounds or the rectangular tube wall. Check these estimates.
+# Omit small reliefs on the returns and the rolled rectangular tube corners.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, T-Max 16x16 Bolt Plate"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/t-max-16x16/"
+title = "T-Max 16x16"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "av60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/817060-12x12x60-AVPlus-Truss-Cut-Sheet.pdf"
+title = "817060 12x12x60 AV+ bolting truss, rectangular end wall reference"
+edition = "2 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/822060-16X16X60-T-MAX-Truss-Bolted-CUT-SHEET.pdf"
+title = "822060 16x16x60 T-Max truss bolted, cut sheet"
+edition = "Revision A, 13 August 2024"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/822096-16X16X96-T-MAX-Truss-Bolted-CUT-SHEET.pdf"
+title = "822096 16x16x96 T-Max truss bolted, cut sheet"
+edition = "Revision A, 12 August 2024"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/822120-16X16X120_T-MAX_Truss_Bolted_Cut_Sheet.pdf"
+title = "822120 16x16x120 T-Max truss bolted, cut sheet"
+edition = "Revision A, 12 August 2024"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "tyler.tmax16-bolt.822060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["822060"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1" }
+weight = { kg = 23.665, published = "52.172 lbmass", source = "cut60", page = "1, title block" }
+brace_panels = 4
+panel_nodes = [60.325, 411.1625, 762.0, 1112.8375, 1463.675]
+panel_run = 310.769
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The top tie shoulders in plan extend about 0.35 to 0.40 in beyond the inner chord tangent. Estimate flats 5/8 in from each chord axis. Assume the hidden bottom shoulders match." }
+corner_plate_offset = { mm = 26.2636, estimated = true, source = "cut60", basis = "The short diagonal intercepts each outer edge about 10.62 points from the projected corner at 4.8 points per inch. Subtract two 0.375 in extensions past the chord axes and divide by the square root of two for about 1.034 in." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut60", basis = "The two outlines at the short diagonal differ by 1.26 points along the edge at 4.8 points per inch. Estimate a 3/16 in front radius normal to both diagonal edges. Confirm the profile." }
+status = "draft"
+status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
+rev = 1
+notes = "Cut60 shows 15.188 in to the first edge and 13.813 in to the next. Fit a 13.8125 in pitch with three alternating ties, the first on top. At 3.6 points per inch the four side runs measure 12.22 to 12.25 in. Estimate 12.235 in. Web gives 52 lb and cat 52.2 lb. Use the title-block mass."
+
+[[product]]
+id = "tyler.tmax16-bolt.822096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["822096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 32.384, published = "71.395 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 6
+panel_nodes = [60.325, 446.616667, 832.908333, 1219.2, 1605.491667, 1991.783333, 2378.075]
+panel_run = 341.376
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "The top tie shoulders in plan extend about 0.35 to 0.40 in beyond the inner chord tangent. Estimate flats 5/8 in from each chord axis. Assume the hidden bottom shoulders match." }
+corner_plate_offset = { mm = 26.2636, estimated = true, source = "cut96", basis = "The short diagonal intercepts each outer edge about 10.62 points from the projected corner at 4.8 points per inch. Subtract two 0.375 in extensions past the chord axes and divide by the square root of two for about 1.034 in." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The two outlines at the short diagonal differ by 1.26 points along the edge at 4.8 points per inch. Estimate a 3/16 in front radius normal to both diagonal edges. Confirm the profile." }
+status = "draft"
+status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
+rev = 1
+notes = "Cut96 shows 16.583 in to the first edge and 15.208 in pitch. Fit five alternating ties beginning on top at 17.5833 in. At 3.6 points per inch the six side runs measure 13.42 to 13.48 in. Estimate 13.44 in. Web gives 71.5 lb and cat 71.4 lb. Use the title-block mass."
+
+[[product]]
+id = "tyler.tmax16-bolt.822120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["822120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1" }
+weight = { kg = 38.749, published = "85.428 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 426.24375, 792.1625, 1158.08125, 1524.0, 1889.91875, 2255.8375, 2621.75625, 2987.675]
+panel_run = 341.376
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The top tie shoulders in plan extend about 0.35 to 0.40 in beyond the inner chord tangent. Estimate flats 5/8 in from each chord axis. Assume the hidden bottom shoulders match." }
+corner_plate_offset = { mm = 26.2636, estimated = true, source = "cut120", basis = "The short diagonal intercepts each outer edge about 10.62 points from the projected corner at 4.8 points per inch. Subtract two 0.375 in extensions past the chord axes and divide by the square root of two for about 1.034 in." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The two outlines at the short diagonal differ by 1.26 points along the edge at 4.8 points per inch. Estimate a 3/16 in front radius normal to both diagonal edges. Confirm the profile." }
+status = "draft"
+status_reason = "Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware."
+rev = 1
+notes = "Cut120 shows 15.785 in to the first edge and 14.410 in pitch. Fit seven alternating ties beginning on top at 16.78125 in with a 14.40625 in pitch. At 2.88 points per inch the eight side runs measure 13.42 to 13.49 in. Estimate 13.44 in. The 15.750 in (400.1 mm) vertical dimension starts inside the upper chord. Both projections scale to 16 in outside, matching cut60 and cut96. Confirm the datum. Web and cat give 85.5 lb. Use the title-block mass."

@@ -2295,3 +2295,42 @@ def test_even_bays_have_full_frames_and_odd_bays_have_light_upper_tubes(fixture_
         else:
             assert any(min(c for _, _, c in part) < -.2 < .2 < max(c for _, _, c in part)
                        for part in centred)
+
+
+@pytest.mark.parametrize("rounding", [0, 4])
+def test_rectangular_frame_corner_plates_overlap_the_rails_but_returns_stop_inside(
+        fixture_catalog, assert_closed_and_outwards, rounding):
+    p = _corner_product(fixture_catalog)
+    p = _series(p, cross_tubes="alternating", end_plate_inset=_mm(p, 15), end_frame_alignment="outside",
+                end_frame_depth=_mm(p, 50), end_frame_width=_mm(p, 25),
+                end_frame_wall=_mm(p, 3), end_frame_cut=_mm(p, 12))
+    p = dataclasses.replace(p, corner_plate_radius=_mm(p, rounding) if rounding else None,
+                            panel_nodes=(60, 780, 1500, 2220, 2940), panel_run=660, diagonal_spans=(),
+                            section_braces=(), first_section_brace=None)
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert_closed_and_outwards(g.simple)
+    assert [c.turns for c in g.connections] == [4, 4]
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 8 + 8 + 8 + 3  # chords, rails, plates, diagonals, ties
+    for station, height in ((.78, .205), (1.50, -.205), (2.22, .205)):
+        tie, = [part for part in parts if all(abs(x - station) < .0251 for x, _, _ in part)]
+        assert max(z for _, _, z in tie) == pytest.approx(height + .025)
+    for end, direction in ((0, 1), (3, -1)):
+        plates = [part for part in parts if all(abs(x - end) < .0351 for x, _, _ in part)]
+        assert len(plates) == 4
+        # A polygon spanning both rails can contain several collinear
+        # points and yield a zero-area triangle in Blender.
+        vertices = set().union(*plates)
+        for face in g.standard.faces:
+            if g.standard.vertices[face[0]] in vertices:
+                assert len(face) <= 4
+        for plate in plates:
+            assert max(max(abs(y), abs(z)) for x, y, z in plate) == pytest.approx(.215)
+            lip = [(abs(y), abs(z)) for x, y, z in plate if abs(x - end - direction * .035) < 1e-9]
+            assert len(lip) == 4 and all(max(pair) == pytest.approx(.205) for pair in lip)
+            for depth in (0, .01):
+                rim = [v for v in plate if abs(v[0] - end - direction * depth) < 1e-9 and
+                       abs(math.hypot(abs(v[1]) - .15, abs(v[2]) - .15) - .0075) < 1e-9]
+                assert len(rim) == 64
