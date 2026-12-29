@@ -132,6 +132,30 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-20.5-x-120-Stackmaster-Truss-Cut-Sheet.pdf"
+title = "20.5x20.5x120 Stackmaster cut sheet"
+edition = "revision A, 11 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-5120-cad/"
+title = "Stackmaster 20.5x20.5 (120) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/20.5X20.5X120-SPIGOT-STACKMASTER.jpg"
+title = "Stackmaster 20.5x20.5x120 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.stackmaster205-fh.831060-fhp"
 kind = "straight"
@@ -167,3 +191,21 @@ status = "draft"
 status_reason = "Check the deduplicated lower tubes, stacking feet and brace stations."
 rev = 1
 notes = "Overall 97.875 in (2486.025 mm). The 27.208 and 28.208 in gaps agree with cad96 within .001 in. Use each lower chord and each of the four bottom ties once. All six solids are duplicated in cad96. Six panels rise first at 36 degrees from vertical. Across Y, section braces fall at 26.8633 in and rise at 69.1367 in. The far posts differ from the rail by .001 mm. Use cad96 for pin centres, ties and diagonal axes. Compare with cut96 and view96. Keep all four feet underneath."
+
+[[product]]
+id = "tyler.stackmaster205-fh.831120-fhp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["831120-FHP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 54.431, published = "120 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[107.6868, 577.5868], [580.2304, 1050.1304], [1052.7741, 1522.6741], [1525.3178, 1995.2178], [1997.8589, 2467.7589], [2470.4026, 2940.3026]]
+first_diagonal = "up"
+cross_positions = [578.9086, 1051.4523, 1523.9953, 1996.5383, 2469.082]
+section_braces = [943.2686, 2104.7217]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm the measured brace stations, feet and end details."
+rev = 1
+notes = "Overall 121.875 in (3095.625 mm). The 35.208 and 36.208 in gaps agree with cad120 within .001 in. Six panels rise first at 45 degrees from vertical. Across Y, section braces fall at 37.1366 in and rise at 82.8631 in. Align the far posts with the rail, a .009 mm difference. Use cad120 for pin centres, ties and diagonal axes. Compare with cut120 and view120. Keep all four feet underneath."
