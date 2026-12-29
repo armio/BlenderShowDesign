@@ -211,9 +211,10 @@ def _header(series: Series) -> list[tuple[str, int, bool]]:
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
-    elif series.cross_tubes == "bottom":
+    elif series.cross_tubes in ("bottom", "ladder"):
+        rails = "ladder rungs" if series.cross_tubes == "ladder" else "bottom rails"
         key = ("Key: the plan symbol shows the outline, inner chord edges, top diagonals and top tubes of the end "
-               "frames. The bottom rails, inner diagonals and receiver details appear only in the standard model.")
+               f"frames. The {rails}, inner diagonals and receiver details appear only in the standard model.")
     elif series.corner_gusset_leg is not None:
         key = ("Key: the plan symbol shows the outline, inner chord edges and top bracing. "
                "The lines across the ends mark the top tubes of the end frames. "
@@ -385,7 +386,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.side_offsets:
         offsets = ", ".join(f"({_number(a)}, {_number(b)})" for a, b in product.side_offsets)
         lines.append((f"side_offsets: {offsets} mm along y", True))
-    bottom_rails = product.series.cross_tubes == "bottom"
+    bottom_rails = product.series.cross_tubes in ("bottom", "ladder")
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
@@ -401,8 +402,11 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.first_top_diagonal:
         lines.append((f"first_top_diagonal: {product.first_top_diagonal}", False))
     if product.section_braces:
-        places = ", ".join(f"{place:g} mm" for place in product.section_braces)
-        lines.append((f"section_braces: {places} from the start end", False))
+        # A ladder rung and a section brace can share a station. Print
+        # both with the same precision so their coincidence stays visible.
+        ladder = product.series.cross_tubes == "ladder"
+        places = ", ".join(f"{_number(x) if ladder else format(x, 'g')} mm" for x in product.section_braces)
+        lines.append((f"section_braces: {places} from the start end", ladder))
     if product.first_section_brace:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
     if product.section_directions:
@@ -460,10 +464,12 @@ def _marked(product: Product, gen: Generated | None) -> str:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     if product.series.frame_plate_thickness is not None:
         estimated_words = estimated_words | {"frame_centres": "positions of the two end frame plates"}
-    if product.series.cross_tubes == "bottom":
+    if product.series.cross_tubes in ("bottom", "ladder"):
+        rails = "ladder rungs" if product.series.cross_tubes == "ladder" else "bottom rails"
         estimated_words = estimated_words | {
-            "cross_od": "diameter of the bottom rails",
-            "cross_positions": "positions of the bottom rails",
+            "cross_od": f"diameter of the {rails}",
+            "cross_wall": f"wall thickness of the {rails}",
+            "cross_positions": f"positions of the {rails}",
             "diagonal_spans": "start and end positions of the side diagonals",
             "first_top_diagonal": "direction of the first diagonal on top",
         }

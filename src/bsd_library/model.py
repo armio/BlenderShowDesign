@@ -164,7 +164,8 @@ class Product:
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Signed offsets along Y at the start and end of each side diagonal, in mm.
     side_offsets: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
-    # Paired cross tubes or bottom rails, in mm from the start end. None follows the pattern, () gives no pairs.
+    # Paired cross tubes, bottom rails or ladder rungs in mm from the start end.
+    # None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     first_top_diagonal: str | None = field(default=None, kw_only=True)

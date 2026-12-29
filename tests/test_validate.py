@@ -783,7 +783,7 @@ def test_all_faces_can_start_down(mutate, tmp_path):
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third, bottom"),
+                                                     "paired-every-second, paired-every-third, bottom, ladder"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -1824,6 +1824,48 @@ def test_bottom_rails_have_independent_side_and_top_spans(mutate, tmp_path):
 ])
 def test_bottom_rails_need_clear_end_frames_and_measured_bays(mutate, tmp_path, old, new, why):
     cat = mutate(tmp_path, *_bottom_rails(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def _ladder(rungs=(95, 1000, 1905)):
+    # The same three zigzags as the full-size bottom rails, with a
+    # different number of rungs and one internal section diagonal.
+    _, faces, panels, _ = _bottom_rails()
+    series = _added(*_receivers(frame_inset=95, cross_od=30, cross_wall=3, brace_wall=3), 'cross_tubes = "ladder"')
+    fields = (f'{SPAN_FIELDS}\nfirst_diagonal = "down"\nfirst_top_diagonal = "down"\n'
+              'top_spans = [[102, 698], [710, 1320], [1310, 1898]]\n'
+              f'cross_positions = {list(rungs)}\n'
+              'section_braces = [95, 1000, 1905]\nsection_directions = ["up", "down", "up"]')
+    return (series, faces, panels, (BOXB, NAME_2M, fields))
+
+
+@pytest.mark.parametrize("rungs", [(95, 1905), (95, 1000, 1905), (95, 625, 972.5, 1400, 1750, 1905)])
+def test_ladder_rungs_can_meet_or_clear_an_internal_section_brace(mutate, tmp_path, rungs):
+    assert validate(mutate(tmp_path, *_ladder(rungs))) == []
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ('diagonal_faces = "sides-and-top"', 'diagonal_faces = "sides"', "together"),
+    ("cross_od =", "#cross_od =", "ladder rungs need cross_od"),
+    ("cross_wall =", "#cross_wall =", "ladder rungs need cross_wall"),
+    ("brace_wall =", "#brace_wall =", "ladder rungs need brace_wall"),
+    ("cross_wall = { mm = 3", "cross_wall = { mm = 15", "cross_wall must be less than half"),
+    ("brace_wall = { mm = 3", "brace_wall = { mm = 12.5", "brace_wall must be less than half"),
+    ("cross_od = { mm = 30", "cross_od = { mm = 44", "ladder rungs clear the posts"),
+    ("cross_positions =", "#cross_positions =", "including both end rungs"),
+    ("cross_positions = [95, 1000, 1905]", "cross_positions = [95]", "including both end rungs"),
+    ("cross_positions = [95,", "cross_positions = [96,", "start and end at the frame centres"),
+    ("cross_positions = [95,", "cross_positions = [95, 119,", "room for each bottom rail"),
+    ("1000, 1905]\nsection_braces", "1000, 1904]\nsection_braces", "start and end at the frame centres"),
+    ("section_braces = [95,", "section_braces = [96,", "section_braces at the two end frames"),
+    ("1000, 1905]\nsection_directions", "1000, 1904]\nsection_directions", "section_braces at the two end frames"),
+    ("section_braces = [95, 1000", "section_braces = [95, 118", "room for each brace"),
+    ("section_braces = [95, 1000", "section_braces = [95, 1000.001", "coincide with a ladder rung"),
+    ("section_braces = [95, 1000", "section_braces = [95, 1027.4", "coincide with a ladder rung"),
+    ('["up", "down", "up"]', '["up", "up"]', "one direction per section_braces"),
+])
+def test_ladder_needs_measured_sizes_and_clear_stations(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_ladder(), (BOXB, old, new))
     assert any(why in message for _, message in _said(cat))
 
 

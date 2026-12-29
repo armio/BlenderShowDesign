@@ -64,7 +64,8 @@ def generate_straight(product: Product) -> Generated:
     brace = (brace_od, 16 if fitted else BRACE_SIDES)
     # The wider diagonals wrap farther around the supporting tubes.
     wide_brace = receivers and 2 * brace_od > chord_od
-    lower_rails = series.cross_tubes == "bottom"
+    ladder = series.cross_tubes == "ladder"
+    lower_rails = ladder or series.cross_tubes == "bottom"
     if wide_brace or lower_rails:
         brace = (brace_od, 48)
     cross = brace if series.cross_od is None else (series.cross_od.value / 1000, 24 if fitted else CHORD_SIDES)
@@ -168,8 +169,8 @@ def generate_straight(product: Product) -> Generated:
     elif series.end_plate_recess is None:
         for x in frames:
             corners = ((x, -y, -z), (x, y, -z), (x, y, z), (x, -y, z))
-            # On an open lower face the first and last rails replace
-            # the lower ties and sit inboard of the end frames.
+            # The ladder rungs or inset lower rails already include both
+            # end ties, so leave the lower edge of the frame open here.
             loop = corners + corners[:1]
             if lower_rails:
                 loop = loop[1:]
@@ -345,12 +346,18 @@ def generate_straight(product: Product) -> Generated:
         # Subtracting an inset from the length can round differently
         # from converting the same section station directly to metres.
         frame = receivers and any(math.isclose(x, at, abs_tol=1e-12) for at in frames)
-        if lower_rails:
+        if lower_rails and frame:
             # At either end, the diagonal meets the top tie in its own
-            # plane, and a larger rail displaced towards the span below.
+            # plane, and a larger rung or an inset rail below.
             rail = product.cross_positions[0 if i == 0 else -1] / 1000
             braces.append(fitted_tube(a, b, brace_od, 96, chord_od / 2, (brace_od / 2, cross_radius),
                                       frame_radius=brace_od / 2, cross_offsets=(0.0, rail - x)))
+        elif ladder:
+            # Internal mast diagonals can meet a rung or land between
+            # rungs. There is no upper tie or upright at these stations.
+            supported = any(abs(place - rail) <= 1e-9 for rail in product.cross_positions)
+            radii = (0.0, cross_radius if supported else 0.0)
+            braces.append(fitted_tube(a, b, brace_od, 96, chord_od / 2, radii))
         elif frame or x in top_stations or x in bottom_stations:
             # On an alternating layout the unsupported end stays seated
             # against the chord. Only the other end needs a second cut.

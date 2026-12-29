@@ -249,7 +249,8 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "section_brace_span", series.section_brace_span)
     for name in ("centre_frame_setback", "cross_wall", "section_brace_rise"):
         _check_quantity(subject, series, name, getattr(series, name))
-    if any(q is not None for q in (series.centre_frame_setback, series.section_brace_rise, series.cross_wall)):
+    if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
+            (series.cross_wall is not None and series.cross_tubes != "ladder")):
         _check_centre_frame(subject, series)
     if any(getattr(series, name) is not None for name in GUSSET_SIZES):
         _check_gussets(subject, series)
@@ -337,13 +338,16 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
     layouts = ("alternating", "paired-every-second", "paired-every-third")
-    _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom"))
-    if series.cross_tubes == "bottom" or series.diagonal_faces == "sides-and-top":
-        if series.cross_tubes != "bottom" or series.diagonal_faces != "sides-and-top":
-            subject.error('give cross_tubes = "bottom" and diagonal_faces = "sides-and-top" together')
+    _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom", "ladder"))
+    rails = series.cross_tubes in ("bottom", "ladder")
+    if rails or series.diagonal_faces == "sides-and-top":
+        if not rails or series.diagonal_faces != "sides-and-top":
+            subject.error('give cross_tubes = "bottom" or "ladder" together with diagonal_faces = "sides-and-top"')
         if series.profile != "box" or series.receiver_rings is None or series.frame_inset is None:
             subject.error("bottom rails need a box with receivers and frame_inset")
-        if cross is None or (_usable(cross) and _usable(chord) and cross.value != chord.value):
+        if series.cross_tubes == "ladder":
+            _check_ladder_sizes(subject, series)
+        elif cross is None or (_usable(cross) and _usable(chord) and cross.value != chord.value):
             subject.error("bottom rails need cross_od equal to chord_od")
         if _usable(chord) and _usable(series.brace_od) and series.brace_od.value >= chord.value / math.sqrt(2):
             subject.error("the upper frame tubes need brace_od below chord_od divided by the square root of 2")
@@ -357,6 +361,22 @@ def _check_cross(subject: _Subject, series: Series) -> None:
             subject.error("cross_tubes cannot be used with brace_verticals")
         if series.diagonal_run is not None and series.cross_tubes != "paired-every-third":
             subject.error("cross_tubes cannot be used with diagonal_run")
+
+
+def _check_ladder_sizes(subject: _Subject, series: Series) -> None:
+    """The bottom rung and both posts share a frame plane and seat on the same chords."""
+    for name in ("cross_od", "cross_wall", "brace_wall"):
+        if getattr(series, name) is None:
+            subject.error(f"ladder rungs need {name}")
+    for diameter, wall in (("cross_od", "cross_wall"), ("brace_od", "brace_wall")):
+        outside, thickness = getattr(series, diameter), getattr(series, wall)
+        if _usable(outside) and _usable(thickness) and 2 * thickness.value >= outside.value:
+            subject.error(f"{wall} must be less than half of {diameter}")
+    if all(_usable(q) for q in (series.cross_od, series.brace_od, series.chord_od)):
+        # At the intersection of the two tube axes the outermost point
+        # common to both cylinders must still be inside the chord.
+        if math.hypot(series.cross_od.value, series.brace_od.value) >= series.chord_od.value - _SLACK:
+            subject.error("cross_od and brace_od must let the ladder rungs clear the posts at the chords")
 
 
 def _check_fork(subject: _Subject, series: Series) -> None:
@@ -1179,8 +1199,8 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
         subject.error("section_braces must be strictly increasing for receivers")
         return None
     plate = series.frame_plate_thickness
-    # With bottom rails the uprights and the upper rung are the smaller tubes.
-    cross = series.brace_od if series.cross_tubes == "bottom" else plate or series.cross_od or series.brace_od
+    # With bottom rails only the lower transverse uses cross_od.
+    cross = series.brace_od if series.diagonal_faces == "sides-and-top" else plate or series.cross_od or series.brace_od
     if not all(_usable(q) for q in (product.length, series.receiver_length, cross)):
         return None
     if series.receiver_inner_profile and series.receiver_inner_profile[-1][0] >= product.length.value / 2:
@@ -1248,7 +1268,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     series, places = product.series, product.cross_positions
     if series.diagonal_faces not in ("sides", "sides-and-top"):
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top"')
-    if series.cross_tubes not in (None, "bottom"):
+    if series.cross_tubes not in (None, "bottom", "ladder"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")
@@ -1263,7 +1283,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
 
 def _check_bottom_rails(subject: _Subject, product: Product, series: Series,
                         frames: tuple[float, float] | None) -> None:
-    """One top and two side diagonals per bay, with a full-size rail at each boundary."""
+    """Three braced faces above full-size rails or an independent ladder."""
     if not product.diagonal_spans or not product.top_spans:
         subject.error("bottom rails need diagonal_spans and top_spans")
     if product.first_diagonal is None or product.first_top_diagonal is None:
@@ -1272,14 +1292,36 @@ def _check_bottom_rails(subject: _Subject, product: Product, series: Series,
         if len(product.top_spans) != product.brace_panels:
             subject.error("top_spans must have as many pairs as brace_panels")
         _check_span_positions(subject, "top_spans", product.top_spans, frames, product.length)
-    if len(product.section_directions) != 2:
+    ladder = series.cross_tubes == "ladder"
+    if len(product.section_directions) < 2:
         subject.error("bottom rails need section_directions for both end frames")
-    if frames and (len(product.section_braces) != 2 or
-                   any(abs(x - frame) > _SLACK for x, frame in zip(product.section_braces, frames))):
+    sections = product.section_braces
+    if frames and (len(sections) < 2 or (not ladder and len(sections) != 2) or
+                   abs(sections[0] - frames[0]) > _SLACK or abs(sections[-1] - frames[1]) > _SLACK):
         subject.error("bottom rails need section_braces at the two end frames")
     places, tube = product.cross_positions, series.cross_od
-    if not places or len(places) - 1 != product.brace_panels:
+    if ladder:
+        if not places or len(places) < 2:
+            subject.error("the ladder needs cross_positions including both end rungs")
+            return
+    elif not places or len(places) - 1 != product.brace_panels:
         subject.error("bottom rails need one more cross_positions entry than brace_panels")
+        return
+    if not frames or not all(_usable(q) for q in (tube, series.brace_od, series.receiver_length, product.length)):
+        return
+    if any(b - a < tube.value - _SLACK for a, b in pairwise(places)):
+        subject.error("cross_positions must leave room for each bottom rail")
+    if min(places[0], product.length.value - places[-1]) < series.receiver_length.value + tube.value / 2 - _SLACK:
+        subject.error("cross_positions must keep the bottom rails clear of the receivers")
+    if ladder:
+        if abs(places[0] - frames[0]) > _SLACK or abs(places[-1] - frames[1]) > _SLACK:
+            subject.error("ladder cross_positions must start and end at the frame centres")
+        if any(b - a < series.brace_od.value - _SLACK for a, b in pairwise(sections)):
+            subject.error("section_braces must leave room for each brace")
+        # Only a coincident rung receives a second saddle on the brace.
+        gap = (tube.value + series.brace_od.value) / 2
+        if any(_SLACK < abs(x - rung) < gap - _SLACK for x in sections[1:-1] for rung in places):
+            subject.error("internal section_braces must coincide with a ladder rung or clear it")
         return
     # A projected end may pass a rail axis. Compare the centres of the
     # measured spans to the bays so adjacent diagonals can overlap.
@@ -1287,12 +1329,6 @@ def _check_bottom_rails(subject: _Subject, product: Product, series: Series,
         bays = zip(pairwise(places), getattr(product, name))
         if any(not left < (a + b) / 2 < right for (left, right), (a, b) in bays):
             subject.error(f"{name} needs one diagonal midpoint in each bay between bottom rails")
-    if not frames or not all(_usable(q) for q in (tube, series.brace_od, series.receiver_length, product.length)):
-        return
-    if any(b - a < tube.value - _SLACK for a, b in pairwise(places)):
-        subject.error("cross_positions must leave room for each bottom rail")
-    if min(places[0], product.length.value - places[-1]) < series.receiver_length.value + tube.value / 2 - _SLACK:
-        subject.error("cross_positions must keep the bottom rails clear of the receivers")
     # On equal cylinders the lower saddle follows a 45 degree line.
     # The nearest part of the post is a radius away from that line.
     if min(places[0] - frames[0], frames[1] - places[-1]) < series.brace_od.value / math.sqrt(2) - _SLACK:
