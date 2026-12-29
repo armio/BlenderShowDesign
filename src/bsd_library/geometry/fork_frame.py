@@ -96,12 +96,14 @@ def frame(x: float, y: float, z: float, chord_radius: float, frame_radius: float
     return _rails(x, y, z, chord_radius, frame_radius, parts, _FORK)
 
 
+_HORIZONTAL, _VERTICAL = (1, 0), (0, 1)
+_FRAME_RAILS = ((_HORIZONTAL, -1, None), (_HORIZONTAL, 1, _VERTICAL),
+                (_VERTICAL, -1, _HORIZONTAL), (_VERTICAL, 1, None))
+
+
 def receiver_frame(x, y, z, chord_radius, frame_radius, cutback=0.):
     """Join the four rails on the chord facets, with an optional flat at each seat."""
-    horizontal, vertical = (1, 0), (0, 1)
-    parts = ((horizontal, -1, None), (horizontal, 1, vertical),
-             (vertical, -1, horizontal), (vertical, 1, None))
-    return _rails(x, y, z, chord_radius, frame_radius, parts, _RECEIVER, cutback=cutback)
+    return _rails(x, y, z, chord_radius, frame_radius, _FRAME_RAILS, _RECEIVER, cutback=cutback)
 
 
 def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness, cutback=0.):
@@ -113,6 +115,15 @@ def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness, cutback=
     for sy, sz in _QUADRANTS:
         vertices = tuple((u, sy * v, sz * w) for u in (x - thickness / 2, x + thickness / 2) for v, w in triangle)
         yield MeshData(vertices, faces if sy == sz else tuple(f[::-1] for f in faces))
+
+
+def corner_frame(x, half, radius, cutback, sides):
+    """The welded square and its profile under the two ends of a plate return."""
+    profile = _profile(sides)
+    mesh = _rails(x, half, half, radius, radius, _FRAME_RAILS, profile, cutback=cutback)
+    strips = _strips(half, half, radius, radius, _HORIZONTAL, 1, _VERTICAL, profile, cutback)
+    seat = [(radius - dx, half - stop[1]) for dx, _, stop, _ in strips]
+    return mesh, seat
 
 
 def cross_tube(x, y, z, chord_radius, radius):

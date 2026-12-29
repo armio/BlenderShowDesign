@@ -19,6 +19,7 @@ INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
+CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius")
 PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius")
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
@@ -26,7 +27,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
                                   "castor_tie_wall", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
-                                  "plan_spans", "side_offsets",
+                                  *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -178,7 +179,7 @@ def estimated_quantities(product: "Product") -> set[str]:
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                                                              *INSERT_PIN_SIZES, "castor_diameter",
                                                              "castor_tie_wall", "rolling_height",
-                                                             "frame_cutback", *PLATE_EDGE_SIZES)]
+                                                             "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     return {name for name, quantity in quantities if quantity is not None and quantity.estimated}

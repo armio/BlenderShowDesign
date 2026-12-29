@@ -603,6 +603,8 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, f"plate_corner_cut = {FIGURE}", "plate_corner_cut", "junction"),
     (BOX, NAME_C3, f"plate_edge_radius = {FIGURE}", "plate_edge_radius", "junction"),
     (BOX, NAME_C3, f"bolt_edge_radius = {FIGURE}", "bolt_edge_radius", "junction"),
+    (BOX, NAME_C3, f"corner_plate_offset = {FIGURE}", "corner_plate_offset", "junction"),
+    (BOX, NAME_C3, f"corner_plate_radius = {FIGURE}", "corner_plate_radius", "junction"),
     (BOX, NAME_C3, "castors = [[81, -74, 13]]", "castors", "junction"),
     (BOX, NAME_C3, 'castor_diameter = { mm = 76, estimated = true, basis = "drawing" }', "castor_diameter", "junction"),
     (BOX, NAME_C3, 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "cut" }', "castor_tie_wall", "junction"),
@@ -805,7 +807,8 @@ def test_all_faces_can_start_down(mutate, tmp_path):
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third, bottom, ladder, top-ladder"),
+                                                     "alternating-frames, paired-every-second, paired-every-third, "
+                                                     "bottom, ladder, top-ladder"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -961,11 +964,11 @@ def _plate_said(mutate, folder, *lines):
     return _said(mutate(folder, _added(*lines)))
 
 
-def test_the_bars_of_a_plate_are_one_of_three(mutate, tmp_path):
+def test_plate_layouts_without_alternating_frames(mutate, tmp_path):
     for value in ("all", "sides", "top-bottom"):
         assert _plate_said(mutate, tmp_path / value, PLATE, *_bars(value)) == []
     assert _plate_said(mutate, tmp_path / "both", PLATE, *_bars("both")) == [
-        ("test.boxb", "end_plate_bars 'both' is not one of: all, sides, top-bottom")]
+        ("test.boxb", "end_plate_bars 'both' is not one of: all, sides, top-bottom, corners")]
 
 
 @pytest.mark.parametrize(("name", "lines"), [
@@ -3004,3 +3007,94 @@ def test_alternating_shoulder_needs_equal_diameters(mutate, tmp_path, cross):
         assert said == []
     else:
         assert any("frame_cutback" in msg for _, msg in said)
+
+
+def _corner_record(mutate, folder, *, series=None, product=None, edits=(), **sizes):
+    # 250 mm between axes, first and last frame centres at 35 and 1965 mm.
+    dimensions = dict(end_plate=10, end_plate_bar=55, end_plate_return=25,
+                      bolt_centres=170, bolt_hole=16, cross_od=50, cross_wall=3, brace_wall=2)
+    fields = dict(end_plate_bars='"corners"', cross_tubes='"alternating-frames"') | (series or {})
+    quantities = dict(corner_plate_offset=28, corner_plate_radius=4, frame_cutback=15) | sizes
+    layout = dict(brace_panels=4, first_diagonal='"up"', first_section_brace='"down"',
+                  diagonal_spans="[[95,495],[540,940],[1060,1460],[1505,1905]]",
+                  section_braces="[1320]", notes='"Measured in plan. Align the upper ties at a joint."') | (product or {})
+
+    def lines(options):
+        for name, value in options.items():
+            if value is None:
+                continue
+            if name in dimensions or name in quantities or name == "brace_pitch":
+                yield from _figures(**{name: value})
+            else:
+                yield f"{name} = {value}"
+
+    return mutate(folder, SIDES, (BOXB, PANELS, ""), _added(*lines(dimensions | fields)),
+                  (BOXB, NAME_2M, "\n".join([NAME_2M, *lines(layout | quantities)])), *edits)
+
+
+@pytest.mark.parametrize("radius", [None, 4])
+def test_alternating_frames_with_corner_plates(mutate, tmp_path, radius):
+    catalog = _corner_record(mutate, tmp_path, corner_plate_radius=radius)
+    assert validate(catalog) == []
+    product = next(p for p in catalog.products if p.id == "test.boxb.2000")
+    assert product.corner_plate_offset.value == 28 and product.corner_plate_offset.estimated
+    if radius is not None:
+        assert product.corner_plate_radius.value == radius and product.corner_plate_radius.estimated
+    else:
+        assert product.corner_plate_radius is None
+
+
+@pytest.mark.parametrize("changes, message", [
+    (dict(series=dict(end_plate_bars='"sides"')), "alternating-frames"),
+    (dict(edits=((BOXB, 'diagonal_faces = "sides"', 'diagonal_faces = "all"'),)), "diagonal_faces"),
+    (dict(edits=((BOXB, 'height = { mm = 300.0, published = "300 mm"',
+                  'height = { mm = 301.0, published = "301 mm"'),)), "square"),
+    (dict(series=dict(cross_tubes='"alternating"')), "alternating-frames"),
+    (dict(series=dict(cross_od=48)), "cross_od"),
+    (dict(series=dict(cross_wall=25)), "cross_wall"),
+    (dict(series=dict(brace_pitch=300)), "brace_pitch"),
+    (dict(series=dict(brace_wall=13)), "brace_wall"),
+    (dict(series=dict(brace_wall=None)), "brace_wall"),
+    (dict(series=dict(end_plate_return=20)), "end_plate_return"),
+    (dict(series=dict(end_plate=None)), "end_plate"),
+    (dict(series=dict(end_plate_bar=61)), "midline"),
+    (dict(series=dict(bolt_centres=190)), "bolt holes"),
+    (dict(series=dict(bolt_centres=156)), "bolt holes"),
+    (dict(series=dict(bolt_hole=None)), "bolt_hole"),
+    (dict(corner_plate_offset=None), "corner_plate_offset"),
+    (dict(corner_plate_offset=25), "corner_plate_offset"),
+    (dict(corner_plate_offset="nan"), "corner_plate_offset"),
+    (dict(corner_plate_radius=10), "corner_plate_radius"),
+    (dict(frame_cutback=None), "frame_cutback"),
+    (dict(frame_cutback=25), "frame_cutback"),
+    (dict(product=dict(brace_panels=3)), "even"),
+    (dict(product=dict(diagonal_spans=None)), "diagonal_spans"),
+    (dict(product=dict(first_diagonal=None)), "first_diagonal"),
+    (dict(product=dict(section_braces=None)), "section_braces"),
+    (dict(product=dict(first_section_brace=None)), "first_section_brace"),
+    (dict(product=dict(notes='""')), "joining orientation"),
+    (dict(product=dict(section_braces="[985]")), "section_braces"),
+    (dict(product=dict(section_braces="[1055]")), "side diagonals"),
+    (dict(product=dict(section_braces="[510]")), "section_braces"),
+    (dict(product=dict(section_braces="[1320, 1300]")), "section_braces"),
+    (dict(product=dict(cross_positions="[320]")), "cross_positions"),
+    (dict(product=dict(diagonal_spans="[[95,530],[540,940],[1060,1460],[1505,1905]]")), "interval"),
+    (dict(product=dict(diagonal_spans="[[36,192],[540,940],[1060,1460],[1505,1905]]")), "posts"),
+])
+def test_corner_plate_fit_and_alternating_frame_layout(mutate, tmp_path, changes, message):
+    cat = _corner_record(mutate, tmp_path, **changes)
+    assert any(message in msg for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("name", ["corner_plate_offset", "corner_plate_radius"])
+def test_corner_plate_estimates_need_corner_plates(mutate, tmp_path, name):
+    cat = mutate(tmp_path, (BOXB, NAME_2M, f"{NAME_2M}\n{_figures(**{name: 3})[0]}"))
+    assert any(name in msg and "corners" in msg for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("name, value", [("corner_plate_offset", 28), ("corner_plate_radius", 4)])
+def test_corner_plate_dimensions_must_be_estimated(mutate, tmp_path, name, value):
+    actual = f'{name} = {{ mm = {value}, published = "{value} mm", source = "ds", page = "1" }}'
+    edit = (BOXB, _figures(**{name: value})[0], actual)
+    cat = _corner_record(mutate, tmp_path, edits=(edit,))
+    assert any(f"{name} must be estimated" in msg for _, msg in _said(cat))

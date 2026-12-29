@@ -48,6 +48,10 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
 
 
 def generate_straight(product: Product) -> Generated:
+    if product.series.end_plate_bars == "corners":
+        from .corner_box import generate_corner_box
+
+        return generate_corner_box(product)
     if product.series.fork_slot is not None:
         from .fork_box import generate_fork_box
 

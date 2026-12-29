@@ -10,9 +10,9 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES,
-                    INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
-                    estimated_quantities, not_published_names, not_recorded_names)
+from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
+                    INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
+                    RECEIVER_SIZES, SLOPED_FRAME_SIZES, estimated_quantities, not_published_names, not_recorded_names)
 
 _COLUMNS = 3
 _MARGIN = 20
@@ -102,6 +102,8 @@ _WORDS = {
     "end_frame_width": "width of an end frame member",
     "end_frame_wall": "wall thickness of the end frame tube",
     "end_frame_cut": "change in length across each end of a frame tube",
+    "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
+    "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
     "plate_corner_cut": "corner cut on this straight",
     "plate_edge_radius": "radius around the front edge of the plate",
     "bolt_edge_radius": "radius at the mouth of each bolt hole",
@@ -227,6 +229,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
+    elif series.end_plate_bars == "corners":
+        key = ("Key: the plan shows the corner plates, frames and ties. "
+               "Each end and every second panel boundary has a full frame. "
+               "Between frames the top tube takes the brace diameter and the bottom tube the chord diameter.")
     elif any(p.castors for p in products):
         key = ("Key: the plan shows the top diagonals, frame ties, castor supports and projected treads. "
                "Bottom diagonals follow the top unless bottom_spans are given. Section dimensions exclude castors. "
@@ -379,7 +385,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
-    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "frame_cutback", *PLATE_EDGE_SIZES):
+    for name in ("rolling_height", "castor_diameter", "castor_tie_wall",
+                 "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES):
         quantity = getattr(product, name)
         if quantity is not None:
             lines.append(_line(name, quantity, ""))
@@ -433,7 +440,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            measured = rails or paired_faces or name != "diagonal_spans"
+            measured = (rails or paired_faces or product.series.cross_tubes == "alternating-frames" or
+                        name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
@@ -447,9 +455,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.section_braces:
         # A ladder rung and a section brace can share a station. Print
         # both with the same precision so their coincidence stays visible.
-        ladder = product.series.cross_tubes == "ladder"
-        places = ", ".join(f"{_number(x) if ladder else format(x, 'g')} mm" for x in product.section_braces)
-        lines.append((f"section_braces: {places} from the start end", ladder))
+        measured = product.series.cross_tubes in ("ladder", "alternating-frames")
+        places = ", ".join(f"{_number(x) if measured else format(x, 'g')} mm" for x in product.section_braces)
+        lines.append((f"section_braces: {places} from the start end", measured))
     if product.first_section_brace:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
     if product.section_directions:
@@ -503,6 +511,14 @@ def _marked(product: Product, gen: Generated | None) -> str:
     estimated_words = _WORDS_TWO_BARS if product.series.end_plate_bars in TWO_BARS else _WORDS
     if product.series.end_plate_bars == "top-bottom":
         estimated_words = _WORDS_HORIZONTAL
+    if product.series.end_plate_bars == "corners":
+        estimated_words = _WORDS_TWO_BARS | {
+            "end_plate_bar": "width between the diagonal edges of each corner plate",
+            "end_plate_return": "depth of the returns on the corner plates",
+            "frame_centres": "frame and tie positions and single joining orientation",
+            "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
+            "diagonal_spans": "start and end positions of the side diagonals",
+        }
     if product.series.receiver_rings == 0:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     if product.series.frame_plate_thickness is not None:

@@ -2231,3 +2231,67 @@ def test_flat_tie_ends_on_the_chord_facet_at_each_shoulder(assert_closed_and_out
     ends = [(x, z) for x, y, z in tie.vertices if abs(y - .136) < 1e-9]
     assert max(abs(x) for x, z in ends) == pytest.approx(.014, abs=.00002)
     assert min(abs(y) for x, y, z in tie.vertices) == pytest.approx(.126)
+
+
+def _corner_product(catalog):
+    p = _sized(_product(catalog), 460, 460)
+    p = _plated(p, bar=102, centres=300, hole=15, end_plate_bars="corners", end_plate_return=_mm(p, 25),
+                cross_tubes="alternating-frames", diagonal_faces="sides", cross_od=_mm(p, 50))
+    return dataclasses.replace(
+        p, brace_panels=4, first_diagonal="up", first_section_brace="down",
+        diagonal_spans=((110, 710), (820, 1430), (1570, 2180), (2290, 2890)),
+        section_braces=(1860,), frame_cutback=_mm(p, 14), corner_plate_offset=_mm(p, 29))
+
+
+@pytest.mark.parametrize("radius", [0, 4])
+def test_individual_corner_plates_clear_the_chords_and_bolts(fixture_catalog, assert_closed_and_outwards, radius):
+    p = _corner_product(fixture_catalog)
+    if radius:
+        p = dataclasses.replace(p, corner_plate_radius=_mm(p, radius))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert_closed_and_outwards(g.simple)
+    assert not size_errors(g)
+    assert [joint.turns for joint in g.connections] == [1, 1]
+    assert len(_parts(g.simple)) == 4
+    for x, sign in ((0, 1), (3, -1)):
+        # Topology alone does not catch a triangle that folds over the
+        # adjacent fan on a plate face. Check every projected triangle.
+        for face in g.standard.faces:
+            if len(face) != 3:
+                continue
+            a, b, c = (g.standard.vertices[j] for j in face)
+            if all(abs(v[0] - x) < 1e-10 for v in (a, b, c)):
+                area = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2])
+                assert sign * area < 0
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            def exists(depth, y, z):
+                target = x + sign * depth, sy * y, sz * z
+                return any(math.dist(v, target) < 1e-9 for v in g.standard.vertices)
+
+            assert exists(0, .1575, .15)
+            assert exists(.01, .1575, .15)
+            for offset in (.029 + radius / 1000, .131 - radius / 1000):
+                assert exists(0, .205, .205 - math.sqrt(2) * offset)
+            assert exists(.035, .180, .205 - math.sqrt(2) * .131 + .025)
+            assert exists(0, .205, .205 - .025)
+
+
+def test_even_bays_have_full_frames_and_odd_bays_have_light_upper_tubes(fixture_catalog):
+    p = _corner_product(fixture_catalog)
+    g = generate_straight(p)
+    parts = _parts(g.standard)
+    assert {"diagonal_spans", "section_braces"} <= set(g.estimated)
+    assert len(parts) == 4 + 8 + 3 + 4 + 8 + 1
+    for i in range(5):
+        x = .035 + i * (3 - .070) / 4
+        centred = [part for part in parts if max(abs(a-x) for a, _, _ in part) <= .025001]
+        if i % 2:
+            assert len(centred) == 2
+            upper, lower = sorted(centred, key=lambda part: -part[0][2])
+            assert max(a for a, _, _ in upper) == pytest.approx(x + p.series.brace_od.value / 2000)
+            assert max(a for a, _, _ in lower) == pytest.approx(x + .025)
+            assert max(b for _, b, _ in lower) == pytest.approx(.191)
+        else:
+            assert any(min(c for _, _, c in part) < -.2 < .2 < max(c for _, _, c in part)
+                       for part in centred)

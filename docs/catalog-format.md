@@ -114,6 +114,8 @@ An estimated quantity has no `published` or `published_alt`.
 mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
+A maker may omit the zero before a decimal point. Keep that spelling,
+for example `published = '.125"'` with `mm = 3.175`.
 
 Keep a decimal comma when the maker gives exactly two decimal places,
 as in `"0,25 m"` or `"2,70 kg"`. A comma before a group of three digits
@@ -154,14 +156,14 @@ round both.
 | `chord_od` | outside diameter of a chord | yes, for a box | quantity in `mm`; not estimated with `centres` |
 | `chord_wall` | wall of a chord | warns, for a box | quantity in `mm` |
 | `brace_od` | diameter of a brace | yes, for a box | quantity in `mm` |
-| `brace_wall` | wall of a brace | required for ladder rungs and a single mitred centre frame | quantity in `mm` |
+| `brace_wall` | wall of a brace | required for ladder rungs, alternating frames and a single mitred centre frame | quantity in `mm` |
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top` or `top-ladder` | quantity in `mm`, up to `chord_od` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
@@ -198,19 +200,19 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with fork and tongue ends, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder` or `top-ladder`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder` or `alternating-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
 | `section_brace_span` | distance along y between the intersections of the section brace axis with the two cross tube axes | with `frame_post_inset` | quantity in `mm` |
 | `end_plate` | thickness of a connection plate | no | quantity in `mm` |
-| `end_plate_bars` | on which sides of the section the plate has bars; `all`, or leaving it out, gives a closed ring | no; needs `end_plate` | `all`, `sides` or `top-bottom` |
-| `end_plate_bar` | width of one bar | no; needs `end_plate` | quantity in `mm`, not above half the section |
+| `end_plate_bars` | plate arrangement, defaulting to a closed ring | optional with `end_plate` | `all`, `sides`, `top-bottom` or `corners` |
+| `end_plate_bar` | width of one bar or normal distance between diagonal edges on a corner plate | required for corner plates and chamfered bars | quantity in `mm`, not above half the section |
 | `end_plate_recess` | how far the inner flat part of each side bar stops short of the top and bottom of the section | optional with `end_plate`, `end_plate_bars = "sides"` and `chord_od` | quantity in `mm`, above zero and below half of `chord_od` |
 | `end_plate_inset` | gap from the section boundary to the outer edge of each bar | with chamfered plates | quantity in `mm` |
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for corner plates and chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates | `outside` or `centres` |
@@ -220,8 +222,8 @@ round both.
 | `end_insert_depth` | total depth from the end face to the back of the insert | with end inserts | quantity in `mm`, below half the length of every straight |
 | `end_insert_lip` | exposed length of the insert | with end inserts | quantity in `mm`, below `end_insert_depth` |
 | `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
-| `bolt_centres` | distance between bolt hole centres | no; needs `end_plate` | quantity in `mm` |
-| `bolt_hole` | diameter of a bolt hole | no; needs `end_plate` and `bolt_centres` | quantity in `mm`; the holes must lie in the bars |
+| `bolt_centres` | distance between bolt hole centres | required with corner or chamfered plates | quantity in `mm` |
+| `bolt_hole` | diameter of a bolt hole | with `end_plate` and `bolt_centres`, required for corner or chamfered plates | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
 
@@ -454,6 +456,8 @@ All of these are needed.
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
+| `corner_plate_offset` | perpendicular distance from the chord axis to the nearer diagonal edge of a corner plate | required with `end_plate_bars = "corners"` | estimated quantity in `mm` |
+| `corner_plate_radius` | round on the two diagonal edges of the mating face | optional with `end_plate_bars = "corners"` | estimated quantity in `mm` |
 | `plate_corner_cut` | length cut off along each edge of an outer plate corner on this straight | with both radii below | estimated quantity in `mm` |
 | `plate_edge_radius` | radius around the front perimeter of each plate bar | with `plate_corner_cut` | estimated quantity in `mm` |
 | `bolt_edge_radius` | radius at the front mouth of each bolt hole | with `plate_corner_cut` | estimated quantity in `mm` |
@@ -469,10 +473,10 @@ All of these are needed.
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
-| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
+| `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
-| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors` | estimated quantity in `mm` |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors` or `alternating-frames` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames from the start end | optional on castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | estimated quantity in `mm` |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | optional with paired castors at the same x | estimated quantity in `mm` |
@@ -481,12 +485,12 @@ All of these are needed.
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
 | `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
-| `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` | list of numbers in mm, inside the length |
+| `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` or `alternating-frames` | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
-| `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
+| `first_section_brace` | direction of the first brace inside the truss as y increases | required with `alternating-frames`, otherwise optional on a straight with `section_braces` | `up` or `down` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
 | `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
@@ -499,7 +503,7 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
-`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
@@ -507,6 +511,49 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
+
+**Corner plates and alternating frames.** On a square box straight with
+outside dimensions, use `end_plate_bars = "corners"` together with
+`cross_tubes = "alternating-frames"` and `diagonal_faces = "sides"`.
+There are four separate plates at each end. Give `end_plate` for their
+thickness and `bolt_centres` and `bolt_hole` for the square bolt pattern.
+
+Measure `corner_plate_offset` from a chord axis towards the centre of
+the section, perpendicular to the nearer 45° edge. It must exceed the
+chord radius. Measure `end_plate_bar` between the two parallel diagonal
+edges in the same direction. Their combined distance times √2 must be
+less than half the distance between adjacent chord axes. This leaves
+a gap between neighbouring plates.
+
+The return follows the longer diagonal edge behind the plate. It takes
+the plate thickness and reaches the first frame axis, so give one chord
+radius for `end_plate_return`. If the drawing shows a round on both
+diagonal edges of the front face, give `corner_plate_radius` below the
+plate thickness. Keep each hole clear of the rounded edges, return
+and both frame tubes.
+
+Use `cross_od` equal to `chord_od`, and `brace_od` at most half that
+size. Give `chord_wall`, `cross_wall` and `brace_wall`, each below its
+tube radius. Measure `frame_cutback` from the chord axis to the flat cut
+on the frame tubes and lower ties. It must be below the chord radius.
+
+Give a positive even `brace_panels` count. The end frame axes sit
+`end_plate + end_plate_return` from the ends. Divide the length between
+them into that many equal intervals, each longer than `cross_od`.
+Starting at zero, even stations carry complete frames. Each odd station
+has a lower tie of diameter `cross_od` and an upper tie of diameter
+`brace_od`. The plan shows the plates, frames and ties.
+
+Give one `diagonal_spans` pair strictly inside each interval. Alternate
+from `first_diagonal` on both sides. Keep the saddles clear of the
+posts and each other. Omit `panel_nodes`, `cross_positions` and
+`brace_pitch`. Give `section_braces` in increasing order between the end
+frames. Leave more than the sum of the tube radii between a section
+brace and any frame or tie. Keep section braces more than one brace
+diameter apart. They must also clear the side diagonals. On the first
+internal brace, `first_section_brace = "up"` rises from −y to +y. Subsequent
+braces alternate. In `notes`, explain the measurements and the single
+joining orientation assumed to keep the thinner ties on top.
 
 **Rounded plate edges.** Give `plate_corner_cut`, `plate_edge_radius` and
 `bolt_edge_radius` together on a straight with chamfered plates.
@@ -626,7 +673,8 @@ If the bottom and +y diagonals have different endpoints, give
 `opposite_spans` as above. Their directions still follow the quarter
 turns. Only the positions along x change.
 
-**Individual diagonals.** Use `diagonal_spans` on rotated faces, with
+**Individual diagonals.** Use `diagonal_spans` with alternating frames as
+described above. You can also use it on rotated faces, with
 `plan_brace_od` and receivers, or on straights with `cross_positions` and
 either `sides`, `sides-and-top` or `cross_tubes = "top-ladder"`. Measure where each diagonal
 axis meets the chord axes on the −y face. Keep `0 < start < end < length` for every
@@ -634,7 +682,7 @@ pair. Both starts and ends must increase strictly. Adjacent spans may
 overlap or leave gaps. Omit `panel_nodes`, `panel_run`, `diagonal_run`,
 `brace_inset` and `brace_verticals`. Explain the estimates in `notes`.
 
-On rotated faces or with `sides`, when successive spans lean the same way, replace
+On rotated faces or with `sides` and `cross_positions`, when successive spans lean the same way, replace
 `first_diagonal` with `diagonal_directions`. Read along +x on the −y face.
 Write `"up"` for each rising diagonal and `"down"` for each falling one.
 The other faces follow the same rotation or pairing as for an alternating run.
@@ -784,6 +832,8 @@ normally has a pair of cross tubes, one on top and one underneath.
 To change this pattern, use `diagonal_faces = "sides"`, leave out
 `brace_verticals` and choose one of these settings.
 
+- With `cross_tubes = "alternating-frames"`, use the corner plate layout
+  above. The smaller top and larger bottom tubes occupy the same stations.
 - With `cross_tubes = "alternating"`, only the face where the diagonals
   meet gets a cross tube.
 - With `cross_tubes = "paired-every-second"`, pairs occur at bends 2, 4
@@ -792,7 +842,7 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   bend and every third bend towards either end. This needs an even number
   of panels. Ten panels give pairs at bends 2, 5 and 8. Eight panels give
   pairs at 1, 4 and 7. You can use `diagonal_run` here to centre a shorter
-  diagonal in each panel. Omit it with the first two settings.
+  diagonal in each panel. Omit it with the other settings.
 - For pairs placed independently of the bends, omit `cross_tubes` and
   give `cross_positions` on the product. Each position gives one top and
   one bottom tube. Use `cross_positions = []` when there are no pairs
@@ -874,7 +924,7 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
-`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
