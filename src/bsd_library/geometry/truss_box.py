@@ -175,7 +175,14 @@ def generate_straight(product: Product) -> Generated:
     opposed = diagonals == "all-opposed" or rotated
     top_has_diagonals = opposed or diagonals in ("all", "top-bottom")
     sides_have_diagonals = opposed or diagonals in ("all", "sides")
-    descending = product.first_diagonal == "down"
+    # Opposed faces have independent side and top directions. The two
+    # other four-face layouts normally repeat the side direction on top.
+    if diagonals == "all-opposed":
+        descending = product.first_diagonal != "up"
+        top_descending = product.first_top_diagonal == "down"
+    else:
+        descending = product.first_diagonal == "down"
+        top_descending = (product.first_top_diagonal or product.first_diagonal) == "down"
 
     if product.diagonal_spans:
         estimated.append("diagonal_spans")
@@ -201,10 +208,9 @@ def generate_straight(product: Product) -> Generated:
 
     # Rotating a rising diagonal on the -Y face through a quarter turn
     # puts its low end on -Y on top. Reverse the other two faces.
-    top_descending = (product.first_top_diagonal or product.first_diagonal) == "down"
-    top_start = y if top_descending and (rotated or diagonals == "all") else -y
+    top_start = y if top_descending and (opposed or diagonals == "all") else -y
     bottom_start = -top_start if opposed else top_start
-    left_start = z if descending or diagonals == "all-opposed" else -z
+    left_start = z if descending else -z
     right_start = -left_start if opposed else left_start
     top = face(top_nodes, (top_start, z), (-top_start, z), top_has_diagonals)
     bottom = face(bottom_nodes, (bottom_start, -z), (-bottom_start, -z), top_has_diagonals, opposite)

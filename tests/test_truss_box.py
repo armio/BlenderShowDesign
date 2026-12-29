@@ -1163,6 +1163,25 @@ def test_uprights_clear_both_equal_tubes_at_the_joint(fixture_catalog, assert_cl
                     assert math.hypot(y, z) >= .025 - 1e-9
 
 
+@pytest.mark.parametrize("first", [None, "up", "down"])
+@pytest.mark.parametrize("top_first", [None, "up", "down"])
+def test_opposed_directions_are_independent_and_the_plan_follows_the_top(fixture_catalog, first, top_first):
+    p = _series(_product(fixture_catalog), diagonal_faces="all-opposed")
+    p = dataclasses.replace(p, brace_panels=2, panel_nodes=(90, 790, 2910),
+                            first_diagonal=first, first_top_diagonal=top_first)
+    g = generate_straight(p)
+    s, lines = CHORD_YZ, _brace_lines(g.standard)
+    side = -s if first == "up" else s
+    top = s if top_first == "down" else -s
+    assert g.symbol[3] == ((.09, top), (.79, -top), (2.91, top))
+    for a, b in ((.09, .79), (.79, 2.91)):
+        assert _segment((a, -s, side), (b, -s, -side)) in lines
+        assert _segment((a, s, -side), (b, s, side)) in lines
+        assert _segment((a, top, s), (b, -top, s)) in lines
+        assert _segment((a, -top, -s), (b, top, -s)) in lines
+        side, top = -side, -top
+
+
 @pytest.mark.parametrize("offset", [None, -12.75, 30])
 def test_opposed_faces_and_measured_runs(fixture_catalog, assert_closed_and_outwards, offset):
     p = _series(_product(fixture_catalog), diagonal_faces="all-opposed")

@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 12 | 0 | 0 | 105 |
+| 3 | Global Truss | 13 | 0 | 0 | 131 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -133,6 +133,32 @@ Draft products:
 - `global-truss.f34p.f34400p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34450p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
 - `global-truss.f34p.f34500p`: Confirm the welded receiver profile, grip bands and pin position against a physical F34P.
+- `global-truss.f34pl.f34017pl`: Confirm the unusual listed weight and the inferred frame positions.
+- `global-truss.f34pl.f34018pl`: Verify both frame positions and socket details on this short length.
+- `global-truss.f34pl.f34019pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34020pl`: Confirm the unusual listed weight and the inferred frame positions.
+- `global-truss.f34pl.f34021pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34022pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34023pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34024pl`: Verify both frame positions and socket details on this short length.
+- `global-truss.f34pl.f34025pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34029pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34050pl`: Check the conflicting weights and the estimated socket profile.
+- `global-truss.f34pl.f34055pl`: Confirm whether each end frame has a diagonal and check the socket profile.
+- `global-truss.f34pl.f34060pl`: Verify the web stations, starting directions, section diagonals and socket detail on this length.
+- `global-truss.f34pl.f34065pl`: Verify the web stations, starting directions, section diagonals and socket detail on this length.
+- `global-truss.f34pl.f34070pl`: Verify the web stations, starting directions, section diagonals and socket detail on this length.
+- `global-truss.f34pl.f34071pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34075pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34100pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34150pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34200pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34250pl`: Check the conflicting weights and the estimated socket profile.
+- `global-truss.f34pl.f34300pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34350pl`: Confirm the horizontal direction, fitted socket and groove profile against the finished part.
+- `global-truss.f34pl.f34400pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34450pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
+- `global-truss.f34pl.f34500pl`: Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part.
 - `global-truss.f44.f44025`: Confirm the identical listed weights of F44025 and F44050 and the estimated socket shape.
 - `global-truss.f44.f44050`: Confirm the identical listed weights of F44025 and F44050 and the estimated socket shape.
 - `global-truss.f44.f44100`: Check the two shifted brace pairs and confirm the welded socket and pin location.
