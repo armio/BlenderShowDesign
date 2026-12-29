@@ -229,3 +229,28 @@ status = "draft"
 status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
 rev = 1
 notes = "B100RV-L111.dwg and 111110011.stp both span 1000 mm. Estimated the 2 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards negative Y. The first swivel is 227 mm from the end, on the negative Y side. The two centre-facing pairs have no intermediate frame. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l120"
+kind = "straight"
+name = "120 cm straight"
+part_numbers = ["B100RV-L120", "111110012"]
+length = { mm = 1200, published = "1,20 m", published_alt = "3,94 ft", source = "web", page = "B100RV-L120, item 111110012" }
+weight = { kg = 34.40, published = "34,40 kg", published_alt = "75.84 lbs", source = "web", page = "B100RV-L120, item 111110012" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L112.dwg and 111110012.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 2
+diagonal_spans = [[175.860289, 569.363173], [630.636827, 1024.139711]]
+top_spans = [[158.760248, 587.415169], [612.584831, 1041.239752]]
+first_diagonal = "up"
+first_top_diagonal = "down"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L112.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110012.stp (20 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[317.15, -134, 0], [424.15, 134, 0], [775.85, 134, 180], [882.85, -134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L112.dwg and 111110012.stp both span 1200 mm. Estimated the 2 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards negative Y. The first swivel is 317.15 mm from the end on the negative Y side. The second is 107 mm farther along X. There is no intermediate frame. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
