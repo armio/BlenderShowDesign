@@ -103,7 +103,7 @@ _WORDS = {
     "frame_opening_height": "height of the opening in the frame plate",
     "frame_corner_radius": "corner radius of the opening in the frame plate",
     "frame_edge_radius": "radius of the rolled outer edge of the frame plate",
-    "frame_centres": "positions of the two end frame plates",
+    "frame_centres": "positions of the two end frames",
     "frame_inset": "distance from each end to the centre of the end frame",
     "chord_pitch": "distance between adjacent chord centres in the model",
     "frame_post_inset": "distance from each end to the vertical frame posts",
@@ -408,6 +408,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
         estimated_words = _WORDS_HORIZONTAL
     if product.series.receiver_rings == 0:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
+    if product.series.frame_plate_thickness is not None:
+        estimated_words = estimated_words | {"frame_centres": "positions of the two end frame plates"}
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
                                          ("published but not recorded", not_recorded_names(product), _WORDS_LEFT_OUT),

@@ -1,0 +1,620 @@
+schema = 1
+
+[series]
+id = "global-truss.f34-de"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34 Germany"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34-de"
+connection_system_published = "PTT03001A / PJT03001"
+joint_hardware = "Four PJT03001 connectors, eight PCX03001 pins and eight PTHK02001 clips (report, p. 33)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "outside"
+width = { mm = 290, published = "29 cm", source = "f34450", page = "1, Kantenmaß" }
+height = { mm = 290, published = "29 cm", source = "f34450", page = "1, Kantenmaß" }
+chord_od = { mm = 50, published = "50 mm", source = "f34450", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 2, published = "2 mm", source = "f34450", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 20, published = "20 mm", source = "f34450", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 2, published = "2 mm", source = "f34450", page = "1, Wandstärke Brace" }
+diagonal_faces = "all-rotated"
+receiver_rings = 2
+frame_inset = { mm = 80, estimated = true, source = "cad", basis = "Measured each frame centre from the end face. The 70 mm callout on report p. 33 is to the near edge of a 20 mm tube." }
+receiver_length = { mm = 50, estimated = true, source = "report", basis = "Report pp. 33 and 34 show 4400 and 4900 mm chord cuts, leaving a 50 mm exposed sleeve per end. The 30 mm buried shank is estimated from the related US SQ-4112 section." }
+receiver_od = { mm = 50, estimated = true, source = "cad", basis = "The simplified solid remains at chord diameter up to the joint. The current product views show two textured bands bounded by grooves and a weld shoulder." }
+receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "No dimensioned PTT03001A section found. Estimated the 37 to 30.3 mm taper and R3 transition from the 5019 and 5003F female fittings. The chord remains open behind the shank." }
+pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "Both 5019 and 5003F give 22.98 mm, consistent with 22.99 mm on the 5009 male. The German capped DWGs put the pin 25 mm in, a 2.02 mm difference. The US SQ-4112 section measures 23.23 mm. Confirm on the actual receiver." }
+pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Used the 5019 entrance, consistent with the 5004P pin. All eight tapered holes per German straight project to 11.735 mm at the exterior of the simplified cylinders." }
+pin_exit = { mm = 9.5, estimated = true, source = "grip", basis = "Both dimensioned fittings show a 9.5 mm exit with a taper near 1.5 degrees. The simplified straight drawings give 9.085 mm." }
+# Estimated cross section in mm. The F34017 view shows four grooves
+# flanking two grip bands. The spacing and R1.2 groove profile follow
+# 5003F view A. Omit weld beads, knurling and all loose hardware.
+receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+load_document = { source = "system", page = "1, F34" }
+not_published = ["section_braces", "first_section_brace"]
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=72cc8a59d797463693a48ed8254928f3"
+title = "Abstract of the Structural Report F34"
+edition = "20 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b64c5e10ec1a45768f374ce9125b3bf8"
+title = "Global Truss F34 German CAD archive, silver and Stage Black"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=2c67d1f924b74c22bdf09c274d27a035"
+title = "F34 System data sheet"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a722d27dbfaa4ea98805a6d07b561f1b"
+title = "F34 TÜV NORD certificate 44 780 13013519"
+edition = "9 December 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F34-17cm/F34017"
+title = "F34 17cm, receiver detail"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "us"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/11145/SQ-4112.dwg"
+title = "US SQ-4112, socket comparison only"
+edition = "May 2012 (solid model header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b11c7eff55c44328b9d499868ab97cc4"
+title = "Global Truss 5019, through socket, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "grip"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e391000bbbfa49b08bea7222ee8fea82"
+title = "Global Truss 5003F, Anschraubhülse female für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e231fc04a45642daa615574ac29c7574"
+title = "Global Truss 5009, Konusverbinder für F31 - F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f4c137b6ae914a089b55ed59c608f460"
+title = "Global Truss 5004P, Konischer Stift inkl. R-Clip für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34450"
+url = "https://globaltruss.de/detail/b4a1553e662c445680fa1863c7ce6931/datasheet"
+title = "F34450 · F34 450cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34500"
+url = "https://globaltruss.de/detail/de2e965b36684e4a8e3fe80a6ef80503/datasheet"
+title = "F34500 · F34 500cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34022"
+url = "https://globaltruss.de/detail/3ef145a217574a75a183ae3b3259019d/datasheet"
+title = "F34022 · F34 22cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34023"
+url = "https://globaltruss.de/detail/a4a4fdc02d8b4187bfdba79d5cd38772/datasheet"
+title = "F34023 · F34 23cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34024"
+url = "https://globaltruss.de/detail/a165a98cbee94a6cbd08e36e5d151eac/datasheet"
+title = "F34024 · F34 24cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34025"
+url = "https://globaltruss.de/detail/d46d8c233d7142888beb67eb22205bd7/datasheet"
+title = "F34025 · F34 25cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34025-b"
+url = "https://globaltruss.de/detail/6816335f47864895b11bf2861ed04309/datasheet"
+title = "F34025-B · F34 25cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34040"
+url = "https://globaltruss.de/detail/894b82922cc546ddb97aff2395257b20/datasheet"
+title = "F34040 · F34 40cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34042"
+url = "https://globaltruss.de/detail/0e25272bb54e4d78a4b787e5e54ddd88/datasheet"
+title = "F34042 · F34 42cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34065"
+url = "https://globaltruss.de/detail/9d0251d78960404ab40c03b451cde2c1/datasheet"
+title = "F34065 · F34 65cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34070"
+url = "https://globaltruss.de/detail/d0f0a45c7b6a498e9e5be081a47f83bb/datasheet"
+title = "F34070 · F34 70cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34080"
+url = "https://globaltruss.de/detail/b70036901f1e4f4ca3731e015e769127/datasheet"
+title = "F34080 · F34 80cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34060"
+url = "https://globaltruss.de/detail/5968ebf304af471383c3477d8fecdba9/datasheet"
+title = "F34060 · F34 60cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34017"
+url = "https://globaltruss.de/detail/b07029fb7607443881c5d4562796bd9d/datasheet"
+title = "F34017 · F34 17cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34018"
+url = "https://globaltruss.de/detail/6a166a2b184443b18cb4036c0a7ec6fc/datasheet"
+title = "F34018 · F34 18cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34019"
+url = "https://globaltruss.de/detail/e76029f80bae41c4a6b0fbf9b87e9af7/datasheet"
+title = "F34019 · F34 19cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34020"
+url = "https://globaltruss.de/detail/e54b52700d27483e81c6bf32bc076a8e/datasheet"
+title = "F34020 · F34 20cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34021"
+url = "https://globaltruss.de/detail/823afc24229e44d6bbe290850ee57679/datasheet"
+title = "F34021 · F34 21cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34021-b"
+url = "https://globaltruss.de/detail/3a3730aaf4024cbc9df23a1d77d9102a/datasheet"
+title = "F34021-B · F34 21cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34029"
+url = "https://globaltruss.de/detail/71543392400d45cab9f8e2f6e8251bd1/datasheet"
+title = "F34029 · F34 29cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34029-b"
+url = "https://globaltruss.de/detail/f6236c7bf6e946f5b08c6e7b293870d7/datasheet"
+title = "F34029-B · F34 29cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34055"
+url = "https://globaltruss.de/detail/d1165bd2d3ad456d9e0eb811ef15daff/datasheet"
+title = "F34055 · F34 55cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "global-truss.f34-de.f34450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F34450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f34450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 23.6, published = "23,60 kg", source = "f34450", page = "1, Hardware" }
+brace_panels = 17
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4420]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 17 diagonals per face in Global Truss F34-450 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. The 295 and 250 mm runs give the 39.1 and 43.8 degree angles in the end and interior panels on report p. 33. The older drawing lists 22.98 kg. Used the current Hardware figure, which agrees with the DWG."
+
+[[product]]
+id = "global-truss.f34-de.f34500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F34500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f34500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 25.9, published = "25,90 kg", source = "f34500", page = "1, Hardware" }
+brace_panels = 19
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3875, 4125, 4375, 4625, 4920]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 19 diagonals per face in Global Truss F34-500 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. The 295 and 250 mm runs give the 39.1 and 43.8 degree angles in the end and interior panels on report p. 34. The older drawing lists 25.33 kg. Used the current Hardware figure, which agrees with the DWG."
+
+[[product]]
+id = "global-truss.f34-de.f34022"
+kind = "straight"
+name = "22 cm straight"
+part_numbers = ["F34022"]
+finish = "Aluminium"
+length = { mm = 220, published = "220 mm", published_alt = "22 cm", source = "f34022", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.6, published = "2,60 kg", source = "f34022", page = "1, Hardware" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-022 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range. The DWG gives 2,70 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34023"
+kind = "straight"
+name = "23 cm straight"
+part_numbers = ["F34023"]
+finish = "Aluminium"
+length = { mm = 230, published = "230 mm", published_alt = "23 cm", source = "f34023", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.7, published = "2,70 kg", source = "f34023", page = "1, Hardware" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-023 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34024"
+kind = "straight"
+name = "24 cm straight"
+part_numbers = ["F34024"]
+finish = "Aluminium"
+length = { mm = 240, published = "240 mm", published_alt = "24 cm", source = "f34024", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.8, published = "2,80 kg", source = "f34024", page = "1, Hardware" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-024 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range. The DWG Weight field reads 10,43. Weight_Metric and the Hardware table agree on 2.80 kg."
+
+[[product]]
+id = "global-truss.f34-de.f34025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F34025", "F34025-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34025", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [100, 150]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-025 Straight.dwg. Projected the single diagonal on each face to the chord axes. F34025-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
+
+[[product]]
+id = "global-truss.f34-de.f34040"
+kind = "straight"
+name = "40 cm straight"
+part_numbers = ["F34040"]
+finish = "Aluminium"
+length = { mm = 400, published = "400 mm", published_alt = "40 cm", source = "f34040", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.3, published = "4,30 kg", source = "f34040", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "down"
+panel_nodes = [100.0697, 299.9303]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-040 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34042"
+kind = "straight"
+name = "42 cm straight"
+part_numbers = ["F34042"]
+finish = "Aluminium"
+length = { mm = 420, published = "420 mm", published_alt = "42 cm", source = "f34042", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.4, published = "4,40 kg", source = "f34042", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "down"
+panel_nodes = [90, 330]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-042 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34065"
+kind = "straight"
+name = "65 cm straight"
+part_numbers = ["F34065"]
+finish = "Aluminium"
+length = { mm = 650, published = "650 mm", published_alt = "65 cm", source = "f34065", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.65, published = "5,65 kg", source = "f34065", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [90, 325, 560]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-065 Straight.dwg. Projected the two diagonals on each face to the chord axes. The DWG gives 6,60 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34070"
+kind = "straight"
+name = "70 cm straight"
+part_numbers = ["F34070"]
+finish = "Aluminium"
+length = { mm = 700, published = "700 mm", published_alt = "70 cm", source = "f34070", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.8, published = "6,80 kg", source = "f34070", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [90, 350, 610]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-070 Straight.dwg. Projected the two diagonals on each face to the chord axes."
+
+[[product]]
+id = "global-truss.f34-de.f34080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["F34080"]
+finish = "Aluminium"
+length = { mm = 800, published = "800 mm", published_alt = "80 cm", source = "f34080", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.05, published = "6,05 kg", source = "f34080", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [90, 400, 710]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-080 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.1564 mm and the planes by 0.1188 mm. The DWG gives 7,20 kg. Used the Hardware table. This is lighter than the 700 mm piece in the same catalogue."
+
+[[product]]
+id = "global-truss.f34-de.f34060"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["F34060"]
+finish = "Aluminium"
+length = { mm = 600, published = "600 mm", published_alt = "60 cm", source = "f34060", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.3, published = "5,30 kg", source = "f34060", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [95, 300, 505]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-060 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.2744 mm and the planes by 0.2399 mm. The DWG gives 6,40 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34017"
+kind = "straight"
+name = "17 cm straight"
+part_numbers = ["F34017"]
+finish = "Aluminium"
+length = { mm = 170, published = "170 mm", published_alt = "17 cm", source = "f34017", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.1, published = "2,10 kg", source = "f34017", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [65.0, 105.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-017 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34018"
+kind = "straight"
+name = "18 cm straight"
+part_numbers = ["F34018"]
+finish = "Aluminium"
+length = { mm = 180, published = "180 mm", published_alt = "18 cm", source = "f34018", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.2, published = "2,20 kg", source = "f34018", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [70.0, 110.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-018 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34019"
+kind = "straight"
+name = "19 cm straight"
+part_numbers = ["F34019"]
+finish = "Aluminium"
+length = { mm = 190, published = "190 mm", published_alt = "19 cm", source = "f34019", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.3, published = "2,30 kg", source = "f34019", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [70.0, 120.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-019 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34020"
+kind = "straight"
+name = "20 cm straight"
+part_numbers = ["F34020"]
+finish = "Aluminium"
+length = { mm = 200, published = "200 mm", published_alt = "20 cm", source = "f34020", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.4, published = "2,40 kg", source = "f34020", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [70.0, 130.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-020 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34021"
+kind = "straight"
+name = "21 cm straight"
+part_numbers = ["F34021", "F34021-B"]
+length = { mm = 210, published = "210 mm", published_alt = "21 cm", source = "f34021", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.5, published = "2,50 kg", source = "f34021", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [80.24458, 130.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-021 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. F34021-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
+
+[[product]]
+id = "global-truss.f34-de.f34029"
+kind = "straight"
+name = "29 cm straight"
+part_numbers = ["F34029"]
+finish = "Aluminium"
+length = { mm = 290, published = "290 mm", published_alt = "29 cm", source = "f34029", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.0, published = "3 kg", source = "f34029", page = "1, Hardware" }
+brace_panels = 1
+frame_centres = [70.0, 220.0]
+first_diagonal = "down"
+panel_nodes = [93.3194, 196.6806]
+status = "draft"
+status_reason = "Check the silver and black masses, pin offset and receiver profile."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-029 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet. F34029 lists 3 kg and F34029-B lists 3.90 kg for matching geometry. Both drawings give 3 kg. Kept the two Hardware figures separate."
+
+[[product]]
+id = "global-truss.f34-de.f34029-b"
+kind = "straight"
+name = "29 cm straight Stage Black"
+part_numbers = ["F34029-B"]
+finish = "Stage Black"
+length = { mm = 290, published = "290 mm", published_alt = "29 cm", source = "f34029-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.9, published = "3,90 kg", source = "f34029-b", page = "1, Hardware" }
+brace_panels = 1
+frame_centres = [70.0, 220.0]
+first_diagonal = "down"
+panel_nodes = [93.3194, 196.6806]
+status = "draft"
+status_reason = "Check the silver and black masses, pin offset and receiver profile."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-029-B Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet. F34029 lists 3 kg and F34029-B lists 3.90 kg for matching geometry. Both drawings give 3 kg. Kept the two Hardware figures separate."
+
+[[product]]
+id = "global-truss.f34-de.f34055"
+kind = "straight"
+name = "55 cm straight"
+part_numbers = ["F34055"]
+finish = "Aluminium"
+length = { mm = 550, published = "550 mm", published_alt = "55 cm", source = "f34055", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.1, published = "5,10 kg", source = "f34055", page = "1, Hardware" }
+brace_panels = 2
+frame_centres = [79.5, 469.62003]
+first_diagonal = "down"
+panel_nodes = [89.5, 274.5, 459.5]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-055 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.0934 mm and the planes by 0.1277 mm. The DWG gives 6,20 kg. Used the Hardware table."

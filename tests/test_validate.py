@@ -1727,11 +1727,57 @@ def test_frame_centres_are_two_ordered_finite_positions(mutate, tmp_path, centre
     assert "frame_centres needs two strictly increasing finite positions" in messages
 
 
-def test_frame_centres_need_plates_and_notes(mutate, tmp_path):
-    web = PLATED_NODES + "\nframe_centres = [100, 1900]"
-    assert "frame_centres needs frame plates" in _frame_plate_messages(mutate, tmp_path / "tube", web=web, sizes={})
-    messages = _frame_plate_messages(mutate, tmp_path / "notes", web=web.replace(NODE_NOTES, ""))
+@pytest.mark.parametrize("panels,nodes", [(0, []), (1, [112, 214]), (2, [110, 162, 212])])
+def test_tubular_frame_centres_override_both_series_insets(mutate, tmp_path, panels, nodes):
+    # The nominal 155 mm inset leaves no gap on this 320 mm piece.
+    short = (BOXB, 'mm = 2000.0, published = "2 m"', 'mm = 320, published = "320 mm"')
+    web = f'{NAME_2M}\nbrace_panels = {panels}\nframe_centres = [96.125, 222.75]\n{NODE_NOTES}'
+    if nodes:
+        web += f"\npanel_nodes = {nodes}"
+    assert not _frame_plate_messages(mutate, tmp_path, sizes={}, web=web, fittings=_receivers(frame_inset=155),
+                                     edits=(ROTATED, short))
+
+
+@pytest.mark.parametrize("sizes", [FRAME_PLATES, {}])
+def test_frame_centres_need_notes(mutate, tmp_path, sizes):
+    web = PLATED_NODES.replace(NODE_NOTES, "") + "\nframe_centres = [100, 1900]"
+    messages = _frame_plate_messages(mutate, tmp_path, sizes=sizes, web=web)
     assert "frame_centres needs notes that explain the measured positions" in messages
+
+
+@pytest.mark.parametrize("centres,reason", [
+    ("[96]", "two strictly increasing finite positions"),
+    ("[1900, 96]", "two strictly increasing finite positions"),
+    ("[96, inf]", "two strictly increasing finite positions"),
+    ("[92, 1900]", "half the frame tube diameter"),
+    ("[100, 1908]", "half the frame tube diameter"),
+    ("[120, 145]", "a gap between the end frames"),
+    ("[181, 1900]", "panel_nodes must lie between the end frames"),
+    ("[100, 1819]", "panel_nodes must lie between the end frames"),
+])
+def test_tubular_frame_centres_clear_receivers_and_contain_the_web(mutate, tmp_path, centres, reason):
+    web = PLATED_NODES + f"\nframe_centres = {centres}"
+    assert any(reason in m for m in _frame_plate_messages(mutate, tmp_path, sizes={}, web=web))
+
+
+@pytest.mark.parametrize("options,extra,reason", [
+    (dict(edits=()), "", "all-rotated"),
+    (dict(fittings=_receivers()), "", "frame_inset"),
+    (dict(fittings=_figures(frame_inset=110)), "", "receivers"),
+    (dict(extra=["brace_verticals = true"]), "", "brace_verticals"),
+    ({}, "section_braces = [100, 1900]", "section_braces"),
+    ({}, BEND, "bend_radius"),
+    ({}, "panel_run = 360", "panel_run"),
+])
+def test_tubular_frame_centres_need_plain_rotated_frames(mutate, tmp_path, options, extra, reason):
+    web = PLATED_NODES + f"\nframe_centres = [100, 1900]\n{extra}"
+    messages = _frame_plate_messages(mutate, tmp_path, sizes={}, web=web, **options)
+    assert any("frame_centres" in m and reason in m for m in messages)
+
+
+def test_tubular_frame_centres_need_measured_panels_unless_unbraced(mutate, tmp_path):
+    web = f"{NAME_2M}\nbrace_panels = 2\n{NODE_NOTES}\nframe_centres = [100, 1900]"
+    assert "frame_centres needs panel_nodes" in _frame_plate_messages(mutate, tmp_path, sizes={}, web=web)
 
 
 @pytest.mark.parametrize("centres,reason", [

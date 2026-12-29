@@ -769,10 +769,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_top_panels(subject, product, series)
         _check_bend_radius(subject, product, series)
         _check_section_braces(subject, product)
-        if product.frame_centres and series.frame_plate_thickness is None:
-            subject.error("frame_centres needs frame plates")
-        if series.frame_plate_thickness is not None:
-            _check_frame_plate_layout(subject, product)
+        if series.frame_plate_thickness is not None or product.frame_centres:
+            _check_measured_frames(subject, product, series)
         if product.end_fitting is not None:
             _check_end_fitting(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
@@ -914,12 +912,25 @@ def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> N
         _check_receivers(subject, series)
 
 
-def _check_frame_plate_layout(subject: _Subject, product: Product) -> None:
-    if not product.panel_nodes:
-        subject.error("frame plates need panel_nodes")
+def _check_measured_frames(subject: _Subject, product: Product, series: Series) -> None:
+    plate = series.frame_plate_thickness is not None
+    label = "frame plates" if plate else "frame_centres"
+    if not plate:
+        if series.profile != "box" or series.receiver_rings is None or series.frame_inset is None:
+            subject.error("frame_centres needs a box with receivers and frame_inset")
+        if series.diagonal_faces != "all-rotated":
+            subject.error('frame_centres needs diagonal_faces = "all-rotated"')
+        for name in ("frame_post_inset", "centre_frame_setback", "cross_tubes", "diagonal_run", "brace_inset",
+                     "brace_pitch", "brace_verticals"):
+            if getattr(series, name):
+                subject.error(f"frame_centres cannot be used with {name}")
+        if product.bend_radius is not None:
+            subject.error("frame_centres cannot be used with bend_radius on tubular frames")
+    if not product.panel_nodes and (plate or product.brace_panels != 0):
+        subject.error("frame plates need panel_nodes" if plate else "frame_centres needs panel_nodes")
     for name in ("section_braces", "opposite_spans", "diagonal_spans", "panel_run", "end_fitting"):
         if getattr(product, name) not in (None, ()):
-            subject.error(f"frame plates cannot be used with {name}")
+            subject.error(f"{label} cannot be used with {name}")
     if product.frame_centres:
         if not (product.notes or "").strip():
             subject.error("frame_centres needs notes that explain the measured positions")
@@ -951,7 +962,7 @@ def _check_plate_clearance(subject: _Subject, product: Product, series: Series, 
 
 
 def _check_receiver_frames(subject: _Subject, product: Product, series: Series) -> tuple[float, float] | None:
-    """Return the frame positions given by the inset or by the outermost section braces."""
+    """Use measured centres first, then the series inset or the outermost section braces."""
     centre = series.centre_frame_setback is not None
     if product.brace_panels == 0 and series.frame_inset is None and not centre:
         subject.error("brace_panels = 0 needs frame_inset")
@@ -980,7 +991,7 @@ def _check_receiver_frames(subject: _Subject, product: Product, series: Series) 
             return None
         field = "frame_inset"
         start, end = series.frame_inset.value, product.length.value - series.frame_inset.value
-        if plate is not None and product.frame_centres:
+        if product.frame_centres:
             if len(product.frame_centres) != 2:
                 return None
             field = "frame_centres"
