@@ -72,6 +72,7 @@ class Series:
     frame_opening_width: Quantity | None = field(default=None, kw_only=True)
     frame_opening_height: Quantity | None = field(default=None, kw_only=True)
     frame_corner_radius: Quantity | None = field(default=None, kw_only=True)
+    frame_edge_radius: Quantity | None = field(default=None, kw_only=True)
     chord_pitch: Quantity | None = field(default=None, kw_only=True)
     frame_post_inset: Quantity | None = field(default=None, kw_only=True)
     section_brace_span: Quantity | None = field(default=None, kw_only=True)

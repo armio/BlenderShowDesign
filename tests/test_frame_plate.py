@@ -64,3 +64,34 @@ def test_notches_follow_the_chord_facets_including_the_two_trimmed_ends():
                 assert support == pytest.approx(.0175 * math.cos(math.pi / 48), abs=1e-12)
             edges += 1
     assert edges == 4 * 16
+
+
+@pytest.mark.parametrize("flat", [.096, .098, .096 + .024 * math.sin(math.tau / 48)])
+def test_rolled_edge_follows_the_chord_facets_throughout_the_round(flat, assert_closed_and_outwards):
+    # The round crosses two or three chord facets. At its widest it reaches
+    # 3 mm beyond the edge of the flat face.
+    mesh = frame_plate(.075, .096, .012, .006, flat + .006, .074, .074, .018, edge_radius=.003)
+    assert_closed_and_outwards(mesh)
+    assert len(set(mesh.vertices)) == len(mesh.vertices)
+    assert len(mesh.faces) == 2 * len(mesh.vertices)
+    stations = {}
+    for x, y, z in mesh.vertices:
+        stations.setdefault(x, []).append((abs(y), abs(z)))
+    assert len(stations) >= 17
+    assert sorted(stations)[::len(stations) // 2] == pytest.approx([.072, .075, .078])
+    for x, ring in stations.items():
+        extent = max(max(pair) for pair in ring)
+        assert math.hypot(x - .075, extent - flat / 2) == pytest.approx(.003)
+        assert any(y == extent and .035 < z < .038 for y, z in ring)
+    normals = [(math.cos(a), math.sin(a)) for a in ((i + .5) * math.tau / 48 for i in range(48))]
+    for face in mesh.faces:
+        a, b, c = [mesh.vertices[i] for i in face]
+        if a[0] == b[0] == c[0]:
+            area = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])
+            assert area * (a[0] - .075) > 0
+        elif all(min(abs(y), abs(z)) > .035 for _, y, z in (a, b, c)):
+            # A triangle bridging two facets would cut into the chord.
+            dy = abs((a[1] + b[1] + c[1]) / 3) - .048
+            dz = abs((a[2] + b[2] + c[2]) / 3) - .048
+            assert max(dy * ny + dz * nz for ny, nz in normals) == pytest.approx(
+                .012 * math.cos(math.pi / 48), abs=1e-12)

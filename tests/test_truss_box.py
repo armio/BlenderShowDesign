@@ -1709,3 +1709,19 @@ def test_frame_plates_replace_cross_tubes_at_both_ends(fixture_catalog, centres,
         assert {v[0] for v in plate} == {lo, hi}
         for axis in (1, 2):
             assert max(abs(v[axis]) for v in plate) == pytest.approx(.13)
+
+
+def test_rolled_plates_keep_their_overall_size_in_the_plan(fixture_catalog):
+    p = _smooth_receivers(fixture_catalog)
+    p = _series(p, frame_plate_size=_mm(p, 262), frame_plate_thickness=_mm(p, 6),
+                frame_opening_width=_mm(p, 198), frame_opening_height=_mm(p, 199),
+                frame_corner_radius=_mm(p, 32), frame_edge_radius=_mm(p, 3))
+    p = dataclasses.replace(p, panel_nodes=(120, 500, 880), brace_panels=2)
+    g = generate_straight(p)
+    for x, line in zip((.081, .919), g.symbol[-2:], strict=True):
+        assert line == rectangle(x - .003, -.131, x + .003, .131)
+        plate, = [part for part in _parts(g.standard) if all(abs(v[0] - x) < .0031 for v in part)]
+        for axis in (1, 2):
+            for offset, radius in ((0, .131), (.003, .128)):
+                edge = max(abs(v[axis]) for v in plate if abs(abs(v[0] - x) - offset) < 1e-10)
+                assert edge == pytest.approx(radius)

@@ -1657,6 +1657,34 @@ def _frame_plate_messages(mutate, folder, *, sizes=FRAME_PLATES, web=PLATED_NODE
     return [message for _, message in _said(catalog)]
 
 
+@pytest.mark.parametrize("changes,reason", [
+    ({}, None),
+    (dict(frame_plate_size=256), None),  # Face edges exactly on the chord axes.
+    (dict(frame_plate_size=255.9), "frame_plate_size"),
+    (dict(frame_edge_radius=2.9), "frame_edge_radius"),
+    (dict(frame_edge_radius=3.1), "frame_edge_radius"),
+    (dict(frame_edge_radius=0), "frame_edge_radius"),
+    (dict(frame_opening_width=215), "frame_opening_width"),
+    (dict(frame_opening_height=215), "frame_opening_height"),
+    (dict(frame_corner_radius=4), "frame_corner_radius"),
+])
+def test_rolled_frame_plate_limits(mutate, tmp_path, changes, reason):
+    # The 210 mm opening is wider than the 200 mm gap. The 30 mm corners
+    # leave its straight portions well inside the gap between chords.
+    sizes = dict(frame_plate_thickness=6, frame_plate_size=262, frame_edge_radius=3,
+                 frame_opening_width=210, frame_opening_height=208, frame_corner_radius=30)
+    messages = _frame_plate_messages(mutate, tmp_path, sizes=sizes | changes)
+    if reason:
+        assert any(reason in m for m in messages)
+    else:
+        assert not messages
+
+
+def test_frame_edge_radius_needs_frame_plates(mutate, tmp_path):
+    messages = _frame_plate_messages(mutate, tmp_path, sizes=dict(frame_edge_radius=3))
+    assert "frame_edge_radius needs frame plates" in messages
+
+
 @pytest.mark.parametrize("name", FRAME_PLATES)
 def test_frame_plate_dimensions_are_recorded_together(mutate, tmp_path, name):
     sizes = {k: v for k, v in FRAME_PLATES.items() if k != name}
