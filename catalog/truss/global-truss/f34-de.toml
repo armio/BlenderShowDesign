@@ -205,6 +205,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34065"
+url = "https://globaltruss.de/detail/9d0251d78960404ab40c03b451cde2c1/datasheet"
+title = "F34065 · F34 65cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -325,3 +333,19 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-042 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range."
+
+[[product]]
+id = "global-truss.f34-de.f34065"
+kind = "straight"
+name = "65 cm straight"
+part_numbers = ["F34065"]
+finish = "Aluminium"
+length = { mm = 650, published = "650 mm", published_alt = "65 cm", source = "f34065", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.65, published = "5,65 kg", source = "f34065", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [90, 325, 560]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-065 Straight.dwg. Projected the two diagonals on each face to the chord axes. The DWG gives 6,60 kg. Used the Hardware table."

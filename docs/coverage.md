@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 2 | 0 | 0 | 10 |
-| 3 | Global Truss | 16 | 0 | 0 | 161 |
+| 3 | Global Truss | 16 | 0 | 0 | 162 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -131,6 +131,7 @@ Draft products:
 - `global-truss.f34-de.f34025`: Check the welded socket profile and pin offset on a physical F34.
 - `global-truss.f34-de.f34040`: Check the welded socket profile and pin offset on a physical F34.
 - `global-truss.f34-de.f34042`: Check the welded socket profile and pin offset on a physical F34.
+- `global-truss.f34-de.f34065`: Check conflicting weights and the estimated socket and pin dimensions.
 - `global-truss.f34-de.f34450`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34-de.f34500`: Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket.
 - `global-truss.f34.sq-4109`: Verify the brace positions and the shared receiver profile against a current piece.
