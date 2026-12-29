@@ -389,6 +389,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34100"
+url = "https://globaltruss.de/detail/7dd122f438ac4cf9929e6410159e63ee/datasheet"
+title = "F34100 · F34 100cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34100-b"
+url = "https://globaltruss.de/detail/faad8c860343469f8c0a2331aca5c271/datasheet"
+title = "F34100-B · F34 100cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -790,3 +806,18 @@ status = "draft"
 status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
 rev = 1
 notes = "Measured 15 diagonals per face in Global Truss F34-400 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 32 shows 8 end diagonals and 52 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. The older drawing lists 20.6 kg. Used the current Hardware figure, which agrees with the DWG."
+
+[[product]]
+id = "global-truss.f34-de.f34100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F34100", "F34100-B"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f34100", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.5, published = "7,50 kg", source = "f34100", page = "1, Hardware" }
+brace_panels = 3
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 920]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 3 diagonals per face in Global Truss F34-100 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 26 shows 8 end diagonals and 4 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. The older drawing lists 6.47 kg. Used the current Hardware figure, which agrees with the DWG. F34100-B has the same measured layout and Hardware mass."
