@@ -156,3 +156,20 @@ status = "draft"
 status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
 notes = "Measured 4 panels on each side of S66V-L150.dwg and 3 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 1395.85 mm. Brace axes agree with 111110173.stp. The 92 mm caps face outwards on both sides."
+
+[[product]]
+id = "prolyte.s66v.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["S66V-L200", "111110176"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "S66V-L200, item 111110176" }
+weight = { kg = 23.40, published = "23,40 kg", published_alt = "51.59 lbs", source = "web", page = "S66V-L200, item 111110176" }
+brace_panels = 6
+panel_nodes = [146.929339, 431.286226, 715.643113, 1000.0, 1284.356887, 1568.713774, 1853.070661]
+panel_run = 234.157062
+first_diagonal = "down"
+insert_cap_layout = "negative-y-vertical"
+status = "draft"
+status_reason = "Check the 58.8 mm DWG collar against the 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver. Confirm the published 23.40 kg mass."
+rev = 1
+notes = "Measured 6 panels on each side of S66V-L200.dwg and 5 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 1895.85 mm. Brace axes agree with 111110176.stp. The 92 mm caps face outward vertically on the -Y chords and horizontally on +Y. The web mass is lower than the 24.22 kg listed for L174."
