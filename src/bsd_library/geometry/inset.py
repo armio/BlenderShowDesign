@@ -41,7 +41,8 @@ def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> 
 
 def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 cross_radii: tuple[float, float] = (0.0, 0.0),
-                frames: Span | None = None, frame_radius: float = 0.0) -> MeshData:
+                frames: Span | None = None, frame_radius: float = 0.0,
+                cross_offsets: tuple[float, float] = (0.0, 0.0)) -> MeshData:
     """Saddle a brace on chords, cross tubes or both. Use radius zero for cross tubes alone."""
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
@@ -70,8 +71,11 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
                 # Follow the brace until it clears both the chord and the
                 # tube running along Y. Here dx = 0 and v is negative.
                 offset = diameter / 2 * math.sin(angle)
-                if abs(offset) <= cross_radius:
-                    rim = math.sqrt(cross_radius**2 - offset**2)
+                # The rail can be inset along X while the post stays in
+                # the section plane. The sampled generator is at x - offset.
+                gap = offset + cross_offsets[0 if sign > 0 else 1]
+                if abs(gap) <= cross_radius:
+                    rim = math.sqrt(cross_radius**2 - gap**2)
                     along = sign * max(sign * along, (rim - sign * across * u) / -v)
                 if frame_radius and abs(offset) <= frame_radius:
                     # At a complete end frame the vertical tube also cuts

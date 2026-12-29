@@ -546,6 +546,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'opposite_spans = [[152.5, 490], [482, 813]]\n'
          'diagonal_directions = ["down", "down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
+         'top_spans = [[148.5, 476], [482, 801]]\n'
          'side_offsets = [[2.5, 0], [0, -2.5]]\n'
          'plan_spans = [[173.5, 633], [715, 1082]]\n'
          'cross_positions = [313, 2050.5]\n'
@@ -640,6 +641,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.opposite_spans": "opposite_spans: 152.5–490 mm, 482–813 mm from the start end",
         "Product.diagonal_directions": "diagonal_directions: down, down",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
+        "Product.top_spans": "top_spans: 148.5–476 mm, 482–801 mm from the start end",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
         "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
@@ -672,6 +674,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.opposed_panel_offset"] in marked(svg)
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
+    assert expected["Product.top_spans"] in marked(svg)
     assert shown.count("end_bend:") == 1
     assert "end_fitting.receiver_inner_profile: (0, 17.5), (14, 13), (92, 13)" in marked(svg)
     assert "end_fitting.receiver_outer_profile: (0, 24), (62, 24), (72, 21)" in marked(svg)
@@ -712,6 +715,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "opposite_spans": "start and end positions of the bottom and +y face diagonals",
         "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
+        "top_spans": "start and end positions of the top diagonals",
         "fork_slot": "clear width of the fork slot",
         "tongue_thickness": "thickness of the tongue",
         "fork_reach": "distance from the pin centre to the fitting tip",
@@ -997,6 +1001,26 @@ def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path, rings):
     if rings == 0:
         model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=("receiver_profile",))
         assert "identification rings" not in cell_marks(series, record, {record.id: model})
+
+
+def test_bottom_rails_are_distinct_from_top_bracing_in_the_plan_key_and_estimates(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=2, cross_tubes="bottom", diagonal_faces="sides-and-top")
+    record = dataclasses.replace(p, series=series, diagonal_spans=((151, 2849),), top_spans=((144, 2856),),
+                                 cross_positions=(132, 2868))
+    estimates = ("diagonal_spans", "top_spans", "cross_positions", "cross_od", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "top diagonals and top tubes of the end frames" in key(svg)
+    assert "bottom rails, inner diagonals and receiver details appear only in the standard model" in key(svg)
+    assert "diagonal_spans: 151–2849 mm" in marked(svg)
+    assert "cross_positions: 132 mm, 2868 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for phrase in ("positions of the bottom rails", "diameter of the bottom rails", "positions of the side diagonals",
+                   "positions of the top diagonals", "direction of the first diagonal on top"):
+        assert phrase in words
+    assert "pairs" not in words and "underneath" not in words
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):

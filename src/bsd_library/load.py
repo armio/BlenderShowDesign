@@ -406,6 +406,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         insert_cap_layout=table.take("insert_cap_layout", _text),
         opposite_spans=table.take("opposite_spans", _spans) or (),
         diagonal_spans=table.take("diagonal_spans", _spans) or (),
+        top_spans=table.take("top_spans", _spans) or (),
         plan_spans=table.take("plan_spans", _spans) or (),
         side_offsets=table.take("side_offsets", _spans) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),

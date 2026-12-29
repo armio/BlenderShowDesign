@@ -151,11 +151,13 @@ class Product:
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.
     opposite_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     diagonal_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
+    # Independent top diagonals above transverse bottom rails, in mm from the start end.
+    top_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Signed offsets along Y at the start and end of each side diagonal, in mm.
     side_offsets: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
-    # Paired cross tubes, in mm from the start end. None follows the pattern, () gives no pairs.
+    # Paired cross tubes or bottom rails, in mm from the start end. None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     first_top_diagonal: str | None = field(default=None, kw_only=True)

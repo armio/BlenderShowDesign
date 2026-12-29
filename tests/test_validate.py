@@ -595,6 +595,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, "opposed_panel_offset = 0", "opposed_panel_offset", "junction"),
     (BOX, NAME_C3, "opposite_spans = [[15, 60]]", "opposite_spans", "junction"),
     (BOX, NAME_C3, "diagonal_spans = [[15, 60]]", "diagonal_spans", "junction"),
+    (BOX, NAME_C3, "top_spans = [[15, 60]]", "top_spans", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
@@ -769,7 +770,8 @@ def test_cross_tubes_and_first_diagonal_reject_other_faces(mutate, tmp_path, fac
     if faces == 'diagonal_faces = "all-opposed"':
         expected.append(("test.boxb.2000", "first_diagonal needs panel_nodes on opposed faces"))
     elif faces != 'diagonal_faces = "all"':
-        expected.append(("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides", "all", "all-rotated" or "all-opposed"'))
+        expected.append(("test.boxb.2000", 'first_diagonal needs diagonal_faces = "sides", "sides-and-top", "all", '
+                                          '"all-rotated" or "all-opposed"'))
     assert _said(catalog) == expected
 
 
@@ -780,7 +782,7 @@ def test_all_faces_can_start_down(mutate, tmp_path):
 @pytest.mark.parametrize("edit,ident,message", [
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
-                                                     "paired-every-second, paired-every-third"),
+                                                     "paired-every-second, paired-every-third, bottom"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -1703,6 +1705,62 @@ NODE_FIELDS = f'{NAME_2M}\nbrace_panels = 2\n{NODES}\n{NODE_NOTES}'
 ROTATED = (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "all-rotated"')
 SPANS = "diagonal_spans = [[110, 720], [705, 1300], [1400, 1890]]"
 SPAN_FIELDS = f"{NAME_2M}\nbrace_panels = 3\n{SPANS}\n{NODE_NOTES}"
+
+
+def _bottom_rails():
+    # The upper frame, with 25 mm tubes, clears the 80 mm receivers at
+    # 95 mm. The lower rails are the full 50 mm chord diameter.
+    series = _added(*_receivers(frame_inset=95, cross_od=50), 'cross_tubes = "bottom"')
+    fields = (f'{SPAN_FIELDS}\nfirst_diagonal = "up"\nfirst_top_diagonal = "down"\n'
+              'top_spans = [[102, 698], [710, 1320], [1310, 1898]]\n'
+              'cross_positions = [113, 702, 1328, 1887]\n'
+              'section_braces = [95, 1905]\nsection_directions = ["up", "up"]')
+    return (series, (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides-and-top"'),
+            (BOXB, PANELS, ""), (BOXB, NAME_2M, fields))
+
+
+def test_bottom_rails_have_independent_side_and_top_spans(mutate, tmp_path):
+    assert validate(mutate(tmp_path, *_bottom_rails())) == []
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ('cross_tubes = "bottom"', "", "together"),
+    ('diagonal_faces = "sides-and-top"', 'diagonal_faces = "sides"', "together"),
+    ('profile = "box"', 'profile = "ladder"', "box with receivers"),
+    ("frame_inset =", "#frame_inset =", "frame_inset"),
+    ("receiver_rings =", "#receiver_rings =", "box with receivers"),
+    ("cross_od =", "#cross_od =", "cross_od equal to chord_od"),
+    ("cross_od = { mm = 50", "cross_od = { mm = 45", "cross_od equal to chord_od"),
+    ("brace_od   = { mm = 25.0", "brace_od   = { mm = 36.0", "upper frame tubes"),
+    ('cross_tubes = "bottom"', 'cross_tubes = "bottom"\nbrace_verticals = true', "brace_verticals"),
+    ('first_diagonal = "up"', "", "first_diagonal and first_top_diagonal"),
+    ('first_top_diagonal = "down"', "", "first_diagonal and first_top_diagonal"),
+    ("diagonal_spans =", "#diagonal_spans =", "diagonal_spans and top_spans"),
+    ("top_spans =", "#top_spans =", "diagonal_spans and top_spans"),
+    ("[102, 698], ", "", "top_spans must have as many pairs"),
+    ("102, 698", "102, inf", "finite positive positions"),
+    ("102, 698", "94, 698", "top_spans must lie between"),
+    ("710, 1320", "90, 1320", "top_spans must have strictly increasing"),
+    ("710, 1320", "110, 705", "top_spans needs one diagonal"),
+    ("cross_positions =", "#cross_positions =", "one more cross_positions"),
+    ("113, 702, ", "", "one more cross_positions"),
+    ("113, 702", "113, 155", "room for each bottom rail"),
+    ("113, 702", "104, 702", "clear of the receivers"),
+    ("113, 702", "112, 702", "clear of the frame posts"),
+    ("1328, 1887", "1328, 1888", "clear of the frame posts"),
+    ("section_directions =", "#section_directions =", "section_directions for both"),
+    ("95, 1905", "96, 1905", "section_braces at the two end frames"),
+    ("top_spans =", 'top_panel_nodes = [101, 701, 1300, 1899]\ntop_spans =', "top_panel_nodes needs"),
+    (NODE_NOTES, "", "needs notes"),
+])
+def test_bottom_rails_need_clear_end_frames_and_measured_bays(mutate, tmp_path, old, new, why):
+    cat = mutate(tmp_path, *_bottom_rails(), (BOXB, old, new))
+    assert any(why in message for _, message in _said(cat))
+
+
+def test_top_spans_are_only_for_straights_with_bottom_rails(mutate, tmp_path):
+    line = (BOXB, NAME_2M, f"{NAME_2M}\ntop_spans = [[130, 1840]]")
+    assert _said(mutate(tmp_path, line)) == [("test.boxb.2000", 'top_spans needs diagonal_faces = "sides-and-top"')]
 
 
 @pytest.mark.parametrize("radius,middle,reason", [
