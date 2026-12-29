@@ -162,6 +162,22 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-28"
 access = "open"
 
+[[source]]
+key = "f34029pl"
+url = "https://globaltruss.de/detail/bfeb4b2be13b4214b7574e08f9b5514c/datasheet"
+title = "F34029PL · F34 29cm PL"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34029pl-b"
+url = "https://globaltruss.de/detail/e607c2bef3d2456cb6a82cd783e337d2/datasheet"
+title = "F34029PL-B · F34 PL 29cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
 [[product]]
 id = "global-truss.f34pl.f34019pl"
 kind = "straight"
@@ -242,3 +258,21 @@ status = "draft"
 status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
 rev = 1
 notes = "Measured both frames and all four faces in Global Truss F34PL-025 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and up on top. Opposite faces reverse. The two end diagonals are parallel. F34025PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34029pl"
+kind = "straight"
+name = "29 cm straight"
+part_numbers = ["F34029PL", "F34029PL-B"]
+length = { mm = 290, published = "290 mm", published_alt = "29 cm", source = "f34029pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34029pl", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [78, 212]
+section_braces = [60, 230]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-029 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34029PL-B matches the silver geometry and hardware weight."
