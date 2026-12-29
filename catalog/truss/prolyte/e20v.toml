@@ -1,0 +1,245 @@
+schema = 1
+
+[series]
+id = "prolyte.e20v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "E20V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs4-e20v"
+connection_system_published = "CCS4"
+joint_hardware = "CCS4-400 couplers, CCS4-403 tapered pins and CCS6-605 R-springs (brochure p. 85, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 222, published = "222 mm", source = "sheet", page = "1, end view" }
+height = { mm = 222, published = "222 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 32, published = "32 mm", source = "e20", page = "6, table 1, E20V main tubes" }
+chord_wall = { mm = 1.5, published = "1.5 mm", source = "e20", page = "6, table 1, 32x1.5" }
+brace_od = { mm = 10, published = "10 mm", source = "e20", page = "6, table 1, E20V braces" }
+brace_wall = { mm = 1, published = "1 mm", source = "e20", page = "6, table 1, 10x1" }
+diagonal_faces = "all-opposed"
+frame_inset = { mm = 45, estimated = true, source = "drawings", basis = "All eight perimeter tube axes are 45 mm from their nearest end face in each length drawing. No internal section diagonals appear." }
+receiver_rings = 1
+receiver_length = { mm = 30, estimated = true, source = "sheet", basis = "Scale the top view on p. 1 against the 190 mm pitch (16.96 PDF points). The seam is 2.674 points from the face, with a 1 mm bevel. One shallow band spans about 1.5 to 11 mm from the face." }
+receiver_od = { mm = 32, estimated = true, source = "sheet", basis = "The lip and the flat around the pin sit flush with the 32 mm tube in the top view. The recess scales to about 0.22 mm deep." }
+receiver_bore = { mm = 27.45, estimated = true, source = "brochure", basis = "On p. 85, scale the CCS4-451 section by its 32 mm diameter and 48 mm length. Assume the same 27.45 mm mouth, 26.98 mm behind the edge bevel and 23.09 mm at 9.55 mm depth on the welded part. The mating CCS4-400 profile and photo support this scale. Omit the bolt-on base and assume a hidden shoulder at 35 mm." }
+pin_offset = { mm = 17, estimated = true, source = "drawings", basis = "The eight holes meet the chord axes 17 mm from the nearest face along the corner bisectors. The sheet top view agrees." }
+pin_hole = { mm = 9, estimated = true, source = "sheet", basis = "The larger opening spans 0.802 points at 16.96 points per 190 mm on p. 1. The CCS4-403 pin is marked 9 mm on brochure p. 85. Use the larger opening outside per manual p. 17, figure 9. The DWGs simplify the hole to a 5 mm cylinder and omit the bore." }
+pin_exit = { mm = 7.34, estimated = true, source = "sheet", basis = "The smaller outline spans about 0.655 points at the same scale. This agrees with the CCS4-451 exit on brochure p. 85. Assume a linear taper and omit the small countersinks." }
+# Axial positions and radii in mm. Allow 0.1 mm transitions at the band.
+receiver_outer_profile = [[0, 16], [1.5, 16], [1.6, 15.78], [10.9, 15.78], [11, 16], [29, 16], [30, 15]]
+receiver_inner_profile = [[0, 13.725], [0.23, 13.49], [9.55, 11.545], [35, 11.545]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# The sheet and E20 manual give 6060 T66. The web table says T5.
+# Each DWG uses 190 mm centres in both directions. Project the web
+# axes to the chord axes, average the four face runs and keep the
+# panel centres on their measured pitch. Adjacent ends need not meet.
+# The first diagonal descends on -Y and -Z and rises on +Y and +Z.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/e20v-l100-square-20-length-100-cm"
+title = "E20V Square Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/d08469c0-96a6-4fac-bf33-ee4599b0ddb0/Product-Data-Sheet-E20V.pdf.aspx"
+title = "E20V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/E20V-(1).zip.aspx?lang=en-US"
+title = "E20V drawing symbols, DWG files by part number"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "e20"
+url = "https://www.prolyte.com/getmedia/2a5abe23-4dd6-477c-afd0-409f93adf64e/4Prolyte_Trusses_E20_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "E20 Truss user manual, Part 2, product-specific instructions"
+edition = "DN00165 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS4, printed p. 85 (PDF page 83)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "coupler"
+url = "https://www.prolyte.com/products/aluminium-truss/accessories/couplers/ccs4/ccs4-400-coupler"
+title = "CCS4-400 Coupler, description and photograph"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.e20v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["E20V-L100", "111020081"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "E20V-L100, item 111020081" }
+weight = { kg = 2.40, published = "2,40 kg", published_alt = "5.29 lbs", source = "web", page = "E20V-L100, item 111020081" }
+brace_panels = 6
+panel_nodes = [61.63986, 207.75991, 353.87995, 500.0, 646.12005, 792.24009, 938.36014]
+panel_run = 133.03943
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 6 panels per face in E20V-L100.dwg. Frame axes at 45 and 955 mm. The common run and centred pitch reproduce all four sets of projected endpoints within 0.0003 mm."
+
+[[product]]
+id = "prolyte.e20v.l025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["E20V-L025", "111020065"]
+length = { mm = 250, published = "0,25 m", published_alt = "0,82 ft", source = "web", page = "E20V-L025, item 111020065" }
+weight = { kg = 0.90, published = "0,90 kg", published_alt = "1.98 lbs", source = "web", page = "E20V-L025, item 111020065" }
+brace_panels = 1
+panel_nodes = [70.15172, 179.84828]
+panel_run = 109.69656
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 1 panel per face in E20V-L025.dwg. Frame axes at 45 and 205 mm."
+
+[[product]]
+id = "prolyte.e20v.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["E20V-L050", "111020072"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "E20V-L050, item 111020072" }
+weight = { kg = 1.40, published = "1,40 kg", published_alt = "3.09 lbs", source = "web", page = "E20V-L050, item 111020072" }
+brace_panels = 2
+panel_nodes = [59.28596, 250.0, 440.71404]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 2 panels per face in E20V-L050.dwg. Frame axes at 45 and 455 mm."
+
+[[product]]
+id = "prolyte.e20v.l058"
+kind = "straight"
+name = "58 cm straight"
+part_numbers = ["E20V-L058", "111020073"]
+length = { mm = 580, published = "0,58 m", published_alt = "1,90 ft", source = "web", page = "E20V-L058, item 111020073" }
+weight = { kg = 1.60, published = "1,60 kg", published_alt = "3.53 lbs", source = "web", page = "E20V-L058, item 111020073" }
+brace_panels = 3
+panel_nodes = [55.38807, 211.79602, 368.20398, 524.61193]
+panel_run = 159.42893
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 3 panels per face in E20V-L058.dwg. Frame axes at 45 and 535 mm."
+
+[[product]]
+id = "prolyte.e20v.l075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["E20V-L075", "111020078"]
+length = { mm = 750, published = "0,75 m", published_alt = "2,46 ft", source = "web", page = "E20V-L075, item 111020078" }
+weight = { kg = 2.00, published = "2,00 kg", published_alt = "4.41 lbs", source = "web", page = "E20V-L075, item 111020078" }
+brace_panels = 4
+panel_nodes = [56.74727, 215.87364, 375.0, 534.12636, 693.25273]
+panel_run = 159.42893
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 4 panels per face in E20V-L075.dwg. Frame axes at 45 and 705 mm. The current product table and individual drawing include this length, which is missing from the sheet."
+
+[[product]]
+id = "prolyte.e20v.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["E20V-L150", "111020083"]
+length = { mm = 1500, published = "1,50 m", source = "web", page = "E20V-L150, item 111020083" }
+weight = { kg = 3.50, published = "3,50 kg", published_alt = "7.72 lbs", source = "web", page = "E20V-L150, item 111020083" }
+brace_panels = 8
+panel_nodes = [63.05253, 234.7894, 406.52627, 578.26313, 750.0, 921.73687, 1093.47373, 1265.2106, 1436.94747]
+panel_run = 159.42893
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 8 panels per face in E20V-L150.dwg. Frame axes at 45 and 1455 mm. The web row prints 4,57 ft. Use 1,50 m as confirmed by the DWG and sheet p. 1 (4.92 ft)."
+
+[[product]]
+id = "prolyte.e20v.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["E20V-L200", "111020084"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "E20V-L200, item 111020084" }
+weight = { kg = 4.50, published = "4,50 kg", published_alt = "9.92 lbs", source = "web", page = "E20V-L200, item 111020084" }
+brace_panels = 10
+panel_nodes = [58.11721, 246.49377, 434.87033, 623.24688, 811.62344, 1000.0, 1188.37656, 1376.75312, 1565.12967, 1753.50623, 1941.88279]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 10 panels per face in E20V-L200.dwg. Frame axes at 45 and 1955 mm."
+
+[[product]]
+id = "prolyte.e20v.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["E20V-L250", "111020087"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "E20V-L250, item 111020087" }
+weight = { kg = 5.40, published = "5,40 kg", published_alt = "11.90 lbs", source = "web", page = "E20V-L250, item 111020087" }
+brace_panels = 12
+panel_nodes = [62.85748, 260.71456, 458.57165, 656.42874, 854.28583, 1052.14291, 1250.0, 1447.85709, 1645.71417, 1843.57126, 2041.42835, 2239.28544, 2437.14252]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 12 panels per face in E20V-L250.dwg. Frame axes at 45 and 2455 mm."
+
+[[product]]
+id = "prolyte.e20v.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["E20V-L300", "111020088"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "E20V-L300, item 111020088" }
+weight = { kg = 6.50, published = "6,50 kg", published_alt = "14.33 lbs", source = "web", page = "E20V-L300, item 111020088" }
+brace_panels = 15
+panel_nodes = [59.93338, 251.94226, 443.95114, 635.96003, 827.96891, 1019.97779, 1211.98668, 1403.99556, 1596.00444, 1788.01332, 1980.02221, 2172.03109, 2364.03997, 2556.04886, 2748.05774, 2940.06662]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 15 panels per face in E20V-L300.dwg. Frame axes at 45 and 2955 mm."
+
+[[product]]
+id = "prolyte.e20v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["E20V-L400", "111020090"]
+length = { mm = 4000, published = "4,00 m", source = "web", page = "E20V-L400, item 111020090" }
+weight = { kg = 8.50, published = "8,50 kg", published_alt = "18.74 lbs", source = "web", page = "E20V-L400, item 111020090" }
+brace_panels = 20
+panel_nodes = [60.88469, 254.79623, 448.70776, 642.61929, 836.53082, 1030.44235, 1224.35388, 1418.26541, 1612.17694, 1806.08847, 2000.0, 2193.91153, 2387.82306, 2581.73459, 2775.64612, 2969.55765, 3163.46918, 3357.38071, 3551.29224, 3745.20377, 3939.11531]
+panel_run = 190.0
+status = "draft"
+status_reason = "Verify the estimated CCS4 band, socket taper, internal shoulder and pin openings against a dimensioned part drawing."
+rev = 1
+notes = "Measured 20 panels per face in E20V-L400.dwg. Frame axes at 45 and 3955 mm."
