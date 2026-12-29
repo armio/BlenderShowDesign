@@ -12,7 +12,7 @@
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
 | 8 | Applied | 3 | 0 | 0 | 12 |
-| 9 | Prolyte | 9 | 0 | 0 | 97 |
+| 9 | Prolyte | 9 | 0 | 0 | 98 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
 ### Tomcat
@@ -441,6 +441,7 @@ Draft products:
 - `prolyte.s66r.l250`: Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver.
 - `prolyte.s66r.l300`: Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver.
 - `prolyte.s66r.l350`: Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver.
+- `prolyte.s66r.l400`: Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver.
 - `prolyte.x30v.l025`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l029`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.
 - `prolyte.x30v.l050`: Verify the scaled socket bore, rings, pin taper and shoulder. The symbol omits the bore and simplifies the pin hole.

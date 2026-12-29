@@ -214,3 +214,19 @@ status = "draft"
 status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
 notes = "Measured 10 panels on each side of S66R-L350.dwg and 9 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 3395.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end. The web row and DWG agree on 3.50 m although the sheet and S66 manual omit this size."
+
+[[product]]
+id = "prolyte.s66r.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["S66R-L400", "111110168"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "S66R-L400, item 111110168" }
+weight = { kg = 47.79, published = "47,79 kg", published_alt = "105.36 lbs", source = "web", page = "S66R-L400, item 111110168" }
+brace_panels = 12
+panel_nodes = [158.231596, 465.192996, 772.154397, 1079.115798, 1386.077199, 1693.038599, 2000.0, 2306.961401, 2613.922801, 2920.884202, 3227.845603, 3534.807004, 3841.768404]
+panel_run = 234.157062
+first_diagonal = "down"
+status = "draft"
+status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
+rev = 1
+notes = "Measured 12 panels on each side of S66R-L400.dwg and 11 intermediate cross tubes alternating from the bottom. Frame axes at 104.15 and 3895.85 mm. Omitted the secondary 10 mm hole at 92 mm from each end."
