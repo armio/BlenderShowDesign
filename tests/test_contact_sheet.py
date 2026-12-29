@@ -540,6 +540,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'top_panel_nodes = [31, 411, 834, 1280, 1720, 2166, 2589, 2969]\n'
          'first_top_diagonal = "up"\n'
          'insert_cap_layout = "negative-y-vertical"\n'
+         'insert_cap_offset = { mm = 164, estimated = true, basis = "walk" }\n'
+         'insert_cap_diameter = { mm = 12, estimated = true, basis = "walk" }\n'
+         'insert_cap_inner_diameter = { mm = 6.5, estimated = true, basis = "walk" }\n'
+         'insert_cap_slot_angle = 12.5\n'
+         'insert_cap_bevel_angle = 18\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
          'frame_centres = [48.1728, 2951.8272]\n'
          'opposed_panel_offset = -8.5\n'
@@ -645,6 +650,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
         "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
+        "Product.insert_cap_offset": "insert_cap_offset: 164 mm, estimated, basis: walk",
+        "Product.insert_cap_diameter": "insert_cap_diameter: 12 mm, estimated, basis: walk",
+        "Product.insert_cap_inner_diameter": "insert_cap_inner_diameter: 6.5 mm, estimated, basis: walk",
+        "Product.insert_cap_slot_angle": "insert_cap_slot_angle: 12.5°",
+        "Product.insert_cap_bevel_angle": "insert_cap_bevel_angle: 18°",
         "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
         "Product.end_bend": "end_bend: yes",
         "Product.section_directions": "section_directions: down",
@@ -667,9 +677,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     for name in ("Series.receiver_outer_profile", "Series.receiver_inner_profile"):
         assert f"{expected[name]} (distance from the end, radius) in mm, estimated" in marked(svg)
     assert expected["Product.end_fitting"] in marked(svg)
-    assert expected["Product.insert_cap_layout"] in marked(svg)
-    assert expected["Series.insert_cap_offset"] in marked(svg)
-    assert expected["Series.insert_cap_diameter"] in marked(svg)
+    for name, text in expected.items():
+        if ".insert_cap_" in name:
+            assert text in marked(svg)
     assert expected["Product.bend_radius"] in marked(svg)
     assert expected["Product.opposed_panel_offset"] in marked(svg)
     assert expected["Product.side_offsets"] in marked(svg)
@@ -778,6 +788,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "insert_cap_offset": "distance from each end to the insert cap centres",
         "insert_cap_diameter": "diameter of the insert caps",
         "insert_cap_layout": "orientation of the insert caps",
+        "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
+        "insert_cap_slot_angle": "opening angle of the insert cap slots",
+        "insert_cap_bevel_angle": "bevel angle of the insert caps",
         "receiver_profile": "shape of the receiver and its identification rings",
         "end_fitting": "receiver and end frame dimensions",
         "bend_radius": "bend radius of the diagonal braces",

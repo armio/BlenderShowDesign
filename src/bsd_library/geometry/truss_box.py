@@ -415,7 +415,12 @@ def generate_straight(product: Product) -> Generated:
                 plate_lines.append(rectangle(x0, -span, x1, span))
 
     if receivers:
-        main = [receiver_chord(series, length, cy, cz, product.insert_cap_layout)
+        slot = None
+        if product.insert_cap_inner_diameter is not None:
+            slot = (product.insert_cap_inner_diameter.value / 2000,
+                    product.insert_cap_slot_angle, product.insert_cap_bevel_angle)
+            estimated.extend(("insert_cap_slot_angle", "insert_cap_bevel_angle"))
+        main = [receiver_chord(series, length, cy, cz, product.insert_cap_layout, slot)
                 for cy in (-y, y) for cz in (-z, z)]
         if product.insert_cap_layout:
             estimated.append("insert_cap_layout")

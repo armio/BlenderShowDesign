@@ -6,6 +6,7 @@ import pytest
 
 from bsd_library.approval import fingerprint
 from bsd_library.load import load_catalog
+from bsd_library.model import effective_series
 from bsd_library.validate import check_sources, validate
 
 BOX, BOXB = "truss/test/box.toml", "truss/test/boxb.toml"
@@ -1590,7 +1591,7 @@ def _cap_layout(layout="horizontal"):
 
 
 @pytest.mark.parametrize("layout", ["horizontal", "negative-y-vertical"])
-def test_insert_cap_sizes_belong_to_the_series_and_layout_to_the_piece(mutate, tmp_path, layout):
+def test_common_insert_cap_sizes_and_individual_layouts(mutate, tmp_path, layout):
     cat = mutate(tmp_path, MEASURED, _caps(), _cap_layout(layout))
     assert validate(cat) == []
     record = next(p for p in cat.products if p.id == "test.boxb.2000")
@@ -1616,6 +1617,74 @@ def test_insert_cap_sizes_belong_to_the_series_and_layout_to_the_piece(mutate, t
 ])
 def test_insert_caps_need_complete_dimensions_and_room_on_the_chord(mutate, tmp_path, edits, reason):
     assert any(reason in message for _, message in _said(mutate(tmp_path, *edits)))
+
+
+def _piece_caps(offset=164, diameter=12, inner=None, slot=None, bevel=None):
+    sizes = dict(insert_cap_offset=offset, insert_cap_diameter=diameter, insert_cap_inner_diameter=inner)
+    lines = _figures(**{key: value for key, value in sizes.items() if value is not None})
+    if slot is not None:
+        lines.append(f"insert_cap_slot_angle = {slot}")
+    if bevel is not None:
+        lines.append(f"insert_cap_bevel_angle = {bevel}")
+    return (BOXB, NAME_2M, "\n".join([NAME_2M, *lines]))
+
+
+@pytest.mark.parametrize("slotted", [True, False])
+def test_individual_insert_cap_sizes_resolve_on_the_straight_only(mutate, tmp_path, slotted):
+    caps = _piece_caps(inner=6.5, slot=12.5, bevel=18) if slotted else _piece_caps()
+    cat = mutate(tmp_path, MEASURED, caps, _cap_layout())
+    assert validate(cat) == []
+    record = next(p for p in cat.products if p.id == "test.boxb.2000")
+    series = effective_series(record)
+    assert record.series.insert_cap_offset is record.series.insert_cap_diameter is None
+    assert series.insert_cap_offset.value == 164 and series.insert_cap_diameter.value == 12
+    assert record.insert_cap_offset.unit == record.insert_cap_diameter.unit == "mm"
+    if slotted:
+        assert record.insert_cap_inner_diameter.value == 6.5 and record.insert_cap_inner_diameter.unit == "mm"
+        assert record.insert_cap_slot_angle == 12.5 and record.insert_cap_bevel_angle == 18
+
+
+@pytest.mark.parametrize("edits,reason", [
+    ([_piece_caps(), _caps(), _cap_layout()], "either the series or the straight"),
+    ([_piece_caps(offset=None)], "must be given together"),
+    ([_piece_caps(diameter=None)], "must be given together"),
+    ([_piece_caps()], "need insert_cap_layout"),
+    ([_piece_caps(offset=86), _cap_layout()], "beyond receiver_length"),
+    ([_piece_caps(offset=994), _cap_layout()], "before half the length"),
+    ([_piece_caps(), _cap_layout(), _fitting()], "cannot be used with end_fitting"),
+    ([_piece_caps(None, None, 6, 12, 18)], "slotted caps need"),
+    ([_piece_caps(slot=12, bevel=18), _cap_layout()], "give insert_cap_inner_diameter"),
+    ([_piece_caps(inner=6, slot=12), _cap_layout()], "give insert_cap_inner_diameter"),
+    ([_piece_caps(inner=6, bevel=18), _cap_layout()], "give insert_cap_inner_diameter"),
+])
+def test_individual_caps_need_the_correct_dimensions_and_layout(mutate, tmp_path, edits, reason):
+    assert any(reason in message for _, message in _said(mutate(tmp_path, MEASURED, *edits)))
+
+
+@pytest.mark.parametrize("change,reason", [
+    (dict(inner=0), "insert_cap_inner_diameter must be a finite number"),
+    (dict(inner=12), "insert_cap_inner_diameter must be less"),
+    (dict(slot=0), "insert_cap_slot_angle must be above"),
+    (dict(slot=90), "insert_cap_slot_angle must be above"),
+    (dict(slot="nan"), "insert_cap_slot_angle must be above"),
+    (dict(bevel=0), "insert_cap_bevel_angle must be above"),
+    (dict(bevel=45), "insert_cap_bevel_angle must be above"),
+    (dict(bevel="inf"), "insert_cap_bevel_angle must be above"),
+    # A flat 31 mm cap fits the 50 mm chord, but its bevel crosses the 45 degree limit.
+    (dict(diameter=31), "bevel must stay within 45 degrees"),
+])
+def test_slotted_insert_caps_fit_the_chord(mutate, tmp_path, change, reason):
+    caps = _piece_caps(**(dict(inner=6, slot=12, bevel=18) | change))
+    assert any(reason in message for _, message in _said(mutate(tmp_path, MEASURED, caps, _cap_layout())))
+
+
+def test_insert_cap_sizes_cannot_be_listed_as_missing_at_either_level(mutate, tmp_path):
+    common = (BOXB, '["brace_panels"]', '["brace_panels", "insert_cap_offset"]')
+    own = (BOXB, "rev = 1", 'rev = 1\nnot_recorded = ["insert_cap_diameter"]\nnotes = "drawing"')
+    assert _said(mutate(tmp_path / "series", MEASURED, _piece_caps(), _cap_layout(), common)) == [
+        ("test.boxb", "insert_cap_offset is recorded and also listed in not_published")]
+    assert _said(mutate(tmp_path / "piece", MEASURED, _caps(), _cap_layout(), own)) == [
+        ("test.boxb.2000", "insert_cap_diameter is recorded and also listed in not_recorded")]
 
 
 def test_pin_layout_needs_receivers_including_those_with_no_rings(mutate, tmp_path):

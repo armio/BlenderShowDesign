@@ -382,7 +382,9 @@ def test_the_fields_of_one_kind():
                                               "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
-                                              "end_fitting", "insert_cap_layout", "bend_radius", "end_bend")}
+                                              "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
+                                              "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
+                                              "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -478,7 +480,8 @@ def test_end_fitting_uses_the_product_estimates_and_cites_its_drawing(fixture_ca
     assert "Short fitting" in [s["title"] for s in json.loads(values["bsd_sources"])]
 
 
-def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog):
+@pytest.mark.parametrize("slotted", [False, True])
+def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog, slotted):
     product = _product(fixture_catalog, "test.boxb.2000")
     series = product.series
     drawing = dataclasses.replace(series.sources["ds"], key="caps", title="Insert detail")
@@ -486,10 +489,18 @@ def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog):
                  frame_inset=100, insert_cap_offset=154, insert_cap_diameter=16)
     figures = {key: dataclasses.replace(series.chord_wall, value=mm, source="caps" if key.startswith("insert_cap") else "ds")
                for key, mm in sizes.items()}
+    if slotted:
+        product = dataclasses.replace(product, insert_cap_offset=figures.pop("insert_cap_offset"),
+                                      insert_cap_diameter=figures.pop("insert_cap_diameter"),
+                                      insert_cap_inner_diameter=dataclasses.replace(series.chord_wall, value=6.5),
+                                      insert_cap_slot_angle=12.5, insert_cap_bevel_angle=18)
     series = dataclasses.replace(series, sources={**series.sources, "caps": drawing}, receiver_rings=1, **figures)
     product = dataclasses.replace(product, series=series, insert_cap_layout="negative-y-vertical")
     values = build_props(product, generate(product), "0.1.0")
-    assert {"insert_cap_diameter", "insert_cap_offset", "insert_cap_layout"} <= set(json.loads(values["bsd_estimated"]))
+    expected = {"insert_cap_diameter", "insert_cap_offset", "insert_cap_layout"}
+    if slotted:
+        expected.update(("insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle"))
+    assert {name for name in json.loads(values["bsd_estimated"]) if name.startswith("insert_cap_")} == expected
     assert "Insert detail" in [source["title"] for source in json.loads(values["bsd_sources"])]
 
 

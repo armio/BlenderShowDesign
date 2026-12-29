@@ -171,7 +171,7 @@ round both.
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
 | `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, `horizontal`, `upper-diagonal`, or omit for holes along the section diagonals |
 | `insert_cap_offset` | distance along x from each end face to the centre of a cap on the chord | optional with box receivers, together with `insert_cap_diameter` | quantity in `mm` |
-| `insert_cap_diameter` | diameter of each circular cap | with `insert_cap_offset` | quantity in `mm` |
+| `insert_cap_diameter` | outside diameter of each cap face | with `insert_cap_offset` | quantity in `mm` |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
@@ -263,12 +263,14 @@ axes are parallel to the upper axes on the same side. Connect keeps the
 two sections at the same roll angle to align the pins.
 
 Where a drawing shows a circular cap on the chord behind each receiver,
-give both `insert_cap_offset` and `insert_cap_diameter`. The model places
-solid disks tangent to the chords and leaves the chord walls intact.
+give both `insert_cap_offset` and `insert_cap_diameter`. Give the pair
+once on the series if the sizes are common, or on each straight with
+caps if the sizes vary. Never split the pair or give it at both levels.
 Keep the diameter below `chord_od` divided by √2. From each end, the
-entire disk must lie beyond `receiver_length` and before the midpoint
-of the straight. Give `insert_cap_layout` on every straight in the
-series and leave out `end_fitting`.
+entire cap must lie beyond `receiver_length` and before the midpoint
+of the straight. Give `insert_cap_layout` on every straight with caps
+and leave out `end_fitting`. By default the caps are solid disks with
+flat faces tangent to the chord. The chord wall stays intact.
 
 For a collar wider than the chord, give `cross_section_reference = "centres"`.
 The receiver diameter must fit within both the width and the height between
@@ -435,7 +437,12 @@ All of these are needed.
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
 | `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
-| `insert_cap_layout` | directions the insert caps face on both ends | required only when the series gives both cap dimensions | `horizontal` or `negative-y-vertical` |
+| `insert_cap_offset` | distance from each end face to the cap centre along x | with `insert_cap_diameter` when cap sizes vary by straight | quantity in `mm` |
+| `insert_cap_diameter` | outside diameter of the cap face | with `insert_cap_offset` when the series omits both sizes | quantity in `mm` |
+| `insert_cap_layout` | directions the insert caps face on both ends | required when the series or straight gives cap sizes | `horizontal` or `negative-y-vertical` |
+| `insert_cap_inner_diameter` | inside diameter of the cap face | slotted caps only | quantity in `mm` |
+| `insert_cap_slot_angle` | full angle of the gap in the cap | slotted caps only | number in degrees, estimated |
+| `insert_cap_bevel_angle` | angle the outer bevel makes with the cap axis | slotted caps only | number in degrees, estimated |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
@@ -462,7 +469,9 @@ All of these are needed.
 | `notes` | what a reader should know, in your own words | required with `not_recorded`, `brace_panels = 0`, `panel_nodes`, `opposite_spans`, `diagonal_spans`, `frame_centres` or `cross_positions`. Also give them where `brace_panels` or `section_braces` were counted or measured | text |
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
-`length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `insert_cap_layout`, `panel_run`,
+`length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
+`insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -510,6 +519,18 @@ two chords on the −y side have caps facing up on the upper chord and
 down on the lower chord. Both +y caps still face +y. Record which
 view shows this arrangement in `notes`. The pin holes keep their own
 `pin_layout`.
+
+For a slotted cap, give the inside diameter and both angles together
+on the straight. Keep the inside diameter positive and smaller than the
+outside diameter. The opening faces the midpoint of the straight and
+spans more than 0 and less than 90 degrees. The outer bevel widens
+towards the chord at more than 0 and less than 45 degrees from the
+cap axis. Explain the estimates in `notes`. The chord surface closes the
+centre of the cap.
+
+The bevel must meet the chord before 45 degrees around it from the cap
+axis. For chord radius R, outside cap face radius r and bevel angle b,
+check `r + R × (1 − cos(45°)) × tan(b) < R × sin(45°)`.
 
 **Matching faces.** With `diagonal_faces = "all"`, opposite faces line up
 in projection. The first diagonal rises on both sides and runs from −y
@@ -673,7 +694,9 @@ Never guess a figure. Say that it is missing.
   because two documents disagree. Say in `notes` what is printed. Products only.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
-`extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `insert_cap_layout`, `panel_run`,
+`extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
+`insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
+`insert_cap_slot_angle`, `insert_cap_bevel_angle`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
@@ -688,7 +711,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
-`pin_exit`, `pin_layout`, `insert_cap_offset`, `insert_cap_diameter`,
+`pin_exit`, `pin_layout`,
 `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
 `corner_gusset_leg`, `corner_gusset_thickness`,
 `frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,

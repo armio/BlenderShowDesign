@@ -102,6 +102,9 @@ _WORDS = {
     "insert_cap_offset": "distance from each end to the insert cap centres",
     "insert_cap_diameter": "diameter of the insert caps",
     "insert_cap_layout": "orientation of the insert caps",
+    "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
+    "insert_cap_slot_angle": "opening angle of the insert cap slots",
+    "insert_cap_bevel_angle": "bevel angle of the insert caps",
     "receiver_profile": "shape of the receiver and its identification rings",
     "receiver_outer_profile": "outer profile of the receiver",
     "receiver_inner_profile": "inner profile of the receiver",
@@ -363,8 +366,16 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append(_line("bend_radius", product.bend_radius, ""))
     if product.end_bend:
         lines.append(("end_bend: yes", False))
+    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter"):
+        value = getattr(product, name)
+        if value is not None:
+            lines.append(_line(name, value, ""))
     if product.insert_cap_layout:
         lines.append((f"insert_cap_layout: {product.insert_cap_layout}", True))
+    for name in ("insert_cap_slot_angle", "insert_cap_bevel_angle"):
+        angle = getattr(product, name)
+        if angle is not None:
+            lines.append((f"{name}: {_number(angle)}°", True))
     for name, value in (product.end_fitting or {}).items():
         label = f"end_fitting.{name}"
         if name in RECEIVER_PROFILES:

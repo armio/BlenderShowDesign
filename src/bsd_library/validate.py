@@ -66,7 +66,9 @@ _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", 
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
-                  "first_section_brace", "section_directions", "end_fitting", "insert_cap_layout", "bend_radius", "weight", "power")
+                  "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
+                  "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
+                  "bend_radius", "weight", "power")
 # What the box generators read, beyond what every product must record anyway.
 _BOX_SERIES_READS = ("chord_od", "chord_wall", "brace_od", "diagonal_faces")
 _BOX_PRODUCT_READS = {"straight": ("length", "brace_panels"), "junction": ("size",)}
@@ -918,7 +920,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_measured_frames(subject, product, series)
         if product.end_fitting is not None:
             _check_end_fitting(subject, product, series)
-        _check_insert_layout(subject, product)
+        _check_insert_layout(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if series.fork_slot is not None:
             frames = _check_fork_layout(subject, product)
@@ -948,6 +950,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
     extent = product.extent or {}
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
     _check_quantity(subject, series, "bend_radius", product.bend_radius)
+    for name in (*INSERT_CAP_SIZES, "insert_cap_inner_diameter"):
+        _check_quantity(subject, series, name, getattr(product, name))
     for axis, quantity in size.items():
         _check_quantity(subject, series, f"size.{axis}", quantity, may_estimate=False)
     for face, quantity in extent.items():
@@ -1053,10 +1057,16 @@ def _check_top_panels(subject: _Subject, product: Product, series: Series) -> No
             subject.error(f"{field} cannot be used with {name}")
 
 
-def _check_insert_layout(subject: _Subject, product: Product) -> None:
-    series = product.series
+def _check_insert_layout(subject: _Subject, product: Product, series: Series) -> None:
+    if product.insert_cap_offset is not None or product.insert_cap_diameter is not None:
+        if product.series.insert_cap_offset is not None or product.series.insert_cap_diameter is not None:
+            subject.error("give insert_cap_offset and insert_cap_diameter on either the series or the straight")
+        _check_insert_caps(subject, series)
     offset, diameter = series.insert_cap_offset, series.insert_cap_diameter
     layout = product.insert_cap_layout
+    if any(value is not None for value in (product.insert_cap_inner_diameter, product.insert_cap_slot_angle,
+                                           product.insert_cap_bevel_angle)):
+        _check_slotted_cap(subject, product, series)
     if offset is None or diameter is None:
         if layout is not None:
             subject.error("insert_cap_layout needs insert_cap_offset and insert_cap_diameter")
@@ -1070,6 +1080,28 @@ def _check_insert_layout(subject: _Subject, product: Product) -> None:
     if all(_usable(q) for q in (offset, diameter, product.length)):
         if offset.value + diameter.value / 2 >= product.length.value / 2 - _SLACK:
             subject.error("insert_cap_offset must keep the whole cap before half the length")
+
+
+def _check_slotted_cap(subject: _Subject, product: Product, series: Series) -> None:
+    """A slotted cap has a bevel that widens from its flat face to the chord."""
+    outer, inner = series.insert_cap_diameter, product.insert_cap_inner_diameter
+    slot, bevel = product.insert_cap_slot_angle, product.insert_cap_bevel_angle
+    if outer is None or series.insert_cap_offset is None:
+        subject.error("slotted caps need insert_cap_offset and insert_cap_diameter")
+    if inner is None or slot is None or bevel is None:
+        subject.error("give insert_cap_inner_diameter, insert_cap_slot_angle and insert_cap_bevel_angle together")
+        return
+    if _usable(inner) and _usable(outer) and inner.value >= outer.value - _SLACK:
+        subject.error("insert_cap_inner_diameter must be less than insert_cap_diameter")
+    if not 0 < slot < 90:
+        subject.error("insert_cap_slot_angle must be above 0 and below 90 degrees")
+    if not 0 < bevel < 45:
+        subject.error("insert_cap_bevel_angle must be above 0 and below 45 degrees")
+    elif _usable(outer) and _usable(series.chord_od):
+        radius = series.chord_od.value / 2
+        reach = outer.value / 2 + radius * (1 - math.cos(math.pi / 4)) * math.tan(math.radians(bevel))
+        if reach >= radius * math.sin(math.pi / 4) - _SLACK:
+            subject.error("the insert cap bevel must stay within 45 degrees of the outward chord radius")
 
 
 def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> None:
@@ -1512,6 +1544,8 @@ def _records(owner: Series | Product, fact: str) -> bool:
     """Whether the series or product holds the fact."""
     if fact == "load_document":
         return owner.load_source is not None or owner.load_page is not None
+    if fact in INSERT_CAP_SIZES and isinstance(owner, Product):
+        return getattr(owner, fact) is not None or getattr(owner.series, fact) is not None
     value = getattr(owner, fact)
     if fact == "cross_positions":
         return value is not None
@@ -1523,12 +1557,12 @@ def _records(owner: Series | Product, fact: str) -> bool:
 def _check_listed_of_series(subject: _Subject, series: Series, products: list[Product]) -> None:
     """A series lists its own facts, and facts of its products that none of them records."""
     for name in series.not_published or ():
-        if name in _SERIES_FACTS:
-            _check_absent(subject, name, _records(series, name))
-        elif name in _PRODUCT_FACTS:
-            _check_absent(subject, name, any(_records(product, name) for product in products))
-        else:
+        if name not in _SERIES_FACTS and name not in _PRODUCT_FACTS:
             subject.error(f"not_published names an unknown fact: {name}")
+            continue
+        on_series = name in _SERIES_FACTS and _records(series, name)
+        on_product = name in _PRODUCT_FACTS and any(_records(product, name) for product in products)
+        _check_absent(subject, name, on_series or on_product)
 
 
 def _check_listed_of_product(subject: _Subject, product: Product) -> None:
