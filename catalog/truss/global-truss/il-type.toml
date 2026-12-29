@@ -85,6 +85,14 @@ edition = "undated"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "il-3000"
+url = "https://globaltruss.de/detail/fd8feb924d6e48d9be73d533f66e21cb/datasheet"
+title = "Global Truss iL 300cm, IL-3000 Produktdatenblatt"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.il-type.il-0600"
 kind = "straight"
@@ -136,3 +144,20 @@ status = "draft"
 status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
 rev = 1
 notes = "Measured Global Truss iL-2400 Straight.dwg, EAN 4042659502203. Projected 6 alternating diagonals per side and 3 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 2400 mm between pins gives 2450 mm over the tips. The product omits Kantenmaß. Its DWG matches the 569.2 mm pitch. Shipping and DWG metadata give 2460 mm and 37.81 kg. Used the Hardware weight of 37,80 kg."
+
+[[product]]
+id = "global-truss.il-type.il-3000"
+kind = "straight"
+name = "iL 300cm"
+part_numbers = ["IL-3000"]
+length = { mm = 3000, published = "300 cm", source = "il-3000", page = "1, Traversenlänge" }
+weight = { kg = 45.86, published = "45,86 kg", source = "il-3000", page = "1, Hardware" }
+brace_panels = 8
+first_diagonal = "down"
+diagonal_spans = [[82.1243, 419.0932], [439.0932, 776.0621], [796.0621, 1133.0311], [1153.0311, 1490.0], [1510.0, 1846.9689], [1866.9689, 2203.9378], [2223.9378, 2560.9068], [2580.9068, 2917.8757]]
+plan_spans = [[68.6525, 755.1113], [810.5, 1472.0], [1528.0, 2189.5], [2244.8887, 2931.3474]]
+cross_positions = [782.5, 1500.0, 2217.5]
+status = "draft"
+status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
+rev = 1
+notes = "Measured Global Truss iL-3000 Straight.dwg, EAN 4042659502210. Projected 8 alternating diagonals per side and 4 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 3000 mm between pins gives 3050 mm over the tips. Hardware and DWG metadata give 3060 mm. Hardware width and height are 625 mm. Modelled the measured tube surfaces and rounded the far pin position from 2999.99994 mm."
