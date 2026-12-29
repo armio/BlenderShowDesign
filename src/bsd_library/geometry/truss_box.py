@@ -4,6 +4,7 @@ import math
 
 from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
+from .fork_frame import cross_tube, gusseted_frame
 from .frame_plate import frame_plate
 from .inset import end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
 from .mesh import Vec3, box, merge, tube
@@ -144,6 +145,11 @@ def generate_straight(product: Product) -> Generated:
         end_parts.extend(centre_frame(series, length / 2, y, product.first_section_brace == "up"))
     elif exposed:
         end_parts.extend(inset_ends(series, length, y, z))
+    elif series.corner_gusset_leg is not None:
+        for x in frames:
+            end_parts.extend(gusseted_frame(x, y, z, chord_od / 2, cross[0] / 2,
+                                            series.corner_gusset_leg.value / 1000,
+                                            series.corner_gusset_thickness.value / 1000))
     elif series.frame_plate_thickness is not None:
         for x in frames:
             end_parts.append(frame_plate(
@@ -277,6 +283,8 @@ def generate_straight(product: Product) -> Generated:
 
     def member(p0, p1, size):
         if fitted:
+            if series.corner_gusset_leg is not None and p0[0] == p1[0] and p0[2] == p1[2]:
+                return cross_tube(p0[0], y, p0[2], chord_od / 2, size[0] / 2)
             # Sample the crease where the end saddle changes from chord to frame.
             if p0[0] in trim or p1[0] in trim:
                 return fitted_tube(p0, p1, size[0], 64, chord_od / 2, frames=frames, frame_radius=cross[0] / 2)

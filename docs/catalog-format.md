@@ -169,10 +169,12 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
-| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, or omit for holes along the section diagonals |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, `horizontal`, or omit for holes along the section diagonals |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
 | `receiver_inner_profile` | bore from mouth to back of insert | optional with receivers and `receiver_outer_profile` | estimated `[x, radius]` pairs in mm |
 | `chord_pitch` | spacing of adjacent chord axes measured on a square outside-size drawing | optional with receivers | quantity in `mm` |
+| `corner_gusset_leg` | length of each equal leg of the triangular end frame gussets | with `corner_gusset_thickness` | quantity in `mm` |
+| `corner_gusset_thickness` | thickness of each triangular gusset along x | with `corner_gusset_leg` | quantity in `mm` |
 | `frame_plate_thickness` | thickness of each end frame plate along x | all five frame plate dimensions together | quantity in `mm` |
 | `frame_plate_size` | side of the square blank before the four chord notches | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_opening_width` | width of the centred opening along y | with `frame_plate_thickness` | quantity in `mm` |
@@ -251,6 +253,8 @@ By default the pin holes follow the section diagonals. With
 `pin_layout = "top-vertical"`, the two upper holes run parallel to z
 and the lower two parallel to y. The larger openings face outwards,
 upwards on the upper chords and towards the sides on the lower chords.
+With `pin_layout = "horizontal"`, all four pin axes run parallel to y.
+The larger openings face the sides. A half turn preserves this layout.
 
 For a collar wider than the chord, give `cross_section_reference = "centres"`.
 The receiver diameter must fit within both the width and the height between
@@ -299,6 +303,16 @@ each receiver to the frame centre and more than one diameter between
 centres. The diameter is
 `cross_od` or, if absent, `brace_od`. Keep section braces, panel boundaries
 and measured runs or spans within the two frame centres.
+
+For a right triangular gusset at every corner of both end frames,
+give `corner_gusset_leg` and `corner_gusset_thickness` together. Measure
+each leg from the intersection of the inside edges of the two frame tubes.
+Centre the plate on the frame along x. The gussets appear only at
+standard detail. Use a box with receivers,
+`frame_inset` and `cross_od`. The chord diameter must be at least the
+frame tube diameter and less than √2 times that diameter. Keep the
+thickness below the frame tube diameter and leave a gap between adjacent
+gussets. Omit frame plates, offset posts, centre frames and section braces.
 
 A straight with two tubular end frames can override `frame_inset` with
 `frame_centres`. Give both measured positions from the start end and
@@ -628,6 +642,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
+`corner_gusset_leg`, `corner_gusset_thickness`,
 `frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,
 `frame_corner_radius`, `frame_edge_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
 `centre_frame_setback`, `section_brace_rise`,

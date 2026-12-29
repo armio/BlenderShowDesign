@@ -522,6 +522,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'centre_frame_setback = { mm = 11, estimated = true, basis = "walk" }\n'
          'section_brace_rise = { mm = 218, estimated = true, basis = "walk" }\n'
          'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
+         'corner_gusset_leg = { mm = 45, estimated = true, basis = "walk" }\n'
+         'corner_gusset_thickness = { mm = 4, estimated = true, basis = "walk" }\n'
          'frame_plate_thickness = { mm = 5, estimated = true, basis = "walk" }\n'
          'frame_plate_size = { mm = 191, estimated = true, basis = "walk" }\n'
          'frame_opening_width = { mm = 145, estimated = true, basis = "walk" }\n'
@@ -595,6 +597,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
+        "Series.corner_gusset_leg": "corner_gusset_leg: 45 mm, estimated, basis: walk",
+        "Series.corner_gusset_thickness": "corner_gusset_thickness: 4 mm, estimated, basis: walk",
         "Series.frame_plate_thickness": "frame_plate_thickness: 5 mm, estimated, basis: walk",
         "Series.frame_plate_size": "frame_plate_size: 191 mm, estimated, basis: walk",
         "Series.frame_opening_width": "frame_opening_width: 145 mm, estimated, basis: walk",
@@ -715,6 +719,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "side_offsets": "lateral offsets of the side diagonals",
         "plan_spans": "start and end positions of the top and bottom diagonals",
         "cross_positions": "positions of the cross tube pairs",
+        "corner_gusset_leg": "length of each equal leg of the triangular corner gussets",
+        "corner_gusset_thickness": "thickness of the corner gussets along the truss",
         "frame_plate_thickness": "thickness of each end frame plate",
         "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
         "frame_opening_width": "width of the opening in the frame plate",
@@ -1103,3 +1109,10 @@ def test_fork_lengths_are_measured_between_pin_planes(fixture_catalog):
     series = next(s for s in fixture_catalog.series if s.id == "test.box")
     series = dataclasses.replace(series, fork_reach=series.chord_wall)
     assert "between the fork and tongue pin centres" in key(render_contact_sheet(series, [], {}, {}))
+
+
+def test_key_identifies_triangular_gussets_in_the_standard_model(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, corner_gusset_leg=series.chord_od, corner_gusset_thickness=series.chord_wall)
+    svg = render_contact_sheet(series, products, generated, thumbs)
+    assert "triangular corner gussets" in svg

@@ -1,17 +1,28 @@
-"""A welded end frame with four rails and a coplanar X between the chords."""
+"""Welded end frames with a coplanar X or triangular corner gussets."""
 
 import math
 from itertools import pairwise
 
 from .mesh import MeshData
+from .receiver import CHORD_SIDES
 
-# Match the corners and flats of the chord at the fork shank.
+
+def _profile(sides):
+    """Match the chord facets exactly along the saddle."""
+    step = math.tau / sides
+    corners = tuple((math.cos(i * step), math.sin(i * step)) for i in range(sides))
+    normals = tuple((math.cos((i + .5) * step), math.sin((i + .5) * step)) for i in range(sides))
+    return math.cos(step / 2), corners, normals
+
+
+_FORK = _profile(64)
+_RECEIVER = _profile(CHORD_SIDES)
 _STEP = math.tau / 64
-_CORNERS = tuple((math.cos(i * _STEP), math.sin(i * _STEP)) for i in range(64))
-_NORMALS = tuple((math.cos((i + .5) * _STEP), math.sin((i + .5) * _STEP)) for i in range(64))
+_, _CORNERS, _NORMALS = _FORK
+_QUADRANTS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
 
-def _strips(y, z, chord, radius, direction, side, neighbour):
+def _strips(y, z, chord, radius, direction, side, neighbour, profile):
     """Follow one side of a tube from its chord to a symmetry plane.
 
     In the positive quadrant a generator runs inwards from the chord
@@ -20,7 +31,8 @@ def _strips(y, z, chord, radius, direction, side, neighbour):
     """
     u, v = direction
     a, b = side * v, -side * u
-    flat = chord * math.cos(_STEP / 2)
+    scale_to_flat, corners, normals = profile
+    flat = chord * scale_to_flat
     meet = math.inf
     if neighbour:
         # Two equal cylinders meet on their angle bisector. Find where
@@ -28,14 +40,14 @@ def _strips(y, z, chord, radius, direction, side, neighbour):
         du, dv = neighbour
         scale = abs(u * dv - v * du)
         by, bz = (u + du) / scale, (v + dv) / scale
-        meet = flat / max(by * m + bz * n for m, n in _NORMALS)
+        meet = flat / max(by * m + bz * n for m, n in normals)
 
     # Stop at every chord vertex crossed by this saddle. Between stops
     # the cut follows a single facet of the chord, including at the X.
     steps = {0.0, radius}
     if meet < radius:
         steps.add(meet)
-    for m, n in _CORNERS:
+    for m, n in corners:
         d = chord * (a * m + b * n)
         if m * u + n * v < 0 and 1e-12 < d < min(meet, radius) - 1e-12:
             steps.add(d)
@@ -51,7 +63,7 @@ def _strips(y, z, chord, radius, direction, side, neighbour):
             # The first facet hit on the way towards the chord limits
             # the length of the tube along this generator.
             cut = min((flat + d * (a * m + b * n)) / (u * m + v * n)
-                      for m, n in _NORMALS if u * m + v * n > 0)
+                      for m, n in normals if u * m + v * n > 0)
             start = y - cut * u + d * a, z - cut * v + d * b
         if not v:
             stop = 0.0, z + d * b
@@ -72,10 +84,34 @@ def frame(x: float, y: float, z: float, chord_radius: float, frame_radius: float
     parts = ((horizontal, -1, None), (horizontal, 1, diagonal),
              (diagonal, -1, horizontal), (diagonal, 1, vertical),
              (vertical, -1, diagonal), (vertical, 1, None))
+    return _rails(x, y, z, chord_radius, frame_radius, parts, _FORK)
+
+
+def gusseted_frame(x, y, z, chord_radius, frame_radius, leg, thickness):
+    """Join the four rails directly and seat the plates on their inner tangents."""
+    horizontal, vertical = (1, 0), (0, 1)
+    parts = ((horizontal, -1, None), (horizontal, 1, vertical),
+             (vertical, -1, horizontal), (vertical, 1, None))
+    yield _rails(x, y, z, chord_radius, frame_radius, parts, _RECEIVER)
+    a, b = y - frame_radius, z - frame_radius
+    triangle = ((a, b), (a - leg, b), (a, b - leg))
+    faces = ((2, 1, 0), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5))
+    for sy, sz in _QUADRANTS:
+        vertices = tuple((u, sy * v, sz * w) for u in (x - thickness / 2, x + thickness / 2) for v, w in triangle)
+        yield MeshData(vertices, faces if sy == sz else tuple(f[::-1] for f in faces))
+
+
+def cross_tube(x, y, z, chord_radius, radius):
+    """A single rail at height z, saddled on both chords without adjacent posts."""
+    parts = (((1, 0), -1, None), ((1, 0), 1, None))
+    return _rails(x, y, z, chord_radius, radius, parts, _RECEIVER, ((1, 1), (-1, 1)))
+
+
+def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS):
     vertices, faces = {}, []
     for direction, side, neighbour in parts:
-        strips = list(_strips(y, z, chord_radius, frame_radius, direction, side, neighbour))
-        for sy, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        strips = list(_strips(y, z, chord_radius, frame_radius, direction, side, neighbour, profile))
+        for sy, sz in quadrants:
             def index(dx, point):
                 vertex = (x + dx, sy * point[0], sz * point[1])
                 return vertices.setdefault(vertex, len(vertices))

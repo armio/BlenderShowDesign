@@ -1413,18 +1413,19 @@ def test_section_caps_clear_both_end_frame_tubes(fixture_catalog, assert_closed_
                 assert math.hypot(x - station, dz) >= .0125 - 1e-9
 
 
-def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, assert_closed_and_outwards):
+@pytest.mark.parametrize(("layout", "turns"), [("top-vertical", 1), ("horizontal", 2)])
+def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, assert_closed_and_outwards, layout, turns):
     p = _product(fixture_catalog)
     p = _series(p, cross_section_reference="centres", width=_mm(p, 250), height=_mm(p, 250),
                 receiver_rings=1, receiver_length=_mm(p, 74), receiver_od=_mm(p, 62),
                 receiver_bore=_mm(p, 46), pin_hole=_mm(p, 16), pin_exit=_mm(p, 12), pin_offset=_mm(p, 32),
-                pin_layout="top-vertical", receiver_outer_profile=((0, 31), (69, 31), (74, 22)),
+                pin_layout=layout, receiver_outer_profile=((0, 31), (69, 31), (74, 22)),
                 receiver_inner_profile=((0, 23), (18, 17), (116, 17)))
     g = generate_straight(dataclasses.replace(p, section_braces=(100, 2900)))
     assert size_errors(g) == []
     assert g.expected_hi == pytest.approx((3, .156, .156))
     assert g.expected_lo == pytest.approx((0, -.156, -.156))
-    assert all(c.turns == 1 for c in g.connections)
+    assert all(c.turns == turns for c in g.connections)
     for mesh in (g.standard, g.simple):
         assert_closed_and_outwards(mesh)
         chords = [part for part in _parts(mesh) if any(x == 0 for x, _, _ in part)]
@@ -1437,7 +1438,7 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
                 if mesh is g.simple:
                     continue
                 rim = [(y - cy, z - cz) for x, y, z in chord if abs(abs(x - end) - .032) < 1e-9]
-                if cz > 0:
+                if layout == "top-vertical" and cz > 0:
                     rim = [(dz, dy) for dy, dz in rim]
                 elif cy < 0:
                     rim = [(-dy, dz) for dy, dz in rim]
@@ -1450,6 +1451,64 @@ def test_enlarged_collars_retain_centres_and_align_pin_axes(fixture_catalog, ass
     for sign in (-1, 1):
         assert any(len(line) == 2 and line[0] == pytest.approx((.074, sign * .15))
                    and line[1] == pytest.approx((2.926, sign * .15)) for line in g.symbol)
+
+
+def _gusseted(fixture_catalog):
+    p = _product(fixture_catalog)
+    p = _series(p, height=_mm(p, 400), diagonal_faces="sides", cross_tubes="alternating",
+                frame_inset=_mm(p, 110), cross_od=_mm(p, 44),
+                corner_gusset_leg=_mm(p, 70), corner_gusset_thickness=_mm(p, 6),
+                receiver_rings=1, receiver_length=_mm(p, 74), receiver_od=_mm(p, 62),
+                receiver_bore=_mm(p, 46), pin_hole=_mm(p, 16), pin_exit=_mm(p, 12), pin_offset=_mm(p, 32),
+                pin_layout="horizontal", receiver_outer_profile=((0, 31), (69, 31), (74, 22)),
+                receiver_inner_profile=((0, 23), (18, 17), (116, 17)))
+    p = dataclasses.replace(p, brace_panels=4, first_diagonal="down", panel_run=570,
+                            panel_nodes=(200, 850, 1500, 2150, 2800))
+    return generate_straight(p)
+
+
+def test_alternating_ties_follow_chord_facets_between_saddle_vertices(fixture_catalog):
+    mesh = _gusseted(fixture_catalog).standard
+    parts = _parts(mesh)
+    normals = [(math.cos(t), math.sin(t)) for t in ((i + .5) * math.tau / 48 for i in range(48))]
+    for station, height in ((.85, -.175), (1.5, .175), (2.15, -.175)):
+        tie, = [part for part in parts if all(abs(x - station) < .0221 for x, _, _ in part)]
+        for sign in (-1, 1):
+            # Each strip closing the saddle must lie on a single chord facet.
+            rim = {point for point in tie if sign * point[1] > .09}
+            caps = [face for face in mesh.faces if all(mesh.vertices[i] in rim for i in face)]
+            assert caps
+            for face in caps:
+                offsets = [(sign * mesh.vertices[i][1] - .125, mesh.vertices[i][2] - height) for i in face]
+                deviation = min(max(abs(y * m + z * n - .025 * math.cos(math.pi / 48)) for y, z in offsets)
+                                for m, n in normals)
+                assert deviation < 1e-10
+
+
+def test_corner_gussets_fit_the_inside_of_both_open_frames(fixture_catalog, assert_closed_and_outwards):
+    g = _gusseted(fixture_catalog)
+    assert size_errors(g) == []
+    assert_closed_and_outwards(g.standard)
+    assert len(_parts(g.simple)) == 4
+    parts = _parts(g.standard)
+    # Four chords, eight diagonals, three cross tubes, two frames and eight plates.
+    assert len(parts) == 4 + 8 + 3 + 2 + 8
+    assert [a[0] for a, b in g.symbol[-3:]] == pytest.approx([1.5, .11, 2.89])
+    for x in (.11, 2.89):
+        end = [part for part in parts if all(abs(u - x) < .0221 for u, _, _ in part)]
+        frame, = [part for part in end if len(part) > 6]
+        plates = [part for part in end if len(part) == 6]
+        assert len(plates) == 4
+        # Each frame tube meets its neighbour on the bisector. No tube
+        # continues inside the other or diagonally across the opening.
+        for u, y, z in frame:
+            distance = min(.125 - abs(y), .175 - abs(z))
+            assert math.hypot(u - x, distance) == pytest.approx(.022)
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            plate, = [part for part in plates if part[0][1] * sy > 0 and part[0][2] * sz > 0]
+            # The two 70 mm legs start at the tangent to both 44 mm rails.
+            assert sorted((round(u - x, 8), round(sy * y, 8), round(sz * z, 8)) for u, y, z in plate) == [
+                (dx, y, z) for dx in (-.003, .003) for y, z in ((.033, .153), (.103, .083), (.103, .153))]
 
 
 def test_repeated_face_directions_in_plan_and_mesh(fixture_catalog):
