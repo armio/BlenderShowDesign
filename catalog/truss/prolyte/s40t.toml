@@ -1,0 +1,119 @@
+schema = 1
+
+[series]
+id = "prolyte.s40t"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S40T Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs6-s40t"
+connection_system_published = "CCS6"
+joint_hardware = "CCS6 conical couplers and CCS-604ST spigot pins for mast sections (ST tower sheet pp. 2 and 6, brochure p. 123, item 5)"
+cross_section_reference = "outside"
+width = { mm = 389, published = "389 mm", source = "sheet", page = "1, S40T end view" }
+height = { mm = 389, published = "389 mm", source = "sheet", page = "1, S40T end view" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "S40 Series, main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "web", page = "S40 Series, main chords" }
+brace_od = { mm = 25, published = "25 mm", source = "web", page = "S40 Series, diagonal members" }
+brace_wall = { mm = 3, published = "3 mm", source = "web", page = "S40 Series, diagonal members" }
+diagonal_faces = "sides-and-top"
+cross_tubes = "ladder"
+cross_od = { mm = 30, published = "30 mm", source = "brochure", page = "119, ST Tower, braces mast sections" }
+cross_wall = { mm = 3, published = "3 mm", source = "brochure", page = "119, ST Tower, braces mast sections" }
+frame_inset = { mm = 72.5, estimated = true, source = "drawings", basis = "Measured 72.5 mm from each end face to the axes of the two posts, top tie, ladder rung and rising section diagonal in every S40T DWG." }
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "drawings", basis = "Each item DWG places the change from receiver to main tube 40 mm behind the joint face." }
+receiver_od = { mm = 49.5, estimated = true, source = "drawings", basis = "All eight receiver cylinders in each DWG measure 24.75 mm in radius. Keep the 0.25 mm radial step to the chord. The web product photo shows two bands omitted by the DWGs." }
+receiver_bore = { mm = 36, estimated = true, source = "brochure", basis = "The web photo shows open sockets. On p. 86 the CCS6-650 half coupler is 35 mm across and the separate CCS6-651 mouth scales to about 36 mm. Estimate a 36 mm mouth tapering to 30 mm at 40 mm depth. The S40T DWGs omit the bore." }
+pin_offset = { mm = 25, estimated = true, source = "drawings", basis = "Measured eight pin axes per DWG at 25 mm from the ends. They follow the corner bisectors in the 339 mm square chord grid." }
+pin_hole = { mm = 12, estimated = true, source = "brochure", basis = "The CCS6-604 pin on p. 86 is 12 mm across at its wide end. Assume that size at the outward opening. The mast requires CCS-604ST pins per p. 123, item 5, but their taper is unconfirmed." }
+pin_exit = { mm = 10.5078, estimated = true, source = "drawings", basis = "S40T-L100 to L400 DWGs simplify the pin passage to a 5.2539 mm radius cylinder. Use its diameter for the exit on all lengths. S40T-L050.dwg shows 10 mm instead. The mast instructions specify the same CCS-604ST pin without a change for L050." }
+load_document = { source = "loading", page = "1" }
+not_published = ["finishes"]
+
+# The ST tower sheet p. 2 lists 25 x 3 mm braces only. The 2023
+# brochure p. 119 also lists 30 x 3 mm. Each DWG shows 15 mm radii
+# on the ladder rungs and 12.5 mm on all other braces and frame tubes.
+# The end view on sheet p. 1 puts 50 mm chords on 339 mm centres.
+# The alloy is EN AW 6082 T6. Use individual web masses in place of
+# the sheet's average per metre. L075 has drawings but no item row.
+#
+# Rotate the DWGs -90 degrees about X and centre the section, placing
+# the ladder underneath. The product photo shows the ladder above.
+# Project the cylinder axes onto the chord axes, separately on both
+# sides and on top. These spans agree on all three faces. The STEP
+# files with matching article numbers show only isolated members.
+#
+# Estimate 0.33 mm band relief at 2.5 to 12.5 and 18.5 to 31.5 mm
+# from the face, with a 2 mm bevel to the weld. The socket profile
+# and pin taper are estimates. The tower's CCS7 sleeve fittings,
+# CCS6-H hinge sets and CCS6-651 base fittings are separate parts.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/s40t-l100-s-tower-mast-section-100cm"
+title = "S40T Square Truss Length, item numbers, specifications and product photo"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/f503e22b-dc45-4fab-8ba3-c80e00cd7ace/st-tower-productsheet.pdf.aspx"
+title = "ST Tower, Heavy Duty Tower System, product sheet"
+edition = "April 2015 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, CCS6 fittings p. 86 and ST Tower pp. 118 to 123 (printed pages)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "loading"
+url = "https://www.prolyte.com/getmedia/1e0af042-c597-45f9-81bc-f5e483aef8ff/LOADING-TABLE-TRUSS-TYPE-S40T-LENGTHS-EN-20153.pdf.aspx?ext=.pdf"
+title = "S40T allowable loading"
+edition = "March 2015 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S40T.zip.aspx?lang=en-US"
+title = "S40T drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S40T-(1).zip.aspx?lang=en-US"
+title = "S40T drawing symbols, partial STEP files by product code and item number"
+edition = "16 November 2017 (file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.s40t.l050"
+kind = "straight"
+name = "50 cm mast section"
+part_numbers = ["S40T-L050", "111810016"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "S40T-L050, item 111810016" }
+weight = { kg = 6.26, published = "6,26 kg", published_alt = "13.80 lbs", source = "web", page = "S40T-L050, item 111810016" }
+brace_panels = 1
+diagonal_spans = [[94.681866, 405.318134]]
+top_spans = [[94.681866, 405.318134]]
+cross_positions = [72.5, 427.5]
+first_diagonal = "down"
+first_top_diagonal = "down"
+section_braces = [72.5, 427.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
+rev = 1
+notes = "Measured 1 diagonal on each side and the top, 2 ladder rungs and 2 section diagonals in S40T-L050.dwg. The partial STEP shows one end post. The DWG pin holes are 10 mm throughout. Keep the estimated 10.5078 mm exit used on the longer lengths because the mast instructions give no change of CCS-604ST pin."
