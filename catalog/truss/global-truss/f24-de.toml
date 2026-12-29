@@ -142,6 +142,14 @@ edition = "28 December 2026 (PDF metadata)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f24450"
+url = "https://globaltruss.de/detail/db20721d60a44833819e124706cfcaa0/datasheet"
+title = "F24450 · F24 450cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f24-de.f24400"
 kind = "straight"
@@ -190,3 +198,19 @@ status = "draft"
 status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
 rev = 1
 notes = "Measured the two plate centres in Global Truss F24-040 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. First contacts differ by up to 0.076 mm between faces. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F24450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f24450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.7, published = "12,70 kg", source = "f24450", page = "1, Hardware" }
+brace_panels = 30
+first_diagonal = "up"
+panel_nodes = [64.5403, 208.7402, 354.5466, 500.3536, 646.1602, 791.9668, 937.7734, 1083.58, 1229.3862, 1375.1932, 1520.9999, 1666.8065, 1812.6131, 1958.4197, 2104.2263, 2250.0329, 2395.8395, 2541.6461, 2687.4527, 2833.2589, 2979.0659, 3124.8725, 3270.6792, 3416.4858, 3562.2924, 3708.0986, 3853.9208, 3999.7199, 4145.5188, 4291.3256, 4435.4609]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24450. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-450 Straight.dwg. Counted 30 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 29 gives 12.25 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
