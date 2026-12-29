@@ -285,6 +285,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34029"
+url = "https://globaltruss.de/detail/71543392400d45cab9f8e2f6e8251bd1/datasheet"
+title = "F34029 · F34 29cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -543,3 +551,20 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-021 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. F34021-B has the same measured layout and Hardware mass. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet."
+
+[[product]]
+id = "global-truss.f34-de.f34029"
+kind = "straight"
+name = "29 cm straight"
+part_numbers = ["F34029"]
+finish = "Aluminium"
+length = { mm = 290, published = "290 mm", published_alt = "29 cm", source = "f34029", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.0, published = "3 kg", source = "f34029", page = "1, Hardware" }
+brace_panels = 1
+frame_centres = [70.0, 220.0]
+first_diagonal = "down"
+panel_nodes = [93.3194, 196.6806]
+status = "draft"
+status_reason = "Check the silver and black masses, pin offset and receiver profile."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-029 Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet. F34029 lists 3 kg and F34029-B lists 3.90 kg for matching geometry. Both drawings give 3 kg. Kept the two Hardware figures separate."
