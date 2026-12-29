@@ -130,10 +130,16 @@ brace_panels = 2
 panel_nodes = [154.122125, 500.0, 845.877875]
 panel_run = 284.447672
 first_diagonal = "down"
+insert_cap_layout = "horizontal"
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "S66R-L100.dwg shows four outward faces at x = 92 mm and four at x = 908 mm, all facing out along y." }
+insert_cap_diameter = { mm = 8.92820323, estimated = true, source = "drawings", basis = "S66R-L100.dwg shows an outer radius of 4.464101615 mm on each slotted end face, tangent to the chord." }
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "S66R-L100.dwg shows a 3 mm radius on the inner arc of each face. Its cylindrical edge ends at the chord surface." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
 status = "draft"
 status_reason = "Check the collar diameter against the 58.8 mm DWG and 60 mm sheet envelope. Verify the estimated CCS7 seat, internal step, pin openings and insert depth on a dimensioned welded receiver."
 rev = 1
-notes = "Measured 2 panels on each side of S66R-L100.dwg and one intermediate cross tube on the bottom. Frame axes at 104.15 and 895.85 mm. Omitted the secondary 6 mm hole with a flared outer opening at 92 mm from each end."
+notes = "Measured 2 panels on each side of S66R-L100.dwg and one intermediate cross tube on the bottom. Frame axes at 104.15 and 895.85 mm. Each cap has a slot facing the middle of the truss. The arcs cover 345.6 degrees, leaving an estimated slot angle of 14.4 degrees. The outer cone widens by 0.268 mm per mm of depth, giving an estimated bevel angle of 15 degrees from the cap axis. The profile matches the slotted pin ends in S36V 111110061.stp. The S66R drawing closes the centre with the chord surface. The internal fixing remains unconfirmed."
 
 [[product]]
 id = "prolyte.s66r.l150"
