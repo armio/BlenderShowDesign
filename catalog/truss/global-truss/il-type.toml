@@ -69,6 +69,14 @@ edition = "undated"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "il-1200"
+url = "https://globaltruss.de/detail/6084696f95f04654a59ba35929e3633f/datasheet"
+title = "Global Truss iL 120cm, IL-1200 Produktdatenblatt"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.il-type.il-0600"
 kind = "straight"
@@ -85,3 +93,21 @@ status = "draft"
 status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
 rev = 1
 notes = "Measured Global Truss iL-0600 Straight.dwg, EAN 4042659201564. Projected 2 alternating diagonals per side and 1 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 600 mm between pins gives 650 mm over the tips. Hardware gives 655 × 630 × 640 mm. Both system sheets give 596 mm. The chord centres match the 56,92 cm product figure, giving 617.2 mm outside. The system sheets label their load tables iM Type."
+
+[[product]]
+id = "global-truss.il-type.il-1200"
+kind = "straight"
+name = "iL 120cm"
+part_numbers = ["IL-1200"]
+length = { mm = 1200, published = "120 cm", source = "il-1200", page = "1, Traversenlänge" }
+weight = { kg = 24.02, published = "24,02 kg", source = "il-1200", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+diagonal_spans = [[87.0, 324.3217], [350.3528, 587.0], [613.0, 849.6472], [875.6783, 1113.0]]
+plan_spans = [[73.985, 566.7477], [633.2523, 1126.015]]
+side_offsets = [[0, 1.67068], [0, 0], [0, 0], [1.67068, 0]]
+cross_positions = [600.0]
+status = "draft"
+status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
+rev = 1
+notes = "Measured Global Truss iL-1200 Straight.dwg, EAN 4042659502197. Projected 4 alternating diagonals per side and 2 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 1200 mm between pins gives 1250 mm over the tips. Hardware gives 1260 × 630 × 640 mm. The first and last side diagonals tilt 1.67068 mm toward +Y at the lower chord level on both sides. Removed a 0.009 mm shift of the tongues along the pin axis."
