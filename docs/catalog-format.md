@@ -193,11 +193,28 @@ round both.
 | `fork_root_radius` | radius joining a flat to the root | with fork and tongue ends | quantity in `mm` |
 | `fork_pin` | bore diameter through the cheeks and tongue | with fork and tongue ends | quantity in `mm` |
 | `fork_spotface` | outside diameter of each recess around a fork pin hole | with fork and tongue ends | quantity in `mm` |
-| `fork_fillet` | radius between the recess floor and wall | with fork and tongue ends | quantity in `mm` |
+| `fork_fillet` | radius between the recess floor and wall | with two recesses per fork | quantity in `mm` |
 | `fork_outer_floor` | distance from chord axis to the outboard recess floor | with fork and tongue ends | quantity in `mm` |
-| `fork_inner_floor` | distance from chord axis to the inboard recess floor | with fork and tongue ends | quantity in `mm` |
+| `fork_inner_floor` | distance from chord axis to the inboard recess floor | with two recesses per fork | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
-| `plan_brace_od` | diameter of the top and bottom diagonals | required with fork and tongue ends, optional with receivers and `all` | quantity in `mm` |
+| `tongue_root` | distance from the pin to the start of the tongue shoulder | with stacked forks | quantity in `mm` |
+| `tongue_root_radius` | radius at the tongue shoulder | with stacked forks | quantity in `mm` |
+| `tongue_nose_radius` | radius of the rounded tongue tip | with stacked forks | quantity in `mm` |
+| `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with stacked forks | quantity in `mm` |
+| `gusset_width` | width across the diagonal gusset | with stacked forks | quantity in `mm` |
+| `gusset_plate` | thickness of the diagonal gusset | with stacked forks | quantity in `mm` |
+| `stack_inset` | distance from the pin to the stacking block centre | with stacked forks | quantity in `mm` |
+| `stack_width` | length of the stacking block along the truss | with stacked forks | quantity in `mm` |
+| `stack_depth` | projection of the stacking block below the chords | with stacked forks | quantity in `mm` |
+| `stack_plate` | thickness of the seat above the stacking block | with stacked forks | quantity in `mm` |
+| `stack_bevel` | horizontal run of the bevel on each side of the seat | with stacked forks | quantity in `mm` |
+| `stack_lip` | projection of the lip beyond the chord axis | with stacked forks | quantity in `mm` |
+| `stack_foot` | height of the straight side below the lower round | with stacked forks | quantity in `mm` |
+| `stack_hole_pitch` | distance between the stacking plate hole centres | with stacked forks | quantity in `mm` |
+| `stack_hole` | diameter of each stacking plate hole | with stacked forks | quantity in `mm` |
+| `stack_countersink` | outside diameter of the stacking plate countersink | with stacked forks | quantity in `mm` |
+| `stack_sink_depth` | depth from the top face to the bottom of the taper | with stacked forks | quantity in `mm` |
+| `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
 | `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder` or `alternating-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
@@ -248,6 +265,36 @@ Each bay has two side panels and one `plan_spans` pair. Top diagonals run
 from −y to +y and bottom diagonals run from +y to −y. Give `cross_od` for
 the four rails and the X of each end frame. Record `frame_inset` inwards
 from the pin. Explain all measurements in `notes`.
+
+**Horizontal forks with stacking blocks.** For a square box measured
+outside the chords, give every size from `tongue_root` to `stack_sink_depth`.
+Also give the fork fields above except `fork_fillet` and `fork_inner_floor`.
+Here `fork_outer_floor` measures the recess on top of each fork. The lower
+cheek has a plain bore. The root radius may reach half the slot width.
+The tongue has its own shoulder and tip radii.
+
+Measure `length` between vertical pin axes. At the start there is a fork
+above on −y and below on +y. The other two corners have tongues. Reverse
+this at the far end. Either end can join either end, with the blocks down.
+Both details include the tips and blocks in the outside size.
+
+Use `diagonal_faces = "sides"`, `brace_panels`, `diagonal_spans` and
+`first_diagonal`. Give an even number of side panels. In `cross_positions`
+give a single tie between consecutive diagonals at the level where they meet,
+alternating top and bottom. Record the internal braces separately with
+`section_braces` and `first_section_brace`. Omit `plan_spans`,
+`plan_brace_od` and `side_offsets`. Explain the measured layout in `notes`.
+
+Give `cross_od` equal to `chord_od` and record `cross_wall`. The end frames
+at `frame_inset` carry four flat strips on the outer face. Their short and
+long edges run at 45 degrees across each corner. Measure `gusset_setback`
+and `gusset_width` normal to these edges. Measure `stack_inset` from
+the nearest pin. The seat is one plate thickness above the lower chord
+tangent at its underside. The block fits the chords above and below.
+Measure the lip outwards from the chord centre and the foot downwards
+from the lower saddle centre. Locate two holes across the seat at the block
+centre. The Standard model uses the measured taper above a straight
+bore that stops at the block surface. Explain the fit in the record.
 
 **Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
 on a series of straights with open chords and pin holes.
@@ -484,7 +531,7 @@ All of these are needed.
 | `castors` | swivel pivot positions and wheel directions | with `castor_diameter` and `rolling_height` | one estimated `[x, y, yaw]` triple per wheel, in mm, mm and degrees |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
-| `cross_positions` | estimated centres of paired tubes, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
+| `cross_positions` | estimated centres of paired tubes, staggered ties, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
@@ -963,6 +1010,10 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `fork_slot`, `tongue_thickness`, `fork_reach`, `fork_nose_radius`,
 `fork_root`, `fork_root_radius`, `fork_pin`, `fork_spotface`,
 `fork_fillet`, `fork_outer_floor`, `fork_inner_floor`, `fork_shank`,
+`tongue_root`, `tongue_root_radius`, `tongue_nose_radius`, `gusset_setback`, `gusset_width`,
+`gusset_plate`, `stack_inset`, `stack_width`, `stack_depth`, `stack_plate`,
+`stack_bevel`, `stack_lip`, `stack_foot`,
+`stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

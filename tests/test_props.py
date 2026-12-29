@@ -453,7 +453,7 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 @pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                   "frame_post_inset", "section_brace_span", "cross_wall",
                                   "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *props.FRAME_PLATE_SIZES, *props.GUSSET_SIZES,
-                                  *props.FORK_SIZES, *props.PLAN_BRACE_SIZES])
+                                  *props.FORK_SIZES, *props.STACK_SIZES, *props.PLAN_BRACE_SIZES])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)

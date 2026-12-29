@@ -7,7 +7,7 @@ simple=True). Its first quadrant starts on +Y and ends on +Z.
 import math
 from itertools import pairwise
 
-from .mesh import MeshData
+from .mesh import MeshData, merge
 
 
 def fork(radius: float, pin_radius: float, reach: float, nose_radius: float,
@@ -29,6 +29,20 @@ def tongue(radius: float, pin_radius: float, reach: float, nose_radius: float,
            simple: bool = False, cap: bool = True) -> MeshData:
     """A tab pointing along +X, with a plain through bore. The back is at X = −shank."""
     return _end(radius, pin_radius, reach, nose_radius, root, root_radius, thickness / 2, shank, simple, cap)
+
+
+def bridge(a: MeshData, b: MeshData, shank: float, length: float) -> MeshData:
+    """Join the open ends along their regular rings and put the second pin at X = length."""
+    def rim(mesh, x, offset):
+        return [i for _, i in sorted((math.atan2(z, y), i + offset)
+                                     for i, (u, y, z) in enumerate(mesh.vertices) if u == round(x, 13))]
+
+    near = rim(a, shank, 0)
+    far = rim(b, -shank, len(a.vertices))
+    rings = list(zip(near, far, strict=True))
+    barrel = tuple((i, j, k, h) for (i, h), (j, k) in pairwise([*rings, rings[0]]))
+    ends = merge((a, MeshData(tuple((x + length, y, z) for x, y, z in b.vertices), b.faces)))
+    return MeshData(ends.vertices, ends.faces + barrel)
 
 
 def _angles(spot, fillet, floor, radius, turn, quarter, step):

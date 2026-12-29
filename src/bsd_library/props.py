@@ -40,6 +40,10 @@ SLOPED_FRAME_SIZES = ("end_frame_wall", "end_frame_cut")
 FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
               "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
               "fork_inner_floor", "fork_shank")
+STACK_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback", "gusset_width",
+               "gusset_plate", "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
+               "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
+               "stack_sink_depth")
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
@@ -53,7 +57,7 @@ ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", 
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
                                      *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                                     *FORK_SIZES, *PLAN_BRACE_SIZES), "straight")
+                                     *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", "pin_layout": "straight",
                           **dict.fromkeys(RECEIVER_PROFILES, "straight")}
@@ -171,7 +175,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "bolt_centres", "bolt_hole", "cross_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
-             *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES)
+             *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]

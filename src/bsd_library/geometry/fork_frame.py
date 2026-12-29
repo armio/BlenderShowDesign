@@ -126,10 +126,11 @@ def corner_frame(x, half, radius, cutback, sides):
     return mesh, seat
 
 
-def cross_tube(x, y, z, chord_radius, radius):
+def cross_tube(x, y, z, chord_radius, radius, *, chord_sides=CHORD_SIDES):
     """A single rail at height z, saddled on both chords without adjacent posts."""
     parts = (((1, 0), -1, None), ((1, 0), 1, None))
-    return _rails(x, y, z, chord_radius, radius, parts, _RECEIVER, ((1, 1), (-1, 1)))
+    profile = _RECEIVER if chord_sides == CHORD_SIDES else _profile(chord_sides)
+    return _rails(x, y, z, chord_radius, radius, parts, profile, ((1, 1), (-1, 1)))
 
 
 def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS, cutback=0.):

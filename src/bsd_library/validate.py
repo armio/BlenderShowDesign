@@ -22,7 +22,7 @@ from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effec
 from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
                                FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
                                PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
-                               not_published_names)
+                               STACK_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
@@ -64,7 +64,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "bolt_centres", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
-                 *FORK_SIZES, *PLAN_BRACE_SIZES, "load_document")
+                 *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
@@ -240,7 +240,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES):
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
@@ -255,7 +255,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     for name in ("centre_frame_setback", "cross_wall", "section_brace_rise"):
         _check_quantity(subject, series, name, getattr(series, name))
     if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
-            (series.cross_wall is not None and series.cross_tubes not in
+            (series.cross_wall is not None and series.stack_inset is None and series.cross_tubes not in
              ("ladder", "top-ladder", "alternating", "alternating-frames"))):
         _check_centre_frame(subject, series)
     if any(getattr(series, name) is not None for name in GUSSET_SIZES):
@@ -266,7 +266,9 @@ def _check_series(subject: _Subject, series: Series) -> None:
         subject.error("frame_edge_radius needs frame plates")
     if series.frame_post_inset is not None or series.section_brace_span is not None:
         _check_frame_posts(subject, series)
-    if any(getattr(series, name) is not None for name in FORK_SIZES):
+    if any(getattr(series, name) is not None for name in STACK_SIZES):
+        _check_stacked_series(subject, series)
+    elif any(getattr(series, name) is not None for name in FORK_SIZES):
         _check_fork(subject, series)
         if series.plan_brace_wall is not None:
             subject.error("plan_brace_wall needs receivers")
@@ -418,6 +420,124 @@ def _check_plan_braces(subject: _Subject, series: Series) -> None:
             subject.error(f"{name} must be less than half the corresponding diagonal diameter")
     if all(_usable(q) for q in (plan, side, chord)) and math.hypot(plan.value, side.value) >= chord.value - _SLACK:
         subject.error("plan_brace_od and brace_od must let perpendicular diagonals clear each other at the chords")
+
+
+def _check_stacked_series(subject: _Subject, series: Series) -> None:
+    """Two forks on opposite corners of each face, with blocks below the chords."""
+    omit = ("fork_fillet", "fork_inner_floor")
+    required = (*(field for field in FORK_SIZES if field not in omit), *STACK_SIZES,
+                "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
+    for field in required:
+        if getattr(series, field) is None:
+            subject.error(f"horizontal forks with stacking blocks need {field}")
+    for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch", "cross_tubes",
+                  "brace_inset", "diagonal_run", "chord_pitch"):
+        if getattr(series, field) is not None:
+            subject.error(f"stacking blocks cannot be used with {field}")
+    if series.profile != "box" or series.diagonal_faces != "sides" or series.cross_section_reference != "outside":
+        subject.error('stacking blocks need an outside box section with diagonal_faces = "sides"')
+    if not all(_usable(getattr(series, name)) for name in required):
+        return
+    radius = series.chord_od.value / 2
+    half = series.width.value / 2 - radius
+    if series.width.value != series.height.value or half <= radius:
+        subject.error("stacking blocks need a square wider than twice chord_od")
+    if series.cross_od.value != 2 * radius:
+        subject.error("cross_od must equal chord_od on stacked frames")
+    if series.cross_wall.value >= radius:
+        subject.error("cross_wall must be smaller than half cross_od")
+    if series.brace_od.value >= 2 * radius * math.cos(math.pi / 64):
+        subject.error("brace_od must fit on the chord flats")
+    if _usable(series.brace_wall) and 2 * series.brace_wall.value >= series.brace_od.value:
+        subject.error("brace_wall must be less than half brace_od")
+    reach, shank = series.fork_reach.value, series.fork_shank.value
+    pin, spot = series.fork_pin.value / 2, series.fork_spotface.value / 2
+    slot, tab = series.fork_slot.value / 2, series.tongue_thickness.value / 2
+    nose, floor = series.fork_nose_radius.value, series.fork_outer_floor.value
+    if tab >= slot:
+        subject.error("tongue_thickness must be less than fork_slot")
+    if not pin < spot < reach - nose or slot + 2 * nose >= radius:
+        subject.error("fork_nose_radius must leave room for fork_pin, fork_spotface and fork_slot")
+    if floor <= slot or math.hypot(floor, spot) >= radius:
+        subject.error("fork_outer_floor must leave fork_spotface inside the chord and clear of fork_slot")
+    if series.fork_root_radius.value > slot:
+        subject.error("fork_root_radius cannot exceed half fork_slot")
+    for part in ("fork", "tongue"):
+        root = getattr(series, f"{part}_root").value
+        if root <= reach or root + getattr(series, f"{part}_root_radius").value >= shank:
+            subject.error(f"{part}_root and {part}_root_radius must fit between fork_reach and fork_shank")
+    if pin >= reach - series.tongue_nose_radius.value or tab + series.tongue_nose_radius.value >= radius:
+        subject.error("tongue_nose_radius must clear fork_pin and the tongue flats")
+    if tab + series.tongue_root_radius.value >= radius:
+        subject.error("tongue_root_radius must leave room beside tongue_thickness")
+
+    inset = series.frame_inset.value
+    if inset - radius - series.gusset_plate.value <= shank:
+        subject.error("gusset_plate must fit between fork_shank and the frame at frame_inset")
+    near = series.gusset_setback.value
+    if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= half:
+        subject.error("gusset_setback and gusset_width must clear the chord and neighbouring gussets")
+    if series.stack_inset.value - series.stack_width.value / 2 <= inset + radius:
+        subject.error("stack_inset and stack_width must keep the stacking block clear of the frame")
+    lip, plate = series.stack_lip.value, series.stack_plate.value
+    if lip >= radius or plate >= radius / 2:
+        subject.error("stack_lip and stack_plate must fit under the lower chord")
+    else:
+        seat = math.sqrt(plate * (2 * radius - plate)) + lip / 2
+        if seat >= radius or not plate * (radius - plate) / seat <= series.stack_bevel.value < half - seat:
+            subject.error("stack_bevel must keep the stack_plate clear of both chords and leave a flat")
+        pitch, hole = series.stack_hole_pitch.value, series.stack_hole.value
+        rim = series.stack_countersink.value
+        if hole >= rim:
+            subject.error("stack_hole must be smaller than stack_countersink")
+        if series.stack_sink_depth.value >= plate:
+            subject.error("stack_sink_depth must leave a straight bore through part of stack_plate")
+        if rim >= min(pitch, series.stack_width.value, 2 * (half - seat - series.stack_bevel.value) - pitch):
+            subject.error("stack_hole_pitch and stack_countersink must leave two separate openings on the flat seat")
+    if series.stack_depth.value <= series.stack_foot.value + radius:
+        subject.error("stack_depth must allow for stack_foot and a full chord radius")
+
+
+def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    series = product.series
+    ties, spans, sections = product.cross_positions, product.diagonal_spans, product.section_braces
+    if not spans or not product.first_diagonal or len(spans) % 2:
+        subject.error("stacking blocks need an even number of diagonal_spans and first_diagonal")
+    if not sections or not product.first_section_brace:
+        subject.error("stacking blocks need section_braces and first_section_brace")
+    for field in ("side_offsets", "plan_spans", "diagonal_directions", "section_directions"):
+        if getattr(product, field):
+            subject.error(f"stacking blocks cannot be used with {field}")
+    if ties is None or len(ties) != len(spans) - 1 or any(
+            not left[1] < x < right[0] for x, left, right in zip(ties, spans, spans[1:])):
+        subject.error("cross_positions must place a tie between every pair of diagonal_spans")
+    if not all(_usable(q) for q in (product.length, series.frame_inset, series.chord_od, series.brace_od,
+                                    series.width, series.stack_inset, series.stack_width)):
+        return None
+    length, start = product.length.value, series.frame_inset.value
+    end = length - start
+    chord, brace = series.chord_od.value, series.brace_od.value
+    pitch = series.width.value - chord
+    edge = series.stack_inset.value + series.stack_width.value / 2
+    if length <= 2 * edge or any(not edge + chord / 2 < x < length - edge - chord / 2 for x in ties or ()):
+        subject.error("stack_width and stack_inset must leave room between the blocks for cross_positions")
+    if any(b - a <= chord for a, b in pairwise((start, *(ties or ()), end))):
+        subject.error("cross_positions must leave room for the tubes and frames")
+    if (any(not edge + brace / 2 < x < length - edge - brace / 2 or
+            any(abs(x - tie) <= (chord + brace) / 2 for tie in ties or ()) for x in sections) or
+            any(b - a <= brace for a, b in pairwise(sections))):
+        subject.error("section_braces must increase and clear the alternating ties and blocks")
+    for lo, hi in _saddle_bounds(spans, pitch, brace / 2, chord):
+        if lo <= start + chord / 2 or hi >= end - chord / 2:
+            subject.error("diagonal_spans must clear the end posts")
+            break
+    if pitch > 0:
+        for a, b in spans:
+            separation = brace * math.hypot(1., math.sqrt(2) * (b - a) / pitch)
+            if any(min(abs(x - a), abs(x - b)) <= separation for x in sections):
+                subject.error("section_braces must pass clear of the side diagonals")
+                break
+    return start, end
 
 
 def _check_fork(subject: _Subject, series: Series) -> None:
@@ -1146,7 +1266,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_end_fitting(subject, product, series)
         _check_insert_layout(subject, product, series)
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
-        if series.fork_slot is not None:
+        if series.stack_inset is not None:
+            frames = _check_stacked_layout(subject, product)
+        elif series.fork_slot is not None:
             frames = _check_fork_layout(subject, product)
         elif product.plan_spans or product.side_offsets:
             subject.error("plan_spans and side_offsets need fork_slot")

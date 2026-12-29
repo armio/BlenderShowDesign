@@ -1,11 +1,8 @@
 """Straights with a slotted fork and a mating tongue on each chord."""
 
-import math
-from itertools import pairwise
-
 from ..model import Product, Series
 from . import Connection, Generated, joint_turns, section_outside
-from .fork import fork, tongue
+from .fork import bridge, fork, tongue
 from .fork_frame import frame
 from .inset import fitted_tube
 from .mesh import MeshData, merge
@@ -23,16 +20,7 @@ def _chord(series: Series, length: float, simple: bool) -> MeshData:
              series.fork_inner_floor.value / 1000, shank=shank, simple=simple, cap=False)
     b = tongue(*dimensions, series.tongue_thickness.value / 1000, shank=shank, simple=simple, cap=False)
 
-    def rim(mesh, x, offset):
-        return [i for _, i in sorted((math.atan2(z, y), i + offset)
-                                     for i, (u, y, z) in enumerate(mesh.vertices) if u == round(x, 13))]
-
-    near = rim(a, shank, 0)
-    far = rim(b, -shank, len(a.vertices))
-    rings = list(zip(near, far, strict=True))
-    barrel = tuple((i, j, k, h) for (i, h), (j, k) in pairwise([*rings, rings[0]]))
-    ends = merge((a, MeshData(tuple((x + length, y, z) for x, y, z in b.vertices), b.faces)))
-    return MeshData(ends.vertices, ends.faces + barrel)
+    return bridge(a, b, shank, length)
 
 
 def _chords(chord: MeshData, y: float, z: float):
