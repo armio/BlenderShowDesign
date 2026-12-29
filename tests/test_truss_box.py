@@ -1725,3 +1725,20 @@ def test_rolled_plates_keep_their_overall_size_in_the_plan(fixture_catalog):
             for offset, radius in ((0, .131), (.003, .128)):
                 edge = max(abs(v[axis]) for v in plate if abs(abs(v[0] - x) - offset) < 1e-10)
                 assert edge == pytest.approx(radius)
+
+
+@pytest.mark.parametrize("nodes", [(), (123, 849), (123, 492, 849)])
+def test_tubular_frame_centres_position_the_four_tubes_and_plan(fixture_catalog, nodes, assert_closed_and_outwards):
+    p = dataclasses.replace(_smooth_receivers(fixture_catalog), frame_centres=(91.125, 899.25),
+                            brace_panels=max(len(nodes) - 1, 0), panel_nodes=nodes)
+    g = generate_straight(p)
+    assert "frame_centres" in g.estimated
+    assert_closed_and_outwards(g.standard)
+    parts = _parts(g.standard)
+    assert len(parts) == 12 + 4 * p.brace_panels
+    for x, line in zip((.091125, .89925), g.symbol[-2:], strict=True):
+        tubes = [part for part in parts if all(abs(v[0] - x) < .0061 for v in part)]
+        assert len(tubes) == 4
+        assert all(sum(v[0] for v in part) / len(part) == pytest.approx(x) for part in tubes)
+        assert line[0] == pytest.approx((x, -CHORD_YZ))
+        assert line[1] == pytest.approx((x, CHORD_YZ))

@@ -117,7 +117,7 @@ class Product:
     extent: dict[str, Quantity]
     ways: tuple[str, ...]
     brace_panels: int | None
-    # Measured positions of the two plate centres in mm from the start end.
+    # Measured positions of the two end frame centres in mm from the start end.
     frame_centres: tuple[float, ...] = field(default=(), kw_only=True)
     # All panel boundaries, including the first and last, in mm from the start end.
     panel_nodes: tuple[float, ...] = field(default=(), kw_only=True)

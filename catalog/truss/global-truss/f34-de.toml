@@ -237,6 +237,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34017"
+url = "https://globaltruss.de/detail/b07029fb7607443881c5d4562796bd9d/datasheet"
+title = "F34017 · F34 17cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -421,3 +429,18 @@ status = "draft"
 status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-060 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.2744 mm and the planes by 0.2399 mm. The DWG gives 6,40 kg. Used the Hardware table."
+
+[[product]]
+id = "global-truss.f34-de.f34017"
+kind = "straight"
+name = "17 cm straight"
+part_numbers = ["F34017"]
+finish = "Aluminium"
+length = { mm = 170, published = "170 mm", published_alt = "17 cm", source = "f34017", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.1, published = "2,10 kg", source = "f34017", page = "1, Hardware" }
+brace_panels = 0
+frame_centres = [65.0, 105.0]
+status = "draft"
+status_reason = "Check the welded socket profile and pin offset on a physical F34."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-017 Straight.dwg. Four transverse tubes at each end, with no web diagonals or crossed ends. Outside the 0.5 to 5 m certificate range."

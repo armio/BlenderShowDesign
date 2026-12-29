@@ -695,7 +695,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "frame_opening_height": "height of the opening in the frame plate",
         "frame_corner_radius": "corner radius of the opening in the frame plate",
         "frame_edge_radius": "radius of the rolled outer edge of the frame plate",
-        "frame_centres": "positions of the two end frame plates",
+        "frame_centres": "positions of the two end frames",
         "frame_inset": "distance from each end to the centre of the end frame",
         "chord_pitch": "distance between adjacent chord centres in the model",
         "frame_post_inset": "distance from each end to the vertical frame posts",
@@ -760,6 +760,17 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     record = dataclasses.replace(record, not_published=())
     assert cell_marks(series, record, {record.id: model}) == (
         f"! estimated: {', '.join(words[name] for name in sorted(words))}")
+
+
+def test_frame_centres_describe_the_type_of_end_frame(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    model = dataclasses.replace(generate(p), estimated=("frame_centres",))
+    p = dataclasses.replace(p, frame_centres=(105, 2896))
+    assert "positions of the two end frame plates" not in cell_marks(series, p, {p.id: model})
+    series = dataclasses.replace(series, frame_plate_thickness=series.chord_wall)
+    p = dataclasses.replace(p, series=series)
+    assert "positions of the two end frame plates" in cell_marks(series, p, {p.id: model})
 
 
 def test_a_plate_that_is_not_published_is_not_called_drawn(fixture_catalog, tmp_path):

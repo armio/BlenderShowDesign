@@ -271,6 +271,15 @@ centres. The diameter is
 `cross_od` or, if absent, `brace_od`. Keep section braces, panel boundaries
 and measured runs or spans within the two frame centres.
 
+A straight with two tubular end frames can override `frame_inset` with
+`frame_centres`. Give both measured positions from the start end and
+cite the drawing in `notes`. Use a box with receivers and
+`diagonal_faces = "all-rotated"`. Give `panel_nodes` between the two
+frame centres, or omit the nodes on a spacer with `brace_panels = 0`.
+Use plain frames without section braces, separate posts or additional
+cross tubes. Leave out bent rods, independent spans, runs, pitches and
+per-piece end fittings.
+
 For a square receiver series with a plate at each end frame, give all
 five frame plate dimensions and `frame_inset`. The pitch between chord
 axes must exceed the chord diameter. The plate must be at least as wide
@@ -376,7 +385,7 @@ All of these are needed.
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
-| `frame_centres` | estimated positions of the plate centres along x from the start end, overriding `frame_inset` | optional with frame plates and `notes` | two increasing numbers in mm |
+| `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end; say in `notes` what you measured them on | no, straight only | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | optional on a straight with `section_braces` | `up` or `down` |
