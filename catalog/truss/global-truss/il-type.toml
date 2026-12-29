@@ -77,6 +77,14 @@ edition = "undated"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "il-2400"
+url = "https://globaltruss.de/detail/a185f4447ffc4c1ba75be13ba10b2b9c/datasheet"
+title = "Global Truss iL 240cm, IL-2400 Produktdatenblatt"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.il-type.il-0600"
 kind = "straight"
@@ -111,3 +119,20 @@ status = "draft"
 status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
 rev = 1
 notes = "Measured Global Truss iL-1200 Straight.dwg, EAN 4042659502197. Projected 4 alternating diagonals per side and 2 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 1200 mm between pins gives 1250 mm over the tips. Hardware gives 1260 × 630 × 640 mm. The first and last side diagonals tilt 1.67068 mm toward +Y at the lower chord level on both sides. Removed a 0.009 mm shift of the tongues along the pin axis."
+
+[[product]]
+id = "global-truss.il-type.il-2400"
+kind = "straight"
+name = "iL 240cm"
+part_numbers = ["IL-2400"]
+length = { mm = 2400, published = "240 cm", source = "il-2400", page = "1, Traversenlänge" }
+weight = { kg = 37.8, published = "37,80 kg", source = "il-2400", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "down"
+diagonal_spans = [[81.613, 437.742], [457.742, 813.871], [833.871, 1190.0], [1210.0, 1566.129], [1586.129, 1942.258], [1962.258, 2318.387]]
+plan_spans = [[67.5444, 798.7411], [849.0, 1551.0], [1601.2589, 2332.4556]]
+cross_positions = [823.0, 1577.0]
+status = "draft"
+status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
+rev = 1
+notes = "Measured Global Truss iL-2400 Straight.dwg, EAN 4042659502203. Projected 6 alternating diagonals per side and 3 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 2400 mm between pins gives 2450 mm over the tips. The product omits Kantenmaß. Its DWG matches the 569.2 mm pitch. Shipping and DWG metadata give 2460 mm and 37.81 kg. Used the Hardware weight of 37,80 kg."
