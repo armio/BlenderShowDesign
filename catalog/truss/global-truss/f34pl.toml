@@ -1,0 +1,130 @@
+schema = 1
+
+[series]
+id = "global-truss.f34pl"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34PL"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34pl"
+connection_system_published = "DMS-12-1 / DMS-12-3"
+joint_hardware = "Four DMS-12-3 connectors, eight DMS-12-4A pins and eight DMS-01-1 clips (report p. 25 and 5002PL kit)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "centres"
+width = { mm = 240, published = "240 mm", source = "certificate", page = "3, connecting cross section" }
+height = { mm = 240, published = "240 mm", source = "certificate", page = "3, connecting cross section" }
+chord_od = { mm = 48, published = "48 mm", source = "f34019pl", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 3, published = "3 mm", source = "f34019pl", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 16, published = "16 mm", source = "f34019pl", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 2, published = "2 mm", source = "f34019pl", page = "1, Wandstärke Brace" }
+diagonal_faces = "all-opposed"
+frame_inset = { mm = 60, estimated = true, source = "cad", basis = "Measured the centres of the two frames in the drawings. Report p. 25 gives 52 mm from face to tube edge plus an 8 mm radius." }
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "report", basis = "The chord cuts on pp. 25–26 are 80 mm shorter than the assembly. Each exposed DMS-12-1 sleeve is about 40 mm with another 30 mm inside the chord." }
+receiver_od = { mm = 48, estimated = true, source = "cad", basis = "The sleeve lies flush with the 48 mm chord. The 240 mm grid gives 288 mm overall as in the DWGs. The product sheets round this to 290 mm." }
+receiver_bore = { mm = 35, estimated = true, source = "report", basis = "On p. 25 scaled the DMS-12-1 entry and throat against the 40 mm shoulder. Estimate 35 mm tapering to 29 mm over 15 mm. The separate 5009PL connector has an 11.97 degree taper and 34.9 mm maximum diameter. The related F31PL calculation on PDF p. 10 gives 35 and 29 mm but its assembly on p. 16 uses DMS-12-1R." }
+pin_offset = { mm = 24.9, estimated = true, source = "cad", basis = "Measured from the face to the transverse hole axes. Centred each 45 degree axis on the chord, omitting a tangential shift of about 0.022 mm. The male 5009PL half pitch is 24.75 mm." }
+pin_hole = { mm = 11.68083, estimated = true, source = "cad", basis = "Intersected the tapered holes with the outer 24 mm radius on the side facing away from the centre of the truss." }
+pin_exit = { mm = 9.13683, estimated = true, source = "cad", basis = "Measured the small opening in the opposite wall of each sleeve. The 5009PL drawing gives 10.45 and 11.8 mm through the separate male connector." }
+# Estimate the chamfer, narrow grip grooves and shoulder from the F34019PL
+# product view and section on report p. 25. The DWG seals the mouth.
+# Omit knurl texture, welds, lettering and loose pins, clips and cones.
+receiver_outer_profile = [
+    [0, 23], [1, 24], [2, 24], [2.5, 23.6], [3, 23.5],
+    [3.5, 23.6], [4, 24], [10, 24], [10.5, 23.6], [11, 23.5],
+    [11.5, 23.6], [12, 24], [38, 24], [40, 22.5],
+]
+receiver_inner_profile = [[0, 17.5], [15, 14.5], [70, 14.5]]
+load_document = { source = "report", page = "4–5, F34PL system" }
+
+# Report and certificate give the section of the full straights. The
+# lengths below 500 mm lie outside the certificate's stated range.
+# Check each separately against the corresponding drawing and product.
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=55ea8306158f4f72822d2cf7ce900f80"
+title = "Abstract of the Structural Report F34PL"
+edition = "19 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=1bd72ad68f14454ba8d956d7a8295fe5"
+title = "F34PL TÜV certificate"
+edition = "5 November 2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=962c00465ddd41ea946f2e15d5042802"
+title = "F34PL DWG, silver and black straight sections by part number"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "related"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=2a684217fdd44fa5badf6a2f790a969b"
+title = "F31PL structural report, related sleeve calculation"
+edition = "19 November 2018"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=d63e55f7ffe5440c9cfd89e3e6dc5164"
+title = "5009PL, DMS-12-3 connector"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "kit"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=23ce906125544703a62d0e682e2ff336"
+title = "5002PL, connector kit"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8f60e5ec1b954b499ba50ed28d6d531e"
+title = "5004PL, DMS-12-4A pin and DMS-01-1 clip"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F34-PL-19cm/F34019PL"
+title = "F34019PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34019pl"
+url = "https://globaltruss.de/detail/17bdfe5f24804309b977f359089fa1ed/datasheet"
+title = "F34019PL · F34 PL 19cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f34pl.f34019pl"
+kind = "straight"
+name = "19 cm straight"
+part_numbers = ["F34019PL"]
+length = { mm = 190, published = "190 mm", published_alt = "19 cm", source = "f34019pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.3, published = "2,30 kg", source = "f34019pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 130]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-019 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
