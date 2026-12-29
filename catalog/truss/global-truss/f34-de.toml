@@ -341,6 +341,22 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34250"
+url = "https://globaltruss.de/detail/71c4124c784142128e5eb75b10bf0838/datasheet"
+title = "F34250 · F34 250cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f34250-b"
+url = "https://globaltruss.de/detail/272261f8c1194a948db870eeca59ab6d/datasheet"
+title = "F34250-B · F34 250cm stage black"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -680,3 +696,18 @@ status = "draft"
 status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
 rev = 1
 notes = "Measured 7 diagonals per face in Global Truss F34-200 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 28 shows 8 end diagonals and 20 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. F34200-B has the same measured layout and Hardware mass."
+
+[[product]]
+id = "global-truss.f34-de.f34250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F34250", "F34250-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f34250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 14.0, published = "14 kg", source = "f34250", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2420]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 9 diagonals per face in Global Truss F34-250 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 29 shows 8 end diagonals and 28 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. F34250-B has the same measured layout and Hardware mass."
