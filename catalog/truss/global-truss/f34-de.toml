@@ -301,6 +301,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34055"
+url = "https://globaltruss.de/detail/d1165bd2d3ad456d9e0eb811ef15daff/datasheet"
+title = "F34055 · F34 55cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -593,3 +601,20 @@ status = "draft"
 status_reason = "Check the silver and black masses, pin offset and receiver profile."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-029-B Straight.dwg. Projected the single diagonal on each face to the chord axes. Outside the 0.5 to 5 m certificate range. The Stage Black sheet says TÜV Ja, unlike the silver sheet. F34029 lists 3 kg and F34029-B lists 3.90 kg for matching geometry. Both drawings give 3 kg. Kept the two Hardware figures separate."
+
+[[product]]
+id = "global-truss.f34-de.f34055"
+kind = "straight"
+name = "55 cm straight"
+part_numbers = ["F34055"]
+finish = "Aluminium"
+length = { mm = 550, published = "550 mm", published_alt = "55 cm", source = "f34055", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.1, published = "5,10 kg", source = "f34055", page = "1, Hardware" }
+brace_panels = 2
+frame_centres = [79.5, 469.62003]
+first_diagonal = "down"
+panel_nodes = [89.5, 274.5, 459.5]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-055 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.0934 mm and the planes by 0.1277 mm. The DWG gives 6,20 kg. Used the Hardware table."
