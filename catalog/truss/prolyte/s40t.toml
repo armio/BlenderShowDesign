@@ -217,3 +217,23 @@ status = "draft"
 status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
 rev = 1
 notes = "Measured 12 diagonals on each side and the top, 8 ladder rungs and 3 section diagonals in S40T-L300.dwg. The descending inner section brace sits between rungs at 1500 mm. Its 25 mm outside and 19 mm inside diameters also appear in the partial STEP."
+
+[[product]]
+id = "prolyte.s40t.l350"
+kind = "straight"
+name = "350 cm mast section"
+part_numbers = ["S40T-L350", "111810025"]
+length = { mm = 3500, published = "3,50 m", published_alt = "11,48 ft", source = "web", page = "S40T-L350, item 111810025" }
+weight = { kg = 32.24, published = "32,24 kg", published_alt = "71.08 lbs", source = "web", page = "S40T-L350, item 111810025" }
+brace_panels = 10
+diagonal_spans = [[110.202127, 420.838395], [440.086513, 750.722781], [769.9709, 1080.607168], [1099.855286, 1410.491554], [1429.739673, 1740.375941], [1759.624059, 2070.260327], [2089.508446, 2400.144714], [2419.392832, 2730.0291], [2749.277219, 3059.913487], [3079.161605, 3389.797873]]
+top_spans = [[110.202127, 420.838395], [440.086513, 750.722781], [769.9709, 1080.607168], [1099.855286, 1410.491554], [1429.739673, 1740.375941], [1759.624059, 2070.260327], [2089.508446, 2400.144714], [2419.392832, 2730.0291], [2749.277219, 3059.913487], [3079.161605, 3389.797873]]
+cross_positions = [72.5, 430.462454, 1090.231227, 1750.0, 2409.768773, 3069.537546, 3427.5]
+first_diagonal = "down"
+first_top_diagonal = "down"
+section_braces = [72.5, 1750.0, 3427.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the socket taper, band dimensions and CCS-604ST pin openings against a dimensioned S40T receiver."
+rev = 1
+notes = "Measured 10 diagonals on each side and the top, 7 ladder rungs and 3 section diagonals in S40T-L350.dwg. Ten panels per face give longer bays than L300. A descending section brace meets the centre rung at 1750 mm. The partial STEP includes both tubes. Sheet p. 1 and the web row include 3.50 m, omitted on brochure p. 118."
