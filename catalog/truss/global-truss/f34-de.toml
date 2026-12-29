@@ -381,6 +381,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34400"
+url = "https://globaltruss.de/detail/13042ea1f26b433c98d19cd8636d8fd8/datasheet"
+title = "F34400 · F34 400cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -766,3 +774,19 @@ status = "draft"
 status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
 rev = 1
 notes = "Measured 13 diagonals per face in Global Truss F34-350 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 31 shows 8 end diagonals and 44 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. The older drawing lists 18.25 kg. Used the current Hardware figure, which agrees with the DWG."
+
+[[product]]
+id = "global-truss.f34-de.f34400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F34400"]
+finish = "Aluminium"
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f34400", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 21.0, published = "21 kg", source = "f34400", page = "1, Hardware" }
+brace_panels = 15
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2875, 3125, 3375, 3625, 3920]
+status = "draft"
+status_reason = "Check the female bore, two grip bands and conflicting pin offsets on a real German F34 socket."
+rev = 1
+notes = "Measured 15 diagonals per face in Global Truss F34-400 Straight.dwg. The first runs rise on -Y and +Z and fall on +Y and -Z. Report p. 32 shows 8 end diagonals and 52 interior diagonals. Their 39.1 and 43.8 degree slopes match the 295 and 250 mm runs on 240 mm chord centres. The older drawing lists 20.6 kg. Used the current Hardware figure, which agrees with the DWG."
