@@ -893,3 +893,55 @@ def tall_blend(mutate, tmp_path_factory):
 def test_a_section_with_two_positions_sits_the_way_up_of_its_end_or_the_other(bpy, addon, tall_blend, roll, ends):
     up = connected_by_operator(bpy, tall_blend, roll, 0)
     assert degrees(Vector(up).angle(Vector(UP_Z))) == pytest.approx(ends, abs=0.01)
+
+
+def fork_piece(blend, only=None):
+    """An invented straight with unlike ends and two possible rolls."""
+    obj = place(blend, NAME)
+    points = json.loads(obj["bsd_connections"])
+    for point, name in zip(points, ("fork", "tongue"), strict=True):
+        point.update(name=name, turns=2)
+    obj["bsd_connections"] = json.dumps([p for p in points if only is None or p["name"] == only])
+    return obj
+
+
+@pytest.mark.parametrize("offset,own,target,roll,up", [
+    (0.1, "fork", "tongue", 80, 1), (-0.1, "tongue", "fork", 100, -1),
+])
+def test_nearer_like_ends_are_skipped_for_a_fork_and_tongue(bpy, addon, blend, offset, own, target, roll, up):
+    fixed, moving = fork_piece(blend), fork_piece(blend)
+    moving.location.x = offset
+    moving.rotation_euler.x = radians(roll)
+    assert connect_objects([moving], [fixed], False) == [connected(moving, fixed)]
+    position, out, _ = world_conn(fixed, target)
+    at, direction, vertical = world_conn(moving, own)
+    assert at == pytest.approx(position, abs=1e-5)
+    assert direction == pytest.approx(tuple(-x for x in out), abs=1e-5)
+    assert vertical == pytest.approx((0, 0, up), abs=1e-5)
+
+
+@pytest.mark.parametrize("name", ["fork", "tongue"])
+@pytest.mark.parametrize("allow_mismatch", [False, True])
+def test_like_ends_cannot_connect_or_take_an_open_end(bpy, addon, blend, name, allow_mismatch):
+    fixed, wrong = fork_piece(blend, name), fork_piece(blend, name)
+    wrong.location.x = 0.1
+    before = pose(bpy, wrong)
+    assert connect_objects([wrong], [fixed], allow_mismatch) == [("WARNING", "A fork can only join a tongue.")]
+    assert wrong.matrix_world == before
+    other = "fork" if name == "tongue" else "tongue"
+    right, extra = fork_piece(blend, other), fork_piece(blend, other)
+    right.location.x = 5
+    extra.location.x = 6
+    assert connect_objects([right, extra], [fixed], False) == [
+        connected(right, fixed), ("WARNING", "No open end found.")]
+    assert joined(fixed, name, right, other)
+
+
+def test_fork_still_checks_the_system_of_the_complementary_end(bpy, addon, blend):
+    fixed, moving = fork_piece(blend), fork_piece(blend, "fork")
+    moving.location.x = 0.1
+    moving["bsd_connection_system"] = "test-other"
+    assert connect_objects([moving], [fixed], False) == [("WARNING", REFUSED)]
+    warning, message = connect_objects([moving], [fixed], True)[0]
+    assert warning == "WARNING" and message.startswith("Snapped ")
+    assert joined(fixed, "tongue", moving, "fork")

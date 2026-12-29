@@ -476,6 +476,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     """A field added to Series or Product later fails here until it is shown or named above."""
     box = "truss/test/box.toml"
     power = 'power = { w = 150.0, published = "150 W", source = "ds", page = "6" }'
+    fork = dict(fork_slot=19, tongue_thickness=16, fork_reach=28, fork_nose_radius=14, fork_root=33,
+                fork_root_radius=7, fork_pin=13, fork_spotface=31, fork_fillet=1.75, fork_outer_floor=19.75,
+                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -525,7 +528,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'frame_opening_height = { mm = 145.134, estimated = true, basis = "walk" }\n'
          'frame_corner_radius = { mm = 30.5, estimated = true, basis = "walk" }\n'
          'frame_edge_radius = { mm = 3, estimated = true, basis = "walk" }\n'
-         'frame_inset = { mm = 119, estimated = true, basis = "walk" }'),
+         'frame_inset = { mm = 119, estimated = true, basis = "walk" }'
+         + ''.join(f'\n{name} = {{ mm = {mm}, estimated = true, basis = "walk" }}' for name, mm in fork.items())),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
@@ -537,6 +541,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'opposite_spans = [[152.5, 490], [482, 813]]\n'
          'diagonal_directions = ["down", "down"]\n'
          'diagonal_spans = [[151, 487.5], [470, 815]]\n'
+         'side_offsets = [[2.5, 0], [0, -2.5]]\n'
+         'plan_spans = [[173.5, 633], [715, 1082]]\n'
          'cross_positions = [313, 2050.5]\n'
          'end_fitting.pin_offset = { mm = 39, estimated = true, basis = "detail", source = "ds" }\n'
          'bend_radius = { mm = 19.4, estimated = true, basis = "detail" }\n'
@@ -595,6 +601,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.frame_opening_height": "frame_opening_height: 145.134 mm, estimated, basis: walk",
         "Series.frame_corner_radius": "frame_corner_radius: 30.5 mm, estimated, basis: walk",
         "Series.frame_edge_radius": "frame_edge_radius: 3 mm, estimated, basis: walk",
+        **{f"Series.{name}": f"{name}: {mm} mm, estimated, basis: walk" for name, mm in fork.items()},
         "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
         "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
         "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
@@ -619,6 +626,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.frame_centres": "frame_centres: 48.1728 mm, 2951.8272 mm from the start end",
         "Product.panel_run": "panel_run: 381.2 mm",
         "Product.opposed_panel_offset": "opposed_panel_offset: -8.5 mm",
+        "Product.side_offsets": "side_offsets: (2.5, 0), (0, -2.5) mm along y",
+        "Product.plan_spans": "plan_spans: 173.5–633 mm, 715–1082 mm from the start end",
         "Product.opposite_spans": "opposite_spans: 152.5–490 mm, 482–813 mm from the start end",
         "Product.diagonal_directions": "diagonal_directions: down, down",
         "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
@@ -648,6 +657,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.end_fitting"] in marked(svg)
     assert expected["Product.bend_radius"] in marked(svg)
     assert expected["Product.opposed_panel_offset"] in marked(svg)
+    assert expected["Product.side_offsets"] in marked(svg)
+    assert expected["Product.plan_spans"] in marked(svg)
     assert shown.count("end_bend:") == 1
     assert "end_fitting.receiver_inner_profile: (0, 17.5), (14, 13), (92, 13)" in marked(svg)
     assert "end_fitting.receiver_outer_profile: (0, 24), (62, 24), (72, 21)" in marked(svg)
@@ -688,6 +699,21 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "opposite_spans": "start and end positions of the bottom and +y face diagonals",
         "diagonal_directions": "directions of individual face diagonals",
         "diagonal_spans": "start and end positions of the diagonals",
+        "fork_slot": "clear width of the fork slot",
+        "tongue_thickness": "thickness of the tongue",
+        "fork_reach": "distance from the pin centre to the fitting tip",
+        "fork_nose_radius": "radius of the rounded fitting tip",
+        "fork_root": "distance from the pin centre to the start of the root curve",
+        "fork_root_radius": "radius at the root of the fork and tongue",
+        "fork_pin": "diameter of the pin holes in the fork and tongue",
+        "fork_spotface": "diameter of the flat recess around each fork pin hole",
+        "fork_fillet": "fillet radius at the bottom of each recess",
+        "fork_outer_floor": "distance from the chord axis to the outer recess floor",
+        "fork_inner_floor": "distance from the chord axis to the inner recess floor",
+        "fork_shank": "distance from the pin centre to the chord joint",
+        "plan_brace_od": "diameter of the top and bottom diagonals",
+        "side_offsets": "lateral offsets of the side diagonals",
+        "plan_spans": "start and end positions of the top and bottom diagonals",
         "cross_positions": "positions of the cross tube pairs",
         "frame_plate_thickness": "thickness of each end frame plate",
         "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
@@ -1071,3 +1097,9 @@ def test_horizontal_plate_estimates_describe_the_bar_span(fixture_catalog, tmp_p
     marked = cell_marks(series, p, {})
     assert "span of the horizontal bars" in marked
     assert "side bars" not in marked
+
+
+def test_fork_lengths_are_measured_between_pin_planes(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, fork_reach=series.chord_wall)
+    assert "between the fork and tongue pin centres" in key(render_contact_sheet(series, [], {}, {}))

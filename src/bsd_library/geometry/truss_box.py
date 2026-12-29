@@ -46,6 +46,10 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
 
 
 def generate_straight(product: Product) -> Generated:
+    if product.series.fork_slot is not None:
+        from .fork_box import generate_fork_box
+
+        return generate_fork_box(product)
     series = effective_series(product)
     width, height = section_outside(series)
     length = product.length.value / 1000

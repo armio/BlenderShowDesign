@@ -17,6 +17,16 @@ def matches(a, b) -> bool:
     return system is not None and system == _system(b)
 
 
+def ends_fit(moving: dict, target: dict) -> bool:
+    """Forks and tongues fit only each other. All other point names are labels."""
+    a, b = moving["name"], target["name"]
+    if a == "fork":
+        return b == "tongue"
+    if a == "tongue":
+        return b == "fork"
+    return b not in ("fork", "tongue")
+
+
 def describe(obj) -> str:
     """The maker and connection system of `obj`, as a report names them."""
     system = _system(obj)

@@ -179,7 +179,20 @@ round both.
 | `frame_opening_height` | height of the centred opening along z | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_corner_radius` | inside radius at each corner of the opening | with `frame_plate_thickness` | quantity in `mm` |
 | `frame_edge_radius` | semicircular radius of the outer edge between the flat faces | optional with all five frame plate dimensions | quantity in `mm` |
-| `frame_inset` | distance along x from each end face to the centre of its end frame | optional with receivers | quantity in `mm` |
+| `fork_slot` | clear distance between cheeks | with fork and tongue ends | quantity in `mm` |
+| `tongue_thickness` | thickness between tongue flats | with fork and tongue ends | quantity in `mm` |
+| `fork_reach` | projection of either tip from the pin centre | with fork and tongue ends | quantity in `mm` |
+| `fork_nose_radius` | round on the end of the cylindrical stock | with fork and tongue ends | quantity in `mm` |
+| `fork_root` | inward distance from the pin to the start of the root curve | with fork and tongue ends | quantity in `mm` |
+| `fork_root_radius` | radius joining a flat to the root | with fork and tongue ends | quantity in `mm` |
+| `fork_pin` | bore diameter through the cheeks and tongue | with fork and tongue ends | quantity in `mm` |
+| `fork_spotface` | outside diameter of each recess around a fork pin hole | with fork and tongue ends | quantity in `mm` |
+| `fork_fillet` | radius between the recess floor and wall | with fork and tongue ends | quantity in `mm` |
+| `fork_outer_floor` | distance from chord axis to the outboard recess floor | with fork and tongue ends | quantity in `mm` |
+| `fork_inner_floor` | distance from chord axis to the inboard recess floor | with fork and tongue ends | quantity in `mm` |
+| `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
+| `plan_brace_od` | diameter of the top and bottom diagonals | with fork and tongue ends | quantity in `mm` |
+| `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | optional with receivers, required with fork and tongue ends | quantity in `mm` |
 | `cross_wall` | wall thickness of the frame tubes | on a single mitred centre frame | quantity in `mm` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
@@ -210,6 +223,22 @@ with the same radius as the chords. Each bar must be at least as wide as
 `chord_od`. If `end_plate_bar` is omitted, its width defaults to `chord_od`.
 The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
+
+**Fork and tongue ends.** Give all thirteen fields from `fork_slot` to
+`plan_brace_od` for a square box straight with a fork at x = 0 and a tongue
+at x = `length`. Measure both positions at the pin centre. The tips extend
+by `fork_reach` beyond these positions. Both detail levels and the plan show
+the projection. The object's `bsd_length_mm` includes both tips. A connection
+joins complementary ends with parallel pin axes, allowing a half turn.
+
+Set `diagonal_faces = "sides"`. Count the side diagonals in `brace_panels`
+and give `first_diagonal` and `diagonal_spans` for the matching sides.
+Use `brace_od` for side diagonals and paired transverse ties. Locate the
+ties with `cross_positions`, including an empty list for a single bay.
+Each bay has two side panels and one `plan_spans` pair. Top diagonals run
+from −y to +y and bottom diagonals run from +y to −y. Give `cross_od` for
+the four rails and the X of each end frame. Record `frame_inset` inwards
+from the pin. Explain all measurements in `notes`.
 
 **Welded receivers.** Use all seven fields from `receiver_rings` to `pin_exit`
 on a series of straights with open chords and pin holes.
@@ -382,6 +411,8 @@ All of these are needed.
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
 | `diagonal_directions` | direction of each span on the −y face | optional with `diagonal_spans`, replaces `first_diagonal` | one `"up"` or `"down"` per pair |
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | optional with `brace_panels` and `notes` on `all-rotated` straights or on `sides` with `cross_positions` | one `[start, end]` pair in mm per panel |
+| `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
+| `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
 | `cross_positions` | estimated centres of paired cross tubes along x from the start end | optional on a straight with `diagonal_faces = "sides"` and `notes` | strictly increasing numbers in mm inside the length, or `[]` for no pairs |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
@@ -401,7 +432,7 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
@@ -582,7 +613,7 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`, `panel_run`,
-`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `diagonal_directions`,
+`opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
@@ -599,7 +630,11 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `pin_exit`, `pin_layout`, `receiver_outer_profile`, `receiver_inner_profile`, `frame_inset`,
 `frame_plate_thickness`, `frame_plate_size`, `frame_opening_width`, `frame_opening_height`,
 `frame_corner_radius`, `frame_edge_radius`, `chord_pitch`, `frame_post_inset`, `section_brace_span`, `cross_wall`,
-`centre_frame_setback`, `section_brace_rise`
+`centre_frame_setback`, `section_brace_rise`,
+`fork_slot`, `tongue_thickness`, `fork_reach`, `fork_nose_radius`,
+`fork_root`, `fork_root_radius`, `fork_pin`, `fork_spotface`,
+`fork_fillet`, `fork_outer_floor`, `fork_inner_floor`, `fork_shank`,
+`plan_brace_od`
 and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

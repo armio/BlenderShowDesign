@@ -340,7 +340,7 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 
 @pytest.mark.parametrize(("ident", "names"), [
-    ("test.box.3000", ["brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
+    ("test.box.3000", ["brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "plan_spans", "side_offsets", "cross_positions",
                        "opposed_panel_offset", "opposite_spans", "section_directions", "receiver_outer_profile",
                        "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal", "first_top_diagonal"]),
@@ -348,7 +348,7 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
-    listed = ("brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "cross_positions",
+    listed = ("brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "plan_spans", "side_offsets", "cross_positions",
               "section_directions", "opposed_panel_offset", "opposite_spans", "receiver_outer_profile",
               "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal",
@@ -376,7 +376,7 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent"),
                                  "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
-                                              "opposed_panel_offset", "opposite_spans", "diagonal_spans",
+                                              "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "bend_radius", "end_bend")}
@@ -441,7 +441,8 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
 @pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                   "frame_post_inset", "section_brace_span", "cross_wall",
-                                  "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *props.FRAME_PLATE_SIZES])
+                                  "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *props.FRAME_PLATE_SIZES,
+                                  *props.FORK_SIZES])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)

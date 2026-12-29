@@ -19,13 +19,16 @@ INDEX_SCHEMA = 1
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
-                                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "diagonal_directions",
-                                  "cross_positions", "first_diagonal", "first_top_diagonal",
+                                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "plan_spans", "side_offsets",
+                                  "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
+FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
+              "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
+              "fork_inner_floor", "fork_shank", "plan_brace_od")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
                      "frame_corner_radius")
 END_INSERT_SIZES = ("end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance")
@@ -35,7 +38,7 @@ END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                      "frame_post_inset", "section_brace_span", "cross_wall",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES,
-                                     *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES), "straight")
+                                     *CHAMFERED_END_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES), "straight")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", "pin_layout": "straight",
                           **dict.fromkeys(RECEIVER_PROFILES, "straight")}
@@ -152,7 +155,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "bolt_centres", "bolt_hole", "cross_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES,
-             *END_INSERT_SIZES, *RECEIVER_SIZES)
+             *END_INSERT_SIZES, *RECEIVER_SIZES, *FORK_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if ONE_KIND_QUANTITIES.get(name, product.kind) == product.kind]

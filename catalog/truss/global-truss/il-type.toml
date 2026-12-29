@@ -1,0 +1,87 @@
+schema = 1
+
+[series]
+id = "global-truss.il-type"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "iL-Type"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-il-type"
+connection_system_published = "Gabelkopfverbinder"
+joint_hardware = "L-TP pins and R3 clips, one set per chord (product sheets, p. 1)"
+finishes = ["Aluminium"]
+cross_section_reference = "centres"
+width = { mm = 569.2, published = "56,92 cm", source = "il-0600", page = "1, Kantenmaß" }
+height = { mm = 569.2, published = "56,92 cm", source = "il-0600", page = "1, Kantenmaß" }
+chord_od = { mm = 48, published = "48 mm", source = "il-0600", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 4.5, published = "4.5 mm", source = "system", page = "1, 48x4.5 mm chord tubes" }
+brace_od = { mm = 32, published = "32 mm", source = "il-0600", page = "1, 25/32 mm, side diagonals and transverse ties identified in CAD" }
+plan_brace_od = { mm = 25, published = "25 mm", source = "il-0600", page = "1, 25/32 mm, top and bottom diagonals identified in CAD" }
+brace_wall = { mm = 3, published = "3 mm", source = "il-0600", page = "1, Wandstärke Brace" }
+diagonal_faces = "sides"
+cross_od = { mm = 25.4, estimated = true, source = "cad", basis = "The perimeter and crossed end tubes in the silver Straight drawings have a 12.7 mm radius. The product sheets give only 25 and 32 mm for the webs." }
+frame_inset = { mm = 65, estimated = true, source = "cad", basis = "Distance from either pin axis to the axes of the four end rails." }
+fork_slot = { mm = 17.5, estimated = true, source = "cad", basis = "Each cheek has a flat 8.75 mm from the chord centre plane." }
+tongue_thickness = { mm = 15.9, estimated = true, source = "cad", basis = "The two tongue flats are each 7.95 mm from the centre plane." }
+fork_reach = { mm = 25, estimated = true, source = "cad", basis = "Tip planes lie 25 mm beyond both transverse pins. Product packing dimensions differ." }
+fork_nose_radius = { mm = 12, estimated = true, source = "cad", basis = "Axial section through the rounded nose from the 48 mm barrel to a 24 mm tip." }
+fork_root = { mm = 26, estimated = true, source = "cad", basis = "Slot and tongue flats remain parallel for 26 mm inboard of the pin." }
+fork_root_radius = { mm = 6, estimated = true, source = "cad", basis = "Each root curve turns through a quarter circle between 26 and 32 mm inboard." }
+fork_pin = { mm = 15.85, estimated = true, source = "cad", basis = "The three coaxial holes on each joined chord have a 7.925 mm radius. This measures the bores, not the loose pin." }
+fork_spotface = { mm = 28, estimated = true, source = "cad", basis = "Both cheek recesses have a cylindrical wall of radius 14 mm, interrupted by the curved stock." }
+fork_fillet = { mm = 1.5, estimated = true, source = "cad", basis = "Recess floors turn up at radius 12.5 mm and meet the wall at 14 mm." }
+fork_outer_floor = { mm = 17.5, estimated = true, source = "cad", basis = "Outboard flat measured from the centre of its own chord along the pin axis." }
+fork_inner_floor = { mm = 20.85, estimated = true, source = "cad", basis = "Inboard flat measured from the chord centre. The barrel cuts off part of this recess." }
+fork_shank = { mm = 40, estimated = true, source = "cad", basis = "Flush join visible 40 mm from the pin in IL-1200 and on three IL-2400 chords. Hidden termination is unknown. Model the continuous outer shell without loose hardware, secondary fasteners, weld beads or the recessed maker’s mark." }
+# Both language versions label their load table iM Type. Leave load_document
+# unset until the manufacturer confirms which series the table covers.
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a2b50c682688454b834da6ef0f1d2ac1"
+title = "Global Truss iL Type, silver Straight DWGs"
+edition = "archive members dated 7 September 2026"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=83d90073be6e4c37a419b62a346623e1"
+title = "iL-Type System data sheet, English"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "de"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a56e0822a83745fe8290ae76b453c28c"
+title = "iL-Type System Datenblatt, German"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "il-0600"
+url = "https://globaltruss.de/detail/ad2abe0d3dba4331b6d0cea24e80a185/datasheet"
+title = "Global Truss iL 60cm, IL-0600 Produktdatenblatt"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "global-truss.il-type.il-0600"
+kind = "straight"
+name = "iL 60cm"
+part_numbers = ["IL-0600"]
+length = { mm = 600, published = "60 cm", source = "il-0600", page = "1, Traversenlänge" }
+weight = { kg = 15.6, published = "15,60 kg", source = "il-0600", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+diagonal_spans = [[86.8349, 283.1651], [316.8349, 513.1651]]
+plan_spans = [[79.5, 520.5]]
+cross_positions = []
+status = "draft"
+status_reason = "Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system."
+rev = 1
+notes = "Measured Global Truss iL-0600 Straight.dwg, EAN 4042659201564. Projected 2 alternating diagonals per side and 1 parallel per horizontal face to the chord axes. Top runs toward +Y, bottom toward −Y. Both end frames include an X. Pitch 600 mm between pins gives 650 mm over the tips. Hardware gives 655 × 630 × 640 mm. Both system sheets give 596 mm. The chord centres match the 56,92 cm product figure, giving 617.2 mm outside. The system sheets label their load tables iM Type."

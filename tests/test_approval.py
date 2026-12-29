@@ -508,3 +508,15 @@ def test_the_places_of_braces_inside_the_truss_are_part_of_the_fingerprint(produ
     marks = [fingerprint(dataclasses.replace(product, section_braces=places))
              for places in ((), (1000.0,), (1000.5,), (1000.0, 2000.0))]
     assert marks[0] == fingerprint(product) and len(set(marks)) == 4
+
+
+def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
+    from bsd_library.props import FORK_SIZES
+
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    empty = dataclasses.replace(product.series, **dict.fromkeys(FORK_SIZES))
+    assert fingerprint(dataclasses.replace(product, series=empty, plan_spans=())) == original
+    for name in FORK_SIZES:
+        series = dataclasses.replace(empty, **{name: product.series.chord_wall})
+        assert fingerprint(dataclasses.replace(product, series=series)) != original
+    assert fingerprint(dataclasses.replace(product, plan_spans=((173.5, 633),))) != original
