@@ -115,6 +115,14 @@ edition = "March 2022 upload"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/centerline-16x20-96-cad/"
+title = "Centerline 16x20 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.centerline16x20-fh.845060-fhp"
 kind = "straight"
@@ -130,3 +138,19 @@ status = "draft"
 status_reason = "Confirm the 86 lb catalogue entry and the fork and foot differences from the render. No matching cut sheet found."
 rev = 1
 notes = "Cad60 gives 60 in between pins and 61.875 in overall. The four side diagonals match view60 within .6 pixel median at 1920 by 1080. View60 appears to show all tongues at one end and a continuous block. Follow the actual cad60 inserts and feet and the horizontal asexual fork listing in cat. Use the tube walls and materials from cut96 as series assumptions. Cat24 lists Horizontal FE and prints 5’-86. Read 86 as pounds. Cat agrees. The 88 lb web entry is for bolting. Use cat p. 25 for 845060-FHP, cad60 for the axes, paired ties and lower rail. No paired side holes in the length-specific sources. Keep all four feet below."
+
+[[product]]
+id = "tyler.centerline16x20-fh.845096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["845096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 48.081, published = "106 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[128.7434, 467.6269], [486.9898, 825.8733], [870.6362, 1209.5196], [1228.8825, 1567.766], [1612.5289, 1951.4124], [1970.7753, 2309.6588]]
+first_diagonal = "down"
+cross_positions = [553.6311, 1219.1873, 1884.7435]
+status = "draft"
+status_reason = "Check the conflicting title, weight and slight offset at the far frame."
+rev = 1
+notes = "Cut96 says 16x16 in the title. The heading, 16 by 20 in end dimensions, 97.875 in overall length and 16.609 and 24.203 in plan gaps agree with cad96. Keep the feet and gussets symmetric. The far set in cad96 sits .001 in inboard. Use 106 lb from cut96. Cat gives 108 lb. Use cat p. 25 for 845096-FHP, cad96 for the axes, paired ties and lower rail. No paired side holes in the length-specific sources. Keep all four feet below."
