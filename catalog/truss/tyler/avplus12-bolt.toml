@@ -132,3 +132,23 @@ status = "draft"
 status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
 rev = 1
 notes = "Cut60 gives a top tube at 30.000 in and bottom tubes 16.187 and 43.813 in from one end. Cad60 has a single pair at 30 in. Use the three alternating AV+ stations, beginning on the bottom. Estimate 4 equal side panels of 13.8125 in, with the 10 in diagonal runs centred in each panel. Web and cat give 37 lbs. Use 34.109 lbmass as printed for this drawing. Confirm the small camlock label on item 5 against the bolted AV+ listing."
+
+[[product]]
+id = "tyler.avplus12-bolt.817096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["817096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 21.752, published = "47.954 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 350.04375, 639.7625, 929.48125, 1219.2, 1508.91875, 1798.6375, 2088.35625, 2378.075]
+panel_run = 254
+first_diagonal = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "In plan the cross tube flattens about 4.36 in from centre. Estimate a 5/8 in shoulder from each chord axis on all alternating tubes. The bottom shoulders are hidden and assumed to match the top ones." }
+plate_corner_cut = { mm = 61.722, estimated = true, source = "cut96", basis = "The outside chamfer legs measure about 14.58 points at 6 points per inch in the end view. Estimate 2.43 in along both edges." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The end view shows about 1.08 to 1.26 points of edge relief. Estimate a 3/16 in round on the mating face from the plan transition near half plate depth. The section profile is unconfirmed." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut96", basis = "The apparent bolt circles span 4.14 and 4.86 points on the end view. Estimate a 1/16 in round at the mouth of the 11/16 in bore. The larger circle is clearest on cut96. Confirm round versus bevel." }
+status = "draft"
+status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
+rev = 1
+notes = "Cut96 gives 13.781 and 25.188 in from the end with 22.813 in between tubes on one face. Use seven alternating stations starting on the bottom. Cad96 only shows three paired stations. The load table names 819096 T-Max, while the AV+ link and title block give 817096. The plate rim and bore mouth have separate outlines. Treat the radii as estimates. Estimate 8 equal side panels of 11.40625 in, with the 10 in diagonal runs centred in each panel. Web and cat give 53 lbs. Use 47.954 lbmass as printed for this drawing."
