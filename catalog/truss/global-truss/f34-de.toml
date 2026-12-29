@@ -221,6 +221,14 @@ edition = "29 December 2026 (PDF generated, UTC)"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "f34080"
+url = "https://globaltruss.de/detail/b70036901f1e4f4ca3731e015e769127/datasheet"
+title = "F34080 · F34 80cm"
+edition = "29 December 2026 (PDF generated, UTC)"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "global-truss.f34-de.f34450"
 kind = "straight"
@@ -373,3 +381,19 @@ status = "draft"
 status_reason = "Check the welded socket profile and pin offset on a physical F34."
 rev = 1
 notes = "Measured the two frame centres in Global Truss F34-070 Straight.dwg. Projected the two diagonals on each face to the chord axes."
+
+[[product]]
+id = "global-truss.f34-de.f34080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["F34080"]
+finish = "Aluminium"
+length = { mm = 800, published = "800 mm", published_alt = "80 cm", source = "f34080", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.05, published = "6,05 kg", source = "f34080", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [90, 400, 710]
+status = "draft"
+status_reason = "Check conflicting weights and the estimated socket and pin dimensions."
+rev = 1
+notes = "Measured the two frame centres in Global Truss F34-080 Straight.dwg. Projected the two diagonals on each face to the chord axes. Centred the brace tubes on the 240 mm grid. This moves the projected stations by up to 0.1564 mm and the planes by 0.1188 mm. The DWG gives 7,20 kg. Used the Hardware table. This is lighter than the 700 mm piece in the same catalogue."
