@@ -91,6 +91,7 @@ def test_manifest():
         "name": "BlenderShowDesign Gear",
         "tagline": "Inspect, connect and total live-event gear from the open library",
         "maintainer": "BlenderShowDesign contributors",
+        "copyright": ["2026 BlenderShowDesign contributors"],
         "type": "add-on",
         "blender_version_min": "5.2.0",
         "license": ["SPDX:GPL-3.0-or-later"],

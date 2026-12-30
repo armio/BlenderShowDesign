@@ -29,15 +29,32 @@ stage gear, because everything else reads from it.
 
 The library grows one brand at a time, the most used brands first, and truss
 comes before all other gear. The tools for a kind of gear can start as soon as its
-first brands are in. There is no release yet. The [roadmap](docs/roadmap.md) says
+first brands are in. The first release is 0.1.0. The [roadmap](docs/roadmap.md) says
 what comes next and what finishes each step, and the
-[coverage page](docs/coverage.md) shows what is in the library so far.
+[coverage page](docs/coverage.md) shows what each brand has and lacks so far.
 
 ## What is here today
 
 A plain-text catalog of published gear facts, the tooling that builds the Blender
 assets from it, and a small add-on. Supported: Blender 5.2 LTS, tested on 5.3 as
 well.
+
+## Install
+
+You need Blender 5.2 or newer.
+
+1. From the [releases page](https://github.com/armio/BlenderShowDesign/releases),
+   download the library, `bsd-library-` and the version number, and the add-on,
+   `bsd_gear-` and the version number. Both are `.zip` files.
+2. Unzip the library into a folder of its own. In Blender, add that folder under
+   **Edit > Preferences > Asset Libraries**.
+3. Do not unzip the add-on. Install it with **Install from Disk...** under
+   **Edit > Preferences > Get Extensions**.
+
+[docs/install.md](docs/install.md) has each step in full, how to place gear, the
+tools and their limits. The download holds the approved products only;
+[CHANGELOG.md](CHANGELOG.md) lists them. [docs/coverage.md](docs/coverage.md)
+shows what each brand has and lacks in the catalog.
 
 ## The catalog
 

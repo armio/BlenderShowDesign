@@ -23,10 +23,13 @@ reasons and the rules.
 The first release has the library and the add-on as two downloads. It is ready
 when:
 
-- two Tomcat series are in and approved: Light Duty 12 in and Medium Duty 20.5 in,
-  both plated;
+- two Tomcat series are in: Light Duty 12 in and Medium Duty 20.5 in, both
+  plated. Done, with 21 approved products;
 - the install guide has been followed on a real screen, from the download to two
-  pieces joined with Connect.
+  pieces joined with Connect. So far it was followed in a Blender window on
+  Linux, on a virtual screen.
+  [Windows](https://github.com/armio/BlenderShowDesign/issues/37) and
+  [macOS](https://github.com/armio/BlenderShowDesign/issues/38) are open.
 
 ### Next: complete the truss brands
 

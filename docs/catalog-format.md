@@ -389,7 +389,7 @@ All of these are needed.
 |-----|------------|--------|-------|
 | `id` | the ID of the piece, never renamed or reused | yes | `brand_id.series.model`, lowercase letters, digits, hyphens, 40 characters at most |
 | `kind` | what the piece is | yes | `straight` or `junction` (a corner block) |
-| `name` | the name of the piece | yes | text; brand, series name and this must be unique, 120 characters at most |
+| `name` | the name of the piece | yes | text; the asset is called this name, a comma, the brand and the series name; that must be unique, 120 characters at most |
 | `part_numbers` | the maker's part numbers | no | list of text |
 | `length` | length of a straight | yes, straight only | quantity in `mm`, never estimated |
 | `size` | outside size of a corner block | yes, junction only | `{ x = ..., y = ..., z = ... }`, each a quantity in `mm`, never estimated, and at least twice `chord_od` once the plates of the ways on that axis are taken off |

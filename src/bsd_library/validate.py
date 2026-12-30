@@ -144,9 +144,13 @@ def validate(catalog: Catalog, *, require_record: bool = True) -> list[Problem]:
 
 
 def display_name(product: Product) -> str | None:
-    """The name of the product's object in the library, or None if a part of it could not be read."""
-    parts = (product.series.brand, product.series.name, product.name)
-    return None if None in parts else " ".join(parts)
+    """The name of the product's object in the library, or None if a part of it could not be read.
+
+    It is "<product name>, <brand> <series name>". Blender cuts long names in the middle under the pictures of the
+    Asset Browser, so the product's own name, which tells the pieces of a series apart, comes first.
+    """
+    name, brand, series = product.name, product.series.brand, product.series.name
+    return None if None in (name, brand, series) else f"{name}, {brand} {series}"
 
 
 def check_sources(catalog: Catalog, fetch: Callable[[str], int]) -> list[Problem]:

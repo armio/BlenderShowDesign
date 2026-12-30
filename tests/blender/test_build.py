@@ -116,7 +116,7 @@ def test_asset_metadata(bpy, blend):
     assert ad.catalog_id == catalog_uuid("Truss/Test Brand/Test Box 300") and ad.license == "CC0-1.0"
     assert ad.author == "BlenderShowDesign contributors" and {"truss", "bsd"} <= {t.name for t in ad.tags}
     assert tuple(obj.location) == (0, 0, 0)
-    corner = bpy.data.objects["Test Brand Test Box 300 3 way corner"].asset_data
+    corner = bpy.data.objects["3 way corner, Test Brand Test Box 300"].asset_data
     assert "status:draft" in {t.name for t in corner.tags}
 
 
@@ -201,7 +201,7 @@ def test_tags_and_description(bpy, blend):
     ad = bpy.data.objects[NAME].asset_data
     assert {t.name for t in ad.tags} == {"truss", "Test Brand", "Test Box 300", "straight", "bsd"}
     assert ad.description and "\n" not in ad.description
-    checked = bpy.data.objects["Test Brand Test Box 300 1 m straight"].asset_data
+    checked = bpy.data.objects["1 m straight, Test Brand Test Box 300"].asset_data
     assert "status:checked" in {t.name for t in checked.tags}
 
 
