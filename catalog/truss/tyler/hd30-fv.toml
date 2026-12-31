@@ -1,0 +1,127 @@
+schema = 1
+
+[series]
+id = "tyler.hd30-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "30x30 Heavy Duty Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "hd30-fv"
+connection_system_published = "Vertical Forkend"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 762.0, published = '30.000"', published_alt = "762.000 mm", source = "cut120", page = "1, end view" }
+height = { mm = 762.0, published = '30.000"', published_alt = "762.000 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 2 and 3" }
+upper_tie_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 4 and isometric view" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2 to 4" }
+brace_od = { mm = 38.1, published = '1.5"', source = "cut120", page = "1, item 5, side diagonals" }
+section_brace_od = { mm = 38.1, published = '1.5"', source = "cut120", page = "1, item 6, internal diagonals" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 5 and 6" }
+diagonal_faces = "sides"
+cross_tubes = "paired-frames"
+pin_layout = "horizontal"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut120", page = "1, item 7" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut120", basis = "The plan places each end frame axis about 30.5 pixels from the pin plane at 9.567 pixels per inch. Fit 3.1875 in at each end." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut120", basis = "The tongue holes scale to about 7 pixels in elevation. Fit .75 in along Y as in ref205." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut120", basis = "The plan gives 121.875 in (3095.625 mm) overall. The tips appear equally far from the pins. Divide the excess over 120 in by two." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut120", basis = "The chord joint is about 17 pixels inboard of the pin in plan. Fit the 1.8125 in stop from ref205." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cut120", basis = "The gap between the cheeks scales to about .69 in in plan. Fit the .6875 in slot from ref205." }
+fork_root = { mm = 30.95625, estimated = true, source = "ref205", basis = "Use the slot end cylinder centre 1.21875 in behind the pin on the similar 20.5x30 fork. The root is indistinct in cut120." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "ref205", basis = "Assume a semicircular root as in the narrower truss. Half the slot width gives .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "ref205", basis = "The cheek tips are rounded in cut120. Estimate .1875 in from the tip cylinders on the 20.5x30 fork." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut120", basis = "The outer ring at the fork pin scales to about 11 pixels in elevation. Fit a 1.125 in recess on the outside cheek as in ref205." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "ref205", basis = "Cut120 does not show the recess depth. Use the .8125 in offset from the shaft axis to the step on the 20.5x30 fork." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut120", basis = "The two flats are about 6 pixels apart on the left of the plan. Fit .625 in as in ref205." }
+tongue_root = { mm = 26.9875, estimated = true, source = "ref205", basis = "The tongue has a shoulder in cut120. Estimate its start 1.0625 in behind the pin as on the 20.5x30 tongue." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "ref205", basis = "Estimate the curved transition from the .5 in shoulder radius on the 20.5x30 tongue." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "ref205", basis = "The tongue ends are rounded in elevation. Use the .375 in tip radius fitted to the 20.5x30 tongue." }
+gusset_setback = { mm = 25.4, estimated = true, source = "ref205", basis = "The end frame hides the near edge of the strip in cut120. Estimate 1 in normal to the edge as on the 20.5x30 inboard gussets." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut120", basis = "The exposed edge in end view crosses each inside rail face about 2.2 in from the inside corner. At 45 degrees this puts it about 3 in from the chord axis. Subtract the estimated 1 in setback." }
+load_document = { source = "cut120", page = "1, 120 in straight only" }
+
+# The title block identifies the 2011 Heavy Duty assembly. Cat24 p. 13
+# and cat27 p. 15 use Super Duty for the 30x30 family and give mill as
+# standard with colors available. Their weight rows give 10’-150 without
+# a unit or a choice between bolt and vertical fork. Use the explicit
+# 173 lbs on the length-specific fork drawing. Cat24 p. 22 and cat27
+# p. 26 both omit 30x30 item numbers. Web gives only family SKU 3030-R.
+# The 8C2120 in cat27 p. 3 is a bolted T-Max. Web also lists an optional
+# fifth chord and indexable ends. Neither appears in this assembly.
+#
+# Cut120 shows four male tongues at X = 0 and four forks at X = 120 in.
+# Items 8 and 9 give 12L14 steel. Pin axes run along Y. Fit the eight
+# strips to the inboard faces of the end frames. Ref205 covers a
+# different width. Use it only to estimate details where the 2 in stock
+# and the visible outlines match cut120. The DWG reader returned code 68.
+# Shoulder cuts, tube saddles and the hidden faces remain estimates.
+#
+# Render cut120 at 288 dpi. The pin planes span about 1148 pixels.
+# Follow the plan and item 4 in the isometric view. At odd stations
+# the 1 in upper tie sits over a 2 in lower tie. Even stations have
+# two posts and two ties, all 2 in. Fit the side tube centrelines to
+# both outlines in elevation and extend them to the chord axes.
+# Read each internal diagonal from negative to positive Y.
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/30-x-30-x-120-Spigoted-Truss-Cut-Sheet.pdf"
+title = '30" x 30" x 120" Heavy Duty Truss'
+edition = "Revision A, 24 March 2011"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/30x30/"
+title = "30×30"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, Super Duty 30x30"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Super Duty 30x30"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref205"
+url = "https://tylertruss.com/download/20-5x30-120spigot-truss-cad/"
+title = "20.5x30 (120)(Spigot Truss) - CAD"
+edition = "7 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.hd30-fv.l120"
+kind = "straight"
+name = "10 ft straight"
+not_published = ["part_numbers"]
+finish = "mill"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 78.471, published = "173 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[140.97, 535.178], [588.772, 982.98], [1102.995, 1497.203], [1550.797, 1945.005], [2065.02, 2459.228], [2512.822, 2907.03]]
+first_diagonal = "up"
+cross_positions = [561.975, 1042.9875, 1524.0, 2005.0125, 2486.025]
+section_braces = [802.48125, 2245.51875]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan and elevation the frame flats lie about 6 pixels from the chord axes at 9.567 pixels per inch. Fit .625 in on the 2 in members." }
+status = "draft"
+status_reason = "Confirm the 2011 fork assembly against the later Super Duty listings, including weight, fork details, gussets and web cuts."
+rev = 1
+notes = "Fit six equal 18.9375 in bays. The 16.9375 in clear gap between 2 in ties is printed as 16.937 in (430.211 mm). Both sides rise first. The first side axis runs from 5.55 to 21.07 in. Reflect it across the 22.125 in tie and repeat the pair every 37.875 in. The plan places the internal diagonals at about 31.59 and 88.41 in. Fit the midpoints of bays 2 and 5, falling then rising. The drawing gives 173 lbs. Both catalog editions list 150 without a unit or connection."
