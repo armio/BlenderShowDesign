@@ -1522,6 +1522,21 @@ def test_corner_plate_sheet_marks_the_stations_and_joint_orientation(fixture_cat
     assert "frame and tie positions and single joining orientation" in words
 
 
+def test_corner_plate_sheet_with_independent_ties(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, end_plate_bars="corners", diagonal_faces="sides")
+    record = dataclasses.replace(p, series=series, section_braces=(825.123456,),
+                                 cross_positions=(1000.5,), diagonal_spans=((100, 610),))
+    model = dataclasses.replace(generate(p), estimated=("cross_positions", "diagonal_spans", "section_braces"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "pair of upper and lower ties" in key(svg)
+    assert "section_braces: 825.123456 mm" in marked(svg)
+    assert "diagonal_spans: 100–610 mm" in marked(svg)
+    assert "cross_positions: 1000.5 mm" in marked(svg)
+    assert "single joining orientation" not in cell_marks(series, record, {record.id: model})
+
+
 def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
     box = next(s for s in fixture_catalog.series if s.id == "test.box")
     series = dataclasses.replace(box, stack_offset=box.chord_od, stack_plate=box.chord_wall,

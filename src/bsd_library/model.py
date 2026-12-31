@@ -203,6 +203,12 @@ class Series:
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
 
     @property
+    def paired_corner_ties(self) -> bool:
+        """Round end frames with four corner plates and independent pairs of ties."""
+        return (self.end_plate_bars == "corners" and self.cross_tubes is None
+                and self.backbone_od is None and self.stack_plate is None)
+
+    @property
     def alternating_forks(self) -> bool:
         """Horizontal forks and single alternating cross tubes without stacking blocks."""
         return self.cross_tubes == "alternating" and self.fork_slot is not None and self.stack_plate is None

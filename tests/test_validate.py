@@ -3075,6 +3075,44 @@ def _corner_record(mutate, folder, *, series=None, product=None, edits=(), **siz
                   (BOXB, NAME_2M, "\n".join([NAME_2M, *lines(layout | quantities)])), *edits)
 
 
+def _paired_corner_record(mutate, folder, *, series=None, product=None, **sizes):
+    return _corner_record(
+        mutate, folder, series={"cross_tubes": None, "bolt_centres": 210} | (series or {}),
+        product={"cross_positions": "[990]"} | (product or {}),
+        edits=((BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"'),),
+        **sizes)
+
+
+def test_paired_corner_ties_use_the_chord_centres(mutate, tmp_path):
+    # A 300 mm pitch allows a wider plate than a 300 mm outside size.
+    cat = _paired_corner_record(mutate, tmp_path, series=dict(end_plate_bar=72))
+    assert validate(cat) == []
+
+
+@pytest.mark.parametrize("changes, message", [
+    (dict(product=dict(cross_positions=None)), "cross_positions"),
+    (dict(product=dict(cross_positions="[80]")), "end frames"),
+    (dict(product=dict(cross_positions="[965, 1010]")), "adjacent pairs"),
+    (dict(product=dict(cross_positions="[125]"), frame_cutback=10), "side saddles"),
+    (dict(product=dict(first_diagonal=None)), "first_diagonal"),
+    (dict(product=dict(diagonal_spans=None)), "diagonal_spans"),
+    (dict(product=dict(section_braces=None)), "section_braces"),
+    (dict(product=dict(first_section_brace=None)), "first_section_brace"),
+    (dict(product=dict(section_braces="[970]")), "frames and ties"),
+    (dict(product=dict(section_braces="[55]")), "frames and ties"),
+    (dict(product=dict(section_braces="[1320, 1300]")), "section_braces"),
+    (dict(product=dict(section_braces="[540]")), "side diagonals"),
+    (dict(product=dict(diagonal_spans="[[36,495],[540,940],[1060,1460],[1505,1905]]")), "end posts"),
+    (dict(product=dict(diagonal_spans="[[95,590],[510,940],[1060,1460],[1505,1905]]")), "adjacent saddles"),
+    (dict(frame_cutback=None), "frame_cutback"),
+    (dict(series=dict(cross_od=48)), "cross_od"),
+    (dict(series=dict(end_plate_bar=80)), "midline"),
+])
+def test_paired_corner_ties_reject_conflicts(mutate, tmp_path, changes, message):
+    cat = _paired_corner_record(mutate, tmp_path, **changes)
+    assert any(message in msg for _, msg in _said(cat))
+
+
 @pytest.mark.parametrize("radius", [None, 4])
 def test_alternating_frames_with_corner_plates(mutate, tmp_path, radius):
     catalog = _corner_record(mutate, tmp_path, corner_plate_radius=radius)

@@ -2278,6 +2278,35 @@ def _corner_product(catalog):
         section_braces=(1860,), frame_cutback=_mm(p, 14), corner_plate_offset=_mm(p, 29))
 
 
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_corner_frames_with_independent_tie_pairs(fixture_catalog, assert_closed_and_outwards, direction):
+    p = _sized(_corner_product(fixture_catalog), 410, 410, "centres")
+    p = _series(p, cross_tubes=None)
+    p = dataclasses.replace(p, cross_positions=(1240,), first_section_brace=direction)
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert_closed_and_outwards(g.simple)
+    assert not size_errors(g)
+    assert g.expected_hi == pytest.approx((3, .230, .230))
+    assert [joint.turns for joint in g.connections] == [4, 4]
+    assert set(g.estimated) == {"cross_positions", "diagonal_spans", "section_braces"}
+    assert len(_parts(g.simple)) == 4
+    # Four chords, two full end frames, eight plates, eight side
+    # diagonals, a single pair of ties and a separate section brace.
+    parts = _parts(g.standard)
+    assert len(parts) == 4 + 2 + 8 + 8 + 2 + 1
+    ties = [part for part in parts if all(abs(x - 1.24) < .026 for x, _, _ in part)]
+    assert len(ties) == 2
+    for part in ties:
+        assert max(abs(y) for _, y, _ in part) == pytest.approx(.205 - .014)
+        assert max(x for x, _, _ in part) - min(x for x, _, _ in part) == pytest.approx(.050)
+    assert sorted(min(z for _, _, z in part) for part in ties) == pytest.approx([-.230, .180])
+    section, = [part for part in parts if all(abs(x - 1.86) < .013 for x, _, _ in part)]
+    assert all((y * z > 0) == (direction == "up") for _, y, z in section)
+    assert [line[0][0] for line in g.symbol if len(line) == 2 and line[0][0] == line[1][0]] == pytest.approx(
+        [.035, 1.24, 2.965])
+
+
 @pytest.mark.parametrize("radius", [0, 4])
 def test_individual_corner_plates_clear_the_chords_and_bolts(fixture_catalog, assert_closed_and_outwards, radius):
     p = _corner_product(fixture_catalog)
