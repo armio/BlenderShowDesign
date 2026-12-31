@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 27 | 0 | 0 | 69 |
+| 2 | Tyler Truss | 28 | 0 | 0 | 70 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -58,6 +58,7 @@ Draft products:
 - `tyler.gt-fv.800096-fvp`: Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits.
 - `tyler.gt-fv.800120-fvp`: Confirm the older bore size, receiver flanges and small fastener details against the 10 ft fixed assembly.
 - `tyler.gts.804120-f`: Check the aligned sockets against the staggered CAD, the nose edges, bumper reliefs, finish and concealed receivers on the vertical fork assembly.
+- `tyler.gtv-fv.801120-fvp`: Verify the estimated fork and socket profiles, capture tabs and receiver drills against the 10 ft fixed vertical assembly.
 - `tyler.hd30-fv.l120`: Confirm the 2011 fork assembly against the later Super Duty listings, including weight, fork details, gussets and web cuts.
 - `tyler.md205-bolt.830060`: Check the revised brace positions, corner plates and mass against the older DWG and catalog.
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.
