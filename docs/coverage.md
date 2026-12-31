@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 2 | 11 | 0 | 10 |
 | 2 | Tyler Truss | 34 | 0 | 0 | 81 |
-| 3 | Global Truss | 17 | 0 | 0 | 186 |
+| 3 | Global Truss | 18 | 0 | 0 | 194 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -359,6 +359,14 @@ Draft products:
 - `global-truss.il-type.il-1200`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
 - `global-truss.il-type.il-2400`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
 - `global-truss.il-type.il-3000`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
+- `global-truss.im-type.im-0390`: Confirm the web diameter, orientation of each crossing, cut details and iL-derived fork dimensions on an iM piece.
+- `global-truss.im-type.im-0666`: Check the CAD identifier against the stock code. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-1243`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-1820`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-2000`: No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-2400`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-2500`: No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-4000`: No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
 
 Not published by the maker:
 
@@ -388,7 +396,9 @@ Not published by the maker:
 
 Published by the maker but not recorded:
 
-- none
+- `global-truss.im-type.im-2000`: weight
+- `global-truss.im-type.im-2500`: weight
+- `global-truss.im-type.im-4000`: weight
 
 ### XSF
 

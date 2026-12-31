@@ -398,6 +398,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Both tips project beyond the pins. Measure positions from the start pin plane. "
                "The ties alternate between top and bottom. The stacking blocks stay below.")
+    elif series.cross_tubes == "crossed-ends":
+        key = ("Key: length runs from the fork pins to the tongue pins. "
+               "Both tips project past the pins. The plan shows the top braces. "
+               "The other three faces follow the same stations. Each end has just two crossed diagonals.")
     elif series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
@@ -619,7 +623,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
             measured = (rails or paired_faces or fork_frames or
-                        product.series.cross_tubes == "alternating-frames" or name != "diagonal_spans")
+                        product.series.cross_tubes in ("alternating-frames", "crossed-ends") or name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.rail_starts:
         starts = ", ".join(_number(x) for x in product.rail_starts)

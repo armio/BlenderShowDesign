@@ -1,5 +1,6 @@
 """A fictional straight with unequal end profiles and independent plan spans."""
 
+import math
 from dataclasses import replace
 
 import pytest
@@ -76,6 +77,53 @@ def test_plan_spans_are_parallel_and_independent_of_side_spacing(fork_catalog):
     assert other.standard != gen.standard
 
 
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_open_crossings_share_one_zigzag_on_all_faces(fork_catalog, assert_closed_and_outwards, direction):
+    p = _part(fork_catalog)
+    series = replace(p.series, cross_tubes="crossed-ends", diagonal_faces="all", plan_brace_od=None)
+    spans = ((60, 530), (530, 1000), (1000, 1470), (1470, 1940))
+    p = replace(p, series=series, first_diagonal=direction, diagonal_spans=spans,
+                plan_spans=(), cross_positions=None)
+    g = generate(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == generate(_part(fork_catalog)).simple
+    assert [end.turns for end in g.connections] == [2, 2]
+    assert set(g.estimated) >= {"frame_layout", "diagonal_spans"}
+    assert not {"cross_positions", "plan_spans"}.intersection(g.estimated)
+    y = -.12 if direction == "up" else .12
+    for (a, b), line in zip(spans, g.symbol[2:], strict=True):
+        assert line == ((a / 1000, y), (b / 1000, -y))
+        y = -y
+    # Each transverse plane has an X, with no perimeter tube halfway along a face.
+    assert "internal_frames" not in g.estimated
+    middle = generate(replace(p, internal_frames=(1000,)))
+    assert_closed_and_outwards(middle.standard)
+    assert middle.simple == g.simple and middle.symbol == g.symbol
+    assert "internal_frames" in middle.estimated
+    assert not any(abs(x - 1) < .015 and abs(y) < .02 and abs(z) < .02 for x, y, z in g.standard.vertices)
+    for x in (.08, 1., 1.92):
+        points = [(y, z) for u, y, z in middle.standard.vertices if abs(u - x) <= .015001]
+        assert any(abs(y) < .02 and abs(z) < .02 for y, z in points)
+        assert not any(min(abs(y), abs(z)) < .02 and .09 < max(abs(y), abs(z)) for y, z in points)
+
+
+def test_web_copes_to_the_crossing_along_the_full_edge(assert_closed_and_outwards):
+    from bsd_library.geometry.fork_box import _crossed_web
+
+    web = _crossed_web((.055, -.16, -.16), (.36, -.16, .16), .026, .025, (.075, 1.925), .013)
+    assert_closed_and_outwards(web)
+    # An edge can pass through the crossing even if both its vertices clear it.
+    rim = web.vertices[:len(web.vertices) // 2 - 1]
+    edges = zip(rim, rim[1:] + rim[:1])
+    gaps = []
+    for a, b in edges:
+        for t in (0, .25, .5, .75):
+            x, y, z = (u + t * (v - u) for u, v in zip(a, b))
+            gaps.append(math.hypot(x - .075, (y - z) / math.sqrt(2)) - .013)
+    assert 0 <= min(gaps) < .00001
+
+
 @pytest.mark.parametrize("name,value", [
     ("fork_slot", None), ("tongue_thickness", 23), ("fork_nose_radius", 20),
     ("fork_reach", 36), ("fork_root_radius", 12), ("fork_shank", 38),
@@ -117,3 +165,38 @@ def test_offsets_need_one_pair_per_side_span_and_must_leave_a_saddle(fork_catalo
     part = replace(_part(fork_catalog), side_offsets=offsets)
     errors = [e.message for e in validate(_with_part(fork_catalog, part)) if e.level == "error"]
     assert any("side_offsets" in m for m in errors)
+
+
+def _one_cross(part, spans):
+    series = replace(part.series, cross_tubes="crossed-ends", diagonal_faces="all", plan_brace_od=None)
+    return replace(part, series=series, brace_panels=2, first_diagonal="crossed", diagonal_spans=spans,
+                   plan_spans=(), cross_positions=None)
+
+
+@pytest.mark.parametrize("offset", [0, 0.2, -0.2])
+def test_coplanar_crossings_keep_their_measured_tilt(fork_catalog, assert_closed_and_outwards, offset):
+    spans = ((880 + offset, 1120 - offset), (880 - offset, 1120 + offset))
+    p = _one_cross(_part(fork_catalog), spans)
+    assert not [e for e in validate(_with_part(fork_catalog, p)) if e.level == "error"]
+    g = generate(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    for (start, end), line, y in zip(spans, g.symbol[2:], (-.12, .12), strict=True):
+        assert line == ((start / 1000, y), (end / 1000, -y))
+    # Each X shares just two vertices on the normal through its centre.
+    for side in (-.12, .12):
+        for i, j in ((1, 2), (2, 1)):
+            tips = sorted(v[i] for v in g.standard.vertices
+                          if abs(v[0] - 1) < 1e-10 and abs(v[j]) < 1e-10 and v[i] * side > 0)
+            assert tips == pytest.approx([side - .0125, side + .0125])
+
+
+@pytest.mark.parametrize("spans,internal,reason", [
+    (((880, 1120),), (), "two diagonal_spans"),
+    (((880, 1120), (880, 1120)), (1000,), "no internal_frames"),
+    (((880, 1120), (880, 1121)), (), "centred"),
+    (((990, 1010), (880, 1120)), (), "mitre"),
+])
+def test_invalid_crossed_face_layouts(fork_catalog, spans, internal, reason):
+    p = replace(_one_cross(_part(fork_catalog), spans), internal_frames=internal)
+    assert any(reason in e.message for e in validate(_with_part(fork_catalog, p)))

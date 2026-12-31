@@ -96,6 +96,13 @@ def frame(x: float, y: float, z: float, chord_radius: float, frame_radius: float
     return _rails(x, y, z, chord_radius, frame_radius, parts, _FORK)
 
 
+def crossed_end(x: float, half: float, chord_radius: float, frame_radius: float) -> MeshData:
+    """A welded X with both outer edges of each diagonal seated on the chord."""
+    diagonal = (math.sqrt(.5), math.sqrt(.5))
+    parts = ((diagonal, -1, None), (diagonal, 1, None))
+    return _rails(x, half, half, chord_radius, frame_radius, parts, _FORK)
+
+
 _HORIZONTAL, _VERTICAL = (1, 0), (0, 1)
 _FRAME_RAILS = ((_HORIZONTAL, -1, None), (_HORIZONTAL, 1, _VERTICAL),
                 (_VERTICAL, -1, _HORIZONTAL), (_VERTICAL, 1, None))
