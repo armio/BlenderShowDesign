@@ -358,7 +358,7 @@ def generate_straight(product: Product) -> Generated:
         if fitted:
             if series.end_frame_wall:
                 flat_web = product.diagonal_cut == "flat" or (series.stack_plate and series.end_plate_bars == "sides")
-                if flat_web and p0[1] == p1[1] and p0[2] != p1[2]:
+                if flat_web and p0[0] != p1[0] and p0[1] == p1[1] and p0[2] != p1[2]:
                     return _flat_web(p0, p1, size[0] / 2, series.brace_wall.value / 1000, chord_od / 2)
                 flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
                 return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,
@@ -390,7 +390,9 @@ def generate_straight(product: Product) -> Generated:
         # Rungs supplement the upper web and are offset from both posts.
         estimated.append("cross_positions")
         braces.extend(cross_tube(x / 1000, y, z, chord_od / 2, cross[0] / 2) for x in product.cross_positions)
-    if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od:
+    # Once the shoulder clears the entire post, only the chord cuts its end.
+    tie_clears_post = series.end_frame_wall and cutback >= brace_od / 2
+    if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od and not tie_clears_post:
         # Each upright ends where a cross tube of the same diameter meets the chord.
         braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
     else:
