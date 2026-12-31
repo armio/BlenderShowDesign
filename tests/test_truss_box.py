@@ -912,6 +912,17 @@ def test_frame_depth_alignment_and_return_behind_each_inset_plate(fixture_catalo
         assert any(lo[0] == x0 and lo[2] == h and hi[2] == outer for lo, hi in parts)
 
 
+def test_shorter_returns_leave_equal_gaps_at_top_and_bottom(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    g = generate_straight(_series(p, end_plate_return_height=_mm(p, 240)))
+    parts = _rounded(bounds(MeshData(part, ())) for part in _parts(g.standard))
+    assert_closed_and_outwards(g.standard)
+    for a, b in ((.01, .034), (2.966, 2.99)):
+        assert ((a, .052, -.12), (b, .062, .12)) in parts
+        assert ((a, -.062, -.12), (b, -.052, .12)) in parts
+    assert g.simple == generate_straight(p).simple
+
+
 def test_panel_inset_is_independent_of_end_frames_and_internal_brace_direction(fixture_catalog):
     p = _product(fixture_catalog)
     p = _series(p, diagonal_faces="sides", brace_inset=_mm(p, 60))
@@ -2181,6 +2192,30 @@ def test_rolled_inset_bars_keep_the_plate_back_and_open_the_bolt_mouth(
             assert has(.0015, .095, .087)
             assert has(.010, .095, .087)
             assert not has(0, .095, .087)
+
+
+def test_bevelled_bores_and_half_round_returns_follow_the_piece_fitting(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    piece = dataclasses.replace(p, plate_corner_cut=_mm(p, 59), plate_edge_radius=_mm(p, 3),
+                                bolt_edge_bevel=_mm(p, 2), plate_return_radius=_mm(p, 5),
+                                end_fitting={"bolt_hole": _mm(p, 18), "end_plate_inset": _mm(p, 17)})
+    g = generate_straight(piece)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert g.simple == generate_straight(p).simple
+    for sy, sz in itertools.product((-1, 1), repeat=2):
+        for end, direction in ((0., 1), (3., -1)):
+            points = [((x - end) * direction, sy * y, sz * z) for x, y, z in g.standard.vertices]
+            # Three rings only. A rounded mouth would leave intermediate samples.
+            rings = {(round(x, 6), round(math.hypot(y - .087, z - .087), 6))
+                     for x, y, z in points if x <= .010001 and math.hypot(y - .087, z - .087) < .012}
+            assert rings == {(0., .011), (.002, .009), (.010, .009)}
+            assert min(math.dist(q, (.010, .133, .073)) for q in points) < 1e-9
+            nose = [(x, y) for x, y, z in points if .028999 < x < .035 and .052 < y < .064 and z > .12]
+            assert len(nose) >= 13
+            assert max(x for x, y in nose) == pytest.approx(.034)
+            for x, y in nose:
+                assert math.hypot(x - .029, y - .058) == pytest.approx(.005)
 
 
 def test_open_frame_tubes_have_sloping_cuts_tangent_to_the_chords(

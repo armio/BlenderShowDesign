@@ -500,6 +500,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_height = { mm = 264.0, estimated = true, basis = "walk" }\n'
          'end_plate_chamfer = { mm = 58.0, estimated = true, basis = "walk" }\n'
          'end_plate_return = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_plate_return_height = { mm = 232.0, estimated = true, basis = "walk" }\n'
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
          'end_frame_wall = { mm = 3, estimated = true, basis = "walk" }\n'
@@ -572,6 +573,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'plate_corner_cut = { mm = 56, estimated = true, basis = "walk" }\n'
          'plate_edge_radius = { mm = 2, estimated = true, basis = "walk" }\n'
          'bolt_edge_radius = { mm = 1, estimated = true, basis = "walk" }\n'
+         'bolt_edge_bevel = { mm = 2, estimated = true, basis = "walk" }\n'
+         'plate_return_radius = { mm = 3, estimated = true, basis = "walk" }\n'
          'corner_plate_offset = { mm = 28, estimated = true, basis = "walk" }\n'
          'corner_plate_radius = { mm = 4, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
@@ -611,6 +614,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate_height": "end_plate_height: 264 mm, estimated, basis: walk",
         "Series.end_plate_chamfer": "end_plate_chamfer: 58 mm, estimated, basis: walk",
         "Series.end_plate_return": "end_plate_return: 25 mm, estimated, basis: walk",
+        "Series.end_plate_return_height": "end_plate_return_height: 232 mm, estimated, basis: walk",
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
         "Series.end_frame_wall": "end_frame_wall: 3 mm, estimated, basis: walk",
@@ -681,6 +685,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.plate_corner_cut": "plate_corner_cut: 56 mm, estimated, basis: walk",
         "Product.plate_edge_radius": "plate_edge_radius: 2 mm, estimated, basis: walk",
         "Product.bolt_edge_radius": "bolt_edge_radius: 1 mm, estimated, basis: walk",
+        "Product.bolt_edge_bevel": "bolt_edge_bevel: 2 mm, estimated, basis: walk",
+        "Product.plate_return_radius": "plate_return_radius: 3 mm, estimated, basis: walk",
         "Product.corner_plate_offset": "corner_plate_offset: 28 mm, estimated, basis: walk",
         "Product.corner_plate_radius": "corner_plate_radius: 4 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
@@ -730,7 +736,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
     for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback",
-                  "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "corner_plate_offset", "corner_plate_radius"):
+                  "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius"):
         assert expected[f"Product.{field}"] in marked(svg)
     assert "rolling_height:" not in marked(svg)
     assert shown.count("end_bend:") == 1
@@ -781,6 +788,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "plate_corner_cut": "corner cut on this straight",
         "plate_edge_radius": "radius around the front edge of the plate",
         "bolt_edge_radius": "radius at the mouth of each bolt hole",
+        "bolt_edge_bevel": "width of the 45 degree bevel at each bolt mouth",
+        "plate_return_radius": "radius on the free edge of each plate return",
         "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
         "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
         "castor_diameter": "wheel diameter",
@@ -860,6 +869,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_height": "height of the side bars",
         "end_plate_chamfer": "cut at the outer corners of the side bars",
         "end_plate_return": "depth of the returns on the side bars",
+        "end_plate_return_height": "height of the returns on the side bars",
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
         "end_frame_wall": "wall thickness of the end frame tube",
@@ -884,7 +894,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "insert_pin_hole": "diameter of the insert pin holes",
         "insert_pin_shank": "shank diameter of the insert pins",
         "receiver_profile": "shape of the receiver and its identification rings",
-        "end_fitting": "receiver and end frame dimensions",
+        "end_fitting": "plate or receiver and end frame dimensions",
         "bend_radius": "bend radius of the diagonal braces",
         "receiver_outer_profile": "outer profile of the receiver",
         "receiver_inner_profile": "inner profile of the receiver",
@@ -1373,3 +1383,12 @@ def test_corner_plate_sheet_marks_the_stations_and_joint_orientation(fixture_cat
     words = cell_marks(series, record, {record.id: model})
     assert "depth of the returns on the corner plates" in words
     assert "frame and tie positions and single joining orientation" in words
+
+
+def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
+    box = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(box, stack_offset=box.chord_od, stack_plate=box.chord_wall,
+                                 end_plate=box.chord_wall, end_plate_bars="sides")
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "paired ties" in legend and "plate faces" in legend
+    assert "fork" not in legend and "centre rail" not in legend

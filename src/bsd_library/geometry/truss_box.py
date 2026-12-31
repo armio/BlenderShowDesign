@@ -8,7 +8,7 @@ from .castor import assemblies
 from .fork_frame import cross_tube, gusseted_frame, receiver_frame
 from .frame_plate import frame_plate
 from .inset import SLOPED_CHORD_SIDES, end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
-from .mesh import Vec3, box, merge, tube
+from .mesh import MeshData, Vec3, box, merge, sleeve, tube
 from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
 from .spacer import centre_frame
@@ -47,12 +47,26 @@ def _paired_panels(span: float, pitch: float, rise: float, chord: float, brace: 
     return 2 * max(1, pairs)
 
 
+def _flat_web(a, b, radius, wall, chord_radius):
+    """Hollow side diagonal sawn parallel to the two inner chord tangents."""
+    slope = (b[0] - a[0]) / (b[2] - a[2])
+    scale = math.hypot(1, slope)
+    angles = [i * math.tau / SLOPED_CHORD_SIDES for i in range(SLOPED_CHORD_SIDES)]
+
+    def rim(r):
+        return [(r * scale * math.cos(t), a[1] + r * math.sin(t)) for t in angles]
+
+    ends = (min(a[2], b[2]) + chord_radius, max(a[2], b[2]) - chord_radius)
+    web = sleeve(2, ends, rim(radius), rim(radius - wall))
+    return MeshData(tuple((a[0] + x + slope * (z - a[2]), y, z) for x, y, z in web.vertices), web.faces)
+
+
 def generate_straight(product: Product) -> Generated:
     if product.series.cross_tubes == "alternating-frames":
         from .corner_box import generate_corner_box
 
         return generate_corner_box(product)
-    if product.series.stack_plate is not None:
+    if product.series.stack_plate is not None and product.series.end_plate is None:
         from .stacked_box import generate_stacked_box
 
         return generate_stacked_box(product)
@@ -321,6 +335,8 @@ def generate_straight(product: Product) -> Generated:
     def member(p0, p1, size):
         if fitted:
             if series.end_frame_wall:
+                if series.stack_plate is not None and p0[2] != p1[2]:
+                    return _flat_web(p0, p1, size[0] / 2, series.brace_wall.value / 1000, chord_od / 2)
                 flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
                 return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,
                                    chord_sides=SLOPED_CHORD_SIDES, cutback=flat)
@@ -426,7 +442,7 @@ def generate_straight(product: Product) -> Generated:
                           rectangle(length - depth, cy - outer, length, cy + outer)))
             edges.extend(((depth, edge), (length - depth, edge)) for edge in (cy - chord_od / 2, cy + chord_od / 2))
     else:
-        simple = chords(SIMPLE_CHORD_SIDES, 0.0)
+        simple = chords(16 if series.stack_plate is not None else SIMPLE_CHORD_SIDES, 0.0)
         edges = [rectangle(0.0, -half_width, length, half_width)]
         edges.extend(((0.0, edge), (length, edge)) for edge in (chord_od - half_width, half_width - chord_od))
     lo, hi = (0.0, -half_width, -half_height), (length, half_width, half_height)
@@ -502,6 +518,16 @@ def generate_straight(product: Product) -> Generated:
 
     up = (0.0, 0.0, 1.0)
     turns = joint_turns(series)
+    if series.stack_plate is not None:
+        from .corner_foot import corner_foot, foot_plan
+
+        for x, direction in zip(frames, (1, -1)):
+            for sy in (-1, 1):
+                end_parts.append(corner_foot(series, x, direction, sy, False))
+                simple.append(corner_foot(series, x, direction, sy, True))
+        lo = (lo[0], lo[1], lo[2] - series.stack_depth.value / 1000)
+        circle = [(math.cos(i * math.pi / 12), math.sin(i * math.pi / 12)) for i in range(24)]
+        top_lines.extend(foot_plan(series, frames, y, chord_od / 2, circle))
     if product.castors:
         # Align the wheel side when joining. Only the floor moves, never
         # the centre of the chord grid or the end connections.

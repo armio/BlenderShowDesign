@@ -5,7 +5,7 @@ from itertools import product as pairs
 
 from ..model import Product, Series
 from . import Connection, Generated, joint_turns, rectangle, section_outside
-from .corner_foot import corner_foot
+from .corner_foot import corner_foot, foot_plan
 from .fork_frame import corner_frame, cross_tube
 from .horizontal_fork import horizontal_chord
 from .inset import _close_brace, fitted_tube
@@ -125,25 +125,6 @@ def _side_brace(start, end, diameter, radius, ties):
     return _close_brace(list(vertices), len(rims[0]), centres=tuple(centres))
 
 
-def _foot_plan(series, frames, half, radius, circle):
-    offset = series.stack_offset.value / 1000
-    width = series.stack_width.value / (1000 * math.sqrt(2))
-    edge = (radius if series.stack_block_hole is not None else
-            math.sqrt(radius**2 - (radius - series.stack_plate.value / 500)**2))
-    a, b = 2 * offset - width - edge, 2 * offset + width - edge
-    for x, direction in zip(frames, (1, -1)):
-        for sy in (-1, 1):
-            yield tuple((x + direction * u, sy * (half - v))
-                        for u, v in ((a, edge), (b, edge), (edge, b), (edge, a), (a, edge)))
-            for size in (series.stack_hole, series.stack_countersink):
-                r = size.value / 2000
-                yield tuple((x + direction * offset + r * du, sy * (half - offset) + r * dv)
-                            for du, dv in (*circle, circle[0]))
-    if series.backbone_od is not None:
-        for y in (-radius, radius):
-            yield ((frames[0], y), (frames[1], y))
-
-
 def _plan(series, half, radius, length, frames, ties, blocks):
     reach = series.fork_reach.value / 1000
     pin, spot = series.fork_pin.value / 2000, series.fork_spotface.value / 2000
@@ -157,7 +138,7 @@ def _plan(series, half, radius, length, frames, ties, blocks):
     for x in (*frames, *ties):
         yield ((x, -half), (x, half))
     if series.stack_offset is not None:
-        yield from _foot_plan(series, frames, half, radius, circle)
+        yield from foot_plan(series, frames, half, radius, circle)
         return
     width = series.stack_width.value / 2000
     for x in blocks:

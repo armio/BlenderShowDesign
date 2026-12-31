@@ -267,13 +267,15 @@ def _member(span: Span, half: float, axis: float, radius: float, width: float,
     return MeshData(vertices, tuple(faces))
 
 
-def _sloped_member(span, half, axis, width, wall, cut, side, vertical):
-    """Open rectangular tube with both end cuts tangent to the open chords."""
+def _sloped_member(span, half, axis, width, wall, cut, side, vertical, *, cutback=0.):
+    """Keep both sloped ends clear of the chords and respect the measured outside cut."""
     slope = cut / width
     # The support line along - slope * across touches a vertex of the
     # open chord. Use that same plane for both the rim and the bore.
     reach = max(width * (math.cos(a) + slope * math.sin(a))
                 for a in (i * math.tau / SLOPED_CHORD_SIDES for i in range(SLOPED_CHORD_SIDES // 4 + 1)))
+
+    reach = max(reach, cut + cutback)
 
     def rectangle(inset):
         a, b = span[0] + inset, span[1] - inset
@@ -291,7 +293,7 @@ def _sloped_member(span, half, axis, width, wall, cut, side, vertical):
     return MeshData(tuple(vertices), faces)
 
 
-def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mouth):
+def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mouth, *, bevel=False):
     """One bar with two bolt holes. Only the mating face has rounded edges."""
     vertices, faces, indices = [], [], {}
     front, back = span if span[0] == 0 else span[::-1]
@@ -335,8 +337,10 @@ def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mou
     def skin(profile, r, inward):
         last = profile(abs(back - front), 0.)
         base = last
-        for i in range(13):
-            a = i * math.pi / 24
+        # A 45 degree countersink runs straight between the two tangent rings.
+        steps = 1 if inward and bevel else 12
+        for i in range(steps + 1):
+            a = i * math.pi / (2 * steps)
             ring = profile(r * (1 - math.sin(a)), r * (1 - math.cos(a)))
             # The edge at z = 0 lies inside the complete bar.
             for j in range(0 if inward else 1, len(last)):
@@ -351,6 +355,28 @@ def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mou
         cap(rear, through, False)
         cap(rim, lip, True)
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def _rounded_return(root, tip, lo, hi, rise, radius):
+    """Extrude the return with two quarter rounds meeting at a flat or a half circle."""
+    sign = 1 if tip > root else -1
+    centre = tip - sign * radius
+    profile = [(root, lo)]
+    for side, y in ((-1, lo + radius), (1, hi - radius)):
+        start = 1 if side > 0 and math.isclose(hi - lo, 2 * radius) else 0
+        for i in range(start, 13):
+            angle = (i - 12 if side < 0 else i) * math.pi / 24
+            profile.append((centre + sign * radius * math.cos(angle), y + radius * math.sin(angle)))
+    profile.append((root, hi))
+    if sign < 0:
+        profile.reverse()
+    n = len(profile)
+    vertices = tuple((x, y, z) for z in (-rise, rise) for x, y in profile)
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, j + n, i + n))
+    return MeshData(vertices, tuple(faces))
 
 
 def inset_ends(product: Product, length: float, y: float, z: float) -> Iterator[MeshData]:
@@ -395,6 +421,8 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
     hole = series.bolt_hole.value / 2000
     reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.0
     rise = min(height, z + radius - width if outside else z - width / 2)
+    if series.end_plate_return_height is not None:
+        rise = series.end_plate_return_height.value / 2000
     for start, end in ((0.0, thick), (length - thick, length)):
         frame = (end, end + depth) if start == 0 else (start - depth, start)
         x0, x1 = (end, end + reach) if start == 0 else (start - reach, start)
@@ -402,15 +430,22 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
             for half, axis, vertical in ((y, z, False), (z, y, True)):
                 if series.end_frame_wall:
                     yield _sloped_member(frame, half, axis, width, series.end_frame_wall.value / 1000,
-                                         series.end_frame_cut.value / 1000, side, vertical)
+                                         series.end_frame_cut.value / 1000, side, vertical,
+                                         cutback=product.frame_cutback.value / 1000 if series.stack_plate else 0.)
                 else:
                     yield _member(frame, half, axis, radius, width, outside, side, vertical)
             if reach:
                 lo, hi = sorted((side * inner, side * (inner + thick)))
-                yield box((x0, lo, -rise), (x1, hi, rise))
+                if product.plate_return_radius:
+                    root, tip = (x0, x1) if start == 0 else (x1, x0)
+                    yield _rounded_return(root, tip, lo, hi, rise, product.plate_return_radius.value / 1000)
+                else:
+                    yield box((x0, lo, -rise), (x1, hi, rise))
             if product.plate_edge_radius:
+                mouth = product.bolt_edge_bevel or product.bolt_edge_radius
                 yield _rolled_bar((start, end), inner, outer, height, cut, centre, hole, side,
-                                  product.plate_edge_radius.value / 1000, product.bolt_edge_radius.value / 1000)
+                                  product.plate_edge_radius.value / 1000, mouth.value / 1000,
+                                  bevel=product.bolt_edge_bevel is not None)
             else:
                 for sign in (-1, 1):
                     yield _bar_half((start, end), inner, outer, height, cut, centre, hole, side, sign)

@@ -53,7 +53,7 @@ _WORDS = {
     "panel_run": "distance each panel diagonal runs along the truss",
     "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
     "bend_radius": "bend radius of the diagonal braces",
-    "end_fitting": "receiver and end frame dimensions",
+    "end_fitting": "plate or receiver and end frame dimensions",
     "diagonal_directions": "directions of individual face diagonals",
     "opposite_spans": "start and end positions of the bottom and +y face diagonals",
     "diagonal_spans": "start and end positions of the diagonals",
@@ -126,6 +126,7 @@ _WORDS = {
     "end_plate_height": "height of the side bars",
     "end_plate_chamfer": "cut at the outer corners of the side bars",
     "end_plate_return": "depth of the returns on the side bars",
+    "end_plate_return_height": "height of the returns on the side bars",
     "end_frame_depth": "depth of the end frame",
     "end_frame_width": "width of an end frame member",
     "end_frame_wall": "wall thickness of the end frame tube",
@@ -135,6 +136,8 @@ _WORDS = {
     "plate_corner_cut": "corner cut on this straight",
     "plate_edge_radius": "radius around the front edge of the plate",
     "bolt_edge_radius": "radius at the mouth of each bolt hole",
+    "bolt_edge_bevel": "width of the 45 degree bevel at each bolt mouth",
+    "plate_return_radius": "radius on the free edge of each plate return",
     "end_frame_alignment": "alignment of the end frame",
     "end_insert_bore": "inside diameter of the chord insert",
     "end_insert_depth": "depth of the chord insert",
@@ -254,7 +257,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     if series.end_plate is None:
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
-    if series.stack_block_hole is not None:
+    if series.stack_offset is not None and series.end_plate is not None:
+        key = ("Key: measure length between the outside plate faces, and all positions from the start face. "
+               "The plan shows paired ties and four feet. Keep the feet underneath when joining ends.")
+    elif series.stack_block_hole is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The ties alternate between top and bottom. "
                "The plan shows four feet. Both tips project beyond the pins.")
@@ -311,7 +317,8 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_hole",
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height",
+                 *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
@@ -593,7 +600,7 @@ def _marked(product: Product, gen: Generated | None) -> str:
         }
     if product.series.stack_offset is not None:
         estimated_words = estimated_words | {"stack_width": "width across the diagonal foot"}
-        if product.series.backbone_od is not None:
+        if product.series.backbone_od is not None or product.series.end_plate is not None:
             estimated_words["cross_positions"] = "positions of the paired upper and lower ties"
     notes = [f"{label}: {', '.join(words.get(name, name) for name in names)}"
              for label, names, words in (("Not published", not_published_names(product), _WORDS_LEFT_OUT),
