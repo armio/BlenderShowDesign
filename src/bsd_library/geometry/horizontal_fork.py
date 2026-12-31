@@ -21,10 +21,13 @@ def horizontal_chord(series: Series, length: float, simple: bool, *,
     fork = _fork(radius, pin, reach, shank, series.fork_slot.value / 2000,
                  series.fork_nose_radius.value / 1000, series.fork_root.value / 1000,
                  series.fork_root_radius.value / 1000, series.fork_spotface.value / 2000,
-                 series.fork_outer_floor.value / 1000, simple)
-    tab = tongue(radius, pin, reach, series.tongue_nose_radius.value / 1000,
+                 series.fork_outer_floor.value / 1000, simple,
+                 outer=series.fork_outer_radius.value / 1000 if series.fork_outer_radius else None)
+    projection = series.tongue_reach.value / 1000 if series.tongue_reach else reach
+    tab = tongue(radius, pin, projection, series.tongue_nose_radius.value / 1000,
                  series.tongue_root.value / 1000, series.tongue_root_radius.value / 1000,
-                 series.tongue_thickness.value / 1000, shank=shank, simple=simple, cap=False)
+                 series.tongue_thickness.value / 1000, shank=shank, simple=simple, cap=False,
+                 round_tip=series.tongue_reach is not None)
     if series.pin_layout == "horizontal-mixed":
         # Keep both the joint pin and the retaining pins on Y. Turning
         # only the fork brings the outer recess to the positive Y face.
@@ -35,7 +38,46 @@ def horizontal_chord(series: Series, length: float, simple: bool, *,
     return bridge(fork, upright, shank, length, bores=() if simple else bores, diameter=diameter)
 
 
-def _fork(radius, pin, reach, shank, half, nose, root, bend, spot, floor, simple):
+def _spigot_rows(radius, half, reach, nose, outer, opening, pin, floor, quarter):
+    """Blend the small slot lip into the larger outside round at their common tangent."""
+    step = math.pi / (2 * quarter)
+    inner = reach - nose
+    delta = half + nose - (radius - outer)
+    angle = math.acos(delta / (outer - nose))
+    centre = inner - (outer - nose) * math.sin(angle)
+    tangent = centre + outer * math.sin(angle)
+
+    def skin(u):
+        if u >= tangent:
+            return half + nose + math.sqrt(max(0., nose**2 - (u - inner)**2))
+        return radius - outer + math.sqrt(max(0., outer**2 - max(0., u - centre)**2))
+
+    yield -reach, half + nose, half + nose, 0., None
+    cuts = {inner + nose * math.sin(i * step) for i in range(quarter)}
+    cuts.update(centre + outer * math.sin(angle * i / quarter) for i in range(quarter + 1))
+    for u in sorted(cuts, reverse=True):
+        if u > opening + 1e-12:
+            gap = half + nose - math.sqrt(max(0., nose**2 - max(0., u - inner)**2))
+            yield -u, skin(u), gap, 0., None
+
+    # The floor of a shallow spotface can break out of the curved skin
+    # on both sides. Include the intersections so its flat edges are exact.
+    angles = {i * step for i in range(2 * quarter + 1)}
+    if centre < opening:
+        angles.add(math.acos(centre / opening))
+    if floor is not None and math.hypot(floor, opening) > radius:
+        a = math.asin(math.sqrt(radius**2 - floor**2) / opening)
+        angles.update((a, math.pi - a))
+    for a in sorted(angles):
+        dx, dy = -math.cos(a), math.sin(a)
+        r = skin(-opening * dx)
+        y = opening * dy
+        if floor is not None:
+            y = min(y, math.sqrt(r**2 - floor**2))
+        yield opening * dx, r, half, y, (pin * dx, pin * dy)
+
+
+def _fork(radius, pin, reach, shank, half, nose, root, bend, spot, floor, simple, *, outer=None):
     """Build the two cheeks, with a sharp-edged spotface on the upper cheek only."""
     quarter = 4 if simple else 16
     step = math.pi / (2 * quarter)
@@ -59,13 +101,17 @@ def _fork(radius, pin, reach, shank, half, nose, root, bend, spot, floor, simple
         # Rotate the outer nose around X. The matching inner round is
         # cylindrical along Y, so the slot also widens towards the tip.
         stations = []
-        for i in range(quarter, -1, -1):
-            x = nose - reach - nose * math.sin(i * step)
-            inset = nose * (1 - math.cos(i * step))
-            stations.append((x, radius - inset, half + inset, 0, None))
-        for i in range(2 * quarter + 1):
-            dx, dy = -math.cos(i * step), math.sin(i * step)
-            stations.append((opening * dx, radius, half, opening * dy, (pin * dx, pin * dy)))
+        if outer is not None:
+            stations.extend(_spigot_rows(radius, half, reach, nose, outer, opening, pin,
+                                          floor if sz > 0 else None, quarter))
+        else:
+            for i in range(quarter, -1, -1):
+                x = nose - reach - nose * math.sin(i * step)
+                inset = nose * (1 - math.cos(i * step))
+                stations.append((x, radius - inset, half + inset, 0, None))
+            for i in range(2 * quarter + 1):
+                dx, dy = -math.cos(i * step), math.sin(i * step)
+                stations.append((opening * dx, radius, half, opening * dy, (pin * dx, pin * dy)))
         for i in range(quarter + 1):
             x = root + bend * math.sin(i * step)
             stations.append((x, radius, gap + bend * math.cos(i * step), 0, None))
@@ -78,7 +124,8 @@ def _fork(radius, pin, reach, shank, half, nose, root, bend, spot, floor, simple
 
             def triangle(a, b, c):
                 i, j, k = index(a), index(b), index(c)
-                faces.append((i, j, k) if sy == sz else (i, k, j))
+                if i != j and j != k and k != i:
+                    faces.append((i, j, k) if sy == sz else (i, k, j))
 
             def strip(left, right):
                 for (a, b), (c, d) in zip(pairwise(left), pairwise(right), strict=True):

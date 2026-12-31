@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import CLIPPED_CORNERS, CORNERS, TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
+from .props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, SPIGOT_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
                     RECEIVER_SIZES, SIDE_HOLE_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, is_chamfered,
                     not_published_names, not_recorded_names)
@@ -231,6 +231,8 @@ _WORDS = {
     "castor_bar_height": "height of the rectangular castor bars",
     "far_frame_inset": "distance from the fork pins to the far frame",
     "lower_tie_drop": "distance below the lower chord axes to the lower rails",
+    "tongue_reach": "distance from the pin to the rounded tongue tip",
+    "fork_outer_radius": "outside rounding radius of each fork cheek",
     "fork_crown_offset": "distance from the pin to the centre of the fork tip arc",
     "castor_bar_width": "width along x of the castor bars",
     "support_width": "width along x of each inclined support",
@@ -397,6 +399,9 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Length runs from the four tongue pins to the four fork pins. The tongues project farther. "
                "Single lines mark complete frames. Rectangles show the two castor bars. "
                "All wheels trail towards the tongues. Rolling height includes the wheels.")
+    elif series.tongue_reach is not None:
+        key = ("Measure from the tongue pins to the fork pins. The tongues extend farther than the forks. "
+               "Each pair of side diagonals lies between two frames. The end frames have no corner strips.")
     elif series.intermediate_post_od is not None:
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
                "Each line across the plan marks two posts and two rails. Interior posts are narrower. "
@@ -433,6 +438,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Both tips project beyond the pins. Measure positions from the start pin plane. "
                "The ties alternate between top and bottom. The stacking blocks stay below.")
+    elif series.cross_tubes == "crossed-ends":
+        key = ("Key: length runs from the fork pins to the tongue pins. "
+               "Both tips project past the pins. The plan shows the top braces. "
+               "The other three faces follow the same stations. Each end has just two crossed diagonals.")
     elif series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "
                "Both tips extend beyond those centres. Positions are measured from the fork pin.")
@@ -481,7 +490,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *BLOCK_SIZES, "end_plate_return_height", "end_frame_setback",
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_centres_inner", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SPIGOT_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  "cross_od", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "diagonal_run", "brace_inset", *BAY_SIZES, "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -657,7 +666,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
             measured = (rails or paired_faces or fork_frames or
-                        product.series.cross_tubes == "alternating-frames" or name != "diagonal_spans")
+                        product.series.cross_tubes in ("alternating-frames", "crossed-ends") or name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.rail_starts:
         starts = ", ".join(_number(x) for x in product.rail_starts)
@@ -812,6 +821,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
         }
     if product.series.pin_layout == "horizontal-mixed":
         estimated_words["side_hole_pitch"] = "spacing from the first to the second retaining pin"
+    if product.series.tongue_reach is not None:
+        estimated_words = estimated_words | {"fork_reach": "distance from the pin to the fork tip"}
     if product.series.cross_tubes == "raised-backbone":
         estimated_words["cross_positions"] = "positions of the frames supporting the raised centre rail"
     if product.series.cross_tubes == "full-frames":

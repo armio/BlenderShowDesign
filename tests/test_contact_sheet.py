@@ -545,6 +545,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'leg_hole = { mm = 25, estimated = true, basis = "walk" }\n'
          'leg_hole_pitch = { mm = 25, estimated = true, basis = "walk" }\n'
          'lower_tie_drop = { mm = 25, estimated = true, basis = "walk" }\n'
+         'fork_outer_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'tongue_reach = { mm = 25, estimated = true, basis = "walk" }\n'
          'fork_crown_offset = { mm = 25, estimated = true, basis = "walk" }\n'
          'castor_bar_width = { mm = 25, estimated = true, basis = "walk" }\n'
          'support_width = { mm = 25, estimated = true, basis = "walk" }\n'
@@ -700,6 +702,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.leg_hole": "leg_hole: 25 mm, estimated, basis: walk",
         "Series.leg_hole_pitch": "leg_hole_pitch: 25 mm, estimated, basis: walk",
         "Series.lower_tie_drop": "lower_tie_drop: 25 mm, estimated, basis: walk",
+        "Series.fork_outer_radius": "fork_outer_radius: 25 mm, estimated, basis: walk",
+        "Series.tongue_reach": "tongue_reach: 25 mm, estimated, basis: walk",
         "Series.fork_crown_offset": "fork_crown_offset: 25 mm, estimated, basis: walk",
         "Series.castor_bar_width": "castor_bar_width: 25 mm, estimated, basis: walk",
         "Series.support_width": "support_width: 25 mm, estimated, basis: walk",
@@ -1060,6 +1064,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "leg_hole": "diameter of each transverse socket hole",
         "leg_hole_pitch": "vertical spacing of the socket holes",
         "lower_tie_drop": "distance below the lower chord axes to the lower rails",
+        "fork_outer_radius": "outside rounding radius of each fork cheek",
+        "tongue_reach": "distance from the pin to the rounded tongue tip",
         "fork_crown_offset": "distance from the pin to the centre of the fork tip arc",
         "castor_bar_width": "width along x of the castor bars",
         "support_width": "width along x of each inclined support",

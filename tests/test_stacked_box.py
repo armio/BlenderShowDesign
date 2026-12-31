@@ -1150,3 +1150,50 @@ def test_video_members_must_clear_their_neighbours(stacked, video, key, value):
     owner = video if key == "leg_front" else video.series
     changed = replace(owner, **{key: replace(getattr(owner, key), value=value)})
     assert _errors(stacked, changed if owner is video else replace(video, series=changed))
+
+
+@pytest.fixture
+def rounded_spigot(full_frames):
+    s = full_frames.series
+
+    def mm(value):
+        return replace(s.fork_reach, value=value)
+
+    s = replace(s, intermediate_post_od=mm(28), gusset_plate=None, gusset_width=None,
+                gusset_setback=None, fork_slot=mm(22), fork_outer_radius=mm(15),
+                fork_root_radius=mm(11), fork_root=mm(26), fork_outer_floor=mm(25.5),
+                tongue_reach=mm(35), tongue_root=mm(20), tongue_root_radius=mm(9.5),
+                tongue_nose_radius=mm(15))
+    return replace(full_frames, series=s, cross_positions=(1000.,), omit_gussets=True, frame_cutback=None,
+                   notes="Two panels on either side of the centre frame. No end gussets.")
+
+
+def test_rounded_spigot_has_two_panels_per_bay(stacked, rounded_spigot, assert_closed_and_outwards):
+    part = rounded_spigot
+    assert _errors(stacked, part) == []
+    gen = generate(part)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo[0] == pytest.approx(-.035)
+        assert hi[0] == pytest.approx(2.028)
+        tip = [abs(y) for x, y, _ in mesh.vertices if x == lo[0]]
+        assert tip and all(v == pytest.approx(.12) for v in tip)
+        cheeks = {round(abs(y), 6) for x, y, _ in mesh.vertices if x == hi[0]}
+        assert cheeks == {.1035, .1365}
+    assert gen.symbol.count(((1., -.12), (1., .12))) == 1
+    assert min(x for line in gen.symbol for x, y in line) == pytest.approx(-.035)
+    estimates = json.loads(build_props(part, gen, "test")["bsd_estimated"])
+    assert {"tongue_reach", "fork_outer_radius"} <= set(estimates)
+
+
+def test_rounded_spigots_reject_interference(stacked, rounded_spigot):
+    p = rounded_spigot
+    for key, value in (("tongue_reach", 40), ("fork_outer_radius", 11), ("fork_outer_floor", 29),
+                       ("tongue_root", 16), ("fork_root_radius", 10), ("tongue_nose_radius", 6)):
+        series = replace(p.series, **{key: replace(p.series.fork_reach, value=value)})
+        assert _errors(stacked, replace(p, series=series)), key
+    for changes in (dict(cross_positions=(550., 1000., 1450.)), dict(omit_gussets=False),
+                    dict(cross_positions=(925.,)), dict(diagonal_spans=((155, 625), *p.diagonal_spans[1:]))):
+        assert _errors(stacked, replace(p, **changes)), changes
