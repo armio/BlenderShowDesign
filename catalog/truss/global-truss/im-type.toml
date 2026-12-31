@@ -92,6 +92,22 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "im-2400"
+url = "https://globaltruss.de/detail/5a661ddce7834815a609dad459db87a4/datasheet"
+title = "Global Truss iM 240cm, IM-2400 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-2400-view"
+url = "https://globaltruss.de/iM-240cm/IM-2400"
+title = "Global Truss iM 240cm, IM-2400 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.im-type.im-1820"
 kind = "straight"
@@ -121,3 +137,18 @@ status = "draft"
 status_reason = "Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece."
 rev = 1
 notes = "Global Truss iM-1243 Straight.dwg, fork spline 70. EAN 4042659502371. 1243 mm between pins gives 1293 mm over tips. Shipping dimensions are 1300 × 350 × 360 mm. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Four 290 mm spans per face overlap by 1.2 mm at the projected chord axes. The product view suggests about 290 mm spacing without the overlaps, shifting the outer axes up to about 2 mm. Kept the plan positions. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.7 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
+
+[[product]]
+id = "global-truss.im-type.im-2400"
+kind = "straight"
+name = "iM 240cm"
+part_numbers = ["IM-2400"]
+length = { mm = 2400, published = "240 cm", source = "im-2400", page = "1, Traversenlänge" }
+weight = { kg = 29.8, published = "29,80 kg", source = "im-2400", page = "1, Hardware" }
+brace_panels = 8
+first_diagonal = "up"
+diagonal_spans = [[43.549, 333.549], [332.551, 622.551], [621.479, 911.479], [910.451, 1200.451], [1199.449, 1489.449], [1488.451, 1778.451], [1777.449, 2067.449], [2066.451, 2356.451]]
+status = "draft"
+status_reason = "Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece."
+rev = 1
+notes = "Global Truss iM-2400 Straight.dwg, fork spline 72. EAN 4042659502395. 2400 mm between pins gives 2450 mm over tips. Shipping dimensions are 2470 × 355 × 355 mm. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Eight 290 mm spans per face overlap by 0.998 to 1.072 mm at the projected chord axes. The product view suggests about 290 mm spacing without the overlaps, shifting the outer axes up to about 4 mm. Kept the plan positions. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
