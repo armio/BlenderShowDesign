@@ -67,6 +67,13 @@ class Series:
     cross_od: Quantity | None = None
     lower_tie_od: Quantity | None = field(default=None, kw_only=True)
     upper_tie_od: Quantity | None = field(default=None, kw_only=True)
+    castor_bar_width: Quantity | None = field(default=None, kw_only=True)
+    support_width: Quantity | None = field(default=None, kw_only=True)
+    support_thickness: Quantity | None = field(default=None, kw_only=True)
+    support_run: Quantity | None = field(default=None, kw_only=True)
+    locator_width: Quantity | None = field(default=None, kw_only=True)
+    locator_drop: Quantity | None = field(default=None, kw_only=True)
+    locator_radius: Quantity | None = field(default=None, kw_only=True)
     section_brace_od: Quantity | None = field(default=None, kw_only=True)
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
@@ -157,7 +164,7 @@ class Series:
     def vertical_fork_frames(self) -> bool:
         """Gusseted frames with horizontal pin axes."""
         if self.pin_layout == "horizontal-mixed":
-            return self.cross_tubes == "paired-frames"
+            return self.cross_tubes in ("paired-frames", "cable-ladder")
         return self.cross_tubes in ("paired-frames", "full-frames") and self.pin_layout == "horizontal"
 
 
@@ -227,6 +234,7 @@ class Product:
     castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)
     castor_diameter: Quantity | None = field(default=None, kw_only=True)
     castor_tie_wall: Quantity | None = field(default=None, kw_only=True)
+    castor_stud_height: Quantity | None = field(default=None, kw_only=True)
     rolling_height: Quantity | None = field(default=None, kw_only=True)
     # Spans of the top and bottom diagonals, measured from the first pin plane in mm.
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)

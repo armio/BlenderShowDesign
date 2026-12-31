@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
-from bsd_library.props import (END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
+from bsd_library.props import (CABLE_SIZES, END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
                                RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES)
 
 APPROVED_FILENAME = "approved.json"
@@ -342,6 +342,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         cross_od=table.quantity("cross_od", "mm"),
         lower_tie_od=table.quantity("lower_tie_od", "mm"),
         upper_tie_od=table.quantity("upper_tie_od", "mm"),
+        **{name: table.quantity(name, "mm") for name in CABLE_SIZES},
         section_brace_od=table.quantity("section_brace_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
@@ -433,6 +434,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         castors=table.take("castors", lambda values: _spans(values, 3)) or (),
         castor_diameter=table.quantity("castor_diameter", "mm"),
         castor_tie_wall=table.quantity("castor_tie_wall", "mm"),
+        castor_stud_height=table.quantity("castor_stud_height", "mm"),
         rolling_height=table.quantity("rolling_height", "mm"),
         plan_spans=table.take("plan_spans", _spans) or (),
         side_offsets=table.take("side_offsets", _spans) or (),
