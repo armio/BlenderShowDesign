@@ -7,10 +7,10 @@ brand_id = "tomcat"
 name = "Light Duty 12 in Spigoted"
 category = "truss"
 profile = "box"
-connection_system = "ld12-spigoted"
+connection_system = "spigoted-12"
 connection_system_published = "Spigoted"
 joint_hardware = "TC CP-75 clevis pins, 3/4 in, and TC RC-MED clips"
-finishes = ["natural aluminium", "optional colour"]
+finishes = ["natural aluminium", "other colours available"]
 cross_section_reference = "outside"
 width = { mm = 304.8, published = '12 in', published_alt = "304.8 mm", source = "web120", page = "Dimensions, width" }
 height = { mm = 304.8, published = '12 in', published_alt = "304.8 mm", source = "web120", page = "Dimensions, height" }
@@ -42,14 +42,19 @@ tongue_root_radius = { mm = 7.9375, estimated = true, source = "ds", basis = "Th
 tongue_nose_radius = { mm = 12.7, estimated = true, source = "ds", basis = "The elevation shows a .50 to .51 in tip round starting about .68 in beyond the pin. Fit .5 in." }
 load_document = { source = "ds", page = "2" }
 
-# Cat pp. 16 and 17 give steel spigots with configurable orientation,
-# pin and clip codes, and the stock sizes. Use the 10 ft drawing in
-# ds for this variant. Four tongues face left. The four forks on the
-# right take horizontal pins. No corner plates appear. The product
-# render on web120 shows the side pairs inverted relative to ds, as
-# on a section rolled through 180 degrees. Confirm the transverse
-# brace directions. The image also shows retaining fasteners in the
-# chords. Their hole positions and the removable hardware are omitted.
+# Cat pp. 16 and 17 give steel spigots with an orientation the customer
+# chooses, pin and clip codes, and the stock sizes. The 10 ft drawing in
+# ds is used for this variant: four tongues on the left and four forks
+# on the right, with horizontal pins. No corner plates appear. Cat p. 16
+# has a small second drawing of the 10 ft piece. It agrees with ds on
+# the way up and on the places of the two braces inside the truss.
+#
+# The product pictures on web120 and web144 show the truss rolled
+# through 180 degrees: the points of the side pairs are at the bottom
+# and the loops of the clips hang down. The record keeps the way up of
+# ds for every length. The pictures also show two flush round heads near
+# each end of each chord, about 3/8 in across, at mid height, 5.06 and
+# 6.19 in from the pin axis. They, the pins and the clips are not drawn.
 #
 # Read the PDF at 3 pt per inch from the top left. Centre the 120 in
 # dimension between X 61.79 and 421.85 pt in elevation, and 62.702 and
@@ -64,10 +69,10 @@ load_document = { source = "ds", page = "2" }
 # are within .3 mm of the midpoints projected from the sheet.
 #
 # Plan places the transverse diagonals 5 in inside the first and last
-# interior frames. In the end view the diagonal from lower left to
-# upper right passes in front of the other. Taking this view from
-# the right hand forks, the last brace rises from negative to positive
-# Y. The same pair results when reading it from the opposite end.
+# interior frames. The end view is from the tongue end: each chord shows
+# a tongue .62 in thick. The diagonal from lower left to upper right
+# passes in front of the other, so the first brace falls from negative
+# to positive Y and the last one rises. The product pictures agree.
 
 [[source]]
 key = "ds"
@@ -81,7 +86,7 @@ access = "open"
 key = "cat"
 url = "https://publuu.com/flip-book/877833/1927885"
 title = "TOMCAT Catalog, Light-duty truss 12 x 12 spigoted"
-edition = "December 3, 2026"
+edition = "undated, put online December 3, 2026"
 retrieved = "2026-12-31"
 access = "open"
 
@@ -99,7 +104,7 @@ kind = "straight"
 name = "10 ft straight"
 part_numbers = ["TC 1212-120S"]
 length = { mm = 3048.0, published = "10 ft", published_alt = "3048 mm", source = "web120", page = "Dimensions, length, also ds page 1 between pin axes" }
-weight = { kg = 41.7305, published = "92 lbs", published_alt = "41.7 kgs", source = "ds", page = "1, standard lengths" }
+weight = { kg = 41.730, published = "92 lbs", published_alt = "41.7 kgs", source = "ds", page = "1, standard lengths" }
 brace_panels = 12
 first_diagonal = "up"
 diagonal_spans = [[107.6623, 325.4606], [328.0602, 545.8585], [586.5581, 804.3565], [806.956, 1024.7544], [1065.454, 1283.2523], [1285.8519, 1503.6502], [1544.3498, 1762.1481], [1764.7477, 1982.546], [2023.2456, 2241.044], [2243.6435, 2461.4419], [2502.1415, 2719.9398], [2722.5394, 2940.3377]]
@@ -108,9 +113,9 @@ section_braces = [693.2083, 2354.7917]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces."
+status_reason = "The data sheet prints no sizes for the forks and tongues, which are measured on its drawing, and no wall for the tubes across, which is assumed."
 rev = 1
-notes = "Use the spigot layout on ds page 1. Six pairs of side braces rise then fall between seven frames. Extend the plotted axes to the chords. Read the two internal braces in plan, falling then rising across the width from negative Y. The product picture is inverted. Its internal braces project near 25.31 and 94.71 in, about 2 in nearer the ends than the drawing stations at 27.29 and 92.71 in on ds. Keep the drawing stations. Confirm the revision, orientation and concealed cuts. Use 92 lb from ds and cat. The web page gives 9.567 lb/ft and rounds the 3/16 in chord wall to .188 in."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the data sheet's drawing of this length (page 1). The length is measured between the pin holes; the tongues reach about 30 mm and the forks about 24 mm further. The picture on the product page shows the truss turned upside down, with the two inner braces about 2 in nearer the ends; the drawings on the data sheet and in the catalogue agree with each other and are used. The page rounds the wall of the main tubes to .188 in; its text gives 3/16 in, which is used. The drawing cuts the ends of the 2 in tubes off flat about 16 mm from the centre line of the main tubes; the product pictures show them running to a point there, as here. No corner plates are drawn or seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 9.567 lbs/ft; the data sheet's 92 lbs is used."
 
 [[source]]
 key = "web060"
@@ -136,7 +141,7 @@ kind = "straight"
 name = "5 ft straight"
 part_numbers = ["TC 1212-060S"]
 length = { mm = 1524.0, published = "5 ft", published_alt = "1524 mm", source = "web060", page = "Dimensions, length" }
-weight = { kg = 27.6691, published = "61 lbs", published_alt = "27.7 kgs", source = "ds", page = "1, standard lengths" }
+weight = { kg = 27.669, published = "61 lbs", published_alt = "27.7 kgs", source = "ds", page = "1, standard lengths" }
 brace_panels = 6
 first_diagonal = "up"
 diagonal_spans = [[108.8116, 309.7593], [314.6574, 515.6051], [558.6032, 759.5509], [764.4491, 965.3968], [1008.3949, 1209.3426], [1214.2407, 1415.1884]]
@@ -145,9 +150,9 @@ section_braces = [698.5]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 5 ft drawing."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture."
 rev = 1
-notes = "Three pairs of side braces rise then fall on web060. One transverse brace falls from negative Y at 27.5 in. No return brace is visible. The inner ties scale to about 1.96 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. Use the 61 lb total in ds and cat. The page gives 12.052 lb/ft."
+notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows the tubes across between the ends about 1 mm thinner than the 2 in used. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 12.052 lbs/ft; the data sheet's 61 lbs is used."
 
 [[source]]
 key = "web096"
@@ -173,7 +178,7 @@ kind = "straight"
 name = "8 ft straight"
 part_numbers = ["TC 1212-096S"]
 length = { mm = 2438.4, published = "8 ft", published_alt = "2438.4 mm", source = "web096", page = "Dimensions, length" }
-weight = { kg = 36.2874, published = "80 lbs", published_alt = "36.3 kgs", source = "ds", page = "1, standard lengths" }
+weight = { kg = 36.287, published = "80 lbs", published_alt = "36.3 kgs", source = "ds", page = "1, standard lengths" }
 brace_panels = 8
 first_diagonal = "up"
 diagonal_spans = [[104.3821, 372.2648], [368.304, 636.1867], [670.3258, 938.2085], [934.2477, 1202.1304], [1236.2696, 1504.1523], [1500.1915, 1768.0742], [1802.2133, 2070.096], [2066.1352, 2334.0179]]
@@ -182,9 +187,9 @@ section_braces = [729.4562, 1708.9437]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture."
 rev = 1
-notes = "Four pairs of side braces rise then fall on web096. Two transverse braces fall then rise from negative Y at 28.72 and 67.28 in. The side axes cross inside the upper chords. The tubes clear one another below the chords. The inner ties scale to about 1.97 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. Use the 80 lb total in ds and cat. The page gives 9.966 lb/ft."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows the tubes across between the ends about 0.7 mm thinner than the 2 in used. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 9.966 lbs/ft; the data sheet's 80 lbs is used."
 
 [[source]]
 key = "web024"
@@ -217,9 +222,9 @@ diagonal_spans = [[109.4085, 301.754], [307.846, 500.1915]]
 cross_positions = []
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 2 ft drawing. Confirm the unpublished total mass."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
 rev = 1
-notes = "One pair of side braces rises then falls on web024. No intermediate frame or transverse diagonal is visible. The end ties project at about 2 in. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 19.18 lb/ft. No total inferred."
+notes = "Brace panels and frames are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows no frame between the ends and no brace inside the truss. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 19.18 lbs/ft; not used to work out a total."
 
 [[source]]
 key = "web036"
@@ -252,9 +257,9 @@ diagonal_spans = [[112.1392, 266.4795], [278.033, 432.3733], [482.0267, 636.367]
 cross_positions = [457.2]
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 3 ft drawing. Confirm the unpublished total mass."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
 rev = 1
-notes = "Two pairs of side braces rise then fall on web036. A frame divides the two pairs at 18 in. No transverse diagonal is visible. The inner ties scale to about 1.96 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 15.593 lb/ft. No total inferred."
+notes = "Brace panels and frames are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows no brace inside the truss. The picture shows the tubes across between the ends about 1 mm thinner than the 2 in used. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 15.593 lbs/ft; not used to work out a total."
 
 [[source]]
 key = "web048"
@@ -289,9 +294,9 @@ section_braces = [482.6]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 4 ft drawing. Confirm the unpublished total mass."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
 rev = 1
-notes = "Two pairs of side braces rise then fall on web048. One transverse brace falls from negative Y at 19 in, 5 in before the central frame. No return brace is visible. The inner ties scale to about 1.94 to 1.95 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 13.07 lb/ft. No total inferred."
+notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows the tubes across between the ends about 1.5 mm thinner than the 2 in used. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 13.07 lbs/ft; not used to work out a total."
 
 [[source]]
 key = "web144"
@@ -301,6 +306,8 @@ edition = "product page, undated"
 retrieved = "2026-12-31"
 access = "open"
 
+# The image on web144 shows the piece rolled through 180 degrees, with
+# the points of its side pairs at the bottom. The record turns it back.
 # Fit the 3840 x 2160 main image on web144 using perspective from
 # the four chords and end frames, with 144 in between pins. The six
 # interior post axes fall at about 22.78, 42.37, 61.96, 81.54, 101.14
@@ -321,13 +328,13 @@ part_numbers = ["TC 1212-144S"]
 length = { mm = 3657.6, published = "12 ft", published_alt = "3657.6 mm", source = "web144", page = "Dimensions, length" }
 not_published = ["weight"]
 brace_panels = 14
-first_diagonal = "down"
+first_diagonal = "up"
 diagonal_spans = [[100.59, 329.1689], [330.3239, 558.9029], [598.1579, 826.7368], [827.8918, 1056.4707], [1095.7257, 1324.3046], [1325.4596, 1554.0386], [1593.2936, 1821.8725], [1823.0275, 2051.6064], [2090.8614, 2319.4404], [2320.5954, 2549.1743], [2588.4293, 2817.0082], [2818.1632, 3046.7421], [3085.9971, 3314.5761], [3315.7311, 3544.31]]
 cross_positions = [578.5304, 1076.0982, 1573.6661, 2071.2339, 2568.8018, 3066.3696]
 section_braces = [936.3982, 2708.5018]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "Check the web offset, brace stations, end details and saddle cuts against a 12 ft print. Confirm the total weight."
+status_reason = "The data sheet does not draw this length; it is measured on the product picture. No drawing confirms that its frames and braces sit about 6 mm off centre. The maker prints no total weight for this length."
 rev = 1
-notes = "Seven pairs of side braces fall then rise in the web144 image. The interior diagonals fall then rise across the width from negative Y, 5.5 in inside the second and fifth interior frames. Both end and intermediate ties scale to 2 in. Horizontal pins match the image. Estimate the hidden end profiles from ds. The page gives 9.1 lb/ft. No total inferred."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; the data sheet draws only the 10 ft length, and the forks and tongues follow that drawing. The picture shows the truss turned upside down, as the picture of the 10 ft length does; the model is the right way up. All braces and frames between the end frames sit about 6 mm nearer the tongues than evenly centred ones would. The two inner braces stand 5.5 in towards the ends from the second and the fifth frame between the end frames. No corner plates are seen at the end frames. Pins, clips and the small fasteners near the ends of the main tubes are not drawn. Product page weight per foot: 9.1 lbs/ft; not used to work out a total."
