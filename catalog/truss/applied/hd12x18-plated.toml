@@ -1,0 +1,86 @@
+schema = 1
+
+[series]
+id = "applied.hd12x18-plated"
+brand = "Applied"
+brand_id = "applied"
+name = "12x18 HD Plated Box"
+category = "truss"
+profile = "box"
+connection_system = "hd-plated-12x18"
+connection_system_published = "HD Plated Box"
+joint_hardware = "94-800, four 5/8” Grade 8 bolts per set (web, Ordering Information)"
+finishes = ["polished aluminium", "powder coating"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12”', source = "web", page = "Ordering Information, 9-01-120" }
+height = { mm = 457.2, published = '18”', source = "web", page = "Ordering Information, 9-01-120" }
+chord_od = { mm = 48.26, published = "1.9”", source = "web", page = "Features" }
+chord_wall = { mm = 3.683, published = "0.145”", source = "web", page = "Features" }
+brace_od = { mm = 26.67, published = "1.05”", source = "web", page = "Features" }
+diagonal_faces = "sides"
+brace_verticals = true
+brace_pitch = { mm = 487.68, estimated = true, source = "drawing", basis = "The five upright centres and five transverse lines in plan are 240 pixels apart at 12.5 pixels per inch, giving 19.2 in between stations." }
+diagonal_run = { mm = 297.1, estimated = true, source = "drawing", basis = "Fit the midpoint of the two diagonal edges across rows 176 to 334 of the elevation. All six give 0.7265 in horizontally per inch vertically. Multiply by the 16.1 in chord pitch." }
+cross_od = { mm = 48.26, estimated = true, source = "drawing", basis = "Each tie in plan spans about 23.75 pixels at 12.5 pixels per inch, matching the 1.9 in chords. The 1.05 in bracing matches the uprights and diagonals." }
+end_plate = { mm = 9.525, estimated = true, source = "drawing", basis = "The leading plate spans x = 502.06 to 506.75 pixels in elevation. The far plate spans 1997.25 to 2001.94. Both give 3/8 in." }
+end_plate_bars = "top-bottom"
+end_plate_bar = { mm = 101.6, estimated = true, source = "drawing", basis = "The end view leaves 118.75 pixels, or 9.5 in, between the inner edges of the two bars. With 1/4 in inset at each outer edge, both bars are 4 in high." }
+end_plate_inset = { mm = 6.35, estimated = true, source = "drawing", basis = "The lower edge of the bottom bar is about 3 pixels inside the 18 in envelope in the end view, about 1/4 in. Use the same inset at the top." }
+end_plate_height = { mm = 279.4, estimated = true, source = "drawing", basis = "The end view gives x = 114.19 to 251.69 pixels across each bar, 11 in at 12.5 pixels per inch." }
+end_plate_chamfer = { mm = 66.675, estimated = true, source = "drawing", basis = "The two outer corners on each bar have 45 degree cuts. The upper left cut runs between about (114.2, 174.3) and (147, 141.5) pixels, giving 2 5/8 in legs." }
+end_frame_depth = { mm = 50.8, estimated = true, source = "drawing", basis = "Both elevation and plan show 25 pixels from the plate back to the inner frame edge, giving a depth of 2 in." }
+end_frame_width = { mm = 25.4, estimated = true, source = "drawing", basis = "The frame side in the end view spans x = 108.52 to 121.06 pixels, about 1 in." }
+end_frame_alignment = "outside"
+end_frame_setback = { mm = 1.27, estimated = true, source = "drawing", basis = "The end view places the outside edges of the frame posts about 148.79 pixels apart within the 150 pixel section. Estimate 0.05 in per side and apply the same setback to the horizontal members." }
+bolt_centres = { mm = 171.45, published = "6.75 in", source = "drawing", page = "End view, horizontal pitch" }
+bolt_centres_vertical = { mm = 323.85, published = "12.75 in", source = "drawing", page = "End view, vertical pitch" }
+bolt_hole = { mm = 17.526, published = "0.69 in", source = "drawing", page = "End view, hole diameter" }
+load_document = { source = "catalog", page = "7" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+# The drawing labels 120.00, 12.00 and 18.00 without a unit suffix.
+# Ordering Information on web and catalog p. 7 identify the units.
+# All pixel positions refer to the 2184 by 692 PNG from its top left.
+# Scale the views at 12.5 pixels per inch from the 1500 pixel length.
+# The 6.75 by 12.75 in hole pattern spans 84.4 by 159.4 pixels.
+# The web perspective shows open chords, flat bars without returns
+# and pairs of upper and lower ties, with no internal section braces.
+
+[[source]]
+key = "web"
+url = "https://www.appliednn.com/products/12-x-18-hd-plated-box/"
+title = "12″ x 18″ HD Plated Box » Applied Electronics"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "drawing"
+url = "https://www.appliednn.com/wp-content/uploads/2018/02/12x18-HD-Plated-Box-Drawing.png"
+title = "12x18 HD Plated Box, end, side and top views"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.appliednn.com/wp-content/uploads/2018/10/2018-AE-Catalog-11-20-19.pdf"
+title = "Applied Truss and Electronics catalog"
+edition = "2018 catalog, file dated November 20, 2019"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "applied.hd12x18-plated.9-01-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["9-01-120"]
+length = { mm = 3048.0, published = "10’", source = "web", page = "Ordering Information, 9-01-120" }
+weight = { kg = 30.391, published = "67 lbs", source = "web", page = "Ordering Information, 9-01-120" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [60.96, 548.64, 1036.32, 1524.0, 2011.68, 2499.36, 2987.04]
+status = "draft"
+status_reason = "Verify the scaled plate cuts and thickness, frame alignment, tube sizes and brace stations. Confirm the estimated 0.05 in setback on all four frame members."
+rev = 1
+notes = "The 120 in drawing shows six diagonals per side rising first. Five posts per side line up with paired ties at 21.6, 40.8, 60, 79.2 and 98.4 in. Extend the 19.2 in pitch to 2.4 in from each end to centre the outer diagonals. The web view confirms the lower ties. Welds, small frame edge rounds and the fitted tube cuts need confirmation."
