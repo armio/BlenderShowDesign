@@ -53,8 +53,8 @@ Draft products:
 - `tomcat.ld12-spigoted.1212-048s`: The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length.
 - `tomcat.ld12-spigoted.1212-060s`: The data sheet does not draw this length; it is measured on the product picture.
 - `tomcat.ld12-spigoted.1212-096s`: The data sheet does not draw this length; it is measured on the product picture.
-- `tomcat.ld12-spigoted.1212-120s`: The data sheet prints no sizes for the forks and tongues, which are measured on its drawing, and no wall for the cross tubes and uprights, which is assumed.
-- `tomcat.ld12-spigoted.1212-144s`: The data sheet does not draw this length; it is measured on the product picture. No drawing confirms that its frames and braces sit about 6 mm off centre. The maker prints no total weight for this length.
+- `tomcat.ld12-spigoted.1212-120s`: The data sheet prints no sizes for the forks, tongues, cross tubes and uprights, which are measured on its drawing, and no wall for the cross tubes and uprights, which is assumed.
+- `tomcat.ld12-spigoted.1212-144s`: The data sheet does not draw this length; it is measured on the product picture. No drawing confirms that its frames and braces sit about 6 mm (1/4 in) off centre. The maker prints no total weight for this length.
 - `tomcat.md20-plated.2020-030b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-144b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-c5b`: The data sheet gives no drawing or dimensions for this block.

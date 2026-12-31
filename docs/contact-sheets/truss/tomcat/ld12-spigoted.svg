@@ -116,27 +116,27 @@
 <text x="10" y="802" font-size="12" fill="#000000">standard lengths]</text>
 <text x="10" y="818" font-size="12" fill="#000000">status: draft, rev 1</text>
 <text x="10" y="834" font-size="12" fill="#000000">reason: The data sheet prints no sizes for the</text>
-<text x="10" y="850" font-size="12" fill="#000000">forks and tongues, which are measured on its</text>
-<text x="10" y="866" font-size="12" fill="#000000">drawing, and no wall for the cross tubes and</text>
-<text x="10" y="882" font-size="12" fill="#000000">uprights, which is assumed.</text>
+<text x="10" y="850" font-size="12" fill="#000000">forks, tongues, cross tubes and uprights, which</text>
+<text x="10" y="866" font-size="12" fill="#000000">are measured on its drawing, and no wall for the</text>
+<text x="10" y="882" font-size="12" fill="#000000">cross tubes and uprights, which is assumed.</text>
 <text x="10" y="898" font-size="12" fill="#000000">notes: Brace panels, frames and the two braces</text>
 <text x="10" y="914" font-size="12" fill="#000000">inside the truss are measured on the data</text>
 <text x="10" y="930" font-size="12" fill="#000000">sheet's drawing of this length (page 1). The</text>
 <text x="10" y="946" font-size="12" fill="#000000">length is between the pin holes; the tongues</text>
-<text x="10" y="962" font-size="12" fill="#000000">reach about 30 mm and the forks about 24 mm</text>
-<text x="10" y="978" font-size="12" fill="#000000">further. The picture on the product page shows</text>
-<text x="10" y="994" font-size="12" fill="#000000">the truss upside down, with the two inner braces</text>
-<text x="10" y="1010" font-size="12" fill="#000000">about 50 mm (2 in) nearer the ends; the drawings</text>
-<text x="10" y="1026" font-size="12" fill="#000000">on the data sheet and in the catalogue agree</text>
-<text x="10" y="1042" font-size="12" fill="#000000">with each other and are used. The data sheet</text>
-<text x="10" y="1058" font-size="12" fill="#000000">cuts the cross tubes and end posts off flat</text>
-<text x="10" y="1074" font-size="12" fill="#000000">about 16 mm (5/8 in) from the centre line of the</text>
-<text x="10" y="1090" font-size="12" fill="#000000">main tubes; the product pictures show them</text>
-<text x="10" y="1106" font-size="12" fill="#000000">coming to a point on that line, as here. No</text>
-<text x="10" y="1122" font-size="12" fill="#000000">corner plates are seen. Pins, clips and small</text>
-<text x="10" y="1138" font-size="12" fill="#000000">fasteners are not drawn. Product page weight per</text>
-<text x="10" y="1154" font-size="12" fill="#000000">foot: 9.567 lbs/ft; the data sheet's 92 lbs is</text>
-<text x="10" y="1170" font-size="12" fill="#000000">used.</text>
+<text x="10" y="962" font-size="12" fill="#000000">reach about 30 mm (1 3/16 in) and the forks</text>
+<text x="10" y="978" font-size="12" fill="#000000">about 24 mm (15/16 in) further. The picture on</text>
+<text x="10" y="994" font-size="12" fill="#000000">the product page shows the truss upside down,</text>
+<text x="10" y="1010" font-size="12" fill="#000000">with the two inner braces about 50 mm (2 in)</text>
+<text x="10" y="1026" font-size="12" fill="#000000">nearer the ends; the drawings on the data sheet</text>
+<text x="10" y="1042" font-size="12" fill="#000000">and in the catalogue agree with each other and</text>
+<text x="10" y="1058" font-size="12" fill="#000000">are used. The data sheet's drawing shows the</text>
+<text x="10" y="1074" font-size="12" fill="#000000">cross tubes and end posts cut off flat about 16</text>
+<text x="10" y="1090" font-size="12" fill="#000000">mm (5/8 in) from the centre line of the main</text>
+<text x="10" y="1106" font-size="12" fill="#000000">tubes; the product pictures show them coming to</text>
+<text x="10" y="1122" font-size="12" fill="#000000">a point on that line, as here. No corner plates</text>
+<text x="10" y="1138" font-size="12" fill="#000000">are seen. Pins, clips and small fasteners are</text>
+<text x="10" y="1154" font-size="12" fill="#000000">not drawn. Product page weight per foot: 9.567</text>
+<text x="10" y="1170" font-size="12" fill="#000000">lbs/ft; the data sheet's 92 lbs is used.</text>
 <text x="10" y="1186" font-size="12" fill="#a04000" class="marked">! estimated: diameter of cross tubes and end</text>
 <text x="10" y="1202" font-size="12" fill="#a04000" class="marked">frames, positions of the complete intermediate</text>
 <text x="10" y="1218" font-size="12" fill="#a04000" class="marked">frames, wall thickness of the frame tubes, start</text>
@@ -525,8 +525,8 @@
 <text x="10" y="818" font-size="12" fill="#000000">reason: The data sheet does not draw this</text>
 <text x="10" y="834" font-size="12" fill="#000000">length; it is measured on the product picture.</text>
 <text x="10" y="850" font-size="12" fill="#000000">No drawing confirms that its frames and braces</text>
-<text x="10" y="866" font-size="12" fill="#000000">sit about 6 mm off centre. The maker prints no</text>
-<text x="10" y="882" font-size="12" fill="#000000">total weight for this length.</text>
+<text x="10" y="866" font-size="12" fill="#000000">sit about 6 mm (1/4 in) off centre. The maker</text>
+<text x="10" y="882" font-size="12" fill="#000000">prints no total weight for this length.</text>
 <text x="10" y="898" font-size="12" fill="#000000">notes: Brace panels, frames and the two braces</text>
 <text x="10" y="914" font-size="12" fill="#000000">inside the truss are measured on the picture of</text>
 <text x="10" y="930" font-size="12" fill="#000000">this length on its product page; forks and</text>
@@ -536,9 +536,9 @@
 <text x="10" y="994" font-size="12" fill="#000000">stands the same way up as the data sheet's</text>
 <text x="10" y="1010" font-size="12" fill="#000000">drawing of the 10 ft length. All braces and</text>
 <text x="10" y="1026" font-size="12" fill="#000000">frames between the end frames sit about 6 mm</text>
-<text x="10" y="1042" font-size="12" fill="#000000">nearer the tongues than evenly centred ones</text>
-<text x="10" y="1058" font-size="12" fill="#000000">would. The two inner braces stand 140 mm (5.5</text>
-<text x="10" y="1074" font-size="12" fill="#000000">in) nearer the ends than the second and the</text>
+<text x="10" y="1042" font-size="12" fill="#000000">(1/4 in) nearer the tongues than evenly centred</text>
+<text x="10" y="1058" font-size="12" fill="#000000">ones would. The two inner braces stand 140 mm</text>
+<text x="10" y="1074" font-size="12" fill="#000000">(5.5 in) nearer the ends than the second and the</text>
 <text x="10" y="1090" font-size="12" fill="#000000">fifth frame between the end frames. No corner</text>
 <text x="10" y="1106" font-size="12" fill="#000000">plates are seen. Pins, clips and small fasteners</text>
 <text x="10" y="1122" font-size="12" fill="#000000">are not drawn. Product page weight per foot: 9.1</text>
