@@ -76,6 +76,22 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "im-1243"
+url = "https://globaltruss.de/detail/8cf72f5efc1e442da860b6403ff9ced6/datasheet"
+title = "Global Truss iM 124,30cm, IM-1243 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-1243-view"
+url = "https://globaltruss.de/iM-124-30cm/IM-1243"
+title = "Global Truss iM 124,30cm, IM-1243 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.im-type.im-1820"
 kind = "straight"
@@ -90,3 +106,18 @@ status = "draft"
 status_reason = "Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece."
 rev = 1
 notes = "Global Truss iM-1820 Straight.dwg, fork spline 71. EAN 4042659502388. 1820 mm between pins gives 1870 mm over tips. Shipping dimensions are 1880 × 350 × 360 mm. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Six equal 288 mm bays per face. The product view fits roughly 290 mm spacing (outer axes about 40 and 1780 mm). Kept the DWG positions at 46 and 1774 mm. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
+
+[[product]]
+id = "global-truss.im-type.im-1243"
+kind = "straight"
+name = "iM 124,30cm"
+part_numbers = ["IM-1243"]
+length = { mm = 1243, published = "124,30 cm", source = "im-1243", page = "1, Traversenlänge" }
+weight = { kg = 17.63, published = "17,63 kg", source = "im-1243", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [[43.3, 333.3], [332.1, 622.1], [620.9, 910.9], [909.7, 1199.7]]
+status = "draft"
+status_reason = "Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece."
+rev = 1
+notes = "Global Truss iM-1243 Straight.dwg, fork spline 70. EAN 4042659502371. 1243 mm between pins gives 1293 mm over tips. Shipping dimensions are 1300 × 350 × 360 mm. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Four 290 mm spans per face overlap by 1.2 mm at the projected chord axes. The product view suggests about 290 mm spacing without the overlaps, shifting the outer axes up to about 2 mm. Kept the plan positions. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.7 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."

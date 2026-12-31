@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 2 | 11 | 0 | 10 |
 | 2 | Tyler Truss | 34 | 0 | 0 | 81 |
-| 3 | Global Truss | 18 | 0 | 0 | 187 |
+| 3 | Global Truss | 18 | 0 | 0 | 188 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -359,6 +359,7 @@ Draft products:
 - `global-truss.il-type.il-1200`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
 - `global-truss.il-type.il-2400`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
 - `global-truss.il-type.il-3000`: Check dimensions and cheek recesses against a physical piece. The cited load tables name a different system.
+- `global-truss.im-type.im-1243`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
 - `global-truss.im-type.im-1820`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
 
 Not published by the maker:
