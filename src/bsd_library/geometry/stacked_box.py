@@ -187,7 +187,8 @@ def generate_stacked_box(product: Product) -> Generated:
     parts = list(_chords(product, length, half, rise, False))
     simple = list(_chords(product, length, half, rise, True))
     backbone = series.backbone_od is not None
-    framed = series.cross_tubes == "paired-frames"
+    full = series.cross_tubes == "full-frames"
+    framed = full or series.cross_tubes == "paired-frames"
     vertical = series.vertical_fork_frames
     blocks = ()
     if series.stack_offset is not None:
@@ -203,10 +204,10 @@ def generate_stacked_box(product: Product) -> Generated:
             simple.append(stacking_block(series, x, True))
     cutback = product.frame_cutback.value / 1000 if framed else 0.
     if framed:
-        # The two ties share a station. At even stations the posts
-        # and ties form one mitred frame without the end gussets.
+        # Only the paired layout omits the posts at odd stations.
+        # Interior frames have the same mitres as the ends but no gussets.
         for i, x in enumerate(ties, 1):
-            if i % 2:
+            if not full and i % 2:
                 lower = series.lower_tie_od.value / 1000 if vertical else 2 * radius
                 for z, diameter in ((-rise, lower), (rise, 2 * radius)):
                     parts.append(fitted_tube((x, -half, z), (x, half, z), diameter, _SIDES,
@@ -231,12 +232,14 @@ def generate_stacked_box(product: Product) -> Generated:
 
     # Single ties follow the peaks and troughs of the side webs.
     z = -rise if product.first_diagonal == "up" else rise
+    # Full frames are clear of the side saddles at both ends of each bay.
+    cuts = ties if series.cross_tubes == "paired-frames" or series.stack_offset is not None else ()
     for i, (a, b) in enumerate(product.diagonal_spans):
         if i and not (backbone or framed):
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
         for y in (-half, half):
             parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
-                                     ties if framed or series.stack_offset is not None else (), thin_lower=vertical))
+                                     cuts, thin_lower=series.lower_tie_od is not None))
         z = -z
     z = -rise if product.first_section_brace == "up" else rise
     internal = series.section_brace_od.value / 1000 if series.section_brace_od is not None else brace

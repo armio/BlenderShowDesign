@@ -192,7 +192,10 @@ def estimated_quantities(product: "Product") -> set[str]:
                                                              "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
-    return {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+    estimates = {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+    if not product.section_braces:
+        estimates.discard("section_brace_od")
+    return estimates
 
 
 def cited_sources(product: "Product") -> set[str]:
