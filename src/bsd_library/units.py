@@ -56,6 +56,12 @@ def _parse(published: str) -> tuple[float, float, str]:
     """Return value, step and SI unit."""
     # Keep typographic foot and inch marks in the catalog alongside the SI value.
     published = published.replace("’", "'").replace("”", '"')
+    # Tube sizes can use a hyphen between whole inches and a proper fraction.
+    if mixed := re.fullmatch(r'(\d+)-(\d+)/(\d+) *(?:"|″|in|inch|inches)', published, re.ASCII):
+        whole, top, bottom = map(int, mixed.groups())
+        if not 0 < top < bottom:
+            raise UnitError(f"cannot read figure: {published!r}")
+        return (whole + top / bottom) * MM_PER_IN, MM_PER_IN / bottom, "mm"
     if match := _FEET_INCHES.fullmatch(published):
         feet, inches = match.groups()
         value, step = _number(inches, published)

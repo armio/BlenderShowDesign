@@ -93,3 +93,15 @@ def test_inch_tube_wall_with_a_leading_decimal_point():
     for text in ('.', '. in', '..7"', '-.125"', ' .125"'):
         with pytest.raises(UnitError):
             to_si(text)
+
+
+@pytest.mark.parametrize("printed", ['1-1/2"', '1-1/2”', '1-1/2″', '1-1/2 in', '1-1/2 inches'])
+def test_hyphenated_mixed_inches(printed):
+    assert to_si(printed) == to_si('1 1/2 in')
+    assert resolution(printed) == resolution('1 1/2 in')
+
+
+@pytest.mark.parametrize("printed", ['1-2"', '1-2/1"', '1-1/0"', '1-1/2 kg', '1-1/2 mm'])
+def test_hyphen_needs_a_proper_inch_fraction(printed):
+    with pytest.raises(UnitError):
+        to_si(printed)

@@ -20,11 +20,26 @@ def _chords(product: Product, length: float, half: float, rise: float, simple: b
     if not simple and product.side_hole_diameter is not None:
         start = product.side_hole_inset.value / 1000
         second = start + product.side_hole_pitch.value / 1000
-        bores = (start, second, length - second, length - start)
-        chord = horizontal_chord(series, length, simple, bores=bores, diameter=product.side_hole_diameter.value / 1000)
+        near = (start, second)
+        bore = 0.
+        if product.side_hole_last_pitch is not None:
+            near += (second + product.side_hole_last_pitch.value / 1000,)
+            bore = product.side_hole_bore.value / 1000
+        bores = near + tuple(length - x for x in reversed(near))
+        chord = horizontal_chord(series, length, simple, bores=bores,
+                                 diameter=product.side_hole_diameter.value / 1000, sleeve_bore=bore)
     else:
         chord = horizontal_chord(series, length, simple)
     for y, z in pairs((-half, half), (-rise, rise)):
+        if series.pin_layout == "horizontal-mixed":
+            # Diagonally opposite forks. Keep every recess on the outside
+            # and reverse both X and Z when swapping the end fittings.
+            sign = 1 if y * z < 0 else -1
+            side = 1 if y > 0 else -1
+            start = 0 if sign == 1 else length
+            yield MeshData(tuple((start + sign * u, y + side * v, z + sign * side * w)
+                                 for u, v, w in chord.vertices), chord.faces)
+            continue
         if series.vertical_fork_frames:
             # Put every tongue at zero. Swapping Y and Z while reversing X
             # preserves the winding. Both outer cheeks face away from centre.
@@ -145,9 +160,12 @@ def _plan(series, half, radius, length, frames, ties, blocks):
         root = length - series.fork_root.value / 1000
         tip = length + reach
         for y in (-half, half):
-            yield ((-reach, y - tab), (shoulder, y - tab), (shoulder, y - radius), (tip, y - radius),
-                   (tip, y - gap), (root, y - gap), (root, y + gap), (tip, y + gap), (tip, y + radius),
-                   (shoulder, y + radius), (shoulder, y + tab), (-reach, y + tab), (-reach, y - tab))
+            outline = ((-reach, y - tab), (shoulder, y - tab), (shoulder, y - radius), (tip, y - radius),
+                       (tip, y - gap), (root, y - gap), (root, y + gap), (tip, y + gap), (tip, y + radius),
+                       (shoulder, y + radius), (shoulder, y + tab), (-reach, y + tab), (-reach, y - tab))
+            if series.pin_layout == "horizontal-mixed" and y < 0:
+                outline = tuple((length - x, v) for x, v in reversed(outline))
+            yield outline
         for x in (*frames, *ties):
             yield ((x, -half), (x, half))
         return
@@ -190,6 +208,7 @@ def generate_stacked_box(product: Product) -> Generated:
     full = series.cross_tubes == "full-frames"
     framed = full or series.cross_tubes == "paired-frames"
     vertical = series.vertical_fork_frames
+    uniform_ends = vertical and series.pin_layout != "horizontal-mixed"
     blocks = ()
     if series.stack_offset is not None:
         for x, direction in zip(frames, (1, -1)):
@@ -231,8 +250,8 @@ def generate_stacked_box(product: Product) -> Generated:
     for x, sign in zip(frames, (-1, 1)):
         frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
         parts.append(frame)
-        # The vertical fork frames carry the strips on the inboard face.
-        centre = x + (-sign if vertical else sign) * (radius + series.gusset_plate.value / 2000)
+        # Frames with all tongues at one end carry the strips inside.
+        centre = x + (-sign if uniform_ends else sign) * (radius + series.gusset_plate.value / 2000)
         parts.extend(_gussets(series, centre, half, rise))
 
     # Single ties follow the peaks and troughs of the side webs.
@@ -255,7 +274,7 @@ def generate_stacked_box(product: Product) -> Generated:
 
     reach = series.fork_reach.value / 1000
     up, turns = (0., 0., 1.), joint_turns(series)
-    start, end = ("tongue", "fork") if vertical else ("end_a", "end_b")
+    start, end = ("tongue", "fork") if uniform_ends else ("end_a", "end_b")
     depth = 0. if vertical else series.stack_depth.value / 1000
     return Generated(
         standard=merge(parts), simple=merge(simple),

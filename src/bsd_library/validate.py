@@ -284,7 +284,10 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_plan_braces(subject, series)
     elif series.frame_inset is not None and series.receiver_rings is None:
         subject.error("frame_inset needs receivers")
-    _check_choice(subject, "pin_layout", series.pin_layout, ("top-vertical", "horizontal", "upper-diagonal"))
+    _check_choice(subject, "pin_layout", series.pin_layout,
+                  ("top-vertical", "horizontal", "upper-diagonal", "horizontal-mixed"))
+    if series.pin_layout == "horizontal-mixed" and not series.vertical_fork_frames:
+        subject.error("horizontal-mixed needs paired-frames")
     if series.pin_layout is not None and series.receiver_rings is None and not series.vertical_fork_frames:
         subject.error("pin_layout needs receivers")
     if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
@@ -531,7 +534,7 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
         subject.error("tongue_root_radius must leave room beside tongue_thickness")
 
     inset = series.frame_inset.value
-    if vertical:
+    if vertical and series.pin_layout != "horizontal-mixed":
         if inset - radius <= shank:
             subject.error("frame_inset must clear fork_shank by more than half cross_od")
     elif inset - radius - series.gusset_plate.value <= shank:
@@ -660,9 +663,14 @@ def _check_corner_foot(subject: _Subject, series: Series, half: float, radius: f
 
 def _check_side_holes(subject: _Subject, product: Product) -> None:
     series = product.series
-    if series.stack_offset is None or series.end_plate is not None:
-        subject.error("side_hole_diameter needs a straight with corner feet")
-    for field in SIDE_HOLE_SIZES:
+    mixed = series.pin_layout == "horizontal-mixed"
+    if not mixed:
+        if series.stack_offset is None or series.end_plate is not None:
+            subject.error("side_hole_diameter needs a straight with corner feet or mixed vertical forks")
+        if product.side_hole_bore is not None or product.side_hole_last_pitch is not None:
+            subject.error("side_hole_bore and side_hole_last_pitch need mixed vertical forks")
+    fields = SIDE_HOLE_SIZES if mixed else ("side_hole_diameter", "side_hole_inset", "side_hole_pitch")
+    for field in fields:
         q = getattr(product, field)
         if q is None or not q.estimated:
             subject.error(f"give an estimate for {field} with the other transverse hole dimensions")
@@ -673,6 +681,16 @@ def _check_side_holes(subject: _Subject, product: Product) -> None:
     pitch, start = product.side_hole_pitch.value, product.side_hole_inset.value
     if diameter >= min(pitch, series.chord_od.value / 2):
         subject.error("side_hole_diameter must be smaller than side_hole_pitch and the chord radius")
+    if mixed:
+        if not all(_usable(q) for q in (series.fork_shank, product.side_hole_last_pitch, product.side_hole_bore)):
+            return
+        last = product.side_hole_last_pitch.value
+        if last <= diameter or product.side_hole_bore.value >= diameter:
+            subject.error("side_hole_bore must be smaller than side_hole_diameter and the latter than side_hole_last_pitch")
+        # The inside of the first pin can be covered by a frame tube.
+        if start <= series.fork_shank.value + diameter / 2 or 2 * (start + pitch + last) + diameter >= product.length.value:
+            subject.error("side_hole_inset and pitches must keep both triples apart and clear of the shanks")
+        return
     if (start <= series.frame_inset.value + (series.chord_od.value + diameter) / 2 or
             2 * (start + pitch) + diameter >= product.length.value):
         subject.error("side_hole_inset and side_hole_pitch must keep both pairs apart and beyond the frames")
@@ -793,15 +811,16 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     end = length - start
     chord, brace = series.chord_od.value, series.brace_od.value
     width, rise = series.width.value - chord, series.height.value - chord
+    inboard = vertical and series.pin_layout != "horizontal-mixed"
     if vertical:
-        edge = start + chord / 2 + series.gusset_plate.value
+        edge = start + chord / 2 + (series.gusset_plate.value if inboard else 0.)
     elif short:
         edge = start + 2 * position.value + series.stack_width.value / math.sqrt(2)
     else:
         edge = position.value + series.stack_width.value / 2
     if length <= 2 * edge or any(not edge + chord / 2 < x < length - edge - chord / 2 for x in ties or ()):
         if vertical:
-            subject.error("cross_positions must leave room for both inboard gusset plates")
+            subject.error("cross_positions must leave room for the end frames and any inboard gusset plates")
         else:
             field = "stack_offset" if short else "stack_inset"
             subject.error(f"stack_width and {field} must leave room between the blocks for cross_positions")
@@ -829,7 +848,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
         previous = None
         for i, ((lo, hi), (left, right)) in enumerate(zip(bounds, pairwise(stations))):
             gap = lo - left if i % 2 == 0 else right - hi
-            if vertical and i in (0, len(spans) - 1):
+            if inboard and i in (0, len(spans) - 1):
                 gap -= series.gusset_plate.value
             if gap <= chord / 2 + _SLACK:
                 subject.error("diagonal_spans must leave the saddles clear of the frame posts")

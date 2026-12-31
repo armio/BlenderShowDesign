@@ -9,7 +9,7 @@ from .mesh import MeshData
 
 
 def horizontal_chord(series: Series, length: float, simple: bool, *,
-                     bores: tuple[float, ...] = (), diameter: float = 0.) -> MeshData:
+                     bores: tuple[float, ...] = (), diameter: float = 0., sleeve_bore: float = 0.) -> MeshData:
     """One closed chord with the fork at X = 0 and the tongue at X = length.
 
     Standard may have transverse bores along Y at the given X positions.
@@ -25,6 +25,11 @@ def horizontal_chord(series: Series, length: float, simple: bool, *,
     tab = tongue(radius, pin, reach, series.tongue_nose_radius.value / 1000,
                  series.tongue_root.value / 1000, series.tongue_root_radius.value / 1000,
                  series.tongue_thickness.value / 1000, shank=shank, simple=simple, cap=False)
+    if series.pin_layout == "horizontal-mixed":
+        # Keep both the joint pin and the retaining pins on Y. Turning
+        # only the fork brings the outer recess to the positive Y face.
+        upright = MeshData(tuple((x, z, -y) for x, y, z in fork.vertices), fork.faces)
+        return bridge(upright, tab, shank, length, bores=bores, diameter=diameter, sleeve_bore=sleeve_bore)
     # Turn the tab about X to align its bore with the upright pin.
     upright = MeshData(tuple((x, -z, y) for x, y, z in tab.vertices), tab.faces)
     return bridge(fork, upright, shank, length, bores=() if simple else bores, diameter=diameter)

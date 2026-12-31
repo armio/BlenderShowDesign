@@ -616,3 +616,81 @@ def test_upper_tie_needs_a_single_clear_side(stacked, vertical_fork, full_frames
                    replace(s, lower_tie_od=None, upper_tie_od=replace(s.cross_od, value=8)),
                    replace(s, lower_tie_od=None, upper_tie_od=replace(s.cross_od, value=55))):
         assert any("upper_tie_od" in e for e in _errors(stacked, replace(vertical_fork, series=series)))
+
+
+@pytest.fixture
+def mixed_forks(vertical_fork):
+    s = vertical_fork.series
+    series = replace(s, pin_layout="horizontal-mixed", lower_tie_od=None, upper_tie_od=s.lower_tie_od)
+
+    def mm(value):
+        return replace(s.frame_inset, value=value)
+
+    return replace(vertical_fork, series=series, first_diagonal="up", side_hole_diameter=mm(12),
+                   side_hole_inset=mm(102), side_hole_pitch=mm(40), side_hole_last_pitch=mm(25),
+                   side_hole_bore=mm(6))
+
+
+def test_opposite_forks_and_hollow_retaining_pins(stacked, mixed_forks, assert_closed_and_outwards):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    p = mixed_forks
+    assert not _errors(stacked, p)
+    gen = generate(p)
+    assert not size_errors(gen)
+    assert [(c.name, c.turns) for c in gen.connections] == [("end_a", 1), ("end_b", 1)]
+    for mesh in (gen.simple, gen.standard):
+        assert_closed_and_outwards(mesh)
+    pts = {tuple(round(c, 7) for c in v) for v in gen.standard.vertices}
+    for sy in (-1, 1):
+        for sz in (-1, 1):
+            # Only the outside cheek has a recess, at opposite corners at each end.
+            x = .0165 if sy != sz else 1.9835
+            assert (x, sy * .144, sz * .23) in pts
+            assert (round(2 - x, 7), sy * .144, sz * .23) not in pts
+            assert (x, sy * .096, sz * .23) not in pts
+            for x in (.059, .066, 1.934, 1.941):
+                assert (x, sy * .12, round(sz * (.23 - .03 * math.sqrt(2)), 7)) in pts
+            for x in (.102, .142, .167, 1.833, 1.858, 1.898):
+                depth = math.sqrt((.03 * math.cos(math.pi / 64)) ** 2 - .006 ** 2)
+                for side in (-1, 1):
+                    y = round(sy * .12 + side * depth, 7)
+                    for radius in (.003, .006):
+                        assert (round(x + radius, 7), y, sz * .23) in pts
+    # The long barrel faces must join corresponding angular stations
+    # even when the two end profiles carry opposite signs of zero.
+    # Sample between the outer gusset face at 1.941 and the shank at 1.946.
+    for mesh, sides in ((gen.simple, 16), (gen.standard, 64)):
+        count = 0
+        for face in mesh.faces:
+            verts = [mesh.vertices[i] for i in face]
+            if min(x for x, _, _ in verts) < 1.944 < max(x for x, _, _ in verts):
+                assert len({(round(y, 8), round(z, 8)) for x, y, z in verts}) == 2
+                count += 1
+        assert count == 4 * sides
+    assert not any(abs(u - .105) < 1e-6 for u, _, _ in gen.simple.vertices)
+    assert any(p == pytest.approx((-.028, -.15)) for p in gen.symbol[0])
+    assert any(p == pytest.approx((-.028, .111)) for p in gen.symbol[1])
+    props = build_props(p, gen, "test")
+    assert {"side_hole_last_pitch", "side_hole_bore"} <= set(json.loads(props["bsd_estimated"]))
+    sheet = render_contact_sheet(p.series, [p], {p.id: gen}, {})
+    text = " ".join(" ".join(fromstring(sheet).itertext()).split())
+    assert "two forks and two tongues at each end" in text and "face outwards" in text
+    assert "side_hole_last_pitch: 25 mm" in text
+
+
+@pytest.mark.parametrize("field,value", [
+    ("side_hole_last_pitch", None), ("side_hole_last_pitch", 12),
+    ("side_hole_bore", None), ("side_hole_bore", 12), ("side_hole_inset", 59),
+])
+def test_mixed_pin_limits(stacked, mixed_forks, field, value):
+    q = None if value is None else replace(mixed_forks.side_hole_diameter, value=value)
+    assert any(field in e for e in _errors(stacked, replace(mixed_forks, **{field: q})))
+
+
+def test_mixed_gussets_need_room_outside_the_frame(stacked, mixed_forks):
+    s = mixed_forks.series
+    too_close = replace(s, fork_shank=replace(s.fork_shank, value=60))
+    assert any("gusset_plate" in e for e in _errors(stacked, replace(mixed_forks, series=too_close)))

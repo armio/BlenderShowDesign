@@ -1,0 +1,131 @@
+schema = 1
+
+[series]
+id = "tyler.sd205x30-fav"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x30 Super Duty Mixed Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "sd205x30-fav"
+connection_system_published = "Vertical Forkend"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.500"', published_alt = "520.7 mm", source = "cut120", page = "1, end view" }
+height = { mm = 762.0, published = '30.000"', published_alt = "762.0 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 9.525, published = '3/8"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 4 and 6" }
+upper_tie_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 5 and isometric view" }
+cross_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, items 4 to 6" }
+brace_od = { mm = 38.1, published = '1-1/2"', source = "cut120", page = "1, item 2, side diagonals" }
+section_brace_od = { mm = 38.1, published = '1-1/2"', source = "cut120", page = "1, item 3, internal diagonals" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, items 2 and 3" }
+diagonal_faces = "sides"
+cross_tubes = "paired-frames"
+pin_layout = "horizontal-mixed"
+gusset_plate = { mm = 6.35, published = '1/4"', source = "cut120", page = "1, item 7" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut120", basis = "In elevation the first post edges lie at 79.02 and 83.88 pt. Their midpoint is 7.65 pt or 3.1875 in from the pin. The other end agrees." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut120", basis = "The inner cheek opening in plan spans 1.80 pt or .75 in along X. The bore circles in elevation scale to .675 and .825 in, one drawing increment either side. Fit a .75 in bore along Y as in ref120." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut120", basis = "Subtract the pin pitch from the 121.875 in (3095.6 mm) overall in elevation and split the difference equally between the two ends." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut120", basis = "The chord joints at 78.12 and 357.48 pt give 1.80 in from either pin. Fit the 1.8125 in stop from ref120 within the drawing grid." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cut120", basis = "The near fork in plan has cheek flats at 331.74 and 333.36 pt, .675 in apart. Fit the .6875 in opening from ref120." }
+fork_root = { mm = 30.95625, estimated = true, source = "cut120", basis = "The parallel edges of the slot end about 1.20 in behind the pin in plan. Fit the 1.21875 in offset to the slot end centre from ref120." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cut120", basis = "The rounded end in plan extends about .375 in beyond the parallel edges. Fit a half circle of radius .34375 in as in ref120." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The two outer corner arcs of the near left fork each span .45 pt in plan. Use .1875 in for the corner and mouth rounds." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut120", basis = "Only the outside cheek has the larger ring. In plan the opening spans 72.54 to 75.24 pt, giving 1.125 in." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "ref120", basis = "The larger openings in cut120 plan interrupt the outside profile by .150 to .225 in. Estimate a .1875 in recess to the .8125 in floor measured on the older fork." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut120", basis = "The tongue flats are about .60 in apart in plan. Fit the .625 in thickness from ref120 within the drawing grid." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cut120", basis = "The straight edge ends 2.52 pt behind the pin in plan. Fit 1.0625 in as in ref120 to the measured 1.05 in." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cut120", basis = "The shoulder curves span 1.26 pt or .525 in along X in plan. Estimate .5 in as on the earlier tongue." }
+tongue_nose_radius = { mm = 6.35, estimated = true, source = "cut120", basis = "The left tongue tip rounds span .225 to .300 in in elevation. The opposite outlines include .63 pt arcs or .2625 in. Fit .25 in here. The earlier tongue in ref120 was modelled with a .375 in round." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cut120", basis = "The short edge of each strip meets the frame axes 3.24 to 3.42 pt from the corner. At 45 degrees this gives about 1 in perpendicular setback." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut120", basis = "The opposite edge intercepts are 10.08 to 10.26 pt, about 3 in perpendicular to the edge. Subtract the setback and fit a 2 in strip on the pin side of each end frame." }
+load_document = { source = "cut120", page = "1, 8C4120-FAV only" }
+
+# Follow the 8C4120-FAV title block and parts list. Items 1 to 6 are
+# 6005A-T6 tube, item 7 is 6061-T6 plate and items 8 and 9 are 12L15
+# steel. Cat p. 14 gives the 3/8 in wall family and finish options.
+# The key on p. 25 identifies mill finish without the P suffix.
+# The 8C0120-FVP on p. 26 has a different layout. The key does not
+# expand FAV. Web lists indexable ends as an upgrade and a fifth chord
+# as an option. Neither is identified on this sheet.
+#
+# Read X from the left pin plane. The near side is negative Y. At X = 0
+# the near upper and far lower corners have forks. The other two have
+# tongues. Reverse all four at X = 120 in. The isometric view identifies
+# the separate corners where the plan and elevation overlap. The eight
+# gussets face the pins, about 1.9375 to 2.1875 in from the pin planes.
+# Ref120 has all four tongues at one end and inboard gussets. Its DWG
+# reader reported code 68. Use the older end solids only to estimate
+# profile details that fit the outlines on the current sheet.
+#
+# The 120 in dimension spans 73.8 to 361.8 pt in elevation. Scale at
+# 2.4 pt per inch. Most straight lines fall on a .18 pt (.075 in) grid.
+# Fit each side tube axis midway between its edges, extending it to
+# the chord centres. Full frames have two posts and two 2 in rails.
+# Between them, item 5 is the 1 in upper tie over the 2 in lower tie.
+# Read transverse slopes from negative to positive Y.
+#
+# Cat p. 18 lists Spirol pins for fork ends. The sheet gives no part
+# number for the rings on the chords. Treat them as retaining pins
+# based on the concentric outlines and matching breaks in plan. The
+# inside of the first position is hidden by the end tie. Pin depth,
+# concealed fittings, shoulder cuts and tube saddles remain estimates.
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2026/04/8C4120-FAV-CUT-SHEET-20.5x30x120-Super-Duty-Forkend-3_8_Cord.pdf"
+title = "20.5X30X120 Super Duty Forkend 3/8cords"
+edition = "31 March 2026, 8C4120-FAV, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Super Duty 20.5W x 30H"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/20-5x30/"
+title = "20.5×30"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref120"
+url = "https://tylertruss.com/download/20-5x30-120spigot-truss-cad/"
+title = "20.5x30 (120)(Spigot Truss) - CAD"
+edition = "7 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd205x30-fav.8c4120-fav"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["8C4120-FAV"]
+finish = "mill"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 72.811, published = "160.520 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[146.558, 538.48], [585.47, 977.392], [1108.583, 1500.505], [1547.495, 1939.417], [2070.608, 2462.53], [2509.52, 2901.442]]
+first_diagonal = "up"
+cross_positions = [561.975, 1042.9875, 1524.0, 2005.0125, 2486.025]
+section_braces = [781.05, 2266.95]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The plan and side frame flats lie about 1.44 pt or .60 in from the chord axes. Fit .625 in for the 2 in members." }
+side_hole_diameter = { mm = 9.525, estimated = true, source = "cut120", basis = "Fit circles through the outer curve endpoints of all 12 projected rings in elevation. Each measures .90 pt or .375 in across. Model three positions per chord at each end along Y." }
+side_hole_bore = { mm = 5.715, estimated = true, source = "cut120", basis = "The concentric inner curves measure .54 pt across at all 12 positions. Fit .225 in bores in the assumed pins." }
+side_hole_inset = { mm = 90.4875, estimated = true, source = "cut120", basis = "Nearest ring centres at 82.35 and 353.25 pt give 8.55 pt or 3.5625 in from both pin planes." }
+side_hole_pitch = { mm = 38.1, estimated = true, source = "cut120", basis = "The second centre is at 85.95 pt on the left and 349.65 pt on the right. Fit a first pitch of 3.60 pt or 1.5 in." }
+side_hole_last_pitch = { mm = 24.765, estimated = true, source = "cut120", basis = "The third centre is at 88.29 pt on the left and 347.31 pt on the right. Use the measured 2.34 pt or .975 in for the last pitch. The grid cannot rule out 1 in." }
+status = "draft"
+status_reason = "Confirm the mixed fork details, tongue rounds, retaining pins, outboard gussets and web cuts against the current assembly."
+rev = 1
+notes = "The 3/8 in chord row on web and cat p. 14 gives 160.5 lbs, consistent with the more precise title block. Fit six 18.9375 in bays, leaving the printed 16.938 in (430.2 mm) clear between 2 in rails. Both sides rise first. Fit the first axis from 5.77 to 21.20 in, reflect about the 22.125 in tie and repeat at 37.875 in intervals. The internal diagonals centre on 147.60 and 288.00 pt in plan, falling at 30.75 in and rising at 89.25 in."
