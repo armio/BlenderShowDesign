@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 30 | 0 | 0 | 77 |
+| 2 | Tyler Truss | 31 | 0 | 0 | 78 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -50,6 +50,7 @@ Draft products:
 - `tyler.centerline16-fh.841060-fhp`: Confirm the fork code, weight and different brace stations in the drawing and CAD.
 - `tyler.centerline16-fh.841096-fhp`: Confirm the fork code, weight, transverse openings and lower rail alignment.
 - `tyler.centerline16-fh.841120-fhp`: Check the fork code, weight, assumed through holes and the four brace cuts at the lower ties.
+- `tyler.centerline16x20-bolt.845120`: Confirm the part number, weight, chord wall, plate outline, bores, brace axes and stacking hardware for the bolted version.
 - `tyler.centerline16x20-fh.845060-fhp`: Confirm the 86 lb catalogue entry and the fork and foot differences from the render. No matching cut sheet found.
 - `tyler.centerline16x20-fh.845096-fhp`: Check the conflicting title, weight and slight offset at the far frame.
 - `tyler.centerline16x20-fh.845120-fhp`: Confirm the weight and order suffix against 845120-AFH.
@@ -120,6 +121,7 @@ Not published by the maker:
 - `tyler.avhd12-bolt.24in`: part_numbers, weight
 - `tyler.avhd12-bolt.36in`: part_numbers, weight
 - `tyler.avplus12-bolt`: section_braces, first_section_brace
+- `tyler.centerline16x20-bolt`: section_braces, first_section_brace
 - `tyler.gt-fh`: load_document
 - `tyler.gt-fh.l060`: part_numbers, weight
 - `tyler.gt-fh.l096`: part_numbers, weight
