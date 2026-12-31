@@ -577,6 +577,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'plate_return_radius = { mm = 3, estimated = true, basis = "walk" }\n'
          'corner_plate_offset = { mm = 28, estimated = true, basis = "walk" }\n'
          'corner_plate_radius = { mm = 4, estimated = true, basis = "walk" }\n'
+         'corner_plate_gap = { mm = 8, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
          'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
          'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
@@ -689,6 +690,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.plate_return_radius": "plate_return_radius: 3 mm, estimated, basis: walk",
         "Product.corner_plate_offset": "corner_plate_offset: 28 mm, estimated, basis: walk",
         "Product.corner_plate_radius": "corner_plate_radius: 4 mm, estimated, basis: walk",
+        "Product.corner_plate_gap": "corner_plate_gap: 8 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
         "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
@@ -737,7 +739,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.top_spans"] in marked(svg)
     for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback",
                   "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
-                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius"):
+                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
         assert expected[f"Product.{field}"] in marked(svg)
     assert "rolling_height:" not in marked(svg)
     assert shown.count("end_bend:") == 1
@@ -792,6 +794,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "plate_return_radius": "radius on the free edge of each plate return",
         "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
         "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
+        "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
         "castor_diameter": "wheel diameter",
         "castor_tie_wall": "wall thickness of the full-width castor tie",
         "rolling_height": "overall height including castors",

@@ -463,7 +463,7 @@ def generate_straight(product: Product) -> Generated:
             if series.end_plate_bars == "corners":
                 outer = half_width - series.end_plate_inset.value / 1000
                 far = math.sqrt(2) * (product.corner_plate_offset.value + series.end_plate_bar.value) / 1000
-                inner = 2 * y - outer - far
+                inner = product.corner_plate_gap.value / 2000 if product.corner_plate_gap else 2 * y - outer - far
                 plate_lines.extend(rectangle(x0, sign * inner, x1, sign * outer) for sign in (-1, 1))
             elif series.end_plate_bars == "sides":
                 bar = plate_bar(series)

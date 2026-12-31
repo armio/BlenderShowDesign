@@ -133,6 +133,7 @@ _WORDS = {
     "end_frame_cut": "change in length across each end of a frame tube",
     "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
     "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
+    "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
     "plate_corner_cut": "corner cut on this straight",
     "plate_edge_radius": "radius around the front edge of the plate",
     "bolt_edge_radius": "radius at the mouth of each bolt hole",

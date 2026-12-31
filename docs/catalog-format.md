@@ -567,6 +567,7 @@ All of these are needed.
 | `end_fitting` | receiver or plate dimensions for this piece | optional with measured receiver profiles or chamfered bars | table, see below |
 | `corner_plate_offset` | perpendicular distance from the chord axis to the nearer diagonal edge of a corner plate | required with `end_plate_bars = "corners"` | estimated quantity in `mm` |
 | `corner_plate_radius` | round on the two diagonal edges of the mating face | optional with `end_plate_bars = "corners"` | estimated quantity in `mm` |
+| `corner_plate_gap` | clear gap between adjacent clipped plate ends | optional on rectangular frames with square plate edges | estimated quantity in `mm` |
 | `plate_corner_cut` | length cut off along each edge of an outer plate corner on this straight | with the perimeter radius and one bolt mouth size | estimated quantity in `mm` |
 | `plate_edge_radius` | radius around the front perimeter of each plate bar | with `plate_corner_cut` | estimated quantity in `mm` |
 | `bolt_edge_radius` | radius at the front mouth of each bolt hole | rounded mouths only | estimated quantity in `mm` |
@@ -618,7 +619,7 @@ All of these are needed.
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
 `plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `bolt_edge_bevel`, `plate_return_radius`,
-`corner_plate_offset`, `corner_plate_radius`,
+`corner_plate_offset`, `corner_plate_radius`, `corner_plate_gap`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
@@ -637,9 +638,13 @@ Measure `corner_plate_offset` from a chord axis towards the centre of
 the section, perpendicular to the nearer 45° edge. It must exceed the
 chord radius. Measure `end_plate_bar` between the two parallel diagonal
 edges in the same direction. Multiply their combined distance by √2.
-Add any extension beyond the chord axis on the perpendicular side.
-This sum must stay below half the chord pitch to leave a gap between
-neighbouring plates.
+For a plate with four edges, add any extension beyond the chord axis on
+the perpendicular side. This sum must stay below half the chord pitch.
+
+For a six-sided plate on rectangular tubes, give `corner_plate_gap` across
+the two short flats facing each other. Each flat stops at the inner face
+of its rail. The combined distance multiplied by √2 must equal half the
+chord pitch less half the gap. Omit `corner_plate_radius` on these plates.
 
 The return follows the longer diagonal edge behind the plate and takes
 the plate thickness. If the drawing shows a round on both
@@ -1059,7 +1064,7 @@ Never guess a figure. Say that it is missing.
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
 `plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `bolt_edge_bevel`, `plate_return_radius`,
-`corner_plate_offset`, `corner_plate_radius`,
+`corner_plate_offset`, `corner_plate_radius`, `corner_plate_gap`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,

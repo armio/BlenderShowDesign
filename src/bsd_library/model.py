@@ -207,6 +207,7 @@ class Product:
     # The inset and optional front round of the diagonal edges of each corner plate.
     corner_plate_offset: Quantity | None = field(default=None, kw_only=True)
     corner_plate_radius: Quantity | None = field(default=None, kw_only=True)
+    corner_plate_gap: Quantity | None = field(default=None, kw_only=True)
     internal_frames: tuple[float, ...] = field(default=(), kw_only=True)
     # Pivot x from the start and y from the centreline (mm), then yaw in degrees.
     castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)

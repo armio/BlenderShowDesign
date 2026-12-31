@@ -1125,7 +1125,19 @@ def _check_corner_fit(subject: _Subject, product: Product, series: Series) -> No
         subject.error("corner_plate_offset must clear the chord radius")
     # With rectangular frames each plate extends past the chord axes on both sides.
     extra = chord / 2 - series.end_plate_inset.value if _usable(series.end_plate_inset) else 0.
-    if far * math.sqrt(2) + extra >= half - _SLACK:
+    gap = product.corner_plate_gap
+    if gap is not None:
+        if series.cross_tubes != "alternating" or extra <= _SLACK:
+            subject.error("corner_plate_gap needs overlapping rectangular frame tubes")
+        if edge is not None:
+            subject.error("corner_plate_gap cannot be used with corner_plate_radius")
+        # The short flats cover the rail overhang only. The long diagonal
+        # meets each flat at the chord axis, where the return starts.
+        if _usable(gap) and not math.isclose(far * math.sqrt(2), half - gap.value / 2, abs_tol=1e-5):
+            subject.error("corner_plate_gap must put the end of the diagonal on the frame axis")
+        if series.end_plate_bar.value * math.sqrt(2) <= extra + _SLACK:
+            subject.error("corner_plate_gap must leave a straight edge along the frame")
+    elif far * math.sqrt(2) + extra >= half - _SLACK:
         subject.error("corner_plate_offset and end_plate_bar must leave a gap at the midline")
     if radius >= thickness - _SLACK:
         subject.error("corner_plate_radius must be less than end_plate")

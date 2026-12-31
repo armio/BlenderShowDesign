@@ -13,7 +13,7 @@ from .mesh import MeshData, merge, tube
 _SIDES = 120
 
 
-def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, radius, seat, overhang=0.):
+def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, radius, seat, overhang=0., gap=0.):
     """A drilled plate with a return following both frame members.
 
     In plate coordinates d and e measure inwards from a chord centre.
@@ -21,7 +21,7 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
     """
     vertices, faces = [], []
     near = offset * math.sqrt(2)
-    far = (offset + width) * math.sqrt(2)
+    far = half - gap / 2 if gap else (offset + width) * math.sqrt(2)
     lip = far - thick * math.sqrt(2)
 
     def point(depth, d, e):
@@ -32,7 +32,8 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
         faces.append(loop[::-1] if (direction * sy * sz < 0) != reverse else loop)
 
     def outline(depth, inset, extra=overhang):
-        a, b = near + inset * math.sqrt(2) + extra, far - inset * math.sqrt(2) + extra
+        a = near + inset * math.sqrt(2) + extra
+        b = far if gap else far - inset * math.sqrt(2) + extra
         return (point(depth, a, -extra), point(depth, b, -extra),
                 point(depth, -extra, b), point(depth, -extra, a))
 
@@ -41,11 +42,12 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
             face(a[i - 1], a[i], b[i], b[i - 1])
 
     def cap(border, hole, front):
-        # Walk the four outward edge normals. Between successive normals
+        # Walk the outward edge normals. Between successive normals
         # the triangles of the bolt rim all share one corner.
         previous = -24
-        for i, end in enumerate((-16, 8, 32, 40)):
-            face(border[i], border[(i + 1) % 4], hole[end], reverse=front)
+        normals = (-16, 0, 8, 16, 32, 40) if len(border) == 6 else (-16, 8, 32, 40)
+        for i, end in enumerate(normals):
+            face(border[i], border[(i + 1) % len(border)], hole[end], reverse=front)
             for j in range(previous, end):
                 face(border[i], hole[j + 1], hole[j], reverse=front)
             previous = end
@@ -71,11 +73,20 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
         # between their inner flats. Close the two strips over the rails.
         p, q, r, s = outline(thick, 0.)
         face(row[0], row[1], q, p)
-        # Split at the rail edges so triangulation never takes three
-        # collinear points along the back of the plate.
-        face(row[1], row[2], c, b)
-        face(row[1], b, q)
-        face(row[2], r, c)
+        if gap:
+            # The long diagonal stops at the rail axes. Two short flats
+            # continue to the outer edges without narrowing the centre gap.
+            t, w = point(0., far, 0.), point(0., 0., far)
+            front = (row[0], row[1], t, w, row[2], row[3])
+            face(row[1], t, b, q)
+            face(t, w, c, b)
+            face(w, row[2], r, c)
+        else:
+            # Split at the rail edges so triangulation never takes three
+            # collinear points along the back of the plate.
+            face(row[1], row[2], c, b)
+            face(row[1], b, q)
+            face(row[2], r, c)
         face(row[2], row[3], s, r)
         face(row[3], row[0], a, d)
         face(row[0], p, a)
@@ -110,12 +121,13 @@ def corner_plates(product, x, direction, half, seat, overhang=0.):
     offset = product.corner_plate_offset.value / 1000
     edge = product.corner_plate_radius
     rounding = edge.value / 1000 if edge else 0.
+    gap = product.corner_plate_gap.value / 1000 if product.corner_plate_gap else 0.
     width = series.end_plate_bar.value / 1000
     thick = series.end_plate.value / 1000
     bolt = half - series.bolt_centres.value / 2000
     bore = series.bolt_hole.value / 2000
     for sy, sz in pairs((-1, 1), repeat=2):
-        yield _plate(x, direction, sy, sz, half, offset, width, thick, rounding, bolt, bore, seat, overhang)
+        yield _plate(x, direction, sy, sz, half, offset, width, thick, rounding, bolt, bore, seat, overhang, gap)
 
 
 def generate_corner_box(product):

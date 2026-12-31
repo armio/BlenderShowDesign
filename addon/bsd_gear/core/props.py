@@ -20,7 +20,7 @@ INDEX_SCHEMA = 1
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
-CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius")
+CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius", "corner_plate_gap")
 PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "bolt_edge_bevel", "plate_return_radius")
 PLATE_FITTING_SIZES = ("end_plate_inset", "bolt_hole")
 # The product fields that only the other kind has.
