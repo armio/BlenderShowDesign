@@ -20,7 +20,7 @@ from bsd_library.geometry.mesh import (CORNERS_OF_SECTION, bolt_places, corner_h
                                       hole_inside, long_edge_depth, plate_bars)
 from bsd_library.geometry.junction import EXTENT_TOLERANCE_MM, brace_room, braces_meeting_strips, half_across
 from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_SETBACK_MM
-from bsd_library.geometry.truss_box import CROSS_STATION_TOLERANCE_MM, strip_met
+from bsd_library.geometry.truss_box import CENTRED_PAIRS, CROSS_STATION_TOLERANCE_MM, strip_met
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, CORNER_FOOT_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
@@ -440,7 +440,7 @@ def _check_cross(subject: _Subject, series: Series) -> None:
         across = getattr(series, name)
         if _usable(across) and _usable(chord) and across.value > chord.value + _SLACK:
             subject.error(f"{name} is larger than chord_od")
-    layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third",
+    layouts = ("alternating", "alternating-frames", "paired-every-second", *CENTRED_PAIRS,
                "paired-frames", "full-frames", "raised-backbone", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets")
     if series.cross_tubes == "cable-ladder":
         if series.pin_layout != "horizontal-mixed":
@@ -1820,6 +1820,8 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
             subject.error(f"chamfered end plates need {name}")
     if series.cross_section_reference not in _REFERENCES or (not round_frame and series.end_frame_alignment not in _REFERENCES):
         return
+    if series.bolt_centres_vertical is not None:
+        sizes += ("bolt_centres_vertical",)
     if not all(_usable(getattr(series, name)) for name in (*sizes, "width", "height")):
         return
 
@@ -2076,8 +2078,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         count = product.brace_panels
         if count is None and product.panel_nodes:
             count = len(product.panel_nodes) - 1
-        if series.cross_tubes == "paired-every-third" and count and count % 2:
-            subject.error("paired-every-third needs an even brace_panels count")
+        if series.cross_tubes in CENTRED_PAIRS and count and count % 2:
+            subject.error(f"{series.cross_tubes} needs an even brace_panels count")
         inset = series.brace_inset
         if _usable(inset) and _usable(product.length) and 2 * inset.value >= product.length.value:
             subject.error("brace_inset must be less than half the length")
@@ -2329,8 +2331,10 @@ def _check_panel_nodes(subject: _Subject, product: Product) -> None:
             subject.error(f"{field} holds a place outside the length")
         elif not all(a < b for a, b in pairwise(places)):
             subject.error(f"{field} must be strictly increasing")
-    if product.series.brace_inset is not None:
-        subject.error("panel_nodes cannot be used with brace_inset")
+    inset = product.series.brace_inset
+    if nodes and _usable(inset) and _usable(length):
+        if abs(nodes[0] - inset.value) > _SLACK or abs(length.value - nodes[-1] - inset.value) > _SLACK:
+            subject.error("panel_nodes must agree with brace_inset at both ends")
     if not (product.notes or "").strip():
         subject.error("panel_nodes needs notes that say how the positions were estimated")
 

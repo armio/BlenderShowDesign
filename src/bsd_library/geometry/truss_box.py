@@ -18,6 +18,8 @@ from .spacer import centre_frame
 CHORD_SIDES = 12
 SIMPLE_CHORD_SIDES = 4
 BRACE_SIDES = 8
+# The patterns of cross tubes that count from the middle of a straight, so that it needs an even number of panels.
+CENTRED_PAIRS = ("paired-every-third", "paired-every-fourth", "paired-from-centre")
 # Panel nodes and section stations can be rounded independently. Allow two
 # microns of difference plus floating-point noise at the threshold.
 CROSS_STATION_TOLERANCE_MM = 0.002 + 1e-9
@@ -156,7 +158,7 @@ def generate_straight(product: Product, drawn: list[tuple[Vec3, Vec3, float]] | 
     if product.brace_panels is None:
         if product.panel_nodes:
             pass  # They fix the count.
-        elif series.cross_tubes in ("paired-every-second", "paired-every-third"):
+        elif series.cross_tubes in ("paired-every-second", *CENTRED_PAIRS):
             pitch = height if series.brace_pitch is None else series.brace_pitch.value / 1000
             panels = _paired_panels(span, pitch, 2 * z, chord_od, brace_od, cross[0])
         elif series.brace_pitch is not None and series.brace_verticals and series.diagonal_run:
@@ -336,6 +338,15 @@ def generate_straight(product: Product, drawn: list[tuple[Vec3, Vec3, float]] | 
         # Index zero is bend 1. Count every third bend outwards from the middle.
         first = (panels // 2 - 1) % 3
         top, bottom = top[first::3], bottom[first::3]
+    elif series.cross_tubes == "paired-every-fourth":
+        # Centre a four-panel gap on the midpoint, skipping the end frames.
+        first = (panels // 2 - 2 - 1) % 4
+        top, bottom = top[first::4], bottom[first::4]
+    elif series.cross_tubes == "paired-from-centre" and panels > 2:
+        # Keep the centre pair even on a two-panel straight. On longer
+        # sections the additional pairs stop one bend short of each end.
+        first = 1 if (panels // 2) % 2 == 0 else 2
+        top, bottom = top[first:-1:2], bottom[first:-1:2]
 
     # With frames between the bays, a face with diagonals has a member across at each inner frame node too.
     top_frames, inner_frames = [], []

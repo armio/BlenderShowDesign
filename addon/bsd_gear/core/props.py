@@ -80,7 +80,7 @@ ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", 
                                      "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SPIGOT_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", "end_frame_setback", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
-                                     *RECEIVER_SIZES, *INSERT_CAP_SIZES,
+                                     "bolt_centres_vertical", *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                                      *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight") | dict.fromkeys(BLOCK_SIZES, "junction")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
                           "receiver_rings": "straight", "pin_layout": "straight",

@@ -106,6 +106,7 @@ arrives with Pack:
   - `block_frame_width` — the width of a frame member in a corner block, where it differs from the straights'.
   - `block_end_chamfer` — the cut at the outer corners of the bars between the tube ends of a corner block.
   - `bolt_centres` — the distance between the centres of the bolt holes.
+  - `bolt_centres_vertical` — the vertical distance between them, where it is not the horizontal one.
   - `bolt_centres_inner` — the same distance for the inner holes of a plate with two holes in each corner.
   - `bolt_hole` — the diameter of a bolt hole.
   - `cross_od` — the diameter of the cross tubes, of the full frames inside a

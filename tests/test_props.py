@@ -429,7 +429,7 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
-    ({"end_plate_return_height", "end_frame_setback", "end_frame_wall", "end_frame_cut",
+    ({"end_plate_return_height", "bolt_centres_vertical", "end_frame_setback", "end_frame_wall", "end_frame_cut",
       "end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance"}, "cross_tubes"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
     ({"insert_cap_offset", "insert_cap_diameter"}, "insert_cap_layout"),

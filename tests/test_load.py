@@ -147,7 +147,7 @@ cross_od = { mm = 40.0, published = "40 mm", source = "ds", page = "1" }"""))
 def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog):
     for series in fixture_catalog.series:
         assert (series.end_plate_bars, series.end_plate_bar, series.end_plate_recess, series.bolt_centres,
-                series.bolt_hole, series.cross_od) == (None,) * 6
+                series.bolt_centres_vertical, series.bolt_hole, series.cross_od) == (None,) * 7
         assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
                 series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
         assert (series.end_insert_bore, series.end_insert_depth, series.end_insert_lip,

@@ -5,6 +5,7 @@ import re
 MM_PER_IN = 25.4
 MM_PER_FT = 304.8
 KG_PER_LB = 0.45359237
+_QUOTE_MARKS = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
 
 _UNITS = {
     "ft": (MM_PER_FT, "mm"),
@@ -59,7 +60,7 @@ def resolution(published: str) -> float:
 def _parse(published: str) -> tuple[float, float, str]:
     """Return value, step and SI unit."""
     # Keep typographic foot and inch marks in the catalog alongside the SI value.
-    published = published.replace("’", "'").replace("”", '"')
+    published = published.translate(_QUOTE_MARKS)
     # Tube sizes can use a hyphen between whole inches and a proper fraction.
     if mixed := re.fullmatch(r'(\d+)-(\d+)/(\d+) *(?:"|″|in|inch|inches)', published, re.ASCII):
         whole, top, bottom = map(int, mixed.groups())

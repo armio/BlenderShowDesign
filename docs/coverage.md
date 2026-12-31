@@ -7,7 +7,7 @@
 | 1 | Tomcat | 5 | 21 | 0 | 40 |
 | 2 | Tyler Truss | 36 | 0 | 0 | 85 |
 | 3 | Global Truss | 19 | 0 | 0 | 198 |
-| 4 | James Thomas Engineering | not started |  |  |  |
+| 4 | James Thomas Engineering | 3 | 0 | 0 | 12 |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
@@ -460,6 +460,39 @@ Published by the maker but not recorded:
 - `global-truss.im-type.im-2000`: weight
 - `global-truss.im-type.im-2500`: weight
 - `global-truss.im-type.im-4000`: weight
+
+### James Thomas Engineering
+
+Draft products:
+
+- `jte.gp12.b0700`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp12.b0701`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp12.b0702`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp12.b0703`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp15.b1505`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp15.b1508`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp15.b1510`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp15.b1525`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp18.b0600`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp18.b0601`: Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp18.b0602`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+- `jte.gp18.b0603`: No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing.
+
+Not published by the maker:
+
+- `jte.gp12`: finishes
+- `jte.gp12.b0701`: brace_panels, first_diagonal
+- `jte.gp12.b0703`: brace_panels, first_diagonal
+- `jte.gp15`: finishes
+- `jte.gp15.b1508`: brace_panels, first_diagonal
+- `jte.gp15.b1525`: brace_panels, first_diagonal
+- `jte.gp18`: finishes
+- `jte.gp18.b0602`: brace_panels, first_diagonal
+- `jte.gp18.b0603`: brace_panels, first_diagonal
+
+Published by the maker but not recorded:
+
+- none
 
 ### XSF
 

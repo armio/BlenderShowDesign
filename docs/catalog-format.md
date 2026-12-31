@@ -110,8 +110,8 @@ An estimated quantity has no `published` or `published_alt`.
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
 `cm`, `m`, `in`, `inch`, `inches`, `"`, `ft`, `foot`, `feet`, `'`, `kg`, `kgs`,
-`lb`, `lbs`, `lbmass` and `W`. The marks `′` and `’` also mean feet, and `″` and `”`
-mean inches. Leave out words such as "approx". An
+`lb`, `lbs`, `lbmass` and `W`. The marks `′`, `‘` and `’` also mean feet,
+and `″`, `“` and `”` mean inches. Leave out words such as "approx". An
 inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 A maker may omit the zero before a decimal point. Keep that spelling,
@@ -209,7 +209,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no; not with `frame_every` | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top`; not with `frame_every` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `leg-sockets`, `square-sockets`, `video-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` or `crossed-ends` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top`; not with `frame_every` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `leg-sockets`, `square-sockets`, `video-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second`, `paired-every-third`, `paired-every-fourth` or `paired-from-centre` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` or `crossed-ends` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no; not with `frame_every` | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only; not with `frame_every` | quantity in `mm`, above zero and below half the length of every straight |
 | `frame_every` | number of brace panels from one full frame to the next, where full frames divide a straight into bays | no | whole number, 2 or more; `brace_panels` is a multiple of it; a panel is longer than a cross tube is thick (`cross_od`, else `brace_od`) |
@@ -1620,13 +1620,21 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   of panels. Ten panels give pairs at bends 2, 5 and 8. Eight panels give
   pairs at 1, 4 and 7. You can use `diagonal_run` here to centre a shorter
   diagonal in each panel. Omit it with the other settings.
+- With `cross_tubes = "paired-every-fourth"`, leave a four-panel gap
+  centred on the middle bend and repeat every four bends towards each
+  end. This needs an even panel count. Ten panels give pairs at bends 3
+  and 7, eight at 2 and 6. Four or fewer have no interior pairs.
+- With `cross_tubes = "paired-from-centre"`, put a pair at the middle
+  bend and every second bend from there. Leave out additional pairs at
+  the first and last bends. This needs an even number of panels. Eight
+  panels give pairs at 2, 4 and 6. Two, four or six give only the centre pair.
 - For ties placed independently of the bends, omit `cross_tubes` and
   give `cross_positions` on the product. Each position gives one top and
   one bottom tube unless `cross_faces` specifies a single tie on a round
   frame layout with corner plates. Use `cross_positions = []` when there are no ties
   between the end frames. Explain the layout in `notes` in either case.
 
-For either paired pattern without a recorded `brace_panels`, the model
+For any `paired-every-…` or `paired-from-centre` pattern without a recorded `brace_panels`, the model
 estimates the nearest whole number of panel pairs, at least one, rounding
 ties up. It uses the distance between the first and last panel boundaries
 and a panel length of `brace_pitch` or, if absent, the section height.
@@ -1680,8 +1688,9 @@ For an estimated panel count with `brace_verticals`, `brace_pitch` and
 `diagonal_run`, the model limits the count to the number of complete runs
 between the two outer boundaries, with at least one panel.
 
-For unequal panels, give `panel_nodes` on the product and leave out
-`brace_inset` on the series. Include the start of the first panel and the
+For unequal panels, give `panel_nodes` on the product. If the series has a
+`brace_inset`, both outer boundaries must match it, measured from the
+respective ends. Include the start of the first panel and the
 end of the last, even where no upright stands. For example, on a 2 m
 straight, `brace_panels = 2` and `panel_nodes = [25, 760, 1974.5]` put the
 shared boundary 760 mm from the start end. Say in `notes` how you estimated

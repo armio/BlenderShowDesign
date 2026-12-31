@@ -418,6 +418,22 @@ def test_cross_pairs_every_third_bend_from_the_middle(fixture_catalog, panels, b
     assert "brace_panels" not in g.estimated
 
 
+@pytest.mark.parametrize("panels,gap,centre", [
+    (2, [], [1]), (4, [], [2]), (6, [1, 5], [3]), (8, [2, 6], [2, 4, 6]),
+    (10, [3, 7], [3, 5, 7]), (14, [1, 5, 9, 13], [3, 5, 7, 9, 11]),
+])
+@pytest.mark.parametrize("layout", ["paired-every-fourth", "paired-from-centre"])
+def test_cross_pairs_around_the_middle(fixture_catalog, layout, panels, gap, centre):
+    bends = gap if layout == "paired-every-fourth" else centre
+    p = _series(_product(fixture_catalog), diagonal_faces="sides", cross_tubes=layout)
+    g = generate_straight(dataclasses.replace(p, brace_panels=panels))
+    nodes, lines = _nodes(panels), _brace_lines(g.standard)
+    for i, x in enumerate(nodes[1:-1], 1):
+        for z in (-CHORD_YZ, CHORD_YZ):
+            assert (_segment((x, -CHORD_YZ, z), (x, CHORD_YZ, z)) in lines) == (i in bends)
+    assert [line[0][0] for line in g.symbol[3:]] == pytest.approx([nodes[i] for i in bends])
+
+
 def test_centre_pairs_follow_inset_panels_with_short_diagonals(fixture_catalog, assert_closed_and_outwards):
     # A 2600 mm span at 320 mm per panel gives eight panels, with the pair at 4 in the middle.
     p = _product(fixture_catalog)
@@ -1272,6 +1288,26 @@ def test_inset_bars_have_four_chamfers_and_clear_holes_on_each_end(
             assert len(rim) >= 32
             assert sum(abs(x - x0) < 1e-9 for x, _, _ in rim) == len(rim) // 2
         assert rectangle(x0, .052, x1, .132) in _rounded(g.symbol)
+
+
+def test_inset_side_bars_can_have_a_rectangular_bolt_pattern(fixture_catalog, assert_closed_and_outwards):
+    product = _sized(_inset_product(fixture_catalog), 440, 300)
+    product = _series(product, bolt_centres=_mm(product, 314), bolt_centres_vertical=_mm(product, 174))
+    g = generate_straight(product)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    for x0, x1 in PLATE_ENDS:
+        for y, z in itertools.product((-.157, .157), (-.087, .087)):
+            rim = _hole_vertices(g.standard, x0, x1, y, z)
+            for x in (x0, x1):
+                assert sum(abs(a - x) < 1e-9 for a, _, _ in rim) >= 24
+            assert not _hole_vertices(g.standard, x0, x1, y, math.copysign(.157, z))
+
+
+def test_inset_bars_default_to_a_square_bolt_pattern(fixture_catalog):
+    p = _inset_product(fixture_catalog)
+    square = _series(p, bolt_centres_vertical=p.series.bolt_centres)
+    assert generate_straight(p) == generate_straight(square)
 
 
 def test_inset_plates_leave_hollow_chords_at_full_length(fixture_catalog):

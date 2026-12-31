@@ -56,12 +56,13 @@ def test_what_is_still_refused(text):
         to_si(text)
 
 
-def test_right_quotation_marks_can_stand_for_feet_and_inches():
-    for printed, plain in [("7.5’", "7.5 ft"), ("1.25”", "1.25 in"), ("7’ 3”", "7' 3\"")]:
+@pytest.mark.parametrize("foot, inch", [("’", "”"), ("‘", "“")])
+def test_quotation_marks_can_stand_for_feet_and_inches(foot, inch):
+    for printed, plain in [(f"7.5{foot}", "7.5 ft"), (f"1.25{inch}", "1.25 in"), (f"7{foot} 3{inch}", "7' 3\"")]:
         assert to_si(printed) == to_si(plain)
         assert resolution(printed) == resolution(plain)
     with pytest.raises(UnitError):
-        to_si("7” 3’")
+        to_si(f"7{inch} 3{foot}")
 
 
 def test_resolution_of_the_printed_forms():
