@@ -20,7 +20,7 @@ INDEX_SCHEMA = 1
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
-CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius")
+CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius", "corner_plate_gap")
 PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "bolt_edge_bevel", "plate_return_radius")
 PLATE_FITTING_SIZES = ("end_plate_inset", "bolt_hole")
 # The product fields that only the other kind has.
@@ -30,7 +30,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
                                   "castor_tie_wall", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
                                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
-                                  "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
+                                  "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
                                   "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
@@ -48,7 +48,7 @@ THROUGH_FOOT_SIZES = ("stack_block_hole", "stack_saddle_drop")
 STACK_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback", "gusset_width",
                "gusset_plate", "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
                "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
-               "stack_sink_depth", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES)
+               "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES)
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",

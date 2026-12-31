@@ -63,8 +63,15 @@ def _cap(corners, rim):
             yield b, rim[k + 1], rim[k]
 
 
+def _hole_position(series, offset):
+    """Move along the strip towards the frame, keeping u + v constant."""
+    shift = series.stack_hole_shift.value / 1000 if series.stack_hole_shift else 0.
+    return offset - shift, offset + shift
+
+
 def foot_plan(series, frames, half, radius, circle):
     offset = series.stack_offset.value / 1000
+    hole_u, hole_v = _hole_position(series, offset)
     width = series.stack_width.value / (1000 * math.sqrt(2))
     edge = (radius if series.stack_block_hole is not None else
             math.sqrt(radius**2 - (radius - series.stack_plate.value / 500)**2))
@@ -77,7 +84,7 @@ def foot_plan(series, frames, half, radius, circle):
             yield tuple((x + direction * u, sy * (half - v)) for u, v in outline)
             for size in (series.stack_hole, series.stack_countersink):
                 r = size.value / 2000
-                yield tuple((x + direction * offset + r * du, sy * (half - offset) + r * dv)
+                yield tuple((x + direction * hole_u + r * du, sy * (half - hole_v) + r * dv)
                             for du, dv in (*circle, circle[0]))
     if series.backbone_od is not None:
         for y in (-radius, radius):
@@ -160,7 +167,8 @@ def corner_foot(series: Series, x: float, direction: int, sy: int, simple: bool)
                   (top - series.stack_sink_depth.value / 1000, bore),
                   (shoulder, bore), (shoulder, counterbore), (base, counterbore))
         circle = [(math.cos(i * math.tau / 64), math.sin(i * math.tau / 64)) for i in range(64)]
-        rings = [tuple(point(offset + r * a, offset + r * b, z) for a, b in circle) for z, r in levels]
+        hole_u, hole_v = _hole_position(series, offset)
+        rings = [tuple(point(hole_u + r * a, hole_v + r * b, z) for a, b in circle) for z, r in levels]
         faces.extend(_cap(top_row, rings[0]))
         faces.extend(face[::-1] for face in _cap(base_row, rings[-1]))
         for upper, lower in pairwise(rings):

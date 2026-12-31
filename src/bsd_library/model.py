@@ -118,6 +118,7 @@ class Series:
     stack_depth: Quantity | None = field(default=None, kw_only=True)
     backbone_od: Quantity | None = field(default=None, kw_only=True)
     backbone_wall: Quantity | None = field(default=None, kw_only=True)
+    stack_hole_shift: Quantity | None = field(default=None, kw_only=True)
     stack_offset: Quantity | None = field(default=None, kw_only=True)
     stack_block_hole: Quantity | None = field(default=None, kw_only=True)
     stack_saddle_drop: Quantity | None = field(default=None, kw_only=True)
@@ -207,6 +208,7 @@ class Product:
     # The inset and optional front round of the diagonal edges of each corner plate.
     corner_plate_offset: Quantity | None = field(default=None, kw_only=True)
     corner_plate_radius: Quantity | None = field(default=None, kw_only=True)
+    corner_plate_gap: Quantity | None = field(default=None, kw_only=True)
     internal_frames: tuple[float, ...] = field(default=(), kw_only=True)
     # Pivot x from the start and y from the centreline (mm), then yaw in degrees.
     castors: tuple[tuple[float, float, float], ...] = field(default=(), kw_only=True)
@@ -220,6 +222,7 @@ class Product:
     # Paired cross tubes, bottom rails or ladder rungs in mm from the start end.
     # None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
+    diagonal_cut: str | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     first_top_diagonal: str | None = field(default=None, kw_only=True)
     # Where the braces inside a straight are, in mm from its start end. Passed by name, so that it can stand here.

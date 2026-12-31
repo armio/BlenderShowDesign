@@ -605,6 +605,7 @@ NAME_C3 = 'name = "3 way corner"'
     (BOX, NAME_C3, f"bolt_edge_radius = {FIGURE}", "bolt_edge_radius", "junction"),
     (BOX, NAME_C3, f"corner_plate_offset = {FIGURE}", "corner_plate_offset", "junction"),
     (BOX, NAME_C3, f"corner_plate_radius = {FIGURE}", "corner_plate_radius", "junction"),
+    (BOX, NAME_C3, f"corner_plate_gap = {FIGURE}", "corner_plate_gap", "junction"),
     (BOX, NAME_C3, "castors = [[81, -74, 13]]", "castors", "junction"),
     (BOX, NAME_C3, 'castor_diameter = { mm = 76, estimated = true, basis = "drawing" }', "castor_diameter", "junction"),
     (BOX, NAME_C3, 'castor_tie_wall = { mm = 3.6, estimated = true, basis = "cut" }', "castor_tie_wall", "junction"),
@@ -3128,7 +3129,7 @@ def test_corner_plate_fit_and_alternating_frame_layout(mutate, tmp_path, changes
     assert any(message in msg for _, msg in _said(cat))
 
 
-@pytest.mark.parametrize("name", ["corner_plate_offset", "corner_plate_radius"])
+@pytest.mark.parametrize("name", ["corner_plate_offset", "corner_plate_radius", "corner_plate_gap"])
 def test_corner_plate_estimates_need_corner_plates(mutate, tmp_path, name):
     cat = mutate(tmp_path, (BOXB, NAME_2M, f"{NAME_2M}\n{_figures(**{name: 3})[0]}"))
     assert any(name in msg and "corners" in msg for _, msg in _said(cat))
@@ -3168,3 +3169,31 @@ def test_corner_plates_on_rectangular_frames(mutate, tmp_path, changes, problem)
         assert _said(catalog) == []
     else:
         assert any(problem in msg for _, msg in _said(catalog))
+
+
+@pytest.mark.parametrize("changes, problem", [
+    ({}, None),
+    ({"corner_plate_gap": 0}, "above zero"),
+    ({"corner_plate_gap": 12}, "frame axis"),
+    ({"corner_plate_radius": 2}, "corner_plate_radius"),
+    ({"corner_plate_offset": 26}, "frame axis"),
+])
+def test_corner_plate_flats_end_at_the_inner_frame_face(mutate, tmp_path, changes, problem):
+    # The far edge intercepts each axis 120 mm from the chord on a 250 mm pitch.
+    lines = _chamfered(bars="corners", end_plate_height=None, end_plate_chamfer=None,
+                       end_plate_bar=56.85281374, end_plate_inset=15, end_frame_wall=3,
+                       end_frame_cut=12, cross_od=50, cross_wall=3, brace_wall=2)
+    plate = _figures(**(dict(corner_plate_offset=28, corner_plate_gap=10, frame_cutback=15) | changes))
+    cat = mutate(tmp_path, SIDES, _added(*lines, ALTERNATING),
+                 (BOXB, NAME_2M, "\n".join([NAME_2M, *plate])))
+    if problem is None:
+        assert _said(cat) == []
+        p = next(p for p in cat.products if p.id == "test.boxb.2000")
+        assert p.corner_plate_gap.estimated and p.corner_plate_gap.value == 10
+    else:
+        assert any(problem in msg for _, msg in _said(cat))
+
+
+def test_clipped_corner_plates_need_rectangular_tubes(mutate, tmp_path):
+    cat = _corner_record(mutate, tmp_path, corner_plate_radius=None, corner_plate_gap=8)
+    assert any("rectangular" in msg for _, msg in _said(cat))

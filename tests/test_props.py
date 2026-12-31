@@ -383,9 +383,9 @@ def test_the_fields_of_one_kind():
                                               "castor_tie_wall", "rolling_height", "frame_cutback",
                                               "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                                               "bolt_edge_bevel", "plate_return_radius",
-                                              "corner_plate_offset", "corner_plate_radius",
+                                              "corner_plate_offset", "corner_plate_radius", "corner_plate_gap",
                                               "plan_spans", "side_offsets",
-                                              "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
+                                              "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
                                               "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
@@ -559,10 +559,11 @@ def test_estimated_front_plate_dimensions_are_written_for_one_length(fixture_cat
                                   bolt_edge_bevel=dataclasses.replace(guess, value=2),
                                   plate_return_radius=dataclasses.replace(guess, value=3),
                                   corner_plate_offset=dataclasses.replace(guess, value=28),
-                                  corner_plate_radius=dataclasses.replace(guess, value=4))
+                                  corner_plate_radius=dataclasses.replace(guess, value=4),
+                                  corner_plate_gap=dataclasses.replace(guess, value=8))
     model = generate(product)
     original = build_props(product, model, "0.1.0")
     written = build_props(rounded, model, "0.1.0")
     assert set(json.loads(written["bsd_estimated"])) - set(json.loads(original["bsd_estimated"])) == {
         "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
-        "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius"}
+        "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"}

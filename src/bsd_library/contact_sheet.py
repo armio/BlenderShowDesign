@@ -84,7 +84,8 @@ _WORDS = {
     "stack_sink_depth": "depth of the stacking plate countersink",
     "backbone_od": "outside diameter of the lower centre rail",
     "backbone_wall": "wall thickness of the lower centre rail",
-    "stack_offset": "inward distance to the foot bore from each corner tube axis",
+    "stack_offset": "inward distance to the foot centre from each corner tube axis",
+    "stack_hole_shift": "bore shift towards the end and the centre plane on each axis",
     "stack_counterbore": "diameter of the lower recess in each foot",
     "stack_counterbore_depth": "depth of the recess from the underside of each foot",
     "stack_block_hole": "diameter of the through bore in each foot",
@@ -116,6 +117,7 @@ _WORDS = {
     "chord_od": "chord diameter",
     "chord_wall": "chord wall",
     "diagonal_faces": "faces with diagonals",
+    "diagonal_cut": "cut at the ends of the side diagonals",
     "first_diagonal": "direction of the first diagonal",
     "first_top_diagonal": "direction of the first diagonal on top and underneath",
     "cross_tubes": "arrangement of cross tubes",
@@ -133,6 +135,7 @@ _WORDS = {
     "end_frame_cut": "change in length across each end of a frame tube",
     "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
     "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
+    "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
     "plate_corner_cut": "corner cut on this straight",
     "plate_edge_radius": "radius around the front edge of the plate",
     "bolt_edge_radius": "radius at the mouth of each bolt hole",
@@ -258,8 +261,9 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         plates = ""
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
     if series.stack_offset is not None and series.end_plate is not None:
+        ties = "only the upper ties of the alternating layout" if series.cross_tubes == "alternating" else "paired ties"
         key = ("Key: measure length between the outside plate faces, and all positions from the start face. "
-               "The plan shows paired ties and four feet. Keep the feet underneath when joining ends.")
+               f"The plan shows {ties} and four feet. Keep the feet underneath when joining ends.")
     elif series.stack_block_hole is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The ties alternate between top and bottom. "
@@ -499,6 +503,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
                       rails or product.series.stack_plate is not None))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
+    if product.diagonal_cut:
+        lines.append((f"diagonal_cut: {product.diagonal_cut}", False))
     if product.first_diagonal:
         lines.append((f"first_diagonal: {product.first_diagonal}", False))
     if product.first_top_diagonal:

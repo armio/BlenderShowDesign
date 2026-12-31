@@ -335,7 +335,8 @@ def generate_straight(product: Product) -> Generated:
     def member(p0, p1, size):
         if fitted:
             if series.end_frame_wall:
-                if series.stack_plate is not None and p0[2] != p1[2]:
+                flat_web = product.diagonal_cut == "flat" or (series.stack_plate and series.end_plate_bars == "sides")
+                if flat_web and p0[2] != p1[2]:
                     return _flat_web(p0, p1, size[0] / 2, series.brace_wall.value / 1000, chord_od / 2)
                 flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
                 return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,
@@ -463,7 +464,7 @@ def generate_straight(product: Product) -> Generated:
             if series.end_plate_bars == "corners":
                 outer = half_width - series.end_plate_inset.value / 1000
                 far = math.sqrt(2) * (product.corner_plate_offset.value + series.end_plate_bar.value) / 1000
-                inner = 2 * y - outer - far
+                inner = product.corner_plate_gap.value / 2000 if product.corner_plate_gap else 2 * y - outer - far
                 plate_lines.extend(rectangle(x0, sign * inner, x1, sign * outer) for sign in (-1, 1))
             elif series.end_plate_bars == "sides":
                 bar = plate_bar(series)

@@ -1,0 +1,207 @@
+schema = 1
+
+[series]
+id = "tyler.tmax12-sb-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 T-Max Bolt with Stacking Blocks"
+category = "truss"
+profile = "box"
+connection_system = "tmax-bolt-12"
+connection_system_published = "Bolt"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut60", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 3" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 2" }
+end_plate = { mm = 9.525, published = '0.375"', source = "cut60", page = "1, item 5" }
+end_plate_bars = "corners"
+end_plate_bar = { mm = 57.15, published = '2.25"', source = "cut60", page = "1, item 5" }
+end_plate_inset = { mm = 15.875, estimated = true, source = "cut60", basis = "The plates span 77.4 points in each direction at 7.2 points per inch in the end view. Centre a 10.75 in square inside the 12 in section, leaving .625 in each side." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cut60", basis = "The isometric shows a flange behind each long diagonal edge. Interpret the 1.375 in leg in item 5 as the total depth including the .375 in plate. That leaves 1 in behind the face." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, estimated = true, source = "av60", basis = "The T-Max sheets give the rectangular section only. Estimate the wall from the .125 in wall of the 2 by 1 in rectangular ends in AV+ item 4. Confirm for T-Max." }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut120", basis = "The cut120 end view shows a slope of 3.6 points across the 7.2 point frame width. Fit .5 in across 1 in on all four tubes. Estimate the same slope under the rounded edges in cut60." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.5 mm", source = "cut60", page = "1, end view" }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cut60", basis = "The bore spans 4.86 points at 7.2 points per inch on cut60 and cut120. The 819096 sheet without blocks gives 3.42 at 4.8 points per inch on the same square pitch. Estimate 11/16 in between the .675 and .713 in readings." }
+load_document = { source = "cut60", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+
+stack_width = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 7" }
+stack_plate = { mm = 6.35, published = '.25"', source = "cut60", page = "1, item 7" }
+stack_depth = { mm = 44.5008, estimated = true, source = "cut60", basis = "The end view gives 13.752 in (349.3 mm) overall and 12.000 in (304.8 mm) across the chords. Subtract to get 1.752 in beyond the chord. The matching cut120 silhouette projects about 1.75 in." }
+stack_offset = { mm = 50.038, estimated = true, source = "cut60", basis = "The foot flat on the chord side spans 2.89 to 5.70 in from the end on cut60 and 2.92 to 5.72 in on cut120. At 1 in from the chord axis, subtract the 1.375 in frame station from the midpoint and add 1 in. Half this sum gives the strip offset, about 1.97 in. The hole is slightly off centre." }
+stack_hole_shift = { mm = 1.524, estimated = true, source = "cut60", basis = "A centred hole would sit 3.345 in from the end and 3.03 in off the midline. Cut60 puts it at 3.30 and 2.96 in, cut120 at 3.27 and 2.97 in. Fit .06 in towards both the end and the midline." }
+stack_lip = { mm = 1.5875, estimated = true, source = "cut60", basis = "The lip starts 6.30 points from the face at 4.8 points per inch. That is 1.3125 in, or .0625 in beyond the frame axis. Cut120 gives about 1.32 in to the lip." }
+stack_foot = { mm = 15.875, estimated = true, source = "cut60", basis = "Each end view gives 4.5 points from the flat to the start of the saddle at 7.2 points per inch, or .625 in. The arc spans about 1 in to the lip." }
+stack_hole = { mm = 10.31875, estimated = true, source = "cadav", basis = "The small circles in the plans scale to .413 in on cut60 and .385 in on cut120. Use the .40625 in bore of the AV-HD stacking plate with the same size seat and recess." }
+stack_countersink = { mm = 19.05, estimated = true, source = "cadav", basis = "The T-Max views look into the underside and hide the plate mouth. Estimate .75 in from the AV-HD plate with a .375 in mouth radius. Confirm the countersink on T-Max." }
+stack_sink_depth = { mm = 5.02208, estimated = true, source = "cadav", basis = "Estimate .19772 in from the AV-HD plate taper between its .75 and .40625 in openings. The T-Max sheets omit the section through this hole." }
+stack_counterbore = { mm = 28.575, estimated = true, source = "cadav", basis = "The outer circles in the plans scale to 1.088 in on cut60 and 1.155 in on cut120. Use the 1.125 in recess measured in the comparable AV-HD block." }
+stack_counterbore_depth = { mm = 38.1, estimated = true, source = "cadav", basis = "Use the 1.5 in shoulder depth in the AV-HD block with the same saddle height and apparent recess diameter. The depth is hidden in the T-Max drawings." }
+
+# Cat p. 9 lists the finishes, connection and optional stacking blocks.
+# Use the bolted stacking codes on p. 27. The suffixes in the title
+# blocks vary. Use the sheet for each bolted stacker variant.
+# The 2025 uploads carry drawing dates in 2024.
+#
+# All three sheets show the feet above the chords. Roll 180 degrees about
+# the length to place the feet underneath. The side panels then rise
+# first and the first cross tube is on top, opposite the feet. Use the
+# inner frame edges at 2.375 in from each end as outer panel nodes.
+# Centre each 45 degree web in its panel. Allow 10 in between chord axes.
+#
+# The corner pads are black UHMW on 2 by .25 in plates. The measured
+# strip centre differs from AV-HD. Use cadav only as a reference for
+# the hidden recesses and hole profile. Its reader reported warning 68.
+# The drawn hole lies about .06 in nearer the end and .06 in nearer
+# the centre plane than a hole centred on the strip. Check the offset.
+# Small reliefs behind the returns and rolled frame edges are omitted.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, T-Max 12x12"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/t-max-12x12/"
+title = "T-Max 12x12"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/819060-SB-12X12X60-T-MAX-w-STK-BLKS-cut-sheet.pdf"
+title = "819060 12x12x60 T-Max Truss Bolted"
+edition = "Revision C, 3 May 2024, October 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "early60"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/819060-SB-12X12X60_T_MAX_TRUSS_BOLTED_w_STK_BLKS_cut_sheet.pdf"
+title = "819060-SB 12x12x60 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision A, 3 May 2024, March 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/819120-SB-12x12x120_T-MAX_w_stk_lks_Cut_Sheet.pdf"
+title = "819120-SB 12x12x120 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision A, 22 April 2024, July 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/819096-12x12x96-T-MAX-TRUSS-BOLTED-CUT-SHEET.pdf"
+title = "819096 12x12x96 T-Max Truss Bolted, bore comparison"
+edition = "18 June 2025, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "av60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/817060-12x12x60-AVPlus-Truss-Cut-Sheet.pdf"
+title = "817060 12x12x60 AV+ Bolting Truss, rectangular end wall reference"
+edition = "Revision A, 2 December 2021"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cadav"
+url = "https://tylertruss.com/download/12x12-60avwith-stackers-and-1875-chords-cad/"
+title = "AV 12x12x60 with stacking blocks, plate and bore comparison"
+edition = "17 February 2023 DWG"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "early120"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/819120-SB-12x12x120_T-MAX_Truss_Bolted_w_Stacking_Blocks_cut_sheet.pdf"
+title = "819120-SB 12x12x120 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision A, 22 April 2024, March 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "stack96"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/819096-SB-12x12x96_T_MAX_Truss_Bolted_w_Stacking_Blocks_cut_sheet.pdf"
+title = "819096-SB 12x12x96 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision B, 22 April 2024, March 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.tmax12-sb-bolt.819060-sbp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["819060-SBP"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1, elevation" }
+weight = { kg = 20.343, published = "44.849 lbmass", source = "cut60", page = "1, title block" }
+brace_panels = 4
+panel_nodes = [60.325, 411.1625, 762.0, 1112.8375, 1463.675]
+panel_run = 254.0
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The visible centre tie spans 41.94 points at 4.8 points per inch, about 8.74 in. Estimate .625 in each side inside the 10 in chord pitch. Assume the same cut on the opposite ties." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "cut60", basis = "The inner diagonal reaches the frame axis .125 in from centre. Divide 4.875 in by the square root of two and subtract the 2.25 in plate width. The short diagonal spans 17.82 points along each axis at 7.2 points per inch. Subtract two .375 in overhangs and divide by the square root of two for 1.220 in, about .6 mm more." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "cut60", basis = "The end view shows a 1.8 point gap between adjacent flats at 7.2 points per inch. Fit .25 in across each midline." }
+status = "draft"
+status_reason = "Confirm 819060-SBP, title-block mass, corner plate cuts, pad drilling and web ends."
+rev = 1
+notes = "Cut60 gives 819060 and shows four feet. Early60 gives 819060-SB at 44.931 lbmass. Use 819060-SBP from cat p. 27 and the Rev C mass. Cat p. 9 and web list 45 lb. Four panels give three ties at 16.1875, 30 and 43.8125 in, with the middle tie on the foot side. Cut60 labels 13.813 and 27.626 in. The 30.188 in witness misses the centre mark by .188 in. Early60 dimensions the centre at 30.000 in. The side edges run 38.34 to 38.52 points across the 8 in clear gap at 4.8 points per inch. The web tips curve over the chord."
+
+[[product]]
+id = "tyler.tmax12-sb-bolt.819120-sbp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["819120-SBP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 35.459, published = "78.174 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 10
+panel_nodes = [60.325, 353.06, 645.795, 938.53, 1231.265, 1524.0, 1816.735, 2109.47, 2402.205, 2694.94, 2987.675]
+panel_run = 254.0
+first_diagonal = "up"
+diagonal_cut = "flat"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The four ties on the foot side span 28.62 points at about 3.273 points per inch, about 8.75 in. Subtract this from the 10 in chord pitch and halve the difference. Assume the same cut on the opposite ties." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "cut120", basis = "The inner diagonal reaches the frame axis .125 in from centre. Divide 4.875 in by the square root of two and subtract the 2.25 in plate width. The short diagonal spans 17.82 points along each axis at 7.2 points per inch. Subtract two .375 in overhangs and divide by the square root of two for 1.220 in, about .6 mm more." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "cut120", basis = "The end view shows a 1.8 point gap between adjacent flats at 7.2 points per inch. Fit .25 in across each midline." }
+status = "draft"
+status_reason = "Confirm 819120-SBP, title-block mass, corner plate cuts, pad drilling and web ends."
+rev = 1
+notes = "Cut120 gives 819120-SB. Use 819120-SBP from cat p. 27. Both 2025 uploads read Rev A. The July sheet gives 78.174 lbmass, early120 gives 78.869 lbmass, cat p. 9 gives 77 lb and web gives 79 lb. Ten panels on an 11.525 in pitch give nine ties alternating from the top. The first two sit 13.900 and 25.425 in from either end and the foot side repeats every 23.050 in. Side edges run 26.10 to 26.28 points across the clear 8 in gap at about 3.273 points per inch. The elevation shows straight cuts at the chord tangents."
+
+[[product]]
+id = "tyler.tmax12-sb-bolt.819096-sbp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["819096-SBP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "stack96", page = "1, elevation" }
+weight = { kg = 29.937, published = "66 lbs", source = "stack96", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 350.04375, 639.7625, 929.48125, 1219.2, 1508.91875, 1798.6375, 2088.35625, 2378.075]
+panel_run = 254.0
+first_diagonal = "up"
+diagonal_cut = "flat"
+frame_cutback = { mm = 15.875, estimated = true, source = "stack96", basis = "The three ties on the foot side span 31.5 points at 3.6 points per inch, or 8.75 in. Take half the difference from the 10 in chord pitch. Assume the same cut on the opposite ties." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "stack96", basis = "The inner diagonal reaches the frame axis .125 in from centre. Divide 4.875 in by the square root of two and subtract the 2.25 in plate width. The short diagonal spans 17.82 points along each axis at 7.2 points per inch. Subtract two .375 in overhangs and divide by the square root of two for 1.220 in, about .6 mm more." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "stack96", basis = "The end view shows a 1.8 point gap between adjacent flats at 7.2 points per inch. Fit .25 in across each midline." }
+status = "draft"
+status_reason = "Confirm 819096-SBP, the 11.750 in width leader, foot projection, plate cuts and drilling."
+rev = 1
+notes = "Stack96 gives 819096-SB with four blocks and 66 lbs, consistent with cat p. 9 and web. Use 819096-SBP from cat p. 27. The current link opens cut96, the 51.195 lbmass variant without feet. On stack96 the 11.750 in (298.5 mm) witness stops .25 in inside the right outer tangent. The chord centres are 72 points apart each way at 7.2 points per inch. Add 2 in OD to this 10 in pitch to get 12 in. The plan confirms 43.2 points at 3.6 points per inch. Overall height reads 13.750 in (349.3 mm), .002 in below cut60. Eight panels at 11.40625 in give seven ties alternating from the top. Plan dimensions read 13.781 and 25.188 in from the end and 22.813 in between foot-side ties. All sixteen side edges run 28.8 points horizontally and vertically at 3.6 points per inch. They stop flat at the chord tangents."
