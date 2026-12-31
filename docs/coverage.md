@@ -48,13 +48,13 @@ Draft products:
 - `tomcat.ld12-plated.1212-144b`: The data sheet prints no total weight for this length.
 - `tomcat.ld12-plated.1212-c5b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
-- `tomcat.ld12-spigoted.1212-024s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 2 ft drawing. Confirm the unpublished total mass.
-- `tomcat.ld12-spigoted.1212-036s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 3 ft drawing. Confirm the unpublished total mass.
-- `tomcat.ld12-spigoted.1212-048s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 4 ft drawing. Confirm the unpublished total mass.
-- `tomcat.ld12-spigoted.1212-060s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 5 ft drawing.
-- `tomcat.ld12-spigoted.1212-096s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing.
-- `tomcat.ld12-spigoted.1212-120s`: Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces.
-- `tomcat.ld12-spigoted.1212-144s`: Check the web offset, brace stations, end details and saddle cuts against a 12 ft print. Confirm the total weight.
+- `tomcat.ld12-spigoted.1212-024s`: The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length.
+- `tomcat.ld12-spigoted.1212-036s`: The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length.
+- `tomcat.ld12-spigoted.1212-048s`: The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length.
+- `tomcat.ld12-spigoted.1212-060s`: The data sheet does not draw this length; it is measured on the product picture.
+- `tomcat.ld12-spigoted.1212-096s`: The data sheet does not draw this length; it is measured on the product picture.
+- `tomcat.ld12-spigoted.1212-120s`: The data sheet prints no sizes for the forks and tongues, which are measured on its drawing, and no wall for the cross tubes and uprights, which is assumed.
+- `tomcat.ld12-spigoted.1212-144s`: The data sheet does not draw this length; it is measured on the product picture. No drawing confirms that its frames and braces sit about 6 mm off centre. The maker prints no total weight for this length.
 - `tomcat.md20-plated.2020-030b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-144b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-c5b`: The data sheet gives no drawing or dimensions for this block.
