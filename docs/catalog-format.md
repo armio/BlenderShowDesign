@@ -364,6 +364,37 @@ lies `castor_trail` towards the tongue end. Give `rolling_height` from
 the floor to the top of the chords. Explain the hole pattern, mount
 and swivel estimates in the record.
 
+**Upper backbone and removable legs.** Use `cross_tubes = "leg-sockets"`
+with `diagonal_faces = "sides"`. Give `pin_layout = "horizontal"` for vertical
+forks or `"vertical"` for horizontal forks. The four tongues start at x = 0.
+Measure to the four fork pins. Fit the eight gussets outside the two end
+frames. The upper centre rail stays on top when connecting either detail.
+
+Use the chord diameter for `cross_od` and give `cross_wall` for the posts,
+ties and centre rail. At `frame_inset` from each end there are two posts
+and both ties. Give only the intermediate post positions in `cross_positions`.
+Each of these has an upper tie only. List each side diagonal independently
+in `diagonal_spans` with `first_diagonal` for the initial slope. Leave room
+for the posts between bays. Omit `frame_cutback` and `section_braces`.
+
+Give the following as quantities in mm. The bare section excludes the
+detachable legs and their wheels. Record its own weight.
+
+| Where | Key | Measurement |
+|---|---|---|
+| Series | `leg_inset` | Distance along x from each pin plane to the nearer socket axis |
+| Series | `leg_radius` | Outside radius of the upright tube tangent to the inside of the chords |
+| Series | `leg_plate` | Thickness of each flange with one rounded corner |
+| Series | `leg_hole` | Diameter of both transverse pin holes in a socket |
+| Series | `leg_hole_pitch` | Vertical distance between their centres, symmetric about z = 0 |
+| Product | `leg_bore` | Diameter of the open vertical bore |
+| Product | `leg_front` | Distance from the centre plane to the bore on the negative y side |
+| Product | `leg_rear` | Distance from the centre plane to the bore on the positive y side |
+
+Give both distances as positive values, even for symmetric bores.
+Where the bore is eccentric, keep it inside the round tube. Explain the
+offset and how the flange thickness and profile were determined.
+
 **Open cable ladders.** Set `cross_tubes = "cable-ladder"` and
 `pin_layout = "horizontal-mixed"`. Each end has two forks at opposite
 corners. Keep the top open. Use `gusset_plate` on the upper corners only.

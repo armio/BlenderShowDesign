@@ -530,6 +530,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'upper_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
          'castor_bar_height = { mm = 25, estimated = true, basis = "walk" }\n'
          'far_frame_inset = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_inset = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_plate = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_hole = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_hole_pitch = { mm = 25, estimated = true, basis = "walk" }\n'
          'lower_tie_drop = { mm = 25, estimated = true, basis = "walk" }\n'
          'fork_crown_offset = { mm = 25, estimated = true, basis = "walk" }\n'
          'castor_bar_width = { mm = 25, estimated = true, basis = "walk" }\n'
@@ -597,6 +602,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'corner_plate_gap = { mm = 8, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
          'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
+         'leg_bore = { mm = 6, estimated = true, basis = "walk" }\n'
+         'leg_front = { mm = 6, estimated = true, basis = "walk" }\n'
+         'leg_rear = { mm = 6, estimated = true, basis = "walk" }\n'
          'castor_trail = { mm = 6, estimated = true, basis = "walk" }\n'
          'castor_stud_height = { mm = 6, estimated = true, basis = "walk" }\n'
          'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
@@ -662,6 +670,11 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.upper_tie_od": "upper_tie_od: 23 mm, estimated, basis: walk",
         "Series.castor_bar_height": "castor_bar_height: 25 mm, estimated, basis: walk",
         "Series.far_frame_inset": "far_frame_inset: 25 mm, estimated, basis: walk",
+        "Series.leg_inset": "leg_inset: 25 mm, estimated, basis: walk",
+        "Series.leg_radius": "leg_radius: 25 mm, estimated, basis: walk",
+        "Series.leg_plate": "leg_plate: 25 mm, estimated, basis: walk",
+        "Series.leg_hole": "leg_hole: 25 mm, estimated, basis: walk",
+        "Series.leg_hole_pitch": "leg_hole_pitch: 25 mm, estimated, basis: walk",
         "Series.lower_tie_drop": "lower_tie_drop: 25 mm, estimated, basis: walk",
         "Series.fork_crown_offset": "fork_crown_offset: 25 mm, estimated, basis: walk",
         "Series.castor_bar_width": "castor_bar_width: 25 mm, estimated, basis: walk",
@@ -728,6 +741,9 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.corner_plate_gap": "corner_plate_gap: 8 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
         "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
+        "Product.leg_bore": "leg_bore: 6 mm, estimated, basis: walk",
+        "Product.leg_front": "leg_front: 6 mm, estimated, basis: walk",
+        "Product.leg_rear": "leg_rear: 6 mm, estimated, basis: walk",
         "Product.castor_trail": "castor_trail: 6 mm, estimated, basis: walk",
         "Product.castor_stud_height": "castor_stud_height: 6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
@@ -777,6 +793,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
     for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail", "frame_cutback",
+                  "leg_bore", "leg_front", "leg_rear",
                   "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                   "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
         assert expected[f"Product.{field}"] in marked(svg)
@@ -836,6 +853,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
         "castor_diameter": "wheel diameter",
         "castor_tie_wall": "wall thickness of the full-width castor tie",
+        "leg_bore": "inside diameter of each leg socket",
+        "leg_front": "distance to the socket bore towards negative Y",
+        "leg_rear": "distance to the socket bore towards positive Y",
         "castor_trail": "distance along the truss from swivel axis to wheel axle",
         "castor_stud_height": "fastener height above the castor bar",
         "rolling_height": "overall height including castors",
@@ -960,6 +980,11 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "upper_tie_od": "diameter of the upper ties between frames",
         "castor_bar_height": "height of the rectangular castor bars",
         "far_frame_inset": "distance from the fork pins to the far frame",
+        "leg_inset": "distance from pin plane to socket axis",
+        "leg_radius": "outside radius of each leg socket",
+        "leg_plate": "thickness of each socket flange",
+        "leg_hole": "diameter of each transverse socket hole",
+        "leg_hole_pitch": "vertical spacing of the socket holes",
         "lower_tie_drop": "distance below the lower chord axes to the lower rails",
         "fork_crown_offset": "distance from the pin to the centre of the fork tip arc",
         "castor_bar_width": "width along x of the castor bars",

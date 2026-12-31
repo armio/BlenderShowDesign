@@ -898,3 +898,66 @@ def test_alternating_forks_keep_clear_of_the_posts(stacked, alternating_fork):
         (dict(series=replace(p.series, stack_width=p.series.cross_wall)), "stack_width"),
     ]:
         assert any(message in e for e in _errors(stacked, replace(p, **values)))
+
+
+@pytest.fixture
+def sockets(vertical_fork):
+    s = vertical_fork.series
+
+    def fit(value):
+        return replace(s.frame_inset, value=value)
+
+    series = replace(s, width=replace(s.width, value=580, published="580 mm"), lower_tie_od=None,
+                     section_brace_od=None, cross_tubes="leg-sockets", leg_radius=fit(40),
+                     leg_inset=fit(175), leg_plate=fit(7), leg_hole=fit(12), leg_hole_pitch=fit(270))
+    return replace(vertical_fork, series=series, section_braces=(), first_section_brace=None,
+                   cross_positions=(1000.,), frame_cutback=None,
+                   leg_bore=fit(64), leg_front=fit(190), leg_rear=fit(194))
+
+
+@pytest.mark.parametrize("pins", ["horizontal", "vertical"])
+def test_leg_sockets_keep_the_top_rail_and_independent_bore_axes(stacked, sockets, pins, assert_closed_and_outwards):
+    part = replace(sockets, series=replace(sockets.series, pin_layout=pins))
+    assert not _errors(stacked, part)
+    gen = generate(part)
+    assert not size_errors(gen)
+    assert [(c.name, c.pos[0], c.turns) for c in gen.connections] == [("tongue", 0., 1), ("fork", 2., 1)]
+    props = build_props(part, gen, "0.1.0")
+    assert {"leg_front", "leg_rear", "leg_bore", "leg_hole_pitch", "cross_positions"} <= set(
+        json.loads(props["bsd_estimated"]))
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        points = {tuple(round(v * 1000, 5) for v in point) for point in mesh.vertices}
+        for x in (175, 1825):
+            for y in (-190, 194):
+                for z in (-260, 260):
+                    assert (x + 32, y, z) in points and (x - 32, y, z) in points
+                # The cross drill connects both sides of the eccentric through-bore.
+                for side in (-1, 1):
+                    for centre in (-135, 135):
+                        assert ((x, y + side * 32, centre + 6) in points) == (mesh is gen.standard)
+        assert (1030, 0, 230) in points
+        assert (1030, 0, -230) not in points
+        # At the fork pin plane the broad recess faces out or up, never both.
+        assert ((2000, 284, 246.5) in points) == (pins == "horizontal")
+        assert ((2000, 276.5, 254) in points) == (pins == "vertical")
+
+
+@pytest.mark.parametrize("field,value", [
+    ("leg_plate", 30), ("leg_hole_pitch", 12), ("leg_inset", 155), ("leg_radius", 66),
+    ("leg_hole", 52), ("leg_rear", 199), ("leg_bore", 78), ("leg_front", 181),
+])
+def test_socket_seats_and_drills_must_fit(stacked, sockets, field, value):
+    owner = sockets if field in ("leg_rear", "leg_front", "leg_bore") else sockets.series
+    for q in (None, replace(getattr(owner, field), value=value)):
+        part = replace(owner, **{field: q})
+        if owner is sockets.series:
+            part = replace(sockets, series=part)
+        assert any(field in e for e in _errors(stacked, part))
+
+
+def test_socket_frames_need_clear_braced_bays(stacked, sockets):
+    for change in (dict(cross_positions=(310., 1000.)), dict(cross_positions=(950.,)),
+                   dict(cross_positions=None), dict(first_diagonal=None), dict(section_braces=(510.,)),
+                   dict(series=replace(sockets.series, pin_layout=None))):
+        assert _errors(stacked, replace(sockets, **change))

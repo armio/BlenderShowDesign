@@ -134,13 +134,18 @@ def cross_tube(x, y, z, chord_radius, radius, *, chord_sides=CHORD_SIDES):
     return _rails(x, y, z, chord_radius, radius, parts, profile, ((1, 1), (-1, 1)))
 
 
-def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS, cutback=0.):
+def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADRANTS, cutback=0., extra=()):
     vertices, faces = {}, []
-    for direction, side, neighbour in parts:
+    groups = ((parts, quadrants), *extra)
+    for (direction, side, neighbour), corners in ((part, q) for rails, q in groups for part in rails):
         strips = list(_strips(y, z, chord_radius, frame_radius, direction, side, neighbour, profile, cutback))
-        for sy, sz in quadrants:
+        for sy, sz in corners:
             def index(dx, point):
                 vertex = (x + dx, sy * point[0], sz * point[1])
+                if extra and vertex[2] == 0.:
+                    # The top mitre and the plain lower saddle can reach
+                    # the same point via sin and cos of complementary angles.
+                    vertex = tuple(round(c, 13) for c in vertex)
                 return vertices.setdefault(vertex, len(vertices))
 
             def face(*ids):
@@ -154,3 +159,12 @@ def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADR
                 if saddle:
                     face(index(w, p), index(r, a), index(-r, a), index(-w, p))
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def open_frame(x, half, rise, radius, sides):
+    """Two posts and the top rail. The lower saddles sit on the chords alone."""
+    top = ((1, 1), (-1, 1))
+    bottom = ((1, -1), (-1, -1))
+    posts = ((_VERTICAL, -1, None), (_VERTICAL, 1, None))
+    return _rails(x, half, rise, radius, radius, _FRAME_RAILS, _profile(sides), top,
+                  extra=((posts, bottom),))
