@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 34 | 0 | 0 | 81 |
+| 2 | Tyler Truss | 35 | 0 | 0 | 82 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -36,6 +36,7 @@ Published by the maker but not recorded:
 
 Draft products:
 
+- `tyler.av12-bolt.60in`: Confirm the legacy 60 in AV ordering code, availability, plate profiles, bore lips and tube cuts.
 - `tyler.avhd12-bolt.24in`: Confirm availability, weight, brace orientation, end plates and stacking blocks against cad24.
 - `tyler.avhd12-bolt.36in`: Confirm availability, weight, brace orientation, end plates and stacking blocks against cad36.
 - `tyler.avhd12-bolt.816060-sbp`: Confirm 816060-SBP against the 815060 drawing, end plate details, stacking lip and brace orientation.
@@ -120,6 +121,8 @@ Draft products:
 
 Not published by the maker:
 
+- `tyler.av12-bolt`: finishes, section_braces, first_section_brace
+- `tyler.av12-bolt.60in`: part_numbers
 - `tyler.avhd12-bolt`: section_braces, first_section_brace
 - `tyler.avhd12-bolt.24in`: part_numbers, weight
 - `tyler.avhd12-bolt.36in`: part_numbers, weight
