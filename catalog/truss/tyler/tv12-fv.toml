@@ -1,0 +1,108 @@
+schema = 1
+
+[series]
+id = "tyler.tv12-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 Light TV Truss"
+category = "truss"
+profile = "box"
+connection_system = "tv12-fv"
+connection_system_published = "Asexual Vertical Aluminum Fork Ended"
+finishes = ["semi-gloss black"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 1" }
+chord_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, items 2 and 3" }
+backbone_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 4" }
+backbone_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 4" }
+backbone_rise = { mm = 88.9, published = '3.500"', published_alt = "88.9 mm", source = "cut", page = "1, end view, between lower tangents of equal tubes" }
+backbone_inset = { mm = 3.175, estimated = true, source = "cut", basis = "The rail ends project to 32.94 and 418.68 pt in plan. Relative to the pin planes these fall 2.42 and 3.81 mm inside. Fit .125 in both ends." }
+brace_od = { mm = 25.4, published = '1"', source = "cut", page = "1, item 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 5" }
+diagonal_faces = "sides"
+cross_tubes = "raised-backbone"
+pin_layout = "horizontal-mixed"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut", basis = "The outer uprights project 80.65 and 81.35 mm from the pin planes in elevation. Fit 3.1875 in at each end." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut", basis = "The upper tongue bore at the right end spans 2.34 pt, about .715 in. The opening at the inside cheek of the left fork spans 2.52 pt, about .770 in. Fit the .75 in bore from ref." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut", basis = "Split the difference between the 119.985 in overall length and 118.110 in pin pitch equally between the ends." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut", basis = "In elevation the chord joints at 38.52 and 413.28 pt put them 1.80 in from the pin axes. Fit 1.8125 in as on ref." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cut", basis = "In plan the slot of the near left fork spans 287.82 to 290.16 pt, about .715 in. The far right fork gives .660 in. Assume .6875 in as on ref." }
+fork_root = { mm = 30.95625, estimated = true, source = "cut", basis = "The near slot flats stop at 36.54 pt, about 1.20 in behind the pin. Estimate 1.21875 in to the centre of the round as on ref." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "ref", basis = "Assume a semicircular end to the slot, radius .34375 in as in the Standard Spigot end solid." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cut", basis = "The near left corners in plan span .54 to .72 pt, or .165 to .220 in. Fit .1875 in as on ref." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut", basis = "The larger ring in elevation spans 3.60 by 3.78 pt, giving 1.10 to 1.155 in. Use 1.125 in as in ref. Only the outer cheek has this recess." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "ref", basis = "Assume the .8125 in floor from the Standard Spigot solid. The outer recess on cut projects about .165 in deep in plan." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut", basis = "The tongue flats in the end view lie 4.50 pt apart at 7.2 pt per inch. Fit .625 in." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cut", basis = "The left tongue flats stop at 36 pt in plan, about 1.03 in behind the pin. Fit 1.0625 in as in ref." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cut", basis = "The shoulder projects .495 to .55 in along X in elevation. Estimate .5 in as in ref." }
+tongue_nose_radius = { mm = 6.35, estimated = true, source = "cut", basis = "The near right tongue tip rounds span .90 pt in elevation, about .275 in. Fit .25 in. The .375 in estimate on ref exceeds this drawing." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cut", basis = "In the end view at 7.2 pt per inch the short edge meets the axes about 1.4 to 1.425 in from their intersection. Fit a 1 in perpendicular setback." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut", basis = "The long edge meets the same axes 4.25 in from their intersection. Dividing by the square root of two and subtracting the setback gives about 2 in." }
+load_document = { source = "cut", page = "1" }
+
+# Use the drawing number and mass for the 3 m Light TV. Cat page 25
+# lists the powder coated 863118-FVP with vertical aluminium fork ends.
+# Confirm the suffix and finish before matching that item to this sheet.
+# Items 7 and 8 are 6061-T6 aluminium. Ref is a different system. Use
+# its older fitting measurements only to estimate unprinted dimensions.
+#
+# Read X from the left pins. The near face is negative Y. Forks occupy
+# the near upper and far lower positions at the start. Reverse at the
+# other end. Four strips face outwards on the upper corners only.
+#
+# Fit the side lines midway between their two edges and project to the
+# chord axes 10 in apart. Scale at 36/11 pt per inch about X = 225.90
+# and height = 555.57 pt. The .18 pt grid represents 1.397 mm. Use
+# reflected 45 degree end bays and repeat the inner pairs every 500 mm.
+# The fitted endpoints lie within .7 mm of the projections.
+#
+# The near-end pair of post axes is about 3 in apart. The two inner
+# end stations project 156.78 and 157.48 mm from the pins. Fit 6.1875 in.
+# Plan dimensions give a 19.685 in (500 mm) pitch for the other five.
+# The end view shows a centre strut above the raised rail. Read the
+# inner frames in the isometric and assume the same strut where hidden.
+
+[[source]]
+key = "cut"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/863118-F-12x12x3_meter_light_tv_truss_cut_sheet.pdf"
+title = "863118-F, 12x12x3 meter light TV truss cut sheet"
+edition = "6/11/2020, revision blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Tyler Video Truss"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-standard-truss-spigot.dwg"
+title = "12x12 (120)(Standard Spigot) CAD, fork comparison"
+edition = "April 2022 upload, archived solid measurements"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.tv12-fv.863118-f"
+kind = "straight"
+name = "3 m straight"
+part_numbers = ["863118-F"]
+length = { mm = 3000.0, published = "3000.0 mm", published_alt = '118.110"', source = "cut", page = "1, elevation between pin axes" }
+weight = { kg = 39.009, published = "86 lbs", source = "cut", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[201.6155, 455.6155], [544.75, 730.75], [769.25, 955.25], [1044.75, 1230.75], [1269.25, 1455.25], [1544.75, 1730.75], [1769.25, 1955.25], [2044.75, 2230.75], [2269.25, 2455.25], [2544.3845, 2798.3845]]
+first_diagonal = "down"
+cross_positions = [157.1625, 500.0, 1000.0, 1500.0, 2000.0, 2500.0, 2842.8375]
+status = "draft"
+status_reason = "Confirm the order suffix, fork profiles, centre supports, gussets and saddle cuts on the 3 m Light TV."
+rev = 1
+notes = "Use 863118-F from the drawing. Cat p. 25 lists 863118-FVP. Confirm the finish and order code. In plan the overall length is 119.985 in (3047.6 mm). Count ten side bays falling first, nine upper ties and two posts at each station. Fit seven raised ties with centre struts. The two outermost frames have only upper ties and two upper gussets each. The strut at the far inner end is obscured. Confirm its presence and the concealed cuts."

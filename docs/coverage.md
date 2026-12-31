@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 32 | 0 | 0 | 79 |
+| 2 | Tyler Truss | 33 | 0 | 0 | 80 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -115,6 +115,7 @@ Draft products:
 - `tyler.tmax205-bolt.833096`: Check the bare part number, plate dimensions, upper tie size and weight against the conflicting parts list and website.
 - `tyler.tmax205-bolt.833120`: Check the bare part number, plate return, bore, frame wall, measured brace positions and website weight discrepancy.
 - `tyler.tmax205-bolt.836060`: Verify 836060 without blocks against the 833060 heading, missing item 6, estimated bores and web weight.
+- `tyler.tv12-fv.863118-f`: Confirm the order suffix, fork profiles, centre supports, gussets and saddle cuts on the 3 m Light TV.
 
 Not published by the maker:
 
