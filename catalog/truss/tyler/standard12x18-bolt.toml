@@ -97,6 +97,14 @@ edition = "download updated April 4, 2022"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x18-96standard-truss-cad/"
+title = "12x18 (96)(Standard Truss) - CAD"
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "tyler.standard12x18-bolt.818120p"
 kind = "straight"
@@ -134,3 +142,22 @@ status = "draft"
 status_reason = "Confirm 818060P, weight, and the plate and tube cuts estimated from the 120 in sheet."
 rev = 1
 notes = "Cad60 has paired ties and posts at 15.9375, 30 and 44.0625 in. The 14.0625 in pitch leaves 1.875 in at each end of the grid. One section diagonal rises at 36 in. The 10 in side runs, .6875 in bores and square-ended bars match cad120. Use the tube walls and end profiles from cut120, including the flat side diagonal cuts. No sheet for this length was found. Web leaves the weight blank and cat p. 13 gives only the 10 ft weight."
+
+[[product]]
+id = "tyler.standard12x18-bolt.818096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["818096P"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat", page = "27" }
+not_published = ["weight"]
+brace_panels = 6
+first_diagonal = "up"
+diagonal_cut = "flat"
+section_braces = [633.4125, 1804.9875]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "Cad96 and cad120 both take the 2 in ties to the chord axes. Estimate the same .625 in cutback from cut120. Subtract the .375 in shoulder from the 1 in radius." }
+status = "draft"
+status_reason = "Confirm 818096P, weight, and the plate and tube cuts estimated from the 120 in sheet."
+rev = 1
+notes = "Cad96 has paired ties and posts at 17.25, 32.625, 48, 63.375 and 78.75 in. The 15.375 in pitch leaves 1.875 in at each end of the grid. The section diagonals fall then rise at 24.9375 and 71.0625 in. The 10 in side runs, .6875 in bores and square-ended bars match cad120. Use the tube walls and end profiles from cut120, including the flat side diagonal cuts. No sheet for this length was found. Web leaves the weight blank and cat p. 13 gives only the 10 ft weight."
