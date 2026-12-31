@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 17 | 0 | 0 | 50 |
+| 2 | Tyler Truss | 17 | 0 | 0 | 51 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -56,6 +56,7 @@ Draft products:
 - `tyler.sd205x30-bolt.8a0096p`: Confirm 8A0096P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-bolt.8a0120p`: Confirm 8A0120P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-fv.8c0060-fvp`: Check the 8C0060-FVP wall thicknesses, steel ends, internal brace diameter, gusset position and shoulder cuts.
+- `tyler.sd205x30-fv.8c0096-fvp`: Check the 8C0096-FVP wall thicknesses, steel ends, internal brace diameter, gusset position and shoulder cuts.
 - `tyler.sd205x30-fv.8c0120-fvp`: Confirm internal brace diameter, inboard gussets, cut profiles and 141 lb weight against the conflicting catalog entry.
 - `tyler.stackmaster12-fh.821060-fhp`: Verify the fork and plate cuts, saddle profile and measured stations.
 - `tyler.stackmaster12-fh.821096-fhp`: Confirm the crossing order against the end view and the estimated plate recesses.

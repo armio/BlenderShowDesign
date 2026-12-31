@@ -154,3 +154,23 @@ status = "draft"
 status_reason = "Check the 8C0060-FVP wall thicknesses, steel ends, internal brace diameter, gusset position and shoulder cuts."
 rev = 1
 notes = "Cad60 gives 4 panels per side, descending first at 19.2264 degrees from vertical. Equal 13.40625 in pitches fit the measured posts and ties within 0.005 mm. One internal diagonal rises at 35.75011 in. The internal brace measures 1.5 in across in CAD, while cut120 item 6 lists 1 in. The wall thicknesses and frame cuts follow cut120 as estimates for this length. Its load document covers the 120 in piece only."
+
+[[product]]
+id = "tyler.sd205x30-fv.8c0096-fvp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["8C0096-FVP"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat", page = "26, 8C0096-FVP" }
+weight = { kg = 54.431, published = "120 lbs", source = "web", page = "Weight (Fork Ended), 3/16, 8 ft" }
+brace_panels = 6
+diagonal_spans = [[149.03809, 437.52278], [483.22497, 771.70965], [907.86083, 1196.34552], [1242.04771, 1530.53239], [1666.7041, 1955.18879], [2000.89098, 2289.37566]]
+first_diagonal = "down"
+cross_positions = [460.375, 839.7875, 1219.2, 1598.6125, 1978.025]
+section_braces = [670.51658, 1767.88752]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cad96", basis = "Cad96 carries the 2 in tubes to the chord axes. Estimate .625 in from the axis to the shoulder flat as drawn for the same tube diameters in cut120." }
+status = "draft"
+status_reason = "Check the 8C0096-FVP wall thicknesses, steel ends, internal brace diameter, gusset position and shoulder cuts."
+rev = 1
+notes = "Cad96 gives 6 panels per side, descending first at 22.0790 degrees from vertical. Equal 14.9375 in pitches fit the measured posts and ties within 0.006 mm. Internal diagonals fall then rise at 26.39829 and 69.60187 in. Both measure 1.5 in across in CAD, while cut120 item 6 lists 1 in. The wall thicknesses and frame cuts follow cut120 as estimates for this length. Its load document covers the 120 in piece only."
