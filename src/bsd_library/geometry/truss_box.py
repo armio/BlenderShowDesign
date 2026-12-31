@@ -5,9 +5,10 @@ import math
 from ..model import Product, effective_series
 from . import Connection, Generated, joint_turns, plate_bar, plate_mesh, rectangle, section_outside
 from .castor import assemblies
-from .fork_frame import cross_tube, gusseted_frame, receiver_frame
+from .fork_frame import cross_tube, gusseted_frame, receiver_frame, slender_post
 from .frame_plate import frame_plate
-from .inset import SLOPED_CHORD_SIDES, end_insert, fitted_tube, fitted_upright, inset_ends, offset_post, open_chord
+from .inset import (SETBACK_CHORD_SIDES, SLOPED_CHORD_SIDES, end_insert, fitted_tube, fitted_upright,
+                    inset_ends, offset_post, open_chord)
 from .mesh import MeshData, Vec3, box, merge, sleeve, tube
 from .receiver import receiver_chord, simple_receiver_chord
 from .rod import bent_rod
@@ -363,6 +364,11 @@ def generate_straight(product: Product) -> Generated:
                 flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
                 return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,
                                    chord_sides=SLOPED_CHORD_SIDES, cutback=flat)
+            if series.end_frame_setback:
+                if p0[0] == p1[0] and p0[2] == p1[2]:
+                    return cross_tube(p0[0], y, p0[2], chord_od / 2, size[0] / 2, chord_sides=SETBACK_CHORD_SIDES)
+                return fitted_tube(p0, p1, size[0], SETBACK_CHORD_SIDES, chord_od / 2,
+                                   chord_sides=SETBACK_CHORD_SIDES)
             rail = series.corner_gusset_leg is not None or (lower_rails and p0[2] < 0)
             if rail and p0[0] == p1[0] and p0[2] == p1[2]:
                 return cross_tube(p0[0], y, p0[2], chord_od / 2, size[0] / 2)
@@ -394,7 +400,11 @@ def generate_straight(product: Product) -> Generated:
     tie_clears_post = series.end_frame_wall and cutback >= brace_od / 2
     if exposed and diagonals == "sides" and cross[0] == chord_od and brace_od <= chord_od and not tie_clears_post:
         # Each upright ends where a cross tube of the same diameter meets the chord.
-        braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
+        if series.end_frame_setback and brace_od < chord_od:
+            braces.extend(slender_post(x, cy, z, brace_od / 2, chord_od / 2, SETBACK_CHORD_SIDES)
+                          for (x, cy, _), _ in uprights)
+        else:
+            braces.extend(fitted_upright(x, cy, z, brace_od / 2, chord_od / 2) for (x, cy, _), _ in uprights)
     else:
         braces.extend(member(p0, p1, brace) for p0, p1 in uprights)
 
@@ -527,6 +537,8 @@ def generate_straight(product: Product) -> Generated:
         wall = series.chord_wall.value / 1000
         setback = series.end_insert_lip.value / 1000 if series.end_insert_lip else 0.0
         sides = SLOPED_CHORD_SIDES if series.end_frame_wall else 40
+        if series.end_frame_setback:
+            sides = SETBACK_CHORD_SIDES
         main = [open_chord(cy, cz, length, chord_od / 2, wall, setback, sides) for cy in (-y, y) for cz in (-z, z)]
         if setback:
             estimated.append("end_insert_profile")

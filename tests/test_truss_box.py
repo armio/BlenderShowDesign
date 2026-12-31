@@ -2483,3 +2483,38 @@ def test_plain_corner_plates_end_at_the_frame_tangents(fixture_catalog, assert_c
             assert len([a for a, _, _ in part if abs(a - x) < 1e-9]) == 4 + 64
         frame, = [part for part in parts if max(abs(a - x) for a, _, _ in part) < .061 and part not in plates]
         assert min(abs(a - x) for a, _, _ in frame) == pytest.approx(.01)
+
+
+@pytest.mark.parametrize("inset", [1.25, 13.0])
+def test_setback_follows_chord_flats_at_both_lips(fixture_catalog, assert_closed_and_outwards, inset):
+    from bsd_library.geometry.inset import SETBACK_CHORD_SIDES
+
+    p = _sized(_inset_product(fixture_catalog), 300, 360)
+    p = _series(p, end_plate_bars="top-bottom", end_plate_return=None, end_frame_setback=_mm(p, inset),
+                bolt_centres=_mm(p, 150), bolt_centres_vertical=_mm(p, 234),
+                cross_od=p.series.chord_od, brace_verticals=True, diagonal_run=_mm(p, 300))
+    p = dataclasses.replace(p, brace_panels=2)
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == generate_straight(_series(p, end_frame_setback=None)).simple
+    # Frame members run 48 mm back from the 10 mm plates, with their
+    # edges inset from the outside of the section, independently of the bars.
+    step = math.tau / SETBACK_CHORD_SIDES
+    angles = [(i + .5) * step for i in range(SETBACK_CHORD_SIDES)]
+    for x in (.058, 2.942):
+        frame = [(y, z) for u, y, z in g.standard.vertices if abs(u - x) < 1e-10]
+        assert max(abs(y) for y, _ in frame) == pytest.approx(.15 - inset / 1000)
+        assert max(abs(z) for _, z in frame) == pytest.approx(.18 - inset / 1000)
+        for y, z in frame:
+            dy, dz = abs(y) - .125, abs(z) - .155
+            support = max(dy * math.cos(a) + dz * math.sin(a) for a in angles)
+            assert support == pytest.approx(.025 * math.cos(step / 2), abs=1e-10)
+    posts = [part for part in _parts(g.standard)
+             if all(abs(x - 1.5) < .013 and abs(y) > .11 for x, y, z in part)]
+    assert len(posts) == 2
+    for post in posts:
+        for x, y, z in post:
+            t = min(abs(x - 1.5), .125 - abs(y))
+            assert max(t * math.cos(a) + (.155 - abs(z)) * math.sin(a)
+                       for a in angles) == pytest.approx(.025 * math.cos(step / 2), abs=1e-10)

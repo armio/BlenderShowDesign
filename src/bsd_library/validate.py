@@ -60,7 +60,7 @@ _FACES = ("+x", "-x", "+y", "-y", "+z", "-z")
 _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", "joint_hardware", "finishes",
                  "cross_section_reference", "width", "height", "chord_od", "chord_wall", "brace_od",
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
-                 *_CHAMFERED_END, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
+                 *_CHAMFERED_END, "end_plate_return_height", "end_frame_setback", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "frame_post_inset", "section_brace_span",
@@ -241,6 +241,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_bar", series.end_plate_bar)
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     _check_quantity(subject, series, "end_plate_return_height", series.end_plate_return_height)
+    _check_quantity(subject, series, "end_frame_setback", series.end_frame_setback)
     for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
@@ -1357,6 +1358,14 @@ def _check_plate(subject: _Subject, series: Series) -> None:
         subject.error("bolt_centres_vertical needs chamfered bars or corner plates on alternating frames")
     if series.end_plate_return_height is not None and (series.end_plate_bars != "sides" or series.end_plate_return is None):
         subject.error('end_plate_return_height needs end_plate_return and end_plate_bars = "sides"')
+    if series.end_frame_setback is not None:
+        if not series.end_frame_setback.estimated:
+            subject.error("end_frame_setback must be estimated")
+        if (series.end_frame_alignment != "outside" or series.end_plate_bars != "top-bottom"
+                or series.end_plate_chamfer is None or series.end_plate_return is not None
+                or any(getattr(series, name) is not None for name in SLOPED_FRAME_SIZES)):
+            subject.error("end_frame_setback needs outside alignment and chamfered top-bottom bars "
+                          "without returns or sloped frame members")
     if series.cross_tubes == "alternating-frames" and series.end_plate_bars != "corners":
         subject.error('alternating-frames needs end_plate_bars = "corners"')
     if series.end_plate_bars == "corners":
@@ -1623,6 +1632,10 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
         subject.error(f"{name} does not clear the chord ends")
 
     setback = frame if series.end_frame_alignment == "outside" else (chord + frame) / 2
+    if _usable(series.end_frame_setback):
+        setback += series.end_frame_setback.value
+        if setback > (chord + frame) / 2 + _SLACK:
+            subject.error("end_frame_setback places the frame centre past the chord centre")
     frame_y, frame_z = width / 2 - setback, height / 2 - setback
     if outer <= frame_y + _SLACK and top <= frame_z + _SLACK:
         subject.error("the plate does not reach the end frame")

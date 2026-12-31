@@ -178,6 +178,7 @@ _WORDS = {
     "end_plate_return_height": "height of the returns on the side bars",
     "end_frame_depth": "depth of the end frame",
     "end_frame_width": "width of an end frame member",
+    "end_frame_setback": "inward offset of the frame members from the outside of the section",
     "end_frame_wall": "wall thickness of the end frame tube",
     "end_frame_cut": "change in length across each end of a frame tube",
     "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
@@ -438,7 +439,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
     if series.cross_section_reference:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height",
+                 "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", "end_frame_setback",
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",

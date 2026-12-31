@@ -295,6 +295,7 @@ round both.
 | `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates or rectangular frames with corner plates | quantity in `mm`, up to `chord_od` |
+| `end_frame_setback` | inward offset of all four frame members from the outside of the section | optional with outside alignment and chamfered top and bottom bars without returns or sloped frame members | estimated quantity in `mm`, at most half the difference between `chord_od` and `end_frame_width` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates or rectangular frames with corner plates | `outside` or `centres` |
 | `end_frame_wall` | wall thickness of each rectangular end frame tube | with `end_frame_cut` | quantity in `mm` |
 | `end_frame_cut` | change in tube length across the width at one sloped end | with `end_frame_wall` | estimated quantity in `mm` |
@@ -777,7 +778,7 @@ a section diagonal meets a single cross tube, the model adds its partner.
 
 **Chamfered plates.** For a series of straights with exposed chord ends,
 give the fields from `end_plate_inset` through `end_frame_alignment` together,
-apart from the optional `end_plate_return_height`.
+apart from the optional `end_plate_return_height` and `end_frame_setback`.
 They need `end_plate`, `end_plate_bar`, `bolt_centres`, `bolt_hole`, `chord_od`
 and `chord_wall`. The wall must be thinner than the chord radius.
 Leave out `end_plate_recess`.
@@ -788,6 +789,10 @@ Leave out `end_plate_recess`.
 - With `end_plate_bars = "top-bottom"`, the same profile is turned a quarter
   turn. Measure `end_plate_height` across the section and `end_plate_inset`
   down from the top. Omit `end_plate_return` for flat bars without a flange.
+  With flat bars and `end_frame_alignment = "outside"`, use `end_frame_setback`
+  to move all four frame members equally inwards. Omit it for flush frames.
+  The frame centres may reach the chord centres. Keep the bolt openings
+  clear of the frame and omit `end_frame_wall` and `end_frame_cut`.
 
 For a rectangular bolt pattern, give `bolt_centres` across the section
 and `bolt_centres_vertical` up the section. Both are full centre distances
@@ -1422,7 +1427,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `joint_hardware`, `finishes`, `cross_section_reference`, `width`, `height`,
 `chord_od`, `chord_wall`, `brace_od`, `brace_wall`, `brace_pitch`, `end_plate`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
-`end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
+`end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`, `end_frame_setback`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
 `castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,

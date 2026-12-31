@@ -509,6 +509,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_return_height = { mm = 232.0, estimated = true, basis = "walk" }\n'
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_frame_setback = { mm = 1.25, estimated = true, basis = "walk" }\n'
          'end_frame_wall = { mm = 3, estimated = true, basis = "walk" }\n'
          'end_frame_cut = { mm = 11, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
@@ -655,6 +656,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate_return_height": "end_plate_return_height: 232 mm, estimated, basis: walk",
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
+        "Series.end_frame_setback": "end_frame_setback: 1.25 mm, estimated, basis: walk",
         "Series.end_frame_wall": "end_frame_wall: 3 mm, estimated, basis: walk",
         "Series.end_frame_cut": "end_frame_cut: 11 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
@@ -954,6 +956,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_return_height": "height of the returns on the side bars",
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
+        "end_frame_setback": "inward offset of the frame members from the outside of the section",
         "end_frame_wall": "wall thickness of the end frame tube",
         "end_frame_cut": "change in length across each end of a frame tube",
         "end_frame_alignment": "alignment of the end frame",
