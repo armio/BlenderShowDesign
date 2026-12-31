@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 2 | 11 | 0 | 9 |
+| 1 | Tomcat | 2 | 11 | 0 | 10 |
 | 2 | Tyler Truss | 34 | 0 | 0 | 81 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -28,6 +28,7 @@ Draft products:
 - `tomcat.ld12-spigoted.1212-060s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 5 ft drawing.
 - `tomcat.ld12-spigoted.1212-096s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing.
 - `tomcat.ld12-spigoted.1212-120s`: Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces.
+- `tomcat.ld12-spigoted.1212-144s`: Check the web offset, brace stations, end details and saddle cuts against a 12 ft print. Confirm the total weight.
 
 Not published by the maker:
 
@@ -35,6 +36,7 @@ Not published by the maker:
 - `tomcat.ld12-spigoted.1212-024s`: weight
 - `tomcat.ld12-spigoted.1212-036s`: weight
 - `tomcat.ld12-spigoted.1212-048s`: weight
+- `tomcat.ld12-spigoted.1212-144s`: weight
 
 Published by the maker but not recorded:
 

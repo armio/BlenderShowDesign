@@ -292,3 +292,42 @@ status = "draft"
 status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 4 ft drawing. Confirm the unpublished total mass."
 rev = 1
 notes = "Two pairs of side braces rise then fall on web048. One transverse brace falls from negative Y at 19 in, 5 in before the central frame. No return brace is visible. The inner ties scale to about 1.94 to 1.95 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 13.07 lb/ft. No total inferred."
+
+[[source]]
+key = "web144"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-12ft-w-spigots-1212-144s"
+title = "12x12 Light Duty Truss 12ft w/Spigots, TC 1212-144S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+# Fit the 3840 x 2160 main image on web144 using perspective from
+# the four chords and end frames, with 144 in between pins. The six
+# interior post axes fall at about 22.78, 42.37, 61.96, 81.54, 101.14
+# and 120.72 in. They and the side webs sit about .25 in towards
+# the tongues from a centred layout. Use .25 in and .75 in clear
+# gaps to the first and last posts, retaining .5 in everywhere else.
+# Compare projected tangents along the centre 72% of each member to
+# alpha transitions within 4 px, excluding covered edges. Across
+# 10256 samples the median absolute residual is under .067 px and
+# the 95th percentile under .18 px. The independently fitted web
+# intercepts agree within .62 mm. The projected tip silhouettes are
+# within .7 px of the image. Hardware covers the inner fork details.
+[[product]]
+id = "tomcat.ld12-spigoted.1212-144s"
+kind = "straight"
+name = "12 ft straight"
+part_numbers = ["TC 1212-144S"]
+length = { mm = 3657.6, published = "12 ft", published_alt = "3657.6 mm", source = "web144", page = "Dimensions, length" }
+not_published = ["weight"]
+brace_panels = 14
+first_diagonal = "down"
+diagonal_spans = [[100.59, 329.1689], [330.3239, 558.9029], [598.1579, 826.7368], [827.8918, 1056.4707], [1095.7257, 1324.3046], [1325.4596, 1554.0386], [1593.2936, 1821.8725], [1823.0275, 2051.6064], [2090.8614, 2319.4404], [2320.5954, 2549.1743], [2588.4293, 2817.0082], [2818.1632, 3046.7421], [3085.9971, 3314.5761], [3315.7311, 3544.31]]
+cross_positions = [578.5304, 1076.0982, 1573.6661, 2071.2339, 2568.8018, 3066.3696]
+section_braces = [936.3982, 2708.5018]
+first_section_brace = "down"
+omit_gussets = true
+status = "draft"
+status_reason = "Check the web offset, brace stations, end details and saddle cuts against a 12 ft print. Confirm the total weight."
+rev = 1
+notes = "Seven pairs of side braces fall then rise in the web144 image. The interior diagonals fall then rise across the width from negative Y, 5.5 in inside the second and fifth interior frames. Both end and intermediate ties scale to 2 in. Horizontal pins match the image. Estimate the hidden end profiles from ds. The page gives 9.1 lb/ft. No total inferred."
