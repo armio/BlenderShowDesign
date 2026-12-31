@@ -305,6 +305,7 @@ round both.
 | `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
 | `bolt_centres` | horizontal spacing of bolt hole centres, also used vertically by default | required with corner or chamfered plates | quantity in `mm` |
 | `bolt_centres_vertical` | vertical spacing of bolt hole centres | optional with chamfered bars, required on non-square sections with round frames and corner plates | quantity in `mm` |
+| `bolt_centres_inner` | horizontal spacing between the two inner holes on each bar | optional with flat chamfered top and bottom bars | quantity in `mm`, smaller than `bolt_centres` |
 | `bolt_hole` | diameter of a bolt hole | with `end_plate` and `bolt_centres`, required for corner or chamfered plates | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -801,6 +802,13 @@ For a rectangular bolt pattern, give `bolt_centres` across the section
 and `bolt_centres_vertical` up the section. Both are full centre distances
 measured on the end view. The directions stay the same with horizontal
 bars. Omit the second pitch for a square pattern.
+
+For four holes in a row on each flat top and bottom bar, give
+`bolt_centres` between the outer two centres and `bolt_centres_inner`
+between the inner two. Centre both pairs across the section. Use the
+same `bolt_hole` diameter and vertical pitch for both pairs. Keep the
+holes clear of one another and the frame behind them. Omit
+`bolt_centres_inner` for two holes per bar.
 
 On sloped end frames with side bars and paired ties, give `cross_wall`
 for the tie wall. Use `frame_cutback` for the tie shoulders when the tie
@@ -1432,7 +1440,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`, `end_frame_setback`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
-`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
+`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_centres_inner`, `bolt_hole`, `cross_od`,
 `castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
 `castor_bar_width`, `support_width`, `support_thickness`, `support_run`,
 `locator_width`, `locator_drop`, `locator_radius`,

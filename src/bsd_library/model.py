@@ -63,6 +63,7 @@ class Series:
     end_plate_bar: Quantity | None = None
     bolt_centres: Quantity | None = None
     bolt_centres_vertical: Quantity | None = field(default=None, kw_only=True)
+    bolt_centres_inner: Quantity | None = field(default=None, kw_only=True)
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
     lower_tie_od: Quantity | None = field(default=None, kw_only=True)

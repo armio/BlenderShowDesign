@@ -2534,3 +2534,35 @@ def test_flat_side_bars_on_a_wide_frame_have_no_returns(fixture_catalog, assert_
             assert rectangle(x0, round(sy * .122 - .04, 6), x1, round(sy * .122 + .04, 6)) in _rounded(g.symbol)
             for sz in (-1, 1):
                 assert len(_hole_vertices(g.standard, x0, x1, sy * .117, sz * .075)) >= 40
+
+
+@pytest.mark.parametrize("inner", [110, 132])
+def test_both_bolt_pitches_go_through_each_horizontal_bar(fixture_catalog, assert_closed_and_outwards, inner):
+    p = _sized(_inset_product(fixture_catalog), 300, 360)
+    p = _series(p, end_plate_bars="top-bottom", end_plate_return=None,
+                bolt_centres=_mm(p, 174), bolt_centres_inner=_mm(p, inner), bolt_centres_vertical=_mm(p, 234))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert g.simple == generate_straight(_series(p, bolt_centres_inner=None)).simple
+    for x0, x1 in PLATE_ENDS:
+        plates = [part for part in _parts(g.standard) if all(x0 - 1e-9 <= x <= x1 + 1e-9 for x, _, _ in part)]
+        assert len(plates) == 2
+        # A watertight ring can still have a triangle folded back over
+        # the opening. Every cap triangle must face out of the plate.
+        plate_vertices = set().union(*plates)
+        for face in g.standard.faces:
+            points = [g.standard.vertices[v] for v in face]
+            if points[0] not in plate_vertices:
+                continue
+            for plane, sign in ((x0, -1), (x1, 1)):
+                if not all(abs(x - plane) < 1e-9 for x, _, _ in points):
+                    continue
+                _, u, v = points[0]
+                for (_, a, b), (_, c, d) in zip(points[1:], points[2:]):
+                    assert sign * ((a - u) * (d - v) - (b - v) * (c - u)) > 0
+        for z in (-.117, .117):
+            for y in (-.087, -inner / 2000, inner / 2000, .087):
+                bore = _hole_vertices(g.standard, x0, x1, y, z)
+                for plane in (x0, x1):
+                    assert sum(abs(x - plane) < 1e-9 for x, _, _ in bore) >= 64

@@ -263,6 +263,51 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
     return sleeve(0, span, edge, bore)
 
 
+def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side):
+    """One flat bar with four through holes and no internal faces at the cell boundaries."""
+    cy, cz = centre
+    split = (cz + offset) / 2
+    vertices, faces = {}, []
+
+    def face(*points):
+        indices = tuple(vertices.setdefault((x, side * u, v), len(vertices)) for x, (u, v) in points)
+        faces.append(indices if side > 0 else indices[::-1])
+
+    start, end = span
+    for sign in (-1, 1):
+        for lo, hi, axis in ((0., split, offset), (split, height, cz)):
+            # In the bar plane, each hole sees all corners of its convex cell.
+            shoulder = height - cut
+            corners = [(inner, lo), (outer - max(0., lo - shoulder), lo)]
+            if lo < shoulder < hi:
+                corners.append((outer, shoulder))
+            corners.extend(((outer - max(0., hi - shoulder), hi), (inner, hi)))
+            corners = [(u, sign * v) for u, v in corners][::sign]
+            axis *= sign
+            arcs = []
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                # Omit the common edges at the midline and between the two pitches.
+                if a[1] != b[1] or abs(a[1]) == height:
+                    face((start, a), (start, b), (end, b), (end, a))
+                angle = math.atan2(a[1] - axis, a[0] - cy)
+                sweep = (math.atan2(b[1] - axis, b[0] - cy) - angle) % math.tau
+                steps = math.ceil(sweep / (math.tau / 64))
+                for i in range(steps):
+                    t = angle + sweep * i / steps
+                    u, v = math.cos(t), math.sin(t)
+                    # Fan each arc to the corner farther along its radius. A fan
+                    # spanning the entire edge can fold back across the opening.
+                    toward_b = (b[0] - a[0]) * u + (b[1] - a[1]) * v > 0
+                    corner = b if i and toward_b else a
+                    arcs.append((corner, (cy + radius * u, axis + radius * v)))
+            for (a, p), (b, q) in zip(arcs, arcs[1:] + arcs[:1]):
+                face((start, p), (end, p), (end, q), (start, q))
+                cap = (a, b, q, p) if a != b else (a, q, p)
+                face(*((end, pt) for pt in cap))
+                face(*((start, pt) for pt in reversed(cap)))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
 def _member(span: Span, half: float, axis: float, radius: float, width: float,
             outside: bool, side: int, vertical: bool, setback: float = 0.) -> MeshData:
     """A rectangular frame member across a pair of chords, trimmed around each chord."""
@@ -473,7 +518,10 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
                     yield _rounded_return(root, tip, lo, hi, rise, product.plate_return_radius.value / 1000)
                 else:
                     yield box((x0, lo, -rise), (x1, hi, rise))
-            if product.plate_edge_radius:
+            if series.bolt_centres_inner:
+                yield _four_hole_bar((start, end), inner, outer, height, cut, centre,
+                                     series.bolt_centres_inner.value / 2000, hole, side)
+            elif product.plate_edge_radius:
                 mouth = product.bolt_edge_bevel or product.bolt_edge_radius
                 yield _rolled_bar((start, end), inner, outer, height, cut, centre, hole, side,
                                   product.plate_edge_radius.value / 1000, mouth.value / 1000,

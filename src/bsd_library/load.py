@@ -345,6 +345,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         receiver_inner_profile=table.take("receiver_inner_profile", _spans) or (),
         bolt_centres=table.quantity("bolt_centres", "mm"),
         bolt_centres_vertical=table.quantity("bolt_centres_vertical", "mm"),
+        bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         lower_tie_od=table.quantity("lower_tie_od", "mm"),

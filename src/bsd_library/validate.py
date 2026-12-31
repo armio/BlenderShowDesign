@@ -62,7 +62,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "brace_wall", "brace_pitch", "end_plate", "end_plate_bar", "end_plate_recess",
                  *_CHAMFERED_END, "end_plate_return_height", "end_frame_setback", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "pin_layout", *INSERT_CAP_SIZES,
-                 "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                 "bolt_centres", "bolt_centres_vertical", "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
@@ -247,6 +247,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_centres_vertical", series.bolt_centres_vertical)
+    _check_quantity(subject, series, "bolt_centres_inner", series.bolt_centres_inner)
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "lower_tie_od", series.lower_tie_od)
@@ -1356,6 +1357,10 @@ def _check_plate(subject: _Subject, series: Series) -> None:
     if series.bolt_centres_vertical is not None and not corner_frames and (
             series.end_plate_bars not in TWO_BARS or series.end_plate_chamfer is None):
         subject.error("bolt_centres_vertical needs chamfered bars or corner plates on alternating frames")
+    if series.bolt_centres_inner is not None and (
+            series.end_plate_bars != "top-bottom" or series.end_plate_chamfer is None
+            or series.end_plate_return is not None or series.end_frame_wall is not None):
+        subject.error("bolt_centres_inner needs flat chamfered top and bottom bars")
     if series.end_plate_return_height is not None and (series.end_plate_bars != "sides" or series.end_plate_return is None):
         subject.error('end_plate_return_height needs end_plate_return and end_plate_bars = "sides"')
     if series.end_frame_setback is not None:
@@ -1651,6 +1656,13 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
     centre, hole = bar_hole_centre(series), series.bolt_hole.value
     if sum(centre) + hole / math.sqrt(2) >= limit - _SLACK or not hole_fits(centre, hole, clear):
         subject.error("the bolt holes must clear the plate edges, returns and end frame")
+
+    if _usable(series.bolt_centres_inner):
+        offset = series.bolt_centres_inner.value / 2
+        if offset + hole >= centre[1] - _SLACK or not hole_fits((centre[0], offset), hole, clear):
+            subject.error("bolt_centres_inner must keep adjacent bolt holes clear of each other")
+        if rounded:
+            subject.error("bolt_centres_inner cannot be used with rounded plates")
 
     if rounded is None:
         return

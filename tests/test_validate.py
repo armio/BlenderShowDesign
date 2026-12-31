@@ -3288,3 +3288,22 @@ def test_sloped_side_bars_allow_paired_ties_without_posts(mutate, tmp_path, cros
         assert any(problem in message for _, message in said)
     else:
         assert said == []
+
+
+@pytest.mark.parametrize("inner, problem", [
+    (20, None), (16, "adjacent bolt holes"), (92, "adjacent bolt holes"),
+    (128, "adjacent bolt holes"), (80, None),
+])
+def test_four_holes_per_bar_need_clear_spacing(mutate, tmp_path, inner, problem):
+    lines = _chamfered(bars="top-bottom", end_plate_return=None, bolt_centres=124,
+                       bolt_centres_vertical=200, bolt_centres_inner=inner)
+    problems = _plate_said(mutate, tmp_path, *lines)
+    if problem:
+        assert any(problem in msg for _, msg in problems)
+    else:
+        assert problems == []
+
+
+def test_second_horizontal_pitch_rejects_side_plates(mutate, tmp_path):
+    lines = _chamfered(bolt_centres_inner=70)
+    assert any("bolt_centres_inner needs" in msg for _, msg in _plate_said(mutate, tmp_path, *lines))
