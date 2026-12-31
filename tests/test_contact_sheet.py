@@ -526,6 +526,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bolt_centres_vertical = { mm = 147.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
+         'lower_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
+         'section_brace_od = { mm = 32, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
          'frame_post_inset = { mm = 88, estimated = true, basis = "walk" }\n'
@@ -640,6 +642,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.receiver_od": "receiver_od: 46 mm, estimated, basis: walk",
         "Series.pin_exit": "pin_exit: 7 mm, estimated, basis: walk",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
+        "Series.lower_tie_od": "lower_tie_od: 23 mm, estimated, basis: walk",
+        "Series.section_brace_od": "section_brace_od: 32 mm, estimated, basis: walk",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
         "Series.corner_gusset_leg": "corner_gusset_leg: 45 mm, estimated, basis: walk",
@@ -916,6 +920,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "bolt_centres_vertical": "vertical distance between bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",
+        "lower_tie_od": "diameter of the lower ties between frames",
+        "section_brace_od": "diameter of the internal diagonals",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",
         "frame_layout": "layout and member sizes of frame and bracing (simplified)",

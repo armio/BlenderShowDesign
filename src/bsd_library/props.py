@@ -45,8 +45,9 @@ FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius",
 CORNER_FOOT_SIZES = ("backbone_od", "backbone_wall", "stack_offset", "stack_counterbore",
                      "stack_counterbore_depth")
 THROUGH_FOOT_SIZES = ("stack_block_hole", "stack_saddle_drop")
-STACK_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback", "gusset_width",
-               "gusset_plate", "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
+FORK_FRAME_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback",
+                    "gusset_width", "gusset_plate")
+STACK_SIZES = (*FORK_FRAME_SIZES, "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
                "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
                "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES)
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
@@ -58,7 +59,7 @@ RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset
 RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                                     "frame_post_inset", "section_brace_span", "cross_wall",
+                                     "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "section_brace_od",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
@@ -177,7 +178,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES,
-             "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od",
+             "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "section_brace_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)

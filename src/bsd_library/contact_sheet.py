@@ -170,6 +170,8 @@ _WORDS = {
     "bolt_centres_vertical": "vertical distance between bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
+    "lower_tie_od": "diameter of the lower ties between frames",
+    "section_brace_od": "diameter of the internal diagonals",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
     "corner_gusset_leg": "length of each equal leg of the triangular corner gussets",
@@ -273,6 +275,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.vertical_fork_frames:
+        key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
+               "Every second tie pair has posts. Between frames the lower ties are smaller than the upper ones. "
+               "The gussets face inwards. Connect keeps the smaller ties below.")
     elif series.cross_tubes == "paired-frames":
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired upper and lower ties. "
@@ -330,7 +336,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
-                 "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                 "cross_od", "lower_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
         if quantity is not None:
@@ -494,18 +500,19 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"side_offsets: {offsets} mm along y", True))
     rails = product.series.cross_tubes in ("bottom", "ladder", "top-ladder")
     paired_faces = product.series.plan_brace_od is not None and product.series.receiver_rings is not None
+    fork_frames = product.series.stack_plate is not None or product.series.vertical_fork_frames
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("bottom_spans", product.bottom_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
         if pairs:
             spans = ", ".join(f"{_number(a)}–{_number(b)} mm" for a, b in pairs)
-            measured = (rails or paired_faces or product.series.stack_plate is not None or
+            measured = (rails or paired_faces or fork_frames or
                         product.series.cross_tubes == "alternating-frames" or name != "diagonal_spans")
             lines.append((f"{name}: {spans} from the start end", measured))
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
-                      rails or product.series.stack_plate is not None))
+                      rails or fork_frames))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.diagonal_cut:
@@ -517,7 +524,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.section_braces:
         # A ladder rung and a section brace can share a station. Print
         # both with the same precision so their coincidence stays visible.
-        measured = product.series.cross_tubes in ("ladder", "alternating-frames") or product.series.stack_plate is not None
+        measured = product.series.cross_tubes in ("ladder", "alternating-frames") or fork_frames
         places = ", ".join(f"{_number(x) if measured else format(x, 'g')} mm" for x in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", measured))
     if product.first_section_brace:
@@ -610,8 +617,11 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": "positions of the alternating upper and lower ties",
         }
     if product.series.cross_tubes == "paired-frames":
-        estimated_words["cross_positions"] = "positions of the paired upper and lower ties"
-        estimated_words["frame_cutback"] = "distance from the chord axis to the flat on the frame and tie tubes"
+        estimated_words = estimated_words | {
+            "fork_root_radius": "radius at the root of the slot",
+            "cross_positions": "positions of the paired upper and lower ties",
+            "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
+        }
     if product.series.stack_offset is not None:
         estimated_words = estimated_words | {"stack_width": "width across the diagonal foot"}
         if product.series.backbone_od is not None or product.series.end_plate is not None:

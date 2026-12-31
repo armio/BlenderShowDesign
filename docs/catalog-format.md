@@ -163,7 +163,9 @@ round both.
 | `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
+| `lower_tie_od` | diameter of the lower ties between full frames | required with vertical fork frames | quantity in `mm` |
+| `section_brace_od` | diameter of the internal diagonals | optional with `paired-frames` | quantity in `mm`, defaults to `brace_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
@@ -171,7 +173,7 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
-| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers | `top-vertical`, `horizontal`, `upper-diagonal`, or omit for holes along the section diagonals |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers, `horizontal` with vertical fork frames | `top-vertical`, `horizontal`, `upper-diagonal`, or omit for holes along the section diagonals |
 | `insert_cap_offset` | distance along x from each end face to the centre of a cap on the chord | optional with box receivers, together with `insert_cap_diameter` | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of each cap face | with `insert_cap_offset` | quantity in `mm` |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
@@ -197,12 +199,12 @@ round both.
 | `fork_outer_floor` | distance from chord axis to the outboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_inner_floor` | distance from chord axis to the inboard recess floor | with two recesses per fork | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
-| `tongue_root` | distance from the pin to the start of the tongue shoulder | with stacked forks | quantity in `mm` |
-| `tongue_root_radius` | radius at the tongue shoulder | with stacked forks | quantity in `mm` |
-| `tongue_nose_radius` | radius of the rounded tongue tip | with stacked forks | quantity in `mm` |
-| `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with stacked forks | quantity in `mm` |
-| `gusset_width` | width across the diagonal gusset | with stacked forks | quantity in `mm` |
-| `gusset_plate` | thickness of the diagonal gusset | with stacked forks | quantity in `mm` |
+| `tongue_root` | distance from the pin to the start of the tongue shoulder | with gusseted forks | quantity in `mm` |
+| `tongue_root_radius` | radius at the tongue shoulder | with gusseted forks | quantity in `mm` |
+| `tongue_nose_radius` | radius of the rounded tongue tip | with gusseted forks | quantity in `mm` |
+| `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with gusseted forks | quantity in `mm` |
+| `gusset_width` | width across the diagonal gusset | with gusseted forks | quantity in `mm` |
+| `gusset_plate` | thickness of the diagonal gusset | with gusseted forks | quantity in `mm` |
 | `stack_inset` | distance from the pin to the stacking block centre | with full-width blocks | quantity in `mm` |
 | `stack_width` | block length along x, or diagonal strip width for corner feet | with stacked forks | quantity in `mm` |
 | `stack_depth` | projection of the stacking block below the chords | with stacked forks | quantity in `mm` |
@@ -225,7 +227,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder` or `alternating-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames` or `paired-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -260,7 +262,7 @@ with the same radius as the chords. Each bar must be at least as wide as
 The whole of each bolt hole must fit strictly between the rounded ends,
 more than one chord radius from the top and bottom of the section.
 
-**Fork and tongue ends.** Give all thirteen fields from `fork_slot` to
+**Square fork frames with crossed ends.** Give all thirteen fields from `fork_slot` to
 `plan_brace_od` for a square box straight with a fork at x = 0 and a tongue
 at x = `length`. Measure both positions at the pin centre. The tips extend
 by `fork_reach` beyond these positions. Both detail levels and the plan show
@@ -275,6 +277,27 @@ Each bay has two side panels and one `plan_spans` pair. Top diagonals run
 from −y to +y and bottom diagonals run from +y to −y. Give `cross_od` for
 the four rails and the X of each end frame. Record `frame_inset` inwards
 from the pin. Explain all measurements in `notes`.
+
+**Vertical forks with paired ties.** Set `cross_tubes = "paired-frames"`
+and `pin_layout = "horizontal"`. Measure `length` between the pin planes.
+All four tongues start at x = 0 and all four forks end at x = `length`.
+The pins run along y. Only the outer cheek on each fork has a recess.
+Use the sizes from `fork_slot` through `gusset_plate` except for
+`fork_fillet` and `fork_inner_floor`. Omit all
+stacking block sizes. Put the four gussets on the inside of each end
+frame. Measure `frame_inset` to the post axis from the nearer pin plane.
+
+Use the same side panels and paired tie stations as the full-width block
+layout below. Give `cross_od` equal to `chord_od` for the complete frames
+and all upper ties. At odd stations use `lower_tie_od` for the smaller
+lower tube. Give one `cross_wall` below half the smaller diameter.
+The lower saddle must clear the side webs. Connect keeps this face down
+and joins only a fork end to a tongue end.
+
+For either paired frame layout, record `section_brace_od` separately
+when the internal diagonals have a different size or source from the
+side webs. The same `brace_wall` applies to both. Mark a measurement
+from CAD as estimated even if its value matches a published side tube.
 
 **Horizontal forks with stacking blocks.** For a box measured
 outside the chords, give every size from `tongue_root` to `stack_sink_depth`.
@@ -1018,8 +1041,9 @@ normally has a pair of cross tubes, one on top and one underneath.
 To change this pattern, use `diagonal_faces = "sides"`, leave out
 `brace_verticals` and choose one of these settings.
 
-- With `cross_tubes = "paired-frames"`, use horizontal forks and
-  full-width stacking blocks. Every bend has ties on both faces.
+- With `cross_tubes = "paired-frames"`, use vertical forks with horizontal
+  pins or horizontal forks with full-width stacking blocks. Every bend
+  has ties on both faces.
   Every second bend has posts too.
 - With `cross_tubes = "alternating-frames"`, use the corner plate layout
   above. The smaller top and larger bottom tubes occupy the same stations.
@@ -1131,7 +1155,8 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
-`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
+`lower_tie_od`, `section_brace_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`,
