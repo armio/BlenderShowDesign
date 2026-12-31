@@ -79,7 +79,7 @@ _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", 
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
                   "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "second_section_brace_od", "omit_gussets", "rail_starts", "rail_counts", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
-                  "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
+                  "diagonal_directions", "cross_positions", "cross_faces", "diagonal_cut", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "side_braces", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
                   "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
                   *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "bend_radius", "weight", "power")
@@ -312,7 +312,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_quantity(subject, series, name, getattr(series, name))
     if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
             (series.cross_wall is not None and series.stack_plate is None and not series.vertical_fork_frames
-             and not _paired_ties(series)
+             and not _paired_ties(series) and not series.independent_corner_ties
              and series.cross_tubes not in
              ("ladder", "top-ladder", "alternating", "alternating-frames", "leg-sockets", "square-sockets", "video-sockets"))):
         _check_centre_frame(subject, series)
@@ -1599,14 +1599,21 @@ def _check_corner_plates(subject: _Subject, series: Series) -> None:
         if (_usable(series.end_plate_return) and _usable(series.end_frame_depth) and
                 series.end_plate_return.value > series.end_frame_depth.value + _SLACK):
             subject.error("end_plate_return must stay within end_frame_depth")
+    elif series.independent_corner_ties:
+        if series.diagonal_faces != "sides":
+            subject.error('independent ties on corner plates need diagonal_faces = "sides"')
+        if series.profile != "box":
+            subject.error("independent ties on corner plates need a box")
     elif series.cross_tubes != "alternating-frames" and series.backbone_od is None:
-        subject.error("corner plates need alternating or alternating-frames cross tubes or a centre rail")
-    if series.profile != "box" or series.cross_section_reference != "outside":
+        subject.error("corner plates need alternating or alternating-frames cross tubes, paired ties or a centre rail")
+    if not series.independent_corner_ties and (series.profile != "box" or series.cross_section_reference != "outside"):
         subject.error("corner plates need a box with outside dimensions")
     if _usable(series.width) and _usable(series.height):
         width, height = series.width.value, series.height.value
         vertical = series.bolt_centres_vertical
-        if width != height and rectangular:
+        if width != height and series.independent_corner_ties:
+            subject.error("independent ties on corner plates need a square box")
+        elif width != height and rectangular:
             subject.error("corner plates on rectangular tubes need a square box")
         elif width != height and vertical is None:
             subject.error("non-square alternating frames need bolt_centres_vertical")
@@ -1657,8 +1664,9 @@ def _check_corner_fit(subject: _Subject, product: Product, series: Series) -> No
                               series.bolt_centres, series.bolt_hole))):
         return
     chord = series.chord_od.value
-    half = (series.width.value - chord) / 2
-    rise = (series.height.value - chord) / 2
+    allowance = 0 if series.cross_section_reference == "centres" else chord
+    half = (series.width.value - allowance) / 2
+    rise = (series.height.value - allowance) / 2
     near = offset.value
     far = near + series.end_plate_bar.value
     thickness = series.end_plate.value
@@ -2122,6 +2130,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             frames = _check_raised_layout(subject, product)
         elif stacked_corners:
             frames = _check_alternating_feet(subject, product)
+        elif series.independent_corner_ties:
+            frames = _check_independent_corner_ties(subject, product)
         elif series.backbone_od is not None or (series.end_plate is not None and series.stack_plate is not None):
             frames = _check_paired_feet_layout(subject, product)
         elif (series.vertical_fork_frames or series.alternating_forks or series.stack_inset is not None
@@ -2146,6 +2156,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
+        if product.cross_faces and not series.independent_corner_ties:
+            subject.error("cross_faces needs independent ties on round end frames with corner plates")
         if product.omit_gussets:
             if series.cross_tubes != "full-frames":
                 subject.error("omit_gussets needs full-frames")
@@ -2160,7 +2172,7 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 if ((series.cross_tubes != "alternating" and not paired) or not _usable(series.cross_od) or
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
                     subject.error("frame_cutback needs alternating or paired cross tubes of chord diameter on sloped frames")
-            elif series.corner_gusset_leg is None and series.cross_tubes not in (
+            elif series.corner_gusset_leg is None and not series.independent_corner_ties and series.cross_tubes not in (
                     "alternating-frames", "paired-frames", "full-frames", "cable-ladder"):
                 subject.error("frame_cutback needs corner gussets, sloped end frames, alternating frames or paired frames")
             if not product.frame_cutback.estimated:
@@ -3312,6 +3324,67 @@ def _check_top_ladder(subject: _Subject, product: Product, series: Series,
         if min(a - left, right - b) < rung - _SLACK:
             subject.error("top_spans must leave the diagonal saddles clear of the top rungs")
             break
+
+
+def _check_independent_corner_ties(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    """Full-size transverse ties between two round end frames, without intermediate posts."""
+    series = product.series
+    spans, sections = product.diagonal_spans, product.section_braces
+    if product.cross_positions is None:
+        subject.error("independent ties on corner plates need cross_positions")
+    ties = product.cross_positions or ()
+    faces = product.cross_faces or ("both",) * len(ties)
+    if len(faces) != len(ties):
+        subject.error("cross_faces needs one face per cross_positions entry")
+    if any(face not in ("top", "bottom", "both") for face in faces):
+        subject.error("cross_faces must contain only 'top', 'bottom' or 'both'")
+    if not spans or not product.first_diagonal:
+        subject.error("independent ties on corner plates need diagonal_spans and first_diagonal")
+    if not sections or not product.first_section_brace:
+        subject.error("independent ties on corner plates need section_braces and first_section_brace")
+    if product.frame_cutback is None:
+        subject.error("independent ties on corner plates need frame_cutback")
+    if product.plan_spans or product.side_offsets:
+        subject.error("plan_spans and side_offsets need fork_slot")
+    if not all(map(_usable, (series.end_plate, series.chord_od, series.brace_od, series.width,
+                             product.frame_cutback, product.length))):
+        return None
+    chord = series.chord_od.value
+    radius = series.brace_od.value / 2
+    pitch = series.width.value - (0 if series.cross_section_reference == "centres" else chord)
+    start = series.end_plate.value + chord / 2
+    end = product.length.value - start
+    stations = (start, *ties, end)
+    # Opposite faces can have different stations less than a tube diameter apart.
+    top = [x for x, face in zip(ties, faces) if face != "bottom"]
+    bottom = [x for x, face in zip(ties, faces) if face != "top"]
+    if any(b - a <= chord + _SLACK for row in (top, bottom) for a, b in pairwise((start, *row, end))):
+        subject.error("cross_positions must clear the end frames and adjacent ties on the same face")
+    if (any(not start < x < end or any(abs(x - at) <= chord / 2 + radius + _SLACK for at in stations)
+            for x in sections) or any(b - a <= 2 * radius + _SLACK for a, b in pairwise(sections))):
+        subject.error("section_braces must increase and clear the frames and ties")
+    previous = start + chord / 2
+    flat = product.frame_cutback.value
+    left, right = (bottom, top) if product.first_diagonal == "up" else (top, bottom)
+    for (a, b), (lo, hi) in zip(spans, _saddle_bounds(spans, pitch, radius, chord, sides=120)):
+        if lo <= previous + _SLACK or hi >= end - chord / 2 - _SLACK:
+            subject.error("diagonal_spans must clear the end posts and adjacent saddles")
+            break
+        previous = hi
+        # A tie reaches the side web only between its flat cut and the
+        # web radius. Bound the X extent of both tubes within that strip.
+        if flat < radius:
+            slope = (b - a) / pitch
+            depth = math.sqrt((chord / 2 * math.cos(math.pi / 120))**2 - radius**2)
+            reach = (math.sqrt((chord / 2)**2 - depth**2)
+                     + math.sqrt(radius**2 - flat**2) * math.hypot(1, slope))
+            low, high = slope * depth - reach, slope * chord / 2 + reach
+            if any(low <= x - a <= high for x in left) or any(low <= b - x <= high for x in right):
+                subject.error("cross_positions must keep the ties clear of the side saddles")
+                break
+        left, right = right, left
+    _check_section_clearance(subject, product, pitch, pitch, radius, radius)
+    return start, end
 
 
 def _check_alternating_frames(subject: _Subject, product: Product, series: Series) -> None:

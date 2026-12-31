@@ -252,6 +252,14 @@ def test_cross_positions_need_a_list_of_numbers(mutate, tmp_path, value):
     assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "cross_positions has the wrong type")]
 
 
+def test_only_the_straight_with_cross_faces_gets_the_schedule(mutate, tmp_path):
+    extra = '\ncross_positions = [350, 550, 900]\ncross_faces = ["top", "both", "bottom"]'
+    catalog = mutate(tmp_path, (BOX, NAME_3M, NAME_3M + extra))
+    assert not catalog.problems
+    for p in catalog.products:
+        assert p.cross_faces == (("top", "both", "bottom") if p.id == "test.box.3000" else ())
+
+
 def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):
     cat = mutate(tmp_path, (BOX, 'diagonal_faces = "all"', 'diagonal_faces = "sides"\ncross_tubes = "alternating"'),
                  (BOX, NAME_3M, f'{NAME_3M}\nfirst_diagonal = "down"'))

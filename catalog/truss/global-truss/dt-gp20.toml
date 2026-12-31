@@ -1,0 +1,183 @@
+schema = 1
+
+[series]
+id = "global-truss.dt-gp20"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT-GP20 Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt-gp20"
+connection_system_published = "DT-GP20"
+joint_hardware = "Four 5/8 in Grade 8 bolts per joint (loads, S1.0, connection detail)"
+cross_section_reference = "centres"
+width = { mm = 469.9, published = '18.50"', source = "end", page = "Horizontal chord centres" }
+height = { mm = 469.9, published = '18.50"', source = "end", page = "Vertical chord centres" }
+chord_od = { mm = 50, published = "50 mm", source = "loads", page = "S1.0, top view" }
+chord_wall = { mm = 3, published = "3 mm", source = "loads", page = "S1.0, top view" }
+brace_od = { mm = 25, published = "25 mm", source = "loads", page = "S1.0, side view" }
+brace_wall = { mm = 3, published = "3 mm", source = "loads", page = "S1.0, side view" }
+diagonal_faces = "sides"
+cross_od = { mm = 50, estimated = true, source = "cad", basis = "The four round rails in each end frame and both midspan ties in each drawing have an outer radius of 25 mm." }
+cross_wall = { mm = 3, estimated = true, source = "cad", basis = "The end rails and transverse ties measure 22 mm inside radius and 25 mm outside radius." }
+end_plate = { mm = 10, estimated = true, source = "cad", basis = "Each drilled face extends from the open ends of the chords to the tangent of the frame tubes 10 mm behind them." }
+end_plate_bars = "clipped-corners"
+end_plate_bar = { mm = 127, estimated = true, source = "cad", basis = "The short and long diagonal edges intercept the frame axes at 38.18377 and 217.78889 mm from each corner. Divide the difference by the square root of two for the width." }
+end_plate_return = { mm = 25, estimated = true, source = "cad", basis = "The 10 mm thick return along each long edge extends from the rear of the face to the frame axes at 35 mm. Its ends follow the round rails." }
+bolt_centres = { mm = 349.25, published = '13.75"', source = "end", page = "Horizontal and vertical bolt spacing" }
+bolt_hole = { mm = 17.5, estimated = true, source = "cad", basis = "Each plate has a single through bore of radius 8.75 mm, centred 60.325 mm inwards from each adjacent chord axis. The end elevation on S1.0 calls out 10/16 in, equal to the nominal bolt diameter." }
+load_document = { source = "loads", page = "S1.0" }
+not_published = ["finishes"]
+
+# S1.0 prints the metric tube dimensions in uppercase MM.
+# The 18.50 in chord centres and 50 mm tubes give 519.9 mm outside in
+# the DWG solids. The end drawing gives 20.46 in and the shop lists 20.5 in.
+# Use the 3 mm diagonal wall from the sheet and the DWG solids (radii
+# 12.5 and 9.5 mm). The shop lists 2 mm. The connection sketch on S1.0
+# shows two continuous bars. The end drawing, CAD and renders all show
+# four separate corner angles and open chord ends. Omit welds and bolts.
+#
+# Measure X from the low-X chord ends in each DWG. Subtract the section
+# centre from Y and Z. Align the frame rails with the chord centres,
+# removing a 0.05 mm shift in Y. Count each model-space solid handle once.
+
+[[source]]
+key = "cad"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt-gp20.zip"
+title = "Global Truss DT-GP20 straight segments, solid models"
+edition = "DT-GP20-3FT.dwg, DT-GP20-4FT.dwg, DT-GP20-6FT.dwg and DT-GP20-10FT.dwg dated 26 August 2022 in the archive"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://www.globaltruss.com/pub/media/catalog/product/d/t/dt-gp20-dims-50285.jpg"
+title = "DT-GP20 end dimensions, linked from DT-GP20-3FT"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/2/0/2022-06-14_dt-gp20_load_tables.pdf"
+title = "DT-GP20 Load Span Tables, project 22.149.06"
+edition = "S1.0, revision A, 14 June 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "dt-gp20-3ft"
+url = "https://www.globaltruss.com/dt-gp20-3ft"
+title = "DT-GP20-3FT, SKU GP0196 and product illustration"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "dt-gp20-4ft"
+url = "https://www.globaltruss.com/dt-gp20-4ft"
+title = "DT-GP20-4FT, SKU GP0183 and product illustration"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "global-truss.dt-gp20.dt-gp20-3ft"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["DT-GP20-3FT", "GP0196"]
+length = { mm = 914.4, published = "3'", source = "dt-gp20-3ft", page = "Straight Segment" }
+weight = { kg = 18.5111, published = "40.81 Lbs.", source = "dt-gp20-3ft", page = "Weight" }
+brace_panels = 2
+first_diagonal = "up"
+diagonal_spans = [[82.0328, 448.19164], [466.20836, 832.3672]]
+cross_positions = [457.2]
+section_braces = [609.6]
+first_section_brace = "up"
+frame_cutback = { mm = 11, estimated = true, source = "cad", basis = "In DT-GP20-3FT.dwg the flat cuts on both ties and the frame tubes sit 11 mm in from the chord axes, at the 22.44994 mm ordinate of the 25 mm saddle." }
+corner_plate_offset = { mm = 27, estimated = true, source = "cad", basis = "The short edge in DT-GP20-3FT.dwg meets both frame axes at 38.18377 mm from the chord centre. Take the perpendicular distance at 45 degrees." }
+status = "draft"
+status_reason = "Check the web wall, bore diameter and section brace position against a physical 3 ft piece."
+rev = 1
+notes = "Projected the diagonal axes in DT-GP20-3FT.dwg onto chord centre levels. Both sides rise then fall. Two 50 mm ties share the midpoint. The single 25 mm section diagonal rises from negative to positive Y at two thirds of the length. The product image shows the side pattern, tie pair, corner plates and open ends. The 10 ft views on S1.0 have a different web layout."
+
+[[product]]
+id = "global-truss.dt-gp20.dt-gp20-4ft"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["DT-GP20-4FT", "GP0183"]
+length = { mm = 1219.2, published = "4'", source = "dt-gp20-4ft", page = "Straight Segment" }
+weight = { kg = 21.4549, published = "47.30 Lbs.", source = "dt-gp20-4ft", page = "Weight" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [[87.70755, 327.13356], [355.82731, 595.25332], [623.94668, 863.37269], [892.06644, 1131.49245]]
+cross_positions = [609.6]
+section_braces = [406.4]
+first_section_brace = "down"
+frame_cutback = { mm = 11, estimated = true, source = "cad", basis = "In DT-GP20-4FT.dwg the flats on the end rails and transverse ties lie 11 mm in from the chord axes, at the 22.44994 mm ordinate of the 25 mm saddle." }
+corner_plate_offset = { mm = 27, estimated = true, source = "cad", basis = "The short diagonal edges in DT-GP20-4FT.dwg intercept the adjacent frame axes at 38.18377 mm. Divide by the square root of two." }
+status = "draft"
+status_reason = "Check the web wall, bore diameter and section brace position against a physical 4 ft piece."
+rev = 1
+notes = "Projected the diagonal axes in DT-GP20-4FT.dwg onto chord centre levels. Four panels per side start by rising on both faces. The two 50 mm ties meet the chords halfway along the length. One 25 mm section diagonal falls from negative to positive Y at one third of the length. The product image shows the four bays, single cross pair, corner plates and open ends."
+
+[[source]]
+key = "dt-gp20-6ft"
+url = "https://www.globaltruss.com/dt-gp20-6ft"
+title = "DT-GP20-6FT, SKU GP0157 and product illustration"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "global-truss.dt-gp20.dt-gp20-6ft"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["DT-GP20-6FT", "GP0157"]
+length = { mm = 1828.8, published = "6'", source = "dt-gp20-6ft", page = "Straight Segment" }
+weight = { kg = 26.4444, published = "58.30 Lbs.", source = "dt-gp20-6ft", page = "Weight" }
+brace_panels = 4
+first_diagonal = "down"
+diagonal_spans = [[96.73969, 481.55597], [513.57703, 898.39331], [930.40669, 1315.22297], [1347.24403, 1732.06031]]
+cross_positions = [474.73114, 621.2, 914.43114, 1207.5, 1354.06886]
+cross_faces = ["top", "bottom", "top", "bottom", "top"]
+section_braces = [711.2]
+first_section_brace = "up"
+frame_cutback = { mm = 11, estimated = true, source = "cad", basis = "In DT-GP20-6FT.dwg the flats on the five ties and end frame rails lie 11 mm inward from the chord axes at the 22.44994 mm ordinate of each saddle." }
+corner_plate_offset = { mm = 27, estimated = true, source = "cad", basis = "Each short edge in DT-GP20-6FT.dwg intersects the adjacent frame axes 38.18377 mm from the chord centre. Measure perpendicular to this edge at 45 degrees." }
+status = "draft"
+status_reason = "Check the staggered ties, brace wall and bore diameter against a physical 6 ft piece."
+rev = 1
+notes = "Extended the side axes in DT-GP20-6FT.dwg to the chord centres. Both webs start by falling. The solid axes and centre lines agree on four panels per side, three upper ties, two lower ties and one rising section brace at 711.2 mm. Their projections match product image 50299, including the independent positions of the upper and lower ties."
+
+[[source]]
+key = "dt-gp20-10ft"
+url = "https://www.globaltruss.com/dt-gp20-10ft"
+title = "DT-GP20-10FT, SKU GP0209 and product illustration"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "global-truss.dt-gp20.dt-gp20-10ft"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["DT-GP20-10FT", "GP0209"]
+length = { mm = 3048, published = "10'", source = "dt-gp20-10ft", page = "Straight Segment" }
+weight = { kg = 38.5554, published = "85 Lbs.", source = "dt-gp20-10ft", page = "Weight" }
+brace_panels = 6
+first_diagonal = "down"
+diagonal_spans = [
+    [107.45163, 545.64047], [586.43534, 1024.62418], [1065.41905, 1503.60789],
+    [1544.40072, 1982.58956], [2023.38443, 2461.57327], [2502.36814, 2940.55698],
+]
+cross_positions = [566.00431, 779.50431, 1045.00431, 1524.00431, 2002.99569, 2268.50431, 2481.99569]
+cross_faces = ["top", "bottom", "top", "both", "top", "bottom", "top"]
+section_braces = [718.4, 2329.6]
+first_section_brace = "down"
+frame_cutback = { mm = 11, estimated = true, source = "cad", basis = "In DT-GP20-10FT.dwg the eight ties and end rails have flats 11 mm from the chord axes, where the 25 mm radius saddle reaches 22.44994 mm." }
+corner_plate_offset = { mm = 27, estimated = true, source = "cad", basis = "The shorter 45 degree edges in DT-GP20-10FT.dwg meet the frame axes 38.18377 mm from the chord centres. Divide by the square root of two." }
+status = "draft"
+status_reason = "Confirm tie orientation, web wall and bolt bores. S1.0 reverses the upper and lower tie counts between views."
+rev = 1
+notes = "Measured axes in DT-GP20-10FT.dwg and checked against the centre lines and image 50309. Six falling then rising panels per side. The two section braces fall then rise as Y increases. Five ties above and three below agree with the side view on S1.0. Its top and bottom views reverse those counts. Only the middle ties share a station. Aligned the far end frame at 3013 mm, removing a 0.00861 mm shift along X."

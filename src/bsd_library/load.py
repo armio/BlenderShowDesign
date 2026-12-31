@@ -489,6 +489,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         rail_starts=table.take("rail_starts", _numbers) or (),
         rail_counts=table.take("rail_counts", _counts) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),
+        cross_faces=table.take("cross_faces", lambda values: _texts(values) or None) or (),
         diagonal_cut=table.take("diagonal_cut", _text),
         first_diagonal=table.take("first_diagonal", _text),
         first_top_diagonal=table.take("first_top_diagonal", _text),

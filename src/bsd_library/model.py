@@ -226,6 +226,12 @@ class Series:
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
 
     @property
+    def independent_corner_ties(self) -> bool:
+        """Round end frames with four corner plates and independently placed ties."""
+        return (self.end_plate_bars == "clipped-corners" and self.cross_tubes is None
+                and self.backbone_od is None and self.stack_plate is None)
+
+    @property
     def alternating_forks(self) -> bool:
         """Horizontal forks and single alternating cross tubes without stacking blocks."""
         return self.cross_tubes == "alternating" and self.fork_slot is not None and self.stack_plate is None
@@ -318,9 +324,11 @@ class Product:
     plan_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Signed offsets along Y at the start and end of each side diagonal, in mm.
     side_offsets: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
-    # Paired cross tubes, bottom rails or ladder rungs in mm from the start end.
+    # Cross tubes, bottom rails or ladder rungs in mm from the start end.
     # None follows the pattern, () gives no pairs.
     cross_positions: tuple[float, ...] | None = field(default=None, kw_only=True)
+    # On round end frames with corner plates, omitted faces give a pair at every position.
+    cross_faces: tuple[str, ...] = field(default=(), kw_only=True)
     diagonal_cut: str | None = field(default=None, kw_only=True)
     first_diagonal: str | None = field(default=None, kw_only=True)
     first_top_diagonal: str | None = field(default=None, kw_only=True)
