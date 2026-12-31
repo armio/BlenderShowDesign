@@ -161,10 +161,92 @@ def _rails(x, y, z, chord_radius, frame_radius, parts, profile, quadrants=_QUADR
     return MeshData(tuple(vertices), tuple(faces))
 
 
-def open_frame(x, half, rise, radius, sides):
+def _drill_top(mesh, x, rise, hole, pitch):
+    """Split the top rail's longitudinal faces along two vertical drills."""
+    radius = hole / 2
+    eps = radius * 1e-9
+    # Keep every X where a bore crosses a facet. Top and underside can
+    # have different facets, so use the same union of stops for both.
+    points = mesh.vertices
+    # Complementary angles can place two matching stops a few ulps apart.
+    stops = []
+    for u in sorted(u for u, y, _ in points if y == 0 and abs(u - x) < radius - eps):
+        if not stops or u - stops[-1] > eps:
+            stops.append(u)
+    angles = [0., *(math.acos((x - u) / radius) for u in stops), math.pi]
+    samples = []
+    for a, (lo, hi) in zip([x - radius, *stops], pairwise(angles), strict=True):
+        steps = math.ceil((hi - lo) / (math.pi / 16))
+        for i in range(steps):
+            t = lo + (hi - lo) * i / steps
+            samples.append((a if i == 0 else x - radius * math.cos(t), radius * math.sin(t)))
+    samples.append((x + radius, 0.))
+
+    vertices = {p: i for i, p in enumerate(points)}
+    faces, rims = [], {}
+    for loop in mesh.faces:
+        # Only the longitudinal rail faces run from Y=0 to the saddle.
+        near = [i for i in loop if points[i][1] == 0.]
+        if len(near) != 2:
+            faces.append(loop)
+            continue
+        b, c = sorted(near, key=lambda i: abs(points[i][0] - x), reverse=True)
+        w, _, z = points[b]
+        r, _, end = points[c]
+        if abs(r - x) > radius + eps:
+            faces.append(loop)
+            continue
+        a, d = sorted((i for i in loop if i not in near), key=lambda i: abs(points[i][0] - x), reverse=True)
+        forward = loop[(loop.index(a) + 1) % 4] == b
+
+        def triangle(i, j, k):
+            faces.append((i, j, k) if forward else (k, j, i))
+
+        # Walk from the outside of the bore to the X symmetry plane.
+        # Each arc can be fanned to its own far corner without touching
+        # either the mitre or the neighbouring undrilled facets.
+        side = math.copysign(1, points[a][1])
+        arcs = ([], [])
+        for u, dy in (reversed(samples) if w > x else samples):
+            if not min(w, r) - eps <= u <= max(w, r) + eps:
+                continue
+            if abs(w - u) < eps:
+                level = z
+            elif abs(r - u) < eps:
+                level = end
+            else:
+                level = z + (end - z) * (u - w) / (r - w)
+            for arc, shift in zip(arcs, (-dy, dy)):
+                y = side * (pitch / 2 + shift)
+                idx = vertices.setdefault((u, y, level), len(vertices))
+                rims[u, y, level > rise] = idx
+                arc.append(idx)
+        low, high = arcs
+        if abs(w - x) > radius + eps:
+            triangle(a, b, low[0])
+        triangle(b, c, low[-1])
+        triangle(a, high[-1], d)
+        for first, second in pairwise(low):
+            triangle(b, second, first)
+        for first, second in pairwise(high):
+            triangle(a, first, second)
+
+    # Connect matching points on the two rail surfaces around each opening.
+    for centre in (-pitch / 2, pitch / 2):
+        ring = [(u, centre - dy) for u, dy in samples]
+        ring.extend((u, centre + dy) for u, dy in reversed(samples[1:-1]))
+        for p, q in pairwise([*ring, ring[0]]):
+            faces.append((rims[*p, True], rims[*q, True], rims[*q, False], rims[*p, False]))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def open_frame(x, half, rise, radius, sides, *, hole=0., pitch=0.):
     """Two posts and the top rail. The lower saddles sit on the chords alone."""
     top = ((1, 1), (-1, 1))
     bottom = ((1, -1), (-1, -1))
     posts = ((_VERTICAL, -1, None), (_VERTICAL, 1, None))
-    return _rails(x, half, rise, radius, radius, _FRAME_RAILS, _profile(sides), top,
+    if (hole or pitch) and not (0 < hole < min(2 * radius, pitch) and pitch + hole < 2 * (half - radius)):
+        raise ValueError("Top rail holes must clear each other and the saddles")
+    mesh = _rails(x, half, rise, radius, radius, _FRAME_RAILS, _profile(sides), top,
                   extra=((posts, bottom),))
+    return _drill_top(mesh, x, rise, hole, pitch) if hole else mesh

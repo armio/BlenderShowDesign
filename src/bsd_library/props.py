@@ -19,10 +19,11 @@ INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
 SOCKET_SIZES = ("leg_inset", "leg_radius", "leg_plate", "leg_hole", "leg_hole_pitch")
-SQUARE_SIZES = ("fork_od", "chord_corner", "leg_height", "capture_reach", "capture_clip",
-                "capture_tab", "gusset_wall", "gusset_run", "bumper_width", "bumper_height",
+CAPTURE_SIZES = ("leg_height", "capture_reach", "capture_clip", "capture_tab", "gusset_wall", "tie_hole")
+VIDEO_SIZES = ("gusset_inner", "gusset_outer", "tie_pitch")
+SQUARE_SIZES = ("fork_od", "chord_corner", "gusset_run", "bumper_width", "bumper_height",
                 "bumper_depth", "bumper_bevel", "bumper_neck", "bumper_notch", "bumper_outer",
-                "bumper_inner", "bumper_hole", "bumper_recess", "rail_hole", "rail_pitch", "tie_hole",
+                "bumper_inner", "bumper_hole", "bumper_recess", "rail_hole", "rail_pitch",
                 "tie_offset", "tie_shift", "post_hole", "post_offset", "end_hole", "end_offset")
 SOCKET_LAYOUT = ("leg_bore", "leg_front", "leg_rear")
 SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch",
@@ -72,7 +73,7 @@ RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                      "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "section_brace_od",
-                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *SQUARE_SIZES,
+                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                                      *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight")
@@ -192,7 +193,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES,
              "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
-             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *SQUARE_SIZES,
+             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names

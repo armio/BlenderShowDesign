@@ -162,7 +162,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `leg-sockets`, `square-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `leg-sockets`, `square-sockets`, `video-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
@@ -218,11 +218,11 @@ round both.
 | `tongue_nose_radius` | radius of the rounded tongue tip | with gusseted forks except `square-sockets` | quantity in `mm` |
 | `fork_od` | turned diameter of the cylindrical fork and tongue blanks | with `square-sockets` | quantity in `mm` |
 | `chord_corner` | outside corner radius of the square chords | with `square-sockets` | quantity in `mm` |
-| `leg_height` | overall height of a barrel including both captures | with `square-sockets` | quantity in `mm` |
-| `capture_reach` | distance from the socket axis to each free edge of its capture | with `square-sockets` | quantity in `mm` |
-| `capture_clip` | setback of the diagonal cut on both edges touching the frame | with `square-sockets` | quantity in `mm` |
-| `capture_tab` | width of the two opposed flush tabs at each receiver end | with `square-sockets` | quantity in `mm` |
-| `gusset_wall` | wall of the rectangular upper gusset tubes | with `square-sockets` | quantity in `mm` |
+| `leg_height` | overall height of a barrel including both captures | with `square-sockets` or `video-sockets` | quantity in `mm` |
+| `capture_reach` | distance from the socket axis to each free edge of its capture | with `square-sockets` or `video-sockets` | quantity in `mm` |
+| `capture_clip` | setback of the diagonal cut on both edges touching the frame | with `square-sockets` or `video-sockets` | quantity in `mm` |
+| `capture_tab` | width of the two opposed flush tabs at each receiver end | with `square-sockets` or `video-sockets` | quantity in `mm` |
+| `gusset_wall` | wall of the rectangular upper gusset tubes | with `square-sockets` or `video-sockets` | quantity in `mm` |
 | `gusset_run` | distance across the tie from the post face to the inner tip of the gusset | with `square-sockets` | quantity in `mm` |
 | `bumper_width` | full bumper width along X | with `square-sockets` | quantity in `mm` |
 | `bumper_height` | full bumper height | with `square-sockets` | quantity in `mm` |
@@ -236,19 +236,22 @@ round both.
 | `bumper_recess` | diameter of the recess at each bumper mounting hole | with `square-sockets` | quantity in `mm` |
 | `rail_hole` | diameter of each vertical hole along the upper centre rail | with `square-sockets` | quantity in `mm` |
 | `rail_pitch` | spacing of successive holes in each length of centre rail | with `square-sockets` | quantity in `mm` |
-| `tie_hole` | diameter of the through holes in the upper ties and intermediate posts | with `square-sockets` | quantity in `mm` |
+| `tie_hole` | diameter of the tie holes and any matching post holes | with `square-sockets` or `video-sockets` | quantity in `mm` |
 | `tie_offset` | distance to each vertical hole from the centre of its tie pattern | with `square-sockets` | quantity in `mm` |
 | `tie_shift` | shift of the intermediate tie pattern towards negative Y | with `square-sockets` | quantity in `mm` |
 | `post_hole` | diameter of the small holes through the posts | with `square-sockets` | quantity in `mm` |
 | `post_offset` | vertical distance from centre to each small axial hole in a post | with `square-sockets` | quantity in `mm` |
 | `end_hole` | diameter of the larger axial holes in the end posts and ties | with `square-sockets` | quantity in `mm` |
 | `end_offset` | vertical distance from centre to the larger axial holes in an end post | with `square-sockets` | quantity in `mm` |
-| `leg_inset` | distance along x from each pin plane to the nearer socket axis | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_radius` | outside radius of the upright leg socket tube | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_plate` | thickness of each flange with one rounded corner | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_hole` | diameter of both transverse pin holes in a socket | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_hole_pitch` | vertical distance between their centres, symmetric about z = 0 | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with gusseted forks except `square-sockets` | quantity in `mm` |
+| `gusset_inner` | clear gap between inner gusset edges at the underside of the top tie | with `video-sockets` | quantity in `mm` |
+| `gusset_outer` | width across both outer gusset edges at the same height | with `video-sockets` | quantity in `mm` |
+| `tie_pitch` | distance between the vertical through holes in each intermediate tie | with `video-sockets` | quantity in `mm` |
+| `leg_inset` | distance along x from each pin plane to the nearer socket axis | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_radius` | outside radius of the upright leg socket tube | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_plate` | thickness of each flange with one rounded corner | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_hole` | diameter of both transverse pin holes in a socket | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_hole_pitch` | vertical distance between their centres, symmetric about z = 0 | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with gusseted forks except `square-sockets` and `video-sockets` | quantity in `mm` |
 | `gusset_width` | width across the diagonal gusset | with gusseted forks | quantity in `mm` |
 | `gusset_plate` | thickness of the diagonal gusset | with gusseted forks | quantity in `mm` |
 | `stack_inset` | distance from the pin to the stacking block centre | with full-width blocks | quantity in `mm` |
@@ -395,6 +398,21 @@ The bars are centred 0.0065 inches beyond each pivot along x. The axle
 lies `castor_trail` towards the tongue end. Give `rolling_height` from
 the floor to the top of the chords. Explain the hole pattern, mount
 and swivel estimates in the record.
+
+**Video truss with round chords and an open bottom.** Set
+`cross_tubes = "video-sockets"`. Give the round fork dimensions and
+the pin orientation as for `leg-sockets`. All ties and the centre rail
+are on top. Only the intermediate ties at `cross_positions` have the
+two vertical holes of diameter `tie_hole`, centred about the rail.
+
+Each end has two inclined rectangular upper gussets cut to the tie and
+post. Give the tube depth along X as `gusset_plate`, the width across
+the slope as `gusset_width` and the wall as `gusset_wall`. The two
+spans `gusset_inner` and `gusset_outer` together determine the slope.
+Omit `gusset_setback`. Each round socket sits against the inside faces
+of the chords. Give the capture dimensions and transverse pin spacing,
+excluding the separate legs and wheels. Measure each individual side
+web in elevation and give its intercepts at the chord axes.
 
 **Drilled square stock with an open bottom.** Set `cross_tubes = "square-sockets"`
 and `pin_layout = "horizontal"`. Give the outside square sizes as `chord_od` and
@@ -853,9 +871,9 @@ All of these are needed.
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
 | `rail_starts` | measured X of the first hole in each length of centre rail | with `square-sockets` | one number in mm for each bay |
 | `rail_counts` | holes in each length of centre rail, starting at the tongues | with `square-sockets` | one positive integer for each bay |
-| `leg_bore` | diameter of the open vertical bore | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_front` | distance from the centre plane to the bore on the negative y side | with `leg-sockets` or `square-sockets` | quantity in `mm` |
-| `leg_rear` | distance from the centre plane to the bore on the positive y side | with `leg-sockets` or `square-sockets` | quantity in `mm` |
+| `leg_bore` | diameter of the open vertical bore | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_front` | distance from the centre plane to the bore on the negative y side | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
+| `leg_rear` | distance from the centre plane to the bore on the positive y side | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
 | `cross_positions` | estimated centres of paired tubes, staggered ties, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |

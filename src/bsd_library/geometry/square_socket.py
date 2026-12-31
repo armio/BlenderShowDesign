@@ -1,4 +1,4 @@
-"""GTS leg socket, including both captures and the flush tabs at each end."""
+"""Captured leg socket, including both captures and the flush tabs at each end."""
 
 import math
 from dataclasses import dataclass
@@ -21,6 +21,12 @@ class SquareSocket:
     slot: float
     hole: float
     pitch: float
+    chord_seat: float | None = None
+
+    @property
+    def side(self) -> float:
+        """Plate reach to the chord can differ from its reach to the end tie."""
+        return self.seat if self.chord_seat is None else self.chord_seat
 
 
 def _quarter(s, radius, sx, sy, simple):
@@ -30,14 +36,15 @@ def _quarter(s, radius, sx, sy, simple):
         # different angular spans on the two cylinders to match the flats.
         a = math.pi / 4 - math.asin(s.slot / (2 * radius))
     elif sx < 0:
-        a = math.atan2(s.seat - s.chamfer, s.seat)
+        a = math.atan2(s.side - s.chamfer, s.seat)
     else:
         a = math.pi / 5
     end = math.pi / 2 if simple else math.acos(s.hole / radius)
-    if not 0 < a < math.pi / 4 or math.pi / 2 - a >= end:
+    b = math.atan2(s.side, s.seat - s.chamfer) if sx < 0 < sy else math.pi / 2 - a
+    if not 0 < a < math.pi / 4 < b < end:
         raise ValueError("The capture corners, tabs and transverse drill must be separate")
     count, middle = (2, 1) if simple else (12, 3)
-    angles = (0., a, math.pi / 4, math.pi / 2 - a, end)
+    angles = (0., a, math.pi / 4, b, end)
     for (lo, hi), steps in zip(pairwise(angles), (count, middle, middle, count)):
         for i in range(steps):
             t = lo + (hi - lo) * i / steps
@@ -59,10 +66,11 @@ def _capture(s, x, y):
         return x * s.reach / s.radius, y * s.reach / s.radius
     if x <= 0 and y >= 0:
         # Cut back the corner where the chord meets the end tie.
-        scale = min(s.seat / max(-x, y), (2 * s.seat - s.chamfer) / (y - x))
+        scale = min(s.seat / -x if x else math.inf, s.side / y if y else math.inf,
+                    (s.seat + s.side - s.chamfer) / (y - x))
         return x * scale, y * scale
     size = max(abs(x), abs(y))
-    return (s.reach if x > 0 else s.seat) * x / size, (s.reach if y < 0 else s.seat) * y / size
+    return (s.reach if x > 0 else s.seat) * x / size, (s.reach if y < 0 else s.side) * y / size
 
 
 def _ring(s, simple):
@@ -81,9 +89,9 @@ def square_socket(spec: SquareSocket, simple: bool) -> MeshData:
     s = spec
     half, offset = s.height / 2, s.pitch / 2
     lip = half - s.plate
-    if not (0 < s.hole < s.bore < s.radius < min(s.seat, s.reach)
-            and 0 < s.slot < 2 * s.bore and 0 < s.chamfer < s.seat
-            and 2 * s.seat - s.chamfer > math.sqrt(2) * s.radius
+    if not (0 < s.hole < s.bore < s.radius < min(s.seat, s.side, s.reach)
+            and 0 < s.slot < 2 * s.bore and abs(s.seat - s.side) < s.chamfer < min(s.seat, s.side)
+            and s.seat + s.side - s.chamfer > math.sqrt(2) * s.radius
             and s.hole < offset < lip - s.hole and lip < half):
         raise ValueError("Invalid socket dimensions")
     vertices, faces = {}, []

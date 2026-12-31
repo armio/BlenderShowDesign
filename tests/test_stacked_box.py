@@ -961,3 +961,52 @@ def test_socket_frames_need_clear_braced_bays(stacked, sockets):
                    dict(cross_positions=None), dict(first_diagonal=None), dict(section_braces=(510.,)),
                    dict(series=replace(sockets.series, pin_layout=None))):
         assert _errors(stacked, replace(sockets, **change))
+
+
+@pytest.fixture
+def video(sockets):
+    s = sockets.series
+
+    def fit(value):
+        return replace(s.frame_inset, value=value)
+
+    series = replace(s, cross_tubes="video-sockets", gusset_setback=None, gusset_plate=fit(28),
+                     gusset_wall=fit(4), gusset_inner=fit(238), gusset_outer=fit(358),
+                     tie_hole=fit(14), tie_pitch=fit(184), leg_height=fit(516),
+                     capture_reach=fit(43), capture_clip=fit(14), capture_tab=fit(6))
+    return replace(sockets, series=series, leg_rear=fit(190))
+
+
+@pytest.mark.parametrize("pins", ["horizontal", "vertical"])
+def test_video_frame_has_saddle_cut_gussets_and_an_open_bottom(stacked, video, pins, assert_closed_and_outwards):
+    part = replace(video, series=replace(video.series, pin_layout=pins))
+    assert not _errors(stacked, part)
+    gen = generate(part)
+    assert not size_errors(gen)
+    assert [(c.name, c.turns) for c in gen.connections] == [("tongue", 1), ("fork", 1)]
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        points = {tuple(round(v * 1000, 5) for v in point) for point in mesh.vertices}
+        assert not any(abs(y) < 100 and z < 0 for x, y, z in points)
+        for sign in (-1, 1):
+            # Two drilled rims through the middle tie, no holes in the end ties.
+            for z in (200, 260):
+                assert (1000, sign * 99, z) in points
+                assert (96, sign * 99, z) not in points
+            for x in (96, 1904):
+                for y in (119, 179):
+                    assert ((x, sign * y, 200) in points) == (mesh is gen.standard)
+            for z in (-258, 258):
+                assert (143, 190 * sign, z) in points
+                assert (1857, 190 * sign, z) in points
+
+
+@pytest.mark.parametrize(("key", "value"), [
+    ("leg_front", 188), ("leg_height", 550), ("capture_tab", 61), ("capture_clip", 3),
+    ("tie_pitch", 39), ("tie_hole", 62), ("gusset_inner", 260), ("gusset_outer", 469),
+    ("gusset_wall", 15), ("gusset_plate", 65),
+])
+def test_video_members_must_clear_their_neighbours(stacked, video, key, value):
+    owner = video if key == "leg_front" else video.series
+    changed = replace(owner, **{key: replace(getattr(owner, key), value=value)})
+    assert _errors(stacked, changed if owner is video else replace(video, series=changed))
