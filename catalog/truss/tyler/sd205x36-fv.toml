@@ -143,3 +143,23 @@ status = "draft"
 status_reason = "Confirm 8C1060-FVP availability, weight, tube walls, end details and shoulder cuts."
 rev = 1
 notes = "Cad60 gives four panels per side descending first at 13.80285 degrees from vertical. Use the measured upper tie positions, which differ by up to .177 mm from an even pitch. The five frames fit the post axes within .002 mm. One 1 in diagonal rises across the section 35.50235 in from the tongue pins. Centring the gussets moves their corners up to .119 mm in Y. Web leaves the 5 ft weight blank."
+
+[[product]]
+id = "tyler.sd205x36-fv.8c1096-fvp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["8C1096-FVP"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat24", page = "22, 8C1096-FVP" }
+not_published = ["weight"]
+brace_panels = 6
+diagonal_spans = [[144.17137, 397.16468], [523.58626, 776.57958], [903.00008, 1155.9934], [1282.41498, 1535.4083], [1661.82326, 1914.81658], [2041.23816, 2294.23148]]
+first_diagonal = "down"
+cross_positions = [460.37547, 839.78914, 1219.20204, 1598.61494, 1978.02861]
+section_braces = [650.07941, 1788.32109]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cad96", basis = "Cad96 extends the posts and ties to the axes of the 2 in chords. Estimate the shoulder at .625 in from each axis as on the 2 in frame members in ref30." }
+status = "draft"
+status_reason = "Confirm 8C1096-FVP availability, weight, duplicate posts, gusset alignment and estimated walls and cuts."
+rev = 1
+notes = "Cad96 gives six panels per side descending first at 16.32805 degrees from vertical. Two pairs of posts at 33.062537 and 33.062592 in nearly coincide. Fit one pair at the upper tie axis. All seven frames fit the post axes within .005 mm. The two 1 in internal diagonals fall then rise at 25.59368 and 70.40634 in from the tongue pins. Align the upper gussets to the chord centres, about .378 mm lower than drawn. Web leaves the 8 ft weight blank."
