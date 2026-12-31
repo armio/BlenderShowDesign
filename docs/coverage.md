@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 18 | 0 | 0 | 53 |
+| 2 | Tyler Truss | 18 | 0 | 0 | 54 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -60,6 +60,7 @@ Draft products:
 - `tyler.sd205x30-fv.8c0120-fvp`: Confirm internal brace diameter, inboard gussets, cut profiles and 141 lb weight against the conflicting catalog entry.
 - `tyler.sd205x36-fv.8c1060-fvp`: Confirm 8C1060-FVP availability, weight, tube walls, end details and shoulder cuts.
 - `tyler.sd205x36-fv.8c1096-fvp`: Confirm 8C1096-FVP availability, weight, duplicate posts, gusset alignment and estimated walls and cuts.
+- `tyler.sd205x36-fv.8c1120-fvp`: Confirm whether 8C1120-FVP has transverse diagonals. Verify availability, weight unit, walls and shoulder cuts.
 - `tyler.stackmaster12-fh.821060-fhp`: Verify the fork and plate cuts, saddle profile and measured stations.
 - `tyler.stackmaster12-fh.821096-fhp`: Confirm the crossing order against the end view and the estimated plate recesses.
 - `tyler.stackmaster12-fh.821120-fhp`: Confirm the order code against 821120-AFH and check the measured joints and plates.
@@ -112,7 +113,7 @@ Not published by the maker:
 
 Published by the maker but not recorded:
 
-- none
+- `tyler.sd205x36-fv.8c1120-fvp`: weight
 
 ### Global Truss
 
