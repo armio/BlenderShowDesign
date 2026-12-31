@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 26 | 0 | 0 | 66 |
+| 2 | Tyler Truss | 26 | 0 | 0 | 67 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -52,6 +52,7 @@ Draft products:
 - `tyler.centerline16x20-fh.845096-fhp`: Check the conflicting title, weight and slight offset at the far frame.
 - `tyler.centerline16x20-fh.845120-fhp`: Confirm the weight and order suffix against 845120-AFH.
 - `tyler.gt-fh.l060`: Confirm the missing weight and code, estimated walls, offset rear bores and inferred strips on the 60 in horizontal fork assembly.
+- `tyler.gt-fh.l096`: Confirm the missing weight and code, upper chord offset, estimated walls and strips absent from the 96 in solids.
 - `tyler.gt-fv.800060-fvp`: Confirm the older fixed assembly, the eight strips absent from the 41 DWG solids and the fitted receiver backs.
 - `tyler.gt-fv.800096-fvp`: Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits.
 - `tyler.gt-fv.800120-fvp`: Confirm the older bore size, receiver flanges and small fastener details against the 10 ft fixed assembly.
@@ -109,6 +110,7 @@ Not published by the maker:
 - `tyler.avplus12-bolt`: section_braces, first_section_brace
 - `tyler.gt-fh`: load_document
 - `tyler.gt-fh.l060`: part_numbers, weight
+- `tyler.gt-fh.l096`: part_numbers, weight
 - `tyler.hd30-fv.l120`: part_numbers
 - `tyler.sd205x30-bolt`: load_document
 - `tyler.sd205x30-bolt.8a0060p`: weight

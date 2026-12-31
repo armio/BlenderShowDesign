@@ -132,3 +132,21 @@ status = "draft"
 status_reason = "Confirm the missing weight and code, estimated walls, offset rear bores and inferred strips on the 60 in horizontal fork assembly."
 rev = 1
 notes = "Cad60 gives 60 in between pins and 61.875 in over the tips. The two intermediate frames meet three backbone sections. Average both web outlines in elevation and extend to chord level. Four panels per side fall first at 37.5625 degrees from vertical. The end view omits the strips. Their position follows the longer cad120 and the vertical 60 in comparison."
+
+[[product]]
+id = "tyler.gt-fh.l096"
+kind = "straight"
+name = "8 ft straight without legs"
+not_published = ["part_numbers", "weight"]
+length = { mm = 2438.4, published = '96"', source = "cad96", page = "14 x 24 x 96 block name and pin spacing in inches" }
+brace_panels = 8
+diagonal_spans = [[154.80578, 367.97782], [490.05082, 703.22285], [724.67622, 937.84826], [957.94564, 1171.11768], [1267.27864, 1480.45068], [1500.54806, 1713.7201], [1735.17346, 1948.3455], [2070.4185, 2283.59053]]
+first_diagonal = "down"
+cross_positions = [441.73394, 1219.20762, 1996.68384]
+leg_bore = { mm = 62.7126, estimated = true, source = "cad96", basis = "The four bores in the 96 in solid each measure 1.2345 in radius." }
+leg_rear = { mm = 220.6625, estimated = true, source = "cad96", basis = "The cylinders at X = -2.31254 in the native file are about 8.6875 in from the centre at -11 in. Retain the .125 in offset from the outer corner centres." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad96", basis = "The opposite cylinders at X = -19.56254 in the file are about 8.5625 in from centre." }
+status = "draft"
+status_reason = "Confirm the missing weight and code, upper chord offset, estimated walls and strips absent from the 96 in solids."
+rev = 1
+notes = "Map the 50 solids to (94.1875 + z, 11 + x, y - 6) in inches. One upper chord and its ends sit about .018 in outward and .018 in high. Align them to the 22 by 12 in pitches of the frames. Fit the backbone as four lengths between ties. Eight panels per side fall first at 34.9683 degrees from vertical. Keep the central station at 48.0003 in."
