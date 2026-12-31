@@ -170,6 +170,8 @@ round both.
 | `castor_bar_height` | depth of the rectangular castor bar along z | with `rolling-frames` | quantity in `mm` |
 | `far_frame_inset` | distance from fork pin plane to far frame axis | with `rolling-frames` | quantity in `mm` |
 | `lower_tie_drop` | distance from the lower chord axes down to the lower rail axes | with `rolling-frames` | quantity in `mm` |
+| `tongue_reach` | projection from the pin plane to the rounded tongue tip | with `fork_outer_radius` on bare two-panel spigot frames | quantity in `mm` |
+| `fork_outer_radius` | radius turning the outside of the fork towards the slot lip | with `tongue_reach` | quantity in `mm` |
 | `fork_crown_offset` | distance inwards from pin to centre of the transverse cylinder forming the fork tip | with `rolling-frames` | quantity in `mm` |
 | `support_width` | width of the inclined support along x | with `cable-ladder` | quantity in `mm` |
 | `support_thickness` | outside depth perpendicular to the incline | with `cable-ladder` | quantity in `mm` |
@@ -519,6 +521,21 @@ omit `frame_cutback`. Those posts meet both the tie and the chord.
 If a particular length lacks the end gussets shown on the other
 lengths, set `omit_gussets = true` for it. Explain the evidence and
 any inferred cuts in `notes`. The sheet marks absent gussets as an estimate.
+
+For a bare spigot with two side panels per bay, give both
+`tongue_reach` and `fork_outer_radius`. Use narrower intermediate
+posts, omit all three gusset dimensions and set `omit_gussets = true`.
+List the projection of each diagonal between chord axes. Give a frame
+position at every second bend only. The side diagonals must clear
+each other at the intervening bend after their saddles are cut.
+
+Measure the two end projections separately from the pin planes.
+`fork_reach` applies to the fork alone. Match the semicircular slot
+root to the rounded end of the tongue in plan. The tab's lateral
+radius is half its thickness. Use `tongue_nose_radius` for the outside
+round in elevation. The two cheek radii meet tangentially, with
+`fork_nose_radius` on the inner face. The outward recess may break
+through the curved surface at its sides. Its floor must clear the bore.
 
 Where the drawing shows no internal diagonals, omit `section_braces`
 and `first_section_brace` together and explain the absence in `notes`.
@@ -1304,7 +1321,8 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
 - With `cross_tubes = "raised-backbone"`, list the frames that carry
   the centre rail independently of the side bays.
 - With `cross_tubes = "full-frames"`, use vertical forks with horizontal
-  pins. Every bend has paired ties and two posts.
+  pins. Every bend has paired ties and two posts except on the rounded
+  spigot layout with `tongue_reach`, where only every second bend does.
 - With `cross_tubes = "paired-frames"`, use vertical forks with horizontal
   pins or horizontal forks with full-width stacking blocks. Every bend
   has ties on both faces.
@@ -1421,7 +1439,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
-`castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
+`castor_bar_height`, `tongue_reach`, `fork_outer_radius`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
 `castor_bar_width`, `support_width`, `support_thickness`, `support_run`,
 `locator_width`, `locator_drop`, `locator_radius`,
 `lower_tie_od`, `upper_tie_od`, `intermediate_post_od`, `section_brace_od`, `diagonal_run`,

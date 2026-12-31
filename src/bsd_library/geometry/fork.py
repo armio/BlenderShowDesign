@@ -26,9 +26,9 @@ def fork(radius: float, pin_radius: float, reach: float, nose_radius: float,
 
 def tongue(radius: float, pin_radius: float, reach: float, nose_radius: float,
            root: float, root_radius: float, thickness: float, *, shank: float,
-           simple: bool = False, cap: bool = True) -> MeshData:
+           simple: bool = False, cap: bool = True, round_tip: bool = False) -> MeshData:
     """A tab pointing along +X, with a plain through bore. The back is at X = −shank."""
-    return _end(radius, pin_radius, reach, nose_radius, root, root_radius, thickness / 2, shank, simple, cap)
+    return _end(radius, pin_radius, reach, nose_radius, root, root_radius, thickness / 2, shank, simple, cap, round_tip=round_tip)
 
 
 def bridge(a: MeshData, b: MeshData, shank: float, length: float, *,
@@ -204,7 +204,7 @@ def _recess(angle, pin, spot, fillet, floor, skin, quarter, step):
     return row
 
 
-def _end(radius, pin, reach, nose, root, bend, half, shank, simple, cap, spot=None, fillet=None, floors=None):
+def _end(radius, pin, reach, nose, root, bend, half, shank, simple, cap, spot=None, fillet=None, floors=None, round_tip=False):
     # Work in (u,y,z) with u pointing out of the chord towards the nose.
     # Mirror the upper half of each cheek about Z = 0. The two cheeks can
     # have different recess depths even when the fork slot is symmetric.
@@ -215,8 +215,10 @@ def _end(radius, pin, reach, nose, root, bend, half, shank, simple, cap, spot=No
     turn = reach - nose
     base = root + bend
     seat = half + direction * bend
-    window = spot if clevis else turn
-    if not (0 < pin < turn < reach < root < base < shank and 0 < seat < radius
+    window = spot if clevis else min(turn, root)
+    fits = pin < window if round_tip else reach < root
+    if not (0 < pin < turn < reach and fits
+            and root < base < shank and 0 < seat < radius
             and 0 < half < radius - nose):
         raise ValueError("The end cuts must fit between the shank and the nose")
 
@@ -285,11 +287,18 @@ def _end(radius, pin, reach, nose, root, bend, half, shank, simple, cap, spot=No
             if clevis:
                 stations.extend((row[-1][0], half, row[-1][2]) for row in reversed(recess))
             else:
-                stations.extend([(-window, half, 0), (window, half, 0)])
+                if root > window:
+                    stations.append((-window, half, 0))
+                stations.append((window, half, 0))
             for i in range(quarter + 1):
                 u = turn + nose * math.sin(i * step)
                 if u > window + 1e-12:
-                    stations.append((u, half, 0))
+                    # A round-ended tab is also relieved across its thickness.
+                    # Its two flats meet on the centre plane at the very tip.
+                    width = half
+                    if round_tip and u > reach - half:
+                        width = math.sqrt(max(0., half**2 - (u - reach + half)**2)) if i < quarter else 0.
+                    stations.append((u, width, 0))
 
             previous = None
             flat = []
@@ -311,7 +320,8 @@ def _end(radius, pin, reach, nose, root, bend, half, shank, simple, cap, spot=No
             # The tip is a reduced flat disc, split by the slot or tab.
             if clevis:
                 fan((reach, half, 0), ring)
-            else:
+            elif not round_tip:
+                # The rounded tab closes where its two sides meet.
                 fan((reach, 0, 0), [(reach, half, 0), *ring])
 
             # Triangulate the flat around the pin. Advance the next edge

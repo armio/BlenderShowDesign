@@ -105,6 +105,8 @@ class Series:
     leg_hole: Quantity | None = field(default=None, kw_only=True)
     leg_hole_pitch: Quantity | None = field(default=None, kw_only=True)
     lower_tie_drop: Quantity | None = field(default=None, kw_only=True)
+    tongue_reach: Quantity | None = field(default=None, kw_only=True)
+    fork_outer_radius: Quantity | None = field(default=None, kw_only=True)
     fork_crown_offset: Quantity | None = field(default=None, kw_only=True)
     castor_bar_width: Quantity | None = field(default=None, kw_only=True)
     support_width: Quantity | None = field(default=None, kw_only=True)
