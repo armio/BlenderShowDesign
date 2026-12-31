@@ -2518,3 +2518,19 @@ def test_setback_follows_chord_flats_at_both_lips(fixture_catalog, assert_closed
             t = min(abs(x - 1.5), .125 - abs(y))
             assert max(t * math.cos(a) + (.155 - abs(z)) * math.sin(a)
                        for a in angles) == pytest.approx(.025 * math.cos(step / 2), abs=1e-10)
+
+
+def test_flat_side_bars_on_a_wide_frame_have_no_returns(fixture_catalog, assert_closed_and_outwards):
+    p = _sized(_inset_product(fixture_catalog), 360, 300)
+    p = _series(p, end_plate_return=None, end_frame_setback=_mm(p, 1.25),
+                bolt_centres=_mm(p, 234), bolt_centres_vertical=_mm(p, 150))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert not _box_shells(g.standard)
+    assert [point.turns for point in g.connections] == [2, 2]
+    for x0, x1 in PLATE_ENDS:
+        for sy in (-1, 1):
+            assert rectangle(x0, round(sy * .122 - .04, 6), x1, round(sy * .122 + .04, 6)) in _rounded(g.symbol)
+            for sz in (-1, 1):
+                assert len(_hole_vertices(g.standard, x0, x1, sy * .117, sz * .075)) >= 40

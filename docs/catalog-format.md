@@ -291,11 +291,11 @@ round both.
 | `end_plate_inset` | gap from the section boundary to each outer plate edge | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | required on rectangular tubes and chamfered side bars, optional on round frames and chamfered horizontal bars | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar | required on rectangular corner frames and on chamfered side bars without `end_frame_setback`, optional on round frames and chamfered horizontal bars | quantity in `mm` |
 | `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates or rectangular frames with corner plates | quantity in `mm`, up to `chord_od` |
-| `end_frame_setback` | inward offset of all four frame members from the outside of the section | optional with outside alignment and chamfered top and bottom bars without returns or sloped frame members | estimated quantity in `mm`, at most half the difference between `chord_od` and `end_frame_width` |
+| `end_frame_setback` | inward offset of all four frame members from the outside of the section | optional with outside alignment and two chamfered bars without returns or sloped frame members | estimated quantity in `mm`, at most half the difference between `chord_od` and `end_frame_width` |
 | `end_frame_alignment` | frame members flush with the outside of the section or centred on the chords | with chamfered plates or rectangular frames with corner plates | `outside` or `centres` |
 | `end_frame_wall` | wall thickness of each rectangular end frame tube | with `end_frame_cut` | quantity in `mm` |
 | `end_frame_cut` | change in tube length across the width at one sloped end | with `end_frame_wall` | estimated quantity in `mm` |
@@ -789,10 +789,13 @@ Leave out `end_plate_recess`.
 - With `end_plate_bars = "top-bottom"`, the same profile is turned a quarter
   turn. Measure `end_plate_height` across the section and `end_plate_inset`
   down from the top. Omit `end_plate_return` for flat bars without a flange.
-  With flat bars and `end_frame_alignment = "outside"`, use `end_frame_setback`
-  to move all four frame members equally inwards. Omit it for flush frames.
-  The frame centres may reach the chord centres. Keep the bolt openings
-  clear of the frame and omit `end_frame_wall` and `end_frame_cut`.
+
+With either pair of flat bars and `end_frame_alignment = "outside"`, use
+`end_frame_setback` to move all four frame members equally inwards.
+Omit the setback for flush frames. A setback allows flat side bars
+without a flange. Omit `end_plate_return`, `end_frame_wall` and
+`end_frame_cut` when giving a setback. The frame centres may reach the
+chord centres. Keep the bolt openings clear of the frame.
 
 For a rectangular bolt pattern, give `bolt_centres` across the section
 and `bolt_centres_vertical` up the section. Both are full centre distances
