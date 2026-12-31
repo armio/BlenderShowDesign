@@ -44,8 +44,6 @@ Others wait for something the tooling cannot draw yet. In the order planned:
 
 | The tooling learns | Which opens, for example |
 |--------------------|--------------------------|
-| two different bolt spacings on one plate | the 12 x 18 in series of XSF and Applied |
-| fork and spigot ends | the fork end series of XSF |
 | corner blocks with arms, and conical couplers | the corners of Prolyte and Trusst |
 | triangle, ladder, pre-rig and circle truss | the rest of the ranges |
 

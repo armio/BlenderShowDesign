@@ -10,7 +10,8 @@ import yaml
 
 from bsd_library import load
 from bsd_library.geometry import generate, size_errors
-from bsd_library.validate import validate
+from bsd_library.props import OTHER_KIND_FIELDS
+from bsd_library.validate import _PRODUCT_FACTS, _SERIES_FACTS, validate
 
 ROOT = Path(__file__).parents[1]
 REFERENCE = ROOT / "docs/catalog-format.md"
@@ -116,6 +117,21 @@ def test_reference_names_the_axes_and_faces():
     text = REFERENCE.read_text(encoding="utf-8")
     for name in (*(f"`{face}`" for face in load._FACES), *(f"{axis} = " for axis in load._AXES)):
         assert name in text
+
+
+def _names_between(start: str, end: str) -> set[str]:
+    """The names written as code in the reference after the words `start` and before the words `end`."""
+    text = " ".join(REFERENCE.read_text(encoding="utf-8").split())
+    return set(re.findall(r"`([a-z_0-9]+)`", text.split(start)[1].split(end)[0]))
+
+
+def test_reference_lists_every_name_that_a_junction_and_not_published_know():
+    assert _names_between("A junction may not have", "**") == set(OTHER_KIND_FIELDS["junction"])
+    products = _names_between("The names a product may list in either are", "A series may list")
+    assert products == set(_PRODUCT_FACTS)
+    # A series may list any name of the list above, so its own list need not repeat one.
+    series = _names_between("records, and", "A listed name ends a warning")
+    assert set(_SERIES_FACTS) - products <= series <= set(_SERIES_FACTS)
 
 
 def test_starter_file_passes_as_it_stands(tmp_path):

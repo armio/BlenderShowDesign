@@ -69,7 +69,7 @@ arrives with Pack:
   - **Power** — the electrical power recorded for the item, in watts.
   - **Finish** — the finish recorded for the item, such as its colour or coating.
   - **Connection** — the kind of connection the item makes, where one is recorded.
-  - **Connections** — the names of the item's connection points. A straight has `end_a` and `end_b`, its two ends. A corner block has the names of its faces, such as `+x` or `-z`, so `+x` is the name of a face here, not a direction after a name.
+  - **Connections** — the names of the item's connection points. A straight has `end_a` and `end_b`, or `fork` and `tongue`, its two ends. A corner block has the names of its faces, such as `+x` or `-z`, so `+x` is the name of a face here, not a direction after a name.
   - **Joint hardware** — the hardware recorded for joining the item to another item.
   - **Estimated** — the parts of the record that were estimated rather than taken from a published source, listed by their internal names (explained below).
   - **Not published** — the values the maker does not publish, where that is recorded.
@@ -78,7 +78,7 @@ arrives with Pack:
   - **Load document** — the maker's document with the load figures, named in the row, with a button that opens that document in the web browser, shown when the record has one. Nothing is loaded into Blender, and the project itself gives no load figures.
   - **Notice** — a warning about the selected item, shown at the end when there is one.
 
-  The names the **Estimated** row can show mean:
+  Some of the names the **Estimated** row can show mean:
 
   - `extent` — the distance from the centre of a corner block to a face; the block's outside size is never an estimate.
   - `power` — the item's electrical power.
@@ -127,15 +127,23 @@ arrives with Pack:
   - `pin_offset` — the distance from the end of the truss to the middle of the pin hole.
   - `pin_hole` — the diameter of the pin hole on the outside.
   - `pin_exit` — the diameter of the pin hole on the inside.
+  - `end_insert_profile` — the bevels at the mouth and back of a chord insert.
+
+  Every other name is a field of the record; `docs/catalog-format.md` of the
+  project explains it.
 
   Every model is simplified. Frame and brace layouts are marked as estimates.
   Diagonals, braces inside the truss and uprights that belong to no frame have
-  the recorded brace diameter. The round end frames, and on a straight without
-  bays the cross tubes on faces without diagonals, have the cross tube diameter
-  where the record gives one, and the brace diameter where it does not. The full
-  frames and the members inside bays, which only some straights have, are
-  described further down. A corner block has a frame drawn as twelve round tubes
-  of the chord diameter, except where its plates are inset and chamfered.
+  the recorded brace diameter, unless the record gives the top and bottom
+  diagonals or the braces inside a diameter of their own. The round end frames,
+  and on a straight without bays the cross tubes on faces without diagonals,
+  have the cross tube diameter where the record gives one, and the brace
+  diameter where it does not. Where the ties at the top and bottom between two
+  full frames differ, the thinner one has its own diameter where the record
+  gives one, and the brace diameter where it does not. The full frames and the
+  members inside bays, which only some straights have, are described further
+  down. A corner block has a frame drawn as twelve round tubes of the chord
+  diameter, except where its plates are inset and chamfered.
 
   A corner block with inset, chamfered plates has four open tubes running
   through it, a frame of flat members at each end of them, and two bars with
@@ -179,14 +187,14 @@ arrives with Pack:
   receivers stand proud of the chord, both detail levels and the plan show wider
   ends on the same chord centres.
 
-  Tubes and bolt holes are drawn with flat sides, not smooth. A tube of the full
-  model has from 8 to 128 sides. The thin tubes of some series have 8, as do many
-  bolt holes. Blender's Line Art modifier draws every edge sharper than its
-  **Crease Threshold**, so at the default of 140° it draws lines along these
-  8-sided tubes and holes. Set the threshold to 130° to leave those lines out.
-  Edges at a right angle are still drawn, such as the outline of a plate and the
-  rim of a bolt hole; the short lines across a plate's thickness at a cut corner
-  go too.
+  Tubes and bolt holes are drawn with flat sides, not smooth. A tube of the
+  full model has from 8 to about 500 sides. The thin tubes of some series have
+  8, as do many bolt holes. Blender's Line Art modifier draws every edge
+  sharper than its **Crease Threshold**, so at the default of 140° it draws
+  lines along these 8-sided tubes and holes. Set the threshold to 130° to leave
+  those lines out. Edges at a right angle are still drawn, such as the outline
+  of a plate and the rim of a bolt hole; the short lines across a plate's
+  thickness at a cut corner go too.
 
   Line Art can leave out outlines where the camera looks square, or nearly
   square, at a piece, whatever the threshold. Turn the camera a little, both
@@ -298,28 +306,39 @@ arrives with Pack:
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
-  Turn a piece roughly the way it should sit before you connect it. A joint
-  with vertical pins at the top and horizontal pins at the bottom has one
-  position to keep the axes aligned. Otherwise a joint has
-  two positions for truss that is not square, and for truss whose connection
-  plates have bars on two sides only, which meet bar on bar. Other square truss
-  has four. Where each row of its plates has a second, inner pair of bolt holes,
-  the inner holes of the two plates meet in two of the four positions only: the
-  same way up as the end the piece goes to, and the other way up. The outer ones
-  meet in all four. Of those positions, Connect takes the one that tips the
-  piece least from the way you placed it: a piece placed upright stays as
-  upright as the joint allows, and a piece with four positions placed on its
-  side stays on its side. A piece with two positions can only sit the way up of
-  the end it goes to, or the other way up. Where the end of the piece, or the
-  end it goes to, stands within 20° of the vertical, no side is up, and Connect
-  takes the position that turns the piece least. A piece with four positions
-  copied from the other slope of a roof leans the wrong way for the new slope:
-  turn it to the new slope before you connect it, or it can end a quarter turn
-  out. Connect does not know which positions the maker allows.
+  Turn a piece roughly the way it should sit before you connect it. Some joints
+  have one position only, because one side has to stay where it is: on a piece
+  with stacking feet, stacking blocks or castors; on truss with ladder rungs or
+  with sockets for legs or wheels; on forks whose pins lie across the truss or
+  whose cross tubes alternate; on truss that its record does not divide into
+  bays, with a full frame at every second bend of the diagonals and, between
+  those frames, a thinner tie at the top than at the bottom; and on receivers
+  with vertical pins at the top and horizontal pins at the bottom, or with
+  diagonal pins whose wide openings face upwards on all four chords. Otherwise
+  a joint has two positions for other fork ends, for receivers whose pins are
+  all horizontal, for truss whose connection plates have bars on two sides
+  only, which meet bar on bar, and for any other truss that is not square.
+  Other square truss has four. Where each row of its plates has a second, inner
+  pair of bolt holes, the inner holes of the two plates meet in two of the four
+  positions only: the same way up as the end the piece goes to, and the other
+  way up. The outer ones meet in all four. Of those positions, Connect takes
+  the one that tips the piece least from the way you placed it: a piece placed
+  upright stays as upright as the joint allows, and a piece with four positions
+  placed on its side stays on its side. A piece with two positions can only sit
+  the way up of the end it goes to, or the other way up. Where the end of the
+  piece, or the end it goes to, stands within 20° of the vertical, no side is
+  up, and Connect takes the position that turns the piece least. A piece with
+  four positions copied from the other slope of a roof leans the wrong way for
+  the new slope: turn it to the new slope before you connect it, or it can end
+  a quarter turn out. Connect does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model. In
-  Simple a straight is its chords alone, drawn as square bars set on edge. Seen
-  from its end, a bar is as thick from corner to corner as the round tube of the
-  full model and stands nowhere outside it, so a chord can look thinner. A
+  Simple a straight without fork ends, stacking feet or blocks, a centre rail
+  or castors is its four chords alone, drawn as square bars set on edge. Other
+  straights keep more: their fork ends, stacking feet and blocks, castors and
+  centre rail where they have them, the end rails of a cable ladder, and on
+  truss with leg sockets the sockets, posts, cross tubes and side bumpers. Seen
+  from its end, a bar is as thick from corner to corner as the round tube of
+  the full model and stands nowhere outside it, so a chord can look thinner. A
   corner block is a plain box, so corner blocks with different connections look
   alike. The inspector's **Connections** row tells them apart. Both need the
   library installed.

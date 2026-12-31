@@ -241,7 +241,7 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
-| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers, required on vertical fork frames | `top-vertical`, `horizontal`, `horizontal-mixed`, `upper-diagonal`, or omit for holes along the section diagonals |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers, required on vertical fork frames and with `leg-sockets`, `square-sockets` or `video-sockets` | `top-vertical`, `horizontal`, `horizontal-mixed`, `upper-diagonal`, `vertical` (only with `leg-sockets` or `video-sockets`), or omit for holes along the section diagonals |
 | `insert_cap_offset` | distance along x from each end face to the centre of a cap on the chord | optional with box receivers, together with `insert_cap_diameter` | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of each cap face | with `insert_cap_offset` | quantity in `mm` |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
@@ -345,7 +345,7 @@ round both.
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
 | `end_plate_return` | depth of the flange behind the inner edge of each bar; with `corners`, of the strip behind the long edge of each corner part; with `clipped-corners`, of the flange behind the longer diagonal edge | required with `clipped-corners` on rectangular end tubes and for chamfered side bars without `end_frame_setback`; optional on round frames, for chamfered horizontal bars, with `end_plate_recess` and with `corners` | quantity in `mm`; with `corners`, at most 0.84 × `chord_od` in a block, see Corner parts below |
-| `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
+| `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and chamfered `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates or rectangular frames with corner plates | quantity in `mm`, up to `chord_od` |
 | `end_frame_setback` | inward offset of all four frame members from the outside of the section | optional with outside alignment and two chamfered bars without returns or sloped frame members | estimated quantity in `mm`, at most half the difference between `chord_od` and `end_frame_width` |
@@ -438,14 +438,15 @@ runs between the upper chords. Alternate top and bottom from there.
 Place the gussets outside both end frames. Keep the upper chords on
 top when joining either end.
 
-**Vertical forks with paired ties.** Set `cross_tubes = "paired-frames"`
-and `pin_layout = "horizontal"`. Measure `length` between the pin planes.
-All four tongues start at x = 0 and all four forks end at x = `length`.
-The pins run along y. Only the outer cheek on each fork has a recess.
-Use the sizes from `fork_slot` through `gusset_plate` except for
-`fork_fillet` and `fork_inner_floor`. Omit all
-stacking block sizes. Put the four gussets on the inside of each end
-frame. Measure `frame_inset` to the post axis from the nearer pin plane.
+**Vertical forks with paired ties.** Set `cross_tubes = "paired-frames"` and
+`pin_layout = "horizontal"`. Measure `length` between the pin planes. All four
+tongues start at x = 0 and all four forks end at x = `length`. The pins run
+along y. Only the outer cheek on each fork has a recess. Use the sizes from
+`fork_slot` to `fork_shank` except `fork_fillet` and `fork_inner_floor`, and
+`tongue_root`, `tongue_root_radius`, `tongue_nose_radius`, `gusset_setback`,
+`gusset_width` and `gusset_plate`. Omit all stacking block sizes. Put the four
+gussets on the inside of each end frame. Measure `frame_inset` to the post axis
+from the nearer pin plane.
 
 Use the same side panels and paired tie stations as the full-width block
 layout below. Give `cross_od` equal to `chord_od` for the complete frames
@@ -637,12 +638,13 @@ when the internal diagonals have a different size or source from the
 side webs. The same `brace_wall` applies to both. Mark a measurement
 from CAD as estimated even if its value matches a published side tube.
 
-**Horizontal forks with stacking blocks.** For a box measured
-outside the chords, give every size from `tongue_root` to `stack_sink_depth`.
-Also give the fork fields above except `fork_fillet` and `fork_inner_floor`.
-Here `fork_outer_floor` measures the recess on top of each fork. The lower
-cheek has a plain bore. The root radius may reach half the slot width.
-The tongue has its own shoulder and tip radii.
+**Horizontal forks with stacking blocks.** For a box measured outside the
+chords, give `tongue_root`, `tongue_root_radius`, `tongue_nose_radius`,
+`gusset_setback`, `gusset_width`, `gusset_plate` and every size from
+`stack_inset` to `stack_sink_depth`. Also give the fork fields above except
+`fork_fillet` and `fork_inner_floor`. Here `fork_outer_floor` measures the
+recess on top of each fork. The lower cheek has a plain bore. The root radius
+may reach half the slot width. The tongue has its own shoulder and tip radii.
 
 Measure `length` between vertical pin axes. At the start there is a fork
 above on −y and below on +y. The other two corners have tongues. Reverse
@@ -716,18 +718,18 @@ its tapered opening narrows to `stack_hole` then steps out to
 chord radius. Its centre lies below the foot by `stack_saddle_drop`.
 Omit the centre rail and the recess sizes.
 
-**Individual corner feet and a lower centre rail.** This arrangement
-also supports a rectangular box. Give the outside width across the ties
-and the outside height across the posts. Leave the feet out of `height`
-and give their projection in `stack_depth`. Measure the side diagonals
-between the upper and lower chord axes, separated by `height` minus
-`chord_od`. Use the horizontal fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel`
-and `stack_hole_pitch` with the five fields from `backbone_od` to
-`stack_counterbore_depth`. The lower rail runs between the end frames
-at the height of the lower chord axes. Use the same diameter as the
-ties. Each position in `cross_positions` now gives a matched pair of
-upper and lower ties, independent of the side panel count. Do not give
-`section_braces`. Enter the actual `diagonal_spans` at chord centres.
+**Individual corner feet and a lower centre rail.** This arrangement also
+supports a rectangular box. Give the outside width across the ties and the
+outside height across the posts. Leave the feet out of `height` and give their
+projection in `stack_depth`. Measure the side diagonals between the upper and
+lower chord axes, separated by `height` minus `chord_od`. Use the horizontal
+fork and diagonal gusset sizes above. Replace `stack_inset`, `stack_bevel` and
+`stack_hole_pitch` with the five fields `backbone_od`, `backbone_wall`,
+`stack_offset`, `stack_counterbore` and `stack_counterbore_depth`. The lower
+rail runs between the end frames at the height of the lower chord axes. Use the
+same diameter as the ties. Each position in `cross_positions` now gives a
+matched pair of upper and lower ties, independent of the side panel count. Do
+not give `section_braces`. Enter the actual `diagonal_spans` at chord centres.
 The saddle at each end of a diagonal also clears the adjacent tie.
 
 There is one diagonal plate and one foot below each lower corner.
@@ -958,11 +960,14 @@ and frames at opposite ends must leave space between them.
 
 **Blocks with chamfered plates.** A corner block in such a series needs
 `end_plate_bars = "sides"` and `through = "x"` or `"y"`, also without a `size`.
-A block with top and bottom bars is refused for now. The sides where the
-through tubes end are the end sides. The other two upright sides are the long
-sides. Three series fields are for blocks alone, for a maker whose blocks
-differ from the straights: `block_frame_depth`, `block_frame_width` and
-`block_end_chamfer`. Where one is left out, the straights' figure holds.
+A block with top and bottom bars is refused for now. So is a block in a series
+that gives `bolt_centres_vertical`, `end_plate_return_height`,
+`end_frame_setback`, `end_frame_wall`, `end_frame_cut` or any of the four
+`end_insert_` sizes. The sides where the through tubes end are the end sides.
+The other two upright sides are the long sides. Three series fields are for
+blocks alone, for a maker whose blocks differ from the straights:
+`block_frame_depth`, `block_frame_width` and `block_end_chamfer`. Where one is
+left out, the straights' figure holds.
 
 The model of such a block is this.
 
@@ -1120,7 +1125,7 @@ All of these are needed.
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
 | `omit_gussets` | omit all eight inboard end gussets on this length | optional with `full-frames`, explain in `notes` | boolean, defaults to false |
-| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, independent ties on round end frames, `alternating-frames`, `paired-frames`, `full-frames` without `intermediate_post_od` or `cable-ladder` | estimated quantity in `mm` |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, independent ties on round end frames, `alternating-frames`, `paired-frames`, `full-frames` without `intermediate_post_od`, `cable-ladder` or bolted stacking feet on sloped frames with side bars | estimated quantity in `mm` |
 | `internal_frames` | centres of internal frames or pairs of ladder supports | required with `cable-ladder`, optional with `crossed-ends` or on other castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | quantity in `mm`, estimated on receiver boxes |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | required with `cable-ladder`, optional on other paired castors at the same x | quantity in `mm`, estimated on receiver boxes |
@@ -1167,7 +1172,8 @@ not have `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radiu
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `second_section_brace_od`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
-`cross_positions`, `cross_faces`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
+`cross_positions`, `cross_faces`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
+`rail_starts`, `rail_counts`, `leg_bore`, `leg_front`, `leg_rear`
 or `first_section_brace`.
 
 **Bolted ends with a lower centre rail.** Use the four corner plates
@@ -1468,12 +1474,12 @@ clear of each other and the frame tubes. Leave out the panel grids,
 `brace_pitch`, `cross_tubes`, `cross_positions` and `section_braces`.
 Explain the measurements in `notes`.
 
-**Flat cuts.** If a drawing shows the tubes of a gusseted frame cut
-flat at the chords, give `frame_cutback` on that straight. Measure along
-the frame tube from the chord axis to the flat cut. The distance must be
-positive and less than both tube radii. With sloped rectangular end frames,
-this field applies only to the alternating round cross tubes. Their
-outside diameter must equal the chord diameter.
+**Flat cuts.** If a drawing shows the tubes of a gusseted frame cut flat at the
+chords, give `frame_cutback` on that straight. Measure along the frame tube
+from the chord axis to the flat cut. The distance must be positive and less
+than both tube radii. With sloped rectangular end frames, this field applies
+only to the round cross tubes, alternating or paired. Their outside diameter
+must equal the chord diameter.
 
 **Receiver boxes on castors.** Use a receiver box with gusseted end frames,
 `cross_od` for the frame and mounting tubes and separate sizes for the
@@ -1746,7 +1752,8 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `internal_frames`, `frame_cutback`, `second_section_brace_od`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `cross_faces`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
-`first_section_brace`, `side_braces`, `weight` and `power`.
+`first_section_brace`, `rail_starts`, `rail_counts`, `leg_bore`, `leg_front`, `leg_rear`,
+`side_braces`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
 records, and `profile`, `connection_system`, `connection_system_published`,
@@ -1777,6 +1784,13 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
 `backbone_od`, `backbone_wall`, `backbone_rise`, `backbone_inset`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
 `stack_hole_shift`, `stack_block_hole`, `stack_saddle_drop`,
+`leg_inset`, `leg_radius`, `leg_plate`, `leg_hole`, `leg_hole_pitch`,
+`leg_height`, `capture_reach`, `capture_clip`, `capture_tab`, `gusset_wall`,
+`tie_hole`, `gusset_inner`, `gusset_outer`, `tie_pitch`, `fork_od`,
+`chord_corner`, `gusset_run`, `bumper_width`, `bumper_height`, `bumper_depth`,
+`bumper_bevel`, `bumper_neck`, `bumper_notch`, `bumper_outer`, `bumper_inner`,
+`bumper_hole`, `bumper_recess`, `rail_hole`, `rail_pitch`, `tie_offset`,
+`tie_shift`, `post_hole`, `post_offset`, `end_hole`, `end_offset`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the
