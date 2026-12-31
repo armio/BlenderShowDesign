@@ -69,7 +69,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "omit_gussets", "rail_starts", "rail_counts", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
+                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "second_section_brace_od", "omit_gussets", "rail_starts", "rail_counts", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -1943,6 +1943,16 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "length", product.length, may_estimate=False)
     _check_quantity(subject, series, "bend_radius", product.bend_radius)
     _check_quantity(subject, series, "frame_cutback", product.frame_cutback)
+    second = product.second_section_brace_od
+    _check_quantity(subject, series, "second_section_brace_od", second)
+    if second is not None:
+        if series.cross_tubes != "alternating-frames" or len(product.section_braces) != 2:
+            subject.error("second_section_brace_od needs two section braces on alternating frames")
+        # The clearance checks use the larger diameter for both braces.
+        if _usable(series.brace_od) and second.value >= series.brace_od.value:
+            subject.error("second_section_brace_od must be smaller than brace_od")
+        if _usable(series.brace_wall) and second.value <= 2 * series.brace_wall.value:
+            subject.error("brace_wall must be less than half second_section_brace_od")
     _check_quantity(subject, series, "castor_diameter", product.castor_diameter)
     _check_quantity(subject, series, "castor_tie_wall", product.castor_tie_wall)
     _check_quantity(subject, series, "castor_stud_height", product.castor_stud_height)

@@ -208,9 +208,11 @@ def generate_corner_box(product):
             web((a / 1000, y, z), (b / 1000, y, -z))
         z = -z
     z = -rise if product.first_section_brace == "up" else rise
-    for place in product.section_braces:
+    for i, place in enumerate(product.section_braces):
         x = place / 1000
-        web((x, -half, z), (x, half, -z))
+        second = product.second_section_brace_od
+        diameter = second.value / 1000 if i == 1 and second is not None else brace
+        web((x, -half, z), (x, half, -z), diameter)
         z = -z
 
     turns = joint_turns(series)

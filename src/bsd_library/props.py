@@ -37,7 +37,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "omit_gussets", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
+                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "second_section_brace_od", "omit_gussets", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "rail_starts", "rail_counts",
                                   "diagonal_cut", "first_diagonal", "first_top_diagonal",
@@ -204,7 +204,7 @@ def estimated_quantities(product: "Product") -> set[str]:
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                                                              *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "castor_diameter",
                                                              "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height",
-                                                             "frame_cutback", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
+                                                             "frame_cutback", "second_section_brace_od", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     estimates = {name for name, quantity in quantities if quantity is not None and quantity.estimated}

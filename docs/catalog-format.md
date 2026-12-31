@@ -951,6 +951,7 @@ All of these are needed.
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` or `alternating-frames` | list of numbers in mm, inside the length |
 | `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
+| `second_section_brace_od` | diameter of a thinner second internal diagonal | optional on a straight with two `section_braces` and `alternating-frames` | quantity in `mm` below `brace_od` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | required with `alternating-frames`, otherwise optional on a straight with `section_braces` | `up` or `down` |
 | `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
 | `power` | power it draws | no | quantity in `w` |
@@ -971,7 +972,7 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `second_section_brace_od`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -1039,21 +1040,25 @@ For **round frames**, use `cross_tubes = "alternating-frames"`. Omit
 chord radius for `end_plate_return` to reach the first frame axis.
 Give a positive even `brace_panels` count. The end frame axes sit
 `end_plate + chord_od / 2` from the ends. Divide the length between
-them into that many equal intervals, each longer than `cross_od`.
+them into that many equal intervals unless `cross_positions` gives the
+intermediate stations. Each interval must be longer than `cross_od`.
 Starting at zero, even stations carry complete frames. Each odd station
 has a lower tie of diameter `cross_od` and an upper tie of diameter
-`brace_od`. The plan shows the plates, frames and ties.
+`brace_od` unless `upper_tie_od` specifies equal ties on four-hole bars.
+The plan shows the plates, frames and ties.
 
 Give one `diagonal_spans` pair strictly inside each interval. Alternate
 from `first_diagonal` on both sides. Keep the saddles clear of the
-posts and each other. Omit `panel_nodes`, `cross_positions` and
-`brace_pitch`. Give `section_braces` in increasing order between the end
+posts and each other. Omit `panel_nodes` and `brace_pitch`.
+Give `section_braces` in increasing order between the end
 frames. Leave more than the sum of the tube radii between a section
 brace and any frame or tie. Keep section braces more than one brace
 diameter apart. They must also clear the side diagonals. On the first
 internal brace, `first_section_brace = "up"` rises from −y to +y. Subsequent
-braces alternate. In `notes`, explain the measurements and the single
-joining orientation assumed to keep the thinner ties on top.
+braces alternate. With two braces, use `second_section_brace_od` only
+when the one farther from the start is thinner. Clearances still use
+`brace_od` for both. Explain the measurements and the permitted joining
+orientations in `notes`. Keep any thinner ties on top.
 
 **Rounded plate edges.** Give `plate_corner_cut`, `plate_edge_radius` and
 one of `bolt_edge_radius` or `bolt_edge_bevel` on a straight with chamfered plates.
@@ -1451,7 +1456,7 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `second_section_brace_od`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.

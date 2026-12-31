@@ -2609,3 +2609,20 @@ def test_round_frames_have_one_piece_horizontal_bars_and_measured_ties(
         for tie in ties:
             diameter = p.series.brace_od.value / 1000 if tie[0][2] > 0 and not equal else .05
             assert 2 * max(abs(x - station) for x, _, _ in tie) == pytest.approx(diameter)
+
+
+def test_thinner_second_section_brace_keeps_first_and_side_webs(fixture_catalog, assert_closed_and_outwards):
+    p = dataclasses.replace(_corner_product(fixture_catalog), section_braces=(410, 1860))
+    uniform = generate_straight(p)
+    g = generate_straight(dataclasses.replace(p, second_section_brace_od=_mm(p, 18)))
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert g.connections == uniform.connections
+    assert g.simple == uniform.simple
+    assert g.symbol == uniform.symbol
+    original, revised = _parts(uniform.standard), _parts(g.standard)
+    assert len(original) == len(revised)
+    for station, diameter in ((.410, p.series.brace_od.value / 1000), (1.860, .018)):
+        match, = [part for part in revised if all(abs(x - station) < .025 for x, _, _ in part)]
+        assert 2 * max(abs(x - station) for x, _, _ in match) == pytest.approx(diameter)
+    assert sum(part not in original for part in revised) == 1

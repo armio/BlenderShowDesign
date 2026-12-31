@@ -11,7 +11,7 @@
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
-| 8 | Applied | 7 | 0 | 0 | 16 |
+| 8 | Applied | 8 | 0 | 0 | 17 |
 | 9 | Prolyte | 14 | 0 | 0 | 136 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
@@ -446,6 +446,7 @@ Draft products:
 - `applied.hd16-plated.9-16-120`: Bar profile, plate thickness, end frame and cross tube sizes are scaled from the drawing. A second reader must verify them.
 - `applied.hd205-plated.9-02-120`: Verify the inferred frame stock, saddle cuts, bar thickness, clipped corners and brace stations. Confirm the hidden plate backs and joining orientations.
 - `applied.hd205-touring.9-02-120-80`: Confirm the tie stations against the Touring part, plus the plate thickness, lip, saddle cuts and hidden joint profiles.
+- `applied.hd205x30-plated.9-03-120`: Verify the thinner second internal brace and upper ties, frame positions, saddle cuts, plate thickness, corners and hidden returns.
 
 Not published by the maker:
 
@@ -465,6 +466,7 @@ Not published by the maker:
 - `applied.hd16-plated.9-16-096`: brace_panels, first_diagonal
 - `applied.hd205-plated`: brace_wall, cross_wall
 - `applied.hd205-touring`: brace_wall, cross_wall
+- `applied.hd205x30-plated`: brace_wall, cross_wall
 
 Published by the maker but not recorded:
 
