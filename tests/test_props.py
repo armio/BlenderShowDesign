@@ -654,3 +654,14 @@ def test_estimated_front_plate_dimensions_are_written_for_one_length(fixture_cat
     assert set(json.loads(written["bsd_estimated"])) - set(json.loads(original["bsd_estimated"])) == {
         "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
         "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"}
+
+
+@pytest.mark.parametrize(("places", "named"), [((1500.0,), True), ((), False)])
+def test_the_places_of_ties_are_an_estimate_only_where_there_are_ties(fixture_catalog, places, named):
+    product = _product(fixture_catalog)
+    guess = dataclasses.replace(product.series.chord_wall, value=20.0)
+    series = dataclasses.replace(product.series, intermediate_post_od=guess)
+    record = dataclasses.replace(product, series=series, cross_positions=places)
+    written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
+    assert ("cross_positions" in written, "intermediate_post_od" in written) == (named, named)
+    assert ("intermediate_post_od" in estimated_quantities(record)) is named

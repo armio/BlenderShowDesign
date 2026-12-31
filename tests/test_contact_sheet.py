@@ -1717,6 +1717,9 @@ def test_corner_plate_sheet_with_independent_ties(fixture_catalog, tmp_path):
     assert "section_braces: 825.123456 mm" in marked(svg)
     assert "diagonal_spans: 100–610 mm" in marked(svg)
     assert "cross_positions: 1000.5 mm" in marked(svg)
+    without = dataclasses.replace(record, cross_positions=())
+    svg = render_contact_sheet(series, [without], {record.id: model}, {})
+    assert "cross_positions: none" in texts(svg) and "cross_positions: none" not in marked(svg)
     assert "single joining orientation" not in cell_marks(series, record, {record.id: model})
     staggered = dataclasses.replace(record, cross_positions=(410, 1000.5, 1730),
                                    cross_faces=("top", "both", "bottom"))

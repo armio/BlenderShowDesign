@@ -1197,3 +1197,15 @@ def test_rounded_spigots_reject_interference(stacked, rounded_spigot):
     for changes in (dict(cross_positions=(550., 1000., 1450.)), dict(omit_gussets=False),
                     dict(cross_positions=(925.,)), dict(diagonal_spans=((155, 625), *p.diagonal_spans[1:]))):
         assert _errors(stacked, replace(p, **changes)), changes
+
+
+@pytest.mark.parametrize(("places", "named"), [((1000.,), True), ((), False)])
+def test_a_straight_without_inner_frames_names_no_places_or_posts(stacked, full_frames, places, named):
+    s = full_frames.series
+    series = replace(s, intermediate_post_od=replace(s.cross_od, value=26))
+    part = replace(full_frames, series=series, frame_cutback=None, section_braces=(), cross_positions=places,
+                   diagonal_spans=((155, 1845),) if not places else ((155, 970), (1030, 1845)))
+    gen = generate(part)
+    assert ("cross_positions" in gen.estimated) is named
+    estimates = json.loads(build_props(part, gen, "test")["bsd_estimated"])
+    assert ("cross_positions" in estimates, "intermediate_post_od" in estimates) == (named, named)

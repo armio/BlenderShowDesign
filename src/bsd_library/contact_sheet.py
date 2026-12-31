@@ -685,7 +685,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
-                      rails or fork_frames or round_frames))
+                      bool(places) and (rails or fork_frames or round_frames)))
     if product.cross_faces:
         lines.append((f"cross_faces: {', '.join(product.cross_faces)}", True))
     if product.diagonal_directions:

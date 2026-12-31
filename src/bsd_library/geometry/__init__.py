@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..model import Product, Series
 from .mesh import MeshData, Vec3, bounds, corner_plate, recessed_bars, ring
@@ -172,7 +172,11 @@ def generate(product: Product) -> Generated:
     generator = _generator(product)
     if generator is None:
         raise NotImplementedError(f"no generator for profile {product.series.profile!r}, kind {product.kind!r}")
-    return generator(product)
+    made = generator(product)
+    if product.cross_positions == ():
+        # No frame or tie stands between the ends, so there are no places to estimate.
+        made = replace(made, estimated=tuple(name for name in made.estimated if name != "cross_positions"))
+    return made
 
 
 def has_generator(product: Product) -> bool:

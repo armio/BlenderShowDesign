@@ -200,3 +200,9 @@ def test_coplanar_crossings_keep_their_measured_tilt(fork_catalog, assert_closed
 def test_invalid_crossed_face_layouts(fork_catalog, spans, internal, reason):
     p = replace(_one_cross(_part(fork_catalog), spans), internal_frames=internal)
     assert any(reason in e.message for e in validate(_with_part(fork_catalog, p)))
+
+
+@pytest.mark.parametrize(("places", "named"), [((1000,), True), ((), False)])
+def test_places_of_ties_are_named_only_where_there_are_ties(fork_catalog, places, named):
+    part = replace(_part(fork_catalog), cross_positions=places)
+    assert ("cross_positions" in generate(part).estimated) is named

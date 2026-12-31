@@ -237,6 +237,8 @@ def estimated_quantities(product: "Product") -> set[str]:
         estimates.difference_update(("gusset_plate", "gusset_width", "gusset_setback"))
     if not product.section_braces:
         estimates.discard("section_brace_od")
+    if product.cross_positions == ():
+        estimates.discard("intermediate_post_od")
     return estimates
 
 
