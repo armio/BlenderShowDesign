@@ -208,8 +208,9 @@ arrives with Pack:
   the record gives a downward start. Alternating cross tubes join the two peaks
   or the two valleys at each bend. Where a series has diagonals on the sides only
   and no bays, pairs of cross tubes can stand at every bend, every second bend
-  from the start, or every third bend counting outwards from a pair in the
-  middle. A record can also place pairs independently of the bends or specify no
+  from the start, or every second, third or fourth bend counting outwards from
+  the middle. With every fourth bend there is no pair in the middle itself. A
+  record can also place pairs independently of the bends or specify no
   pairs between the end frames. The plan symbol shows only the top tubes.
 
   Without individual spans a diagonal runs from corner to corner of its panel
