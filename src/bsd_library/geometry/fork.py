@@ -32,10 +32,12 @@ def tongue(radius: float, pin_radius: float, reach: float, nose_radius: float,
 
 
 def bridge(a: MeshData, b: MeshData, shank: float, length: float, *,
-           bores: tuple[float, ...] = (), diameter: float = 0.) -> MeshData:
+           bores: tuple[float, ...] = (), diameter: float = 0., sleeve_bore: float = 0.) -> MeshData:
     """Join the open ends along their regular rings and put the second pin at X = length."""
     def rim(mesh, x, offset):
-        return [i for _, i in sorted((math.atan2(z, y), i + offset)
+        # A rotated end can put -0.0 opposite +0.0 on the negative Y
+        # axis. Sort both at +pi so the barrel has no one-facet twist.
+        return [i for _, i in sorted((math.atan2(z or 0., y), i + offset)
                                      for i, (u, y, z) in enumerate(mesh.vertices) if u == round(x, 13))]
 
     near = rim(a, shank, 0)
@@ -65,13 +67,13 @@ def bridge(a: MeshData, b: MeshData, shank: float, length: float, *,
         half = min(2 * r, (r + extent) / 2)
         start, stop = ring(x - half), ring(x + half)
         span(left, start)
-        _drill(vertices, faces, start, stop, x, r)
+        _drill(vertices, faces, start, stop, x, r, sleeve_bore / 2)
         left = stop
     span(left, far)
     return MeshData(tuple(vertices), tuple(faces))
 
 
-def _drill(vertices, faces, start, stop, centre, radius):
+def _drill(vertices, faces, start, stop, centre, radius, inside):
     """Join two barrel rings around a Y bore, keeping every original facet planar."""
     rim = {}
 
@@ -81,6 +83,20 @@ def _drill(vertices, faces, start, stop, centre, radius):
             rim[key] = len(vertices)
             vertices.append(key)
         return rim[key]
+
+    # Place the flat end of a hollow retaining pin just inside every
+    # facet of the barrel. The annulus and its bore share the lip vertices.
+    if inside:
+        flat = max(vertices[i][1] for i in start) * math.cos(math.pi / len(start))
+        depth = math.sqrt(flat * flat - radius * radius)
+
+    def passage(index):
+        x, y, z = vertices[index]
+        if not inside:
+            return [index, point(x, -y, z)]
+        dx, dz = (x - centre) * inside / radius, z * inside / radius
+        return [index, point(x, depth, z), point(centre + dx, depth, dz),
+                point(centre + dx, -depth, dz), point(x, -depth, z), point(x, -y, z)]
 
     rings = list(zip(start, stop, strict=True))
     for (a, d), (b, c) in pairwise([*rings, rings[0]]):
@@ -124,8 +140,8 @@ def _drill(vertices, faces, start, stop, centre, radius):
                 face(pivot, u, v)
                 if i and y > 0:
                     # Join opposing lips once, from the positive Y side.
-                    wall = [point(px, -py, pz) for px, py, pz in (vertices[u], vertices[v])]
-                    face(v, u, *wall)
+                    for (a0, b0), (a1, b1) in pairwise(zip(passage(u), passage(v), strict=True)):
+                        face(b0, a0, a1, b1)
                 previous = current
         if high > radius:
             face(b, c, current)

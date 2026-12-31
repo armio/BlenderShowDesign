@@ -561,6 +561,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'side_hole_diameter = { mm = 12, estimated = true, basis = "walk" }\n'
          'side_hole_inset = { mm = 234, estimated = true, basis = "walk" }\n'
          'side_hole_pitch = { mm = 30, estimated = true, basis = "walk" }\n'
+         'side_hole_last_pitch = { mm = 22, estimated = true, basis = "walk" }\n'
+         'side_hole_bore = { mm = 5, estimated = true, basis = "walk" }\n'
          'insert_pin_hole = { mm = 14.5, estimated = true, basis = "walk" }\n'
          'insert_pin_shank = { mm = 14, estimated = true, basis = "walk" }\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
@@ -714,6 +716,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.side_hole_diameter": "side_hole_diameter: 12 mm, estimated, basis: walk",
         "Product.side_hole_inset": "side_hole_inset: 234 mm, estimated, basis: walk",
         "Product.side_hole_pitch": "side_hole_pitch: 30 mm, estimated, basis: walk",
+        "Product.side_hole_last_pitch": "side_hole_last_pitch: 22 mm, estimated, basis: walk",
+        "Product.side_hole_bore": "side_hole_bore: 5 mm, estimated, basis: walk",
         "Product.insert_pin_hole": "insert_pin_hole: 14.5 mm, estimated, basis: walk",
         "Product.insert_pin_shank": "insert_pin_shank: 14 mm, estimated, basis: walk",
         "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
@@ -905,6 +909,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "side_hole_diameter": "diameter of the transverse chord holes",
         "side_hole_inset": "distance from the pin plane to the first transverse hole",
         "side_hole_pitch": "spacing between the two transverse holes",
+        "side_hole_last_pitch": "spacing from the second to the third retaining pin",
+        "side_hole_bore": "inside diameter of the retaining pins",
         "insert_pin_hole": "diameter of the insert pin holes",
         "insert_pin_shank": "shank diameter of the insert pins",
         "receiver_profile": "shape of the receiver and its identification rings",

@@ -155,7 +155,9 @@ class Series:
 
     @property
     def vertical_fork_frames(self) -> bool:
-        """Gusseted frames with horizontal pins and one fitting type per end."""
+        """Gusseted frames with horizontal pin axes."""
+        if self.pin_layout == "horizontal-mixed":
+            return self.cross_tubes == "paired-frames"
         return self.cross_tubes in ("paired-frames", "full-frames") and self.pin_layout == "horizontal"
 
 
@@ -197,6 +199,8 @@ class Product:
     side_hole_diameter: Quantity | None = field(default=None, kw_only=True)
     side_hole_inset: Quantity | None = field(default=None, kw_only=True)
     side_hole_pitch: Quantity | None = field(default=None, kw_only=True)
+    side_hole_last_pitch: Quantity | None = field(default=None, kw_only=True)
+    side_hole_bore: Quantity | None = field(default=None, kw_only=True)
     insert_pin_hole: Quantity | None = field(default=None, kw_only=True)
     insert_pin_shank: Quantity | None = field(default=None, kw_only=True)
     # Individual intervals on the bottom and +Y faces, paired with panel_nodes on top and -Y.

@@ -116,6 +116,8 @@ inch mark inside the quotes needs a backslash before it: write `"17\""` where
 the maker prints 17". Without it `validate` says that it cannot read the file.
 A maker may omit the zero before a decimal point. Keep that spelling,
 for example `published = '.125"'` with `mm = 3.175`.
+Keep a hyphen between whole inches and a proper fraction, as in
+`published = '1-1/2"'` with `mm = 38.1`.
 
 Keep a decimal comma when the maker gives exactly two decimal places,
 as in `"0,25 m"` or `"2,70 kg"`. A comma before a group of three digits
@@ -174,7 +176,7 @@ round both.
 | `pin_offset` | distance along x from the end face to the pin axis | with receivers | quantity in `mm` |
 | `pin_hole` | diameter of the outer opening for the pin | with receivers | quantity in `mm`, up to half `receiver_bore` |
 | `pin_exit` | diameter of the inward opening | with receivers | quantity in `mm`, up to `pin_hole` |
-| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers, `horizontal` with vertical fork frames | `top-vertical`, `horizontal`, `upper-diagonal`, or omit for holes along the section diagonals |
+| `pin_layout` | direction of the pin holes on the upper and lower chords | optional with receivers, required on vertical fork frames | `top-vertical`, `horizontal`, `horizontal-mixed`, `upper-diagonal`, or omit for holes along the section diagonals |
 | `insert_cap_offset` | distance along x from each end face to the centre of a cap on the chord | optional with box receivers, together with `insert_cap_diameter` | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of each cap face | with `insert_cap_offset` | quantity in `mm` |
 | `receiver_outer_profile` | outside of the receiver, from face to shoulder | optional with receivers and `receiver_inner_profile` | estimated `[x, radius]` pairs in mm |
@@ -296,6 +298,21 @@ Give one `cross_wall` below half the smaller diameter. The smaller
 saddle must clear the side webs. Connect keeps the upper ties on top
 and joins only a fork end to a tongue end.
 
+**Mixed vertical fork ends.** For two forks and two tongues on each
+end set `cross_tubes = "paired-frames"` and `pin_layout = "horizontal-mixed"`.
+Keep the pin axes and tie sizes above. At x = 0 put forks at the upper
+−y and lower +y corners. Reverse the pattern at the far end. The plan
+follows the upper chords. Put each recess on the outer cheek and the
+gussets outside the end frames. Either end mates with either end when
+the upper chords stay on top. Use a separate connection system.
+
+For three hollow retaining pins at each chord end give all five
+`side_hole_` sizes on the straight. Start at the nearer joint pin plane.
+Give the two successive pitches separately. The first pin can be
+hidden behind a tie on the inside. Standard models each pin as a
+continuous bore with flat annular ends just inside the chord surface.
+Simple omits the retaining pins. Explain the fit in the record.
+
 **Vertical forks with a frame at every station.** Set
 `cross_tubes = "full-frames"` and `pin_layout = "horizontal"`.
 Keep the same pin planes, fork sizes and inboard end gussets. Every
@@ -414,8 +431,8 @@ and the end frame axes. Its taper is on the top face. The bore runs
 through the foot and widens at the underside. Measure the lower recess
 depth from the bottom flat. The Simple model leaves these holes out.
 
-If both ends of every chord show paired transverse holes, give all
-three `side_hole_` sizes on that product. They describe two openings
+If both ends of every chord show paired transverse holes, give
+`side_hole_diameter`, `side_hole_inset` and `side_hole_pitch` on that product. They describe two openings
 along y at chord height. Measure the first centre from the nearest pin
 plane inwards. Give the spacing to the second centre. Record the basis
 for each estimate, including the interpretation of the openings.
@@ -658,9 +675,11 @@ All of these are needed.
 | `insert_cap_slot_angle` | full angle of the gap in the cap | slotted caps only | number in degrees, estimated |
 | `insert_cap_bevel_angle` | angle the outer bevel makes with the cap axis | slotted caps only | number in degrees, estimated |
 | `insert_pin_hole` | hole diameter through the chord and rear passage | through pin only | estimated quantity in `mm` |
-| `side_hole_diameter` | diameter of the transverse chord holes | optional with individual corner feet | estimated quantity in `mm` |
-| `side_hole_inset` | distance from the pin plane to the first transverse hole | optional with individual corner feet | estimated quantity in `mm` |
-| `side_hole_pitch` | spacing between the two transverse holes | optional with individual corner feet | estimated quantity in `mm` |
+| `side_hole_diameter` | diameter of the transverse chord holes | optional with individual corner feet or mixed vertical forks | estimated quantity in `mm` |
+| `side_hole_inset` | distance from the pin plane to the first transverse hole | optional with individual corner feet or mixed vertical forks | estimated quantity in `mm` |
+| `side_hole_pitch` | spacing from the first transverse hole to the second | optional with individual corner feet or mixed vertical forks | estimated quantity in `mm` |
+| `side_hole_last_pitch` | spacing from the second retaining pin to the third | with hollow pins on mixed vertical forks | estimated quantity in `mm` |
+| `side_hole_bore` | inside diameter of the retaining pins | with hollow pins on mixed vertical forks | estimated quantity in `mm` |
 | `insert_pin_shank` | outside diameter of the slotted pin behind the bevel | through pin only | estimated quantity in `mm` |
 | `diagonal_cut` | how side diagonals meet the chords | optional on corner plates with stacking feet or sloped frames with side posts | `flat` for a tangent cut |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
@@ -701,7 +720,8 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `corner_plate_offset`, `corner_plate_radius`, `corner_plate_gap`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
-`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
+`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
+`side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
@@ -1158,7 +1178,8 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `corner_plate_offset`, `corner_plate_radius`, `corner_plate_gap`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
-`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
+`side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
+`side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,

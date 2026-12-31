@@ -93,6 +93,8 @@ _WORDS = {
     "side_hole_diameter": "diameter of the transverse chord holes",
     "side_hole_inset": "distance from the pin plane to the first transverse hole",
     "side_hole_pitch": "spacing between the two transverse holes",
+    "side_hole_last_pitch": "spacing from the second to the third retaining pin",
+    "side_hole_bore": "inside diameter of the retaining pins",
     "fork_slot": "clear width of the fork slot",
     "tongue_thickness": "thickness of the tongue",
     "fork_reach": "distance from the pin centre to the fitting tip",
@@ -280,6 +282,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
                "Each line across the plan marks two posts and two rails. The end gussets face inwards. "
                "Internal diagonals are listed separately for each length.")
+    elif series.pin_layout == "horizontal-mixed":
+        small = "upper" if series.upper_tie_od is not None else "lower"
+        key = ("Key: two forks and two tongues at each end. The plan follows the upper chords. "
+               "Length runs between horizontal pin axes. The gussets face outwards. "
+               f"The {small} ties are smaller between frames. Connect keeps the top face up.")
     elif series.vertical_fork_frames:
         upper = series.upper_tie_od is not None
         small, large, where = ("upper", "lower", "above") if upper else ("lower", "upper", "below")
@@ -631,6 +638,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": "positions of the paired upper and lower ties",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
         }
+    if product.series.pin_layout == "horizontal-mixed":
+        estimated_words["side_hole_pitch"] = "spacing from the first to the second retaining pin"
     if product.series.cross_tubes == "full-frames":
         estimated_words["cross_positions"] = "positions of the complete intermediate frames"
         if not product.section_braces:
