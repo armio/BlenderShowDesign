@@ -635,6 +635,18 @@ def test_side_web_must_clear_each_side_of_an_odd_post(stacked, full_frames, leng
     assert any("both frame posts" in e for e in _errors(stacked, part))
 
 
+def test_section_braces_clear_the_ends_of_finite_side_tubes(stacked, full_frames):
+    # The ends at 900 and 1100 leave room on either side of the frame.
+    # The two section braces are near the extended side axes but each
+    # tube lies entirely outside the X extent of the adjacent web.
+    spans = ((155., 500.), (600., 900.), (1100., 1400.), (1500., 1845.))
+    part = replace(full_frames, diagonal_spans=spans, section_braces=(930., 1070.))
+    assert _errors(stacked, part) == []
+    for station in (890., 1110.):
+        errors = _errors(stacked, replace(part, section_braces=(station,)))
+        assert any("side diagonals" in e for e in errors)
+
+
 def test_internal_braces_are_length_specific_on_full_frames(stacked, full_frames):
     from xml.etree.ElementTree import fromstring
 

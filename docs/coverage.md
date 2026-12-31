@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 31 | 0 | 0 | 78 |
+| 2 | Tyler Truss | 32 | 0 | 0 | 79 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -70,6 +70,7 @@ Draft products:
 - `tyler.md205-bolt.830120`: Check the corner return, large camlock label, duplicate DWG tubes and drawing weight.
 - `tyler.md205-fv.830120-fv`: Confirm the pin and shoulder profiles, gusset thickness and fitted web cuts against a fixed 830120-FV. The linked CAD depicts another assembly.
 - `tyler.nstd16-fh.827120-fh`: Resolve 827120-FH versus 829120 and the conflicting weights. Check the fitted joints, brace cuts and tie positions against a physical example.
+- `tyler.sd12-fv.120in`: Confirm availability, ordering code, mass, wall thicknesses, end rounds and saddle cuts on this vertical fork model.
 - `tyler.sd12x30-fh.94122-001`: Check the drawn 1.5 in diagonals against the listed 1 in, confirm mass, fork cuts, plate recesses and block profile.
 - `tyler.sd16-fv.826060-fvp`: Confirm the match of 826060-FVP to cad60, the weight, tube walls, joint cuts and absence of gussets.
 - `tyler.sd16-fv.826096-fvp`: Confirm the match of 826096-FVP to cad96, the weight, tube walls, joint cuts and gusset positions.
@@ -129,6 +130,8 @@ Not published by the maker:
 - `tyler.gts.804120-f`: finish
 - `tyler.gtv-fh.801096-f`: finish
 - `tyler.hd30-fv.l120`: part_numbers
+- `tyler.sd12-fv`: load_document
+- `tyler.sd12-fv.120in`: part_numbers, weight
 - `tyler.sd16-fv`: load_document
 - `tyler.sd205x30-bolt`: load_document
 - `tyler.sd205x30-bolt.8a0060p`: weight
