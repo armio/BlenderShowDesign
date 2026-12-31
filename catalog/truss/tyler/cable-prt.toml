@@ -149,3 +149,27 @@ status = "draft"
 status_reason = "Confirm the finish and part number against the powder listing, the conflicting web weight, the mixed ends, support cuts, locators and castor hardware."
 rev = 1
 notes = "The title block gives 8H2060-AVF. The table heading shortens it to 8H2060-F. Web labels the 60 in link 8H2096-AVF but links the 8H2060-AVF drawing. Use the nominal 60 in length from the title, confirmed by 5 ft on cat p. 8 and a scaled pin pitch of 172.8 pt. The drawing weight rounds to 81 lb on cat p. 8. Web gives 59 lbs. Each side has four 45 degree diagonals, rising first. Bottom ties at 13, 30 and 47 in leave the printed 15.000 in (381.0 mm) gap. Pair the four ladder supports over bars at 8.125 and 51.875 in. Both visible wheels trail towards positive Y."
+
+[[product]]
+id = "tyler.cable-prt.8h2096-f"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["8H2096-F"]
+finish = "mill"
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1, pin centres in elevation" }
+weight = { kg = 45.75, published = "100.861 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[121.840625, 375.840625], [398.859375, 652.859375], [676.275, 930.275], [953.690625, 1207.690625], [1230.709375, 1484.709375], [1508.125, 1762.125], [1785.540625, 2039.540625], [2062.559375, 2316.559375]]
+first_diagonal = "up"
+cross_positions = [762.0, 1219.2, 1676.4]
+internal_frames = [296.8625, 1219.2, 2141.5375]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "The post flats lie 1.80 pt from the chord axes in elevation. Fit .625 in at 2.88 pt per inch." }
+castor_diameter = { mm = 101.6, published = '4"', source = "cut96", page = "1, item 8" }
+castor_tie_wall = { mm = 3.175, published = '.125"', source = "cut96", page = "1, item 5" }
+castor_stud_height = { mm = 6.35, estimated = true, source = "cut96", basis = "The exposed fasteners in elevation rise about 0.72 pt above the top face of the bar. Estimate .25 in." }
+rolling_height = { mm = 435.9402, published = '17.163"', published_alt = "435.9 mm", source = "cut96", page = "1, elevation including castors" }
+castors = [[296.8625, -153.9875, 90], [296.8625, 153.9875, -90], [2141.5375, -153.9875, 90], [2141.5375, 153.9875, -90]]
+status = "draft"
+status_reason = "Confirm the finish and part number against the powder listing, the conflicting web weight, the mixed ends, support cuts, locators and castor hardware."
+rev = 1
+notes = "The title orders width before height. The plan and end view agree with the other two sections. Overall 97.875 in (2486.0 mm). The drawing weight rounds to 101 lb on cat p. 8. Web gives 66 lbs. Each side has eight 45 degree diagonals, rising first. Mirroring shifts the scaled axes by at most .03125 in. Bottom ties at 30, 48 and 66 in leave the printed 16.000 in (406.4 mm) gap. Fit paired ladder supports at 11.6875, 48 and 84.3125 in to centre them on the two bars and middle tie. The last two support pairs scale to 47.9375 and 84.25 in, one grid step away. Both visible wheels trail inwards."
