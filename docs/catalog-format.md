@@ -237,7 +237,7 @@ round both.
 | `end_plate_inset` | gap from the section boundary to each outer plate edge | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_plate_height` | full span of each bar along its long edge, centred on the section | with chamfered plates | quantity in `mm`, up to the section dimension along the bar |
 | `end_plate_chamfer` | length cut off along each edge at the two outer corners of each bar | with chamfered plates | quantity in `mm` |
-| `end_plate_return` | depth of the flange behind the inner edge of each bar | required for corner plates and chamfered side bars, optional for chamfered horizontal bars | quantity in `mm` |
+| `end_plate_return` | depth of the flange behind the inner edge of each bar | required on rectangular tubes and chamfered side bars, optional on round frames and chamfered horizontal bars | quantity in `mm` |
 | `end_plate_return_height` | full height of the flange centred behind each side bar | optional with `end_plate_return` and `end_plate_bars = "sides"` | quantity in `mm`, within the bar and the frame opening |
 | `end_frame_depth` | depth of each rectangular end frame member along the truss | with chamfered plates or rectangular frames with corner plates | quantity in `mm` |
 | `end_frame_width` | width of a frame member seen end on | with chamfered plates or rectangular frames with corner plates | quantity in `mm`, up to `chord_od` |
@@ -249,7 +249,7 @@ round both.
 | `end_insert_lip` | exposed length of the insert | with end inserts | quantity in `mm`, below `end_insert_depth` |
 | `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
 | `bolt_centres` | horizontal spacing of bolt hole centres, also used vertically by default | required with corner or chamfered plates | quantity in `mm` |
-| `bolt_centres_vertical` | vertical spacing of bolt hole centres | optional with chamfered bars | quantity in `mm` |
+| `bolt_centres_vertical` | vertical spacing of bolt hole centres | optional with chamfered bars, required on non-square sections with round frames and corner plates | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | with `end_plate` and `bolt_centres`, required for corner or chamfered plates | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -660,24 +660,29 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
-**Corner plates.** On a square box straight with outside dimensions,
+**Corner plates.** On a box straight with outside dimensions,
 use `end_plate_bars = "corners"` together with `diagonal_faces = "sides"`.
 There are four separate plates at each end. Give `end_plate` for their
-thickness and `bolt_centres` and `bolt_hole` for the square bolt pattern.
+thickness, `bolt_centres` across the section and `bolt_hole` for the diameter.
+The pattern and section are square by default. For a non-square section
+on round frames, give `bolt_centres_vertical` up the section as well.
+Each hole centre must be the same distance inward from both adjacent
+chord axes. The two bolt spacings therefore differ by the same amount
+as the outside width and height.
 
 Measure `corner_plate_offset` from a chord axis towards the centre of
 the section, perpendicular to the nearer 45° edge. It must exceed the
 chord radius. Measure `end_plate_bar` between the two parallel diagonal
 edges in the same direction. Multiply their combined distance by √2.
 For a plate with four edges, add any extension beyond the chord axis on
-the perpendicular side. This sum must stay below half the chord pitch.
+the perpendicular side. This sum must stay below half the smaller chord pitch.
 
 For a six-sided plate on rectangular tubes, give `corner_plate_gap` across
 the two short flats facing each other. Each flat stops at the inner face
 of its rail. The combined distance multiplied by √2 must equal half the
 chord pitch less half the gap. Omit `corner_plate_radius` on these plates.
 
-The return follows the longer diagonal edge behind the plate and takes
+A return follows the longer diagonal edge behind the plate and takes
 the plate thickness. If the drawing shows a round on both
 diagonal edges of the front face, give `corner_plate_radius` below the
 plate thickness. Keep each hole clear of the rounded edges, return
@@ -698,10 +703,11 @@ inset. Keep `end_plate_return` within the depth of the frame. Omit
 `end_plate_height` and `end_plate_chamfer`. Use `panel_nodes` and
 `panel_run` to place the side braces and alternating cross tubes.
 
-For **round frames**, use `cross_tubes = "alternating-frames"`. Give one
+For **round frames**, use `cross_tubes = "alternating-frames"`. Omit
+`end_plate_return` for flat plates. For a plate with a flange, give one
 chord radius for `end_plate_return` to reach the first frame axis.
 Give a positive even `brace_panels` count. The end frame axes sit
-`end_plate + end_plate_return` from the ends. Divide the length between
+`end_plate + chord_od / 2` from the ends. Divide the length between
 them into that many equal intervals, each longer than `cross_od`.
 Starting at zero, even stations carry complete frames. Each odd station
 has a lower tie of diameter `cross_od` and an upper tie of diameter
