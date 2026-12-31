@@ -1,0 +1,113 @@
+schema = 1
+
+[series]
+id = "tomcat.ld12-spigoted"
+brand = "Tomcat"
+brand_id = "tomcat"
+name = "Light Duty 12 in Spigoted"
+category = "truss"
+profile = "box"
+connection_system = "ld12-spigoted"
+connection_system_published = "Spigoted"
+joint_hardware = "TC CP-75 clevis pins, 3/4 in, and TC RC-MED clips"
+finishes = ["natural aluminium", "optional colour"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12 in', published_alt = "304.8 mm", source = "web120", page = "Dimensions, width" }
+height = { mm = 304.8, published = '12 in', published_alt = "304.8 mm", source = "web120", page = "Dimensions, height" }
+chord_od = { mm = 50.8, published = '2"', source = "cat", page = "16, main chords" }
+chord_wall = { mm = 4.7625, published = '3/16"', source = "cat", page = "16, main chords" }
+cross_od = { mm = 50.8, estimated = true, source = "ds", basis = "The end posts in elevation and seven transverse tubes in plan each span 6 pt at 3 pt per inch. The end circles in elevation are about 2 in across." }
+intermediate_post_od = { mm = 25.4, estimated = true, source = "ds", basis = "All five inner posts on the visible side of the 10 ft elevation span 3 pt, half the drawn end post width. Fit 1 in." }
+cross_wall = { mm = 3.175, estimated = true, source = "cat", basis = "The drawings omit the transverse tube and post walls. Assume the 1/8 in wall of the diagonal stock on page 16." }
+brace_od = { mm = 25.4, published = '1"', source = "cat", page = "16, diagonals" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "cat", page = "16, diagonals" }
+diagonal_faces = "sides"
+cross_tubes = "full-frames"
+pin_layout = "horizontal"
+frame_inset = { mm = 74.6125, estimated = true, source = "ds", basis = "The end post axes lie about 2.93 in from the outer pin planes on the 10 ft elevation. Fit 2.9375 in from each pin." }
+fork_pin = { mm = 19.05, estimated = true, source = "ds", basis = "The bores scale to .74 to .76 in in side and plan views. Fit the 3/4 in TC CP-75 pin listed on page 1 without adding running clearance." }
+fork_reach = { mm = 23.8125, estimated = true, source = "ds", basis = "Fork tips on the right project about .93 to .95 in beyond the pin line. Fit .9375 in." }
+fork_shank = { mm = 39.6875, estimated = true, source = "ds", basis = "The joint lines sit 1.55 to 1.57 in behind the pin planes on both ends. Fit 1.5625 in." }
+fork_slot = { mm = 19.05, estimated = true, source = "ds", basis = "The clear space between the straight cheeks in plan spans 2.28 pt, about .76 in. Fit .75 in." }
+fork_root = { mm = 22.225, estimated = true, source = "ds", basis = "In plan the slot closes about 1.25 in behind the pins. Fit the centre of its semicircle at .875 in." }
+fork_root_radius = { mm = 9.525, estimated = true, source = "ds", basis = "The closed end in plan is a semicircle across the slot. Fit .375 in radius." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "ds", basis = "Slot faces turn outwards about .7 to .75 in beyond the pin axis and finish about .55 in from the chord axis. Fit a .1875 in lip round." }
+fork_outer_radius = { mm = 12.7, estimated = true, source = "ds", basis = "The outer fork contour in plan starts rounding about .44 in past the pin. Fit a .5 in outside radius meeting the inner lip at the tip." }
+fork_spotface = { mm = 28.575, estimated = true, source = "ds", basis = "The outer ring in elevation measures about 1.14 in across. Fit 1.125 in. Only the outward cheeks show a recess in plan." }
+fork_outer_floor = { mm = 21.43125, estimated = true, source = "ds", basis = "The plan places each recess floor about .84 in from its chord axis. Fit .84375 in, leaving a flat where the recess breaks through the curved edge in elevation." }
+tongue_reach = { mm = 30.1625, estimated = true, source = "ds", basis = "In both plan and elevation the left tongue reaches about 1.19 in beyond the pin plane. Fit 1.1875 in." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "ds", basis = "The parallel tongue flats in plan are .62 in apart. Fit a .625 in tab with a semicircular tip in plan." }
+tongue_root = { mm = 17.4625, estimated = true, source = "ds", basis = "The parallel flats end about .69 in behind the pin in plan. Fit .6875 in to the shoulder fillet centre." }
+tongue_root_radius = { mm = 7.9375, estimated = true, source = "ds", basis = "The shoulder face in plan lies about .99 in behind the pin, about .30 in past the flats. Fit a .3125 in radius." }
+tongue_nose_radius = { mm = 12.7, estimated = true, source = "ds", basis = "The elevation shows a .50 to .51 in tip round starting about .68 in beyond the pin. Fit .5 in." }
+load_document = { source = "ds", page = "2" }
+
+# Cat pp. 16 and 17 give steel spigots with configurable orientation,
+# pin and clip codes, and the stock sizes. Use the 10 ft drawing in
+# ds for this variant. Four tongues face left. The four forks on the
+# right take horizontal pins. No corner plates appear. The product
+# render on web120 shows the side pairs inverted relative to ds, as
+# on a section rolled through 180 degrees. Confirm the transverse
+# brace directions. The image also shows retaining fasteners in the
+# chords. Their hole positions and the removable hardware are omitted.
+#
+# Read the PDF at 3 pt per inch from the top left. Centre the 120 in
+# dimension between X 61.79 and 421.85 pt in elevation, and 62.702 and
+# 422.762 pt in plan. The .06 pt grid represents .508 mm. In elevation
+# reverse the PDF vertical direction, taking the chord axes 10 in apart.
+# Measure each pair of diagonal outlines at the two inner tangents.
+# The six clear openings between posts agree at about 17.85 in. The
+# projected gap from each post to a diagonal edge, and between paired
+# edges at the upper tangent, is .5 in. Fit equal gaps, solving for
+# the projected horizontal run of each 1 in tube over the 8 in rise,
+# then extend its centre line to both chord axes. The fitted abscissas
+# are within .3 mm of the midpoints projected from the sheet.
+#
+# Plan places the transverse diagonals 5 in inside the first and last
+# interior frames. In the end view the diagonal from lower left to
+# upper right passes in front of the other. Taking this view from
+# the right hand forks, the last brace rises from negative to positive
+# Y. The same pair results when reading it from the opposite end.
+
+[[source]]
+key = "ds"
+url = "https://www.tomcatglobal.com/cdn/shop/files/tomcat-light-duty-truss-12-spigoted.pdf"
+title = 'Box Truss, Light Duty Truss 12" x 12" Spigoted'
+edition = "data valid as of May 21, 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://publuu.com/flip-book/877833/1927885"
+title = "TOMCAT Catalog, Light-duty truss 12 x 12 spigoted"
+edition = "December 3, 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web120"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-10ft-w-spigots-1212-120s"
+title = "12x12 Light Duty Truss 10ft w/Spigots, TC 1212-120S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tomcat.ld12-spigoted.1212-120s"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["TC 1212-120S"]
+length = { mm = 3048.0, published = "10 ft", published_alt = "3048 mm", source = "web120", page = "Dimensions, length, also ds page 1 between pin axes" }
+weight = { kg = 41.7305, published = "92 lbs", published_alt = "41.7 kgs", source = "ds", page = "1, standard lengths" }
+brace_panels = 12
+first_diagonal = "up"
+diagonal_spans = [[107.6623, 325.4606], [328.0602, 545.8585], [586.5581, 804.3565], [806.956, 1024.7544], [1065.454, 1283.2523], [1285.8519, 1503.6502], [1544.3498, 1762.1481], [1764.7477, 1982.546], [2023.2456, 2241.044], [2243.6435, 2461.4419], [2502.1415, 2719.9398], [2722.5394, 2940.3377]]
+cross_positions = [566.2083, 1045.1042, 1524.0, 2002.8958, 2481.7917]
+section_braces = [693.2083, 2354.7917]
+first_section_brace = "down"
+omit_gussets = true
+status = "draft"
+status_reason = "Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces."
+rev = 1
+notes = "Use the spigot layout on ds page 1. Six pairs of side braces rise then fall between seven frames. Extend the plotted axes to the chords. Read the two internal braces in plan, falling then rising across the width from negative Y. The product picture is inverted. Confirm the orientation and the concealed cuts. Use 92 lb from ds and cat. The web page gives 9.567 lb/ft and rounds the 3/16 in chord wall to .188 in."
