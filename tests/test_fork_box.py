@@ -165,3 +165,38 @@ def test_offsets_need_one_pair_per_side_span_and_must_leave_a_saddle(fork_catalo
     part = replace(_part(fork_catalog), side_offsets=offsets)
     errors = [e.message for e in validate(_with_part(fork_catalog, part)) if e.level == "error"]
     assert any("side_offsets" in m for m in errors)
+
+
+def _one_cross(part, spans):
+    series = replace(part.series, cross_tubes="crossed-ends", diagonal_faces="all", plan_brace_od=None)
+    return replace(part, series=series, brace_panels=2, first_diagonal="crossed", diagonal_spans=spans,
+                   plan_spans=(), cross_positions=None)
+
+
+@pytest.mark.parametrize("offset", [0, 0.2, -0.2])
+def test_coplanar_crossings_keep_their_measured_tilt(fork_catalog, assert_closed_and_outwards, offset):
+    spans = ((880 + offset, 1120 - offset), (880 - offset, 1120 + offset))
+    p = _one_cross(_part(fork_catalog), spans)
+    assert not [e for e in validate(_with_part(fork_catalog, p)) if e.level == "error"]
+    g = generate(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    for (start, end), line, y in zip(spans, g.symbol[2:], (-.12, .12), strict=True):
+        assert line == ((start / 1000, y), (end / 1000, -y))
+    # Each X shares just two vertices on the normal through its centre.
+    for side in (-.12, .12):
+        for i, j in ((1, 2), (2, 1)):
+            tips = sorted(v[i] for v in g.standard.vertices
+                          if abs(v[0] - 1) < 1e-10 and abs(v[j]) < 1e-10 and v[i] * side > 0)
+            assert tips == pytest.approx([side - .0125, side + .0125])
+
+
+@pytest.mark.parametrize("spans,internal,reason", [
+    (((880, 1120),), (), "two diagonal_spans"),
+    (((880, 1120), (880, 1120)), (1000,), "no internal_frames"),
+    (((880, 1120), (880, 1121)), (), "centred"),
+    (((990, 1010), (880, 1120)), (), "mitre"),
+])
+def test_invalid_crossed_face_layouts(fork_catalog, spans, internal, reason):
+    p = replace(_one_cross(_part(fork_catalog), spans), internal_frames=internal)
+    assert any(reason in e.message for e in validate(_with_part(fork_catalog, p)))

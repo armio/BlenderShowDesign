@@ -400,7 +400,7 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
                "The ties alternate between top and bottom. The stacking blocks stay below.")
     elif series.cross_tubes == "crossed-ends":
         key = ("Key: length runs from the fork pins to the tongue pins. "
-               "Both tips project past the pins. The plan shows the top zigzag. "
+               "Both tips project past the pins. The plan shows the top braces. "
                "The other three faces follow the same stations. Each end has just two crossed diagonals.")
     elif series.fork_reach is not None:
         key = ("Key: length is measured between the fork and tongue pin centres. "

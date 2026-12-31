@@ -113,6 +113,60 @@ def _crossed_web(p0, p1, diameter, radius, ends, frame_radius):
     return _close_brace(rings[0] + rings[1], len(rings[0]), centres=tuple(centres))
 
 
+def _crossed_panel(spans, half, plane, diameter, radius, ends, frame_radius):
+    """Weld a coplanar X. Each opposite pair shares an axis through the panel centre."""
+    mid = sum(ends) / 2
+    rims, centres, axes = [], [], []
+    for a, b in spans:
+        # Work in the lower left quadrant. Mirror the falling diagonal
+        # into its actual quadrant after the common mitre has been cut.
+        p0, p1 = (a, -half, plane), (b, half, plane)
+        tube = fitted_tube(p0, p1, diameter, 256, radius, chord_sides=64)
+        rims.append(list(tube.vertices[:len(tube.vertices) // 2]))
+        centres.append((a + (b - a) / 3, -half / 3, plane))
+        axes.append(((b - a) / (2 * half), 1., 0.))
+    # Splitting a rim also splits the corresponding generator on its
+    # neighbour. Both sides of the mitre then have identical samples.
+    for i in range(2):
+        _trim_crossing(rims[i], rims[1 - i], axes[i], ends[0], 1, frame_radius, centres[i])
+
+    (u, v), (r, s) = [(a / math.hypot(a, 1), 1 / math.hypot(a, 1)) for a, _, _ in axes]
+    scale = u * s + v * r
+    seam = []
+    for x, y, z in rims[0]:
+        # Intersect the two generators at equal signed distance from
+        # their axes. One half of each rim meets the arm across y,
+        # the other half meets its neighbour across x.
+        d = (u * y - v * (x - mid)) / scale
+        if abs(d) < 1e-12:
+            seam.append((mid, 0., z, True))
+        elif d > 0:
+            seam.append((mid - (u + r) * d, (s - v) * d, z, True))
+        else:
+            seam.append((mid + (u - r) * d, (v + s) * d, z, False))
+
+    vertices, faces = {}, []
+    for sx, sy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
+        def index(p):
+            x, y, z = p
+            return vertices.setdefault((x if sx == 1 else 2 * mid - x, sy * y, z), len(vertices))
+
+        i = int(sx != sy)
+        hub = index(centres[i])
+        rim = [index(p) for p in rims[i]]
+        # Use the same indices at each joint, including the two points
+        # shared by all arms on the normal through the centre.
+        join = []
+        for x, y, z, across_y in seam:
+            sign = sx if across_y else sy
+            join.append(vertices.setdefault((x if sign == 1 else 2 * mid - x, sign * y, z), len(vertices)))
+        for j in range(len(rim)):
+            side = (rim[j - 1], rim[j], join[j], join[j - 1])
+            cap = (rim[j], rim[j - 1], hub)
+            faces.extend((side[::-1], cap[::-1]) if i else (side, cap))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
 def generate_fork_box(product: Product) -> Generated:
     """The two pin planes determine the installed pitch. Both tips project beyond them."""
     series = product.series
@@ -137,6 +191,17 @@ def generate_fork_box(product: Product) -> Generated:
         parts.extend(frame(x, y, z, radius, frame_radius) for x in ends)
     top = []
     for sign in (-1, 1):
+        if crossed and product.first_diagonal == "crossed":
+            spans = [(a / 1000, b / 1000) for a, b in product.diagonal_spans]
+            panel = _crossed_panel(spans, y, sign * z, side, radius, ends, frame_radius)
+            parts.append(panel)
+            # Interchanging Y and Z reverses the winding.
+            parts.append(MeshData(tuple((x, w, v) for x, v, w in panel.vertices),
+                                  tuple(face[::-1] for face in panel.faces)))
+            if sign == 1:
+                top.extend((((spans[0][0], -y), (spans[0][1], y)),
+                            ((spans[1][0], y), (spans[1][1], -y))))
+            continue
         for x in ties:
             parts.append(fitted_tube((x, -y, sign * z), (x, y, sign * z), side, 48, radius))
         start = z if product.first_diagonal == "down" else -z

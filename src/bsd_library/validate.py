@@ -1846,7 +1846,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             subject.error(f"unknown key {field!r} for a {product.kind}")
 
     if product.kind == "straight":
-        _check_choice(subject, "first_diagonal", product.first_diagonal, ("up", "down"))
+        directions = ("up", "down", "crossed") if series.cross_tubes == "crossed-ends" else ("up", "down")
+        _check_choice(subject, "first_diagonal", product.first_diagonal, directions)
         _check_choice(subject, "first_top_diagonal", product.first_top_diagonal, ("up", "down"))
         if product.first_diagonal is not None and series.diagonal_faces not in (
                 "sides", "sides-and-top", "all", "all-rotated", "all-opposed"):
@@ -3140,7 +3141,24 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
                         ("brace_verticals", series.brace_verticals), ("brace_inset", series.brace_inset)):
         if value:
             subject.error(f"diagonal_spans cannot be used with {name}")
-    _check_span_positions(subject, "diagonal_spans", spans, frames, product.length)
+    if series.cross_tubes == "crossed-ends" and product.first_diagonal == "crossed":
+        # These diagonals occupy the same bay. Their projected runs can
+        # differ, but both pass through its centre and need a clear mitre.
+        if len(spans) != 2 or product.internal_frames:
+            subject.error("crossed faces require two diagonal_spans and no internal_frames")
+        if not all(_usable(q) for q in (product.length, series.fork_shank, series.frame_inset,
+                                         series.cross_od, series.brace_od, series.chord_od, series.width)):
+            return
+        length = product.length.value
+        pitch = series.width.value - (series.chord_od.value if series.cross_section_reference == "outside" else 0.)
+        for a, b in spans:
+            if not (series.fork_shank.value <= a < b and abs(a + b - length) <= _SLACK):
+                subject.error("crossed diagonal_spans must be centred between the shanks")
+            elif (min(pitch, b - a) <= 3 * max(series.brace_od.value, series.chord_od.value / 2) or
+                  a + (b - a) / 3 <= series.frame_inset.value + series.cross_od.value / 2):
+                subject.error("crossed diagonal_spans must leave room for the mitre and end frames")
+    else:
+        _check_span_positions(subject, "diagonal_spans", spans, frames, product.length)
 
 
 def _check_opposite_spans(subject: _Subject, product: Product, series: Series,

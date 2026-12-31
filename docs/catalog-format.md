@@ -351,6 +351,17 @@ runs from −y to +y on both horizontal faces. Use `"down"` to reverse
 all four zigzags. Omit `plan_brace_od`, `plan_spans`, `side_offsets` and
 `cross_positions`. Explain the measurements in `notes`.
 
+If each longitudinal face has one coplanar X, use
+`first_diagonal = "crossed"` with `crossed-ends`. Count both diagonals
+in `brace_panels = 2`. Give the rising pair of x positions first in
+`diagonal_spans`, then the falling pair. Each pair runs from low x to
+high x. Both diagonals pass through the centre of the face. Their
+projected lengths may differ, so the starts of the two pairs need
+not increase. Omit `internal_frames`. Leave the inner third of the
+diagonals clear of the end frames for the mitre. Both projected runs
+and the chord pitch must exceed three times the larger of the brace
+diameter and the chord radius.
+
 **Horizontal forks with single alternating ties.** Set
 `cross_tubes = "alternating"` with `diagonal_faces = "sides"` and
 an outside square section. Give the horizontal fork and tongue sizes,
@@ -940,7 +951,7 @@ All of these are needed.
 | `leg_front` | distance from the centre plane to the bore on the negative y side | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
 | `leg_rear` | distance from the centre plane to the bore on the positive y side | with `leg-sockets`, `square-sockets` or `video-sockets` | quantity in `mm` |
 | `cross_positions` | estimated centres of paired tubes, staggered ties, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
-| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames`, `crossed-ends` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
+| `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames`, `crossed-ends` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down`, also `crossed` with `crossed-ends` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |
 | `frame_centres` | estimated end frame centres along x from the start end, overriding `frame_inset` | optional with `notes` on plain tubular frames or frame plates | two increasing numbers in mm |
 | `section_braces` | places of braces inside the truss, from the start end. Explain the measurements in `notes` | straight only, required with `sides-and-top` or `alternating-frames` | list of numbers in mm, inside the length |
