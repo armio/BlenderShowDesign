@@ -1010,6 +1010,8 @@ def _check_paired_feet_layout(subject: _Subject, product: Product) -> tuple[floa
         subject.error(f"{label} needs diagonal_spans and first_diagonal")
     if not ties:
         subject.error(f"{label} needs cross_positions for the paired ties")
+    if rectangular and product.frame_cutback is None:
+        subject.error(f"{label} needs frame_cutback")
     for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
         if getattr(product, field):
             subject.error(f"{label} cannot be used with {field}")
@@ -1529,8 +1531,9 @@ def _check_plate(subject: _Subject, series: Series) -> None:
             or series.end_frame_wall is not None):
         subject.error('bolt_centres_inner needs end_plate_bars = "corners", or chamfered top and bottom bars '
                       "with returns only on round frames")
-    if series.end_plate_return_height is not None and (series.end_plate_bars != "sides" or series.end_plate_return is None):
-        subject.error('end_plate_return_height needs end_plate_return and end_plate_bars = "sides"')
+    if series.end_plate_return_height is not None and (
+            series.end_plate_bars != "sides" or series.end_plate_return is None or not is_chamfered(series)):
+        subject.error('end_plate_return_height needs end_plate_return and chamfered end_plate_bars = "sides"')
     if series.end_frame_setback is not None:
         if not series.end_frame_setback.estimated:
             subject.error("end_frame_setback must be estimated")
@@ -1942,6 +1945,8 @@ def _check_plate_sizes(subject: _Subject, series: Series) -> None:
     sides = (series.width, series.height)
     if series.cross_section_reference == "centres":
         sides += (series.chord_od,)
+    if series.chord_pitch is not None:
+        sides += (series.chord_pitch, series.chord_od)
     if bars not in (None, *_PLATE_BARS) or series.cross_section_reference not in _REFERENCES:
         return
     if not all(map(_usable, sides)):
@@ -3598,7 +3603,8 @@ def _check_panels(subject: _Subject, product: Product) -> None:
     if panels is not None and panels % every:
         subject.error("brace_panels is not a multiple of frame_every")
     for name in ("diagonal_spans", "cross_positions", "frame_centres", "internal_frames"):
-        if getattr(product, name):
+        # An empty list of cross_positions says that there are no ties.
+        if getattr(product, name) or (name == "cross_positions" and product.cross_positions is not None):
             subject.error(f"{name} is not used with frame_every")
     if product.panel_nodes:
         subject.error("panel_nodes is not used with frame_every")
@@ -3616,6 +3622,8 @@ def _check_panels(subject: _Subject, product: Product) -> None:
             read = (series.width, series.height)
             if series.cross_section_reference == "centres":
                 read += (series.chord_od,)
+            if series.chord_pitch is not None:
+                read += (series.chord_pitch, series.chord_od)
         if not all(map(_usable, read)):
             return
         panels = panel_count(product)
@@ -3647,7 +3655,8 @@ def _check_bay_clearances(subject: _Subject, series: Series, panels: int, panel:
     placed = _usable(chord) and _usable(width) and series.end_frame_alignment in _REFERENCES
     judged = (placed and series.end_frame_depth is not None) or not is_chamfered(series)
     if series.end_frame_alignment == "outside" and placed:
-        above = max(0.0, chord.value / 2 - width.value)
+        setback = series.end_frame_setback.value if _usable(series.end_frame_setback) else 0.0
+        above = max(0.0, chord.value / 2 - width.value - setback)
 
     def meets_end_frame(distance: float, od: float) -> bool:
         """Whether a tube of diameter `od`, so far from the centre of the end frame, runs into it."""

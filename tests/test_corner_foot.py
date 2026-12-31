@@ -165,6 +165,11 @@ def test_bolted_stacking_requires_the_full_hardware(bolted, field):
     assert any(field in e.message for e in validate(replace(bolted, series=series)))
 
 
+def test_bolted_stacking_feet_on_sloped_frames_need_frame_cutback(bolted):
+    parts = tuple(replace(p, frame_cutback=None) for p in bolted.products)
+    assert "the bolted frame needs frame_cutback" in [e.message for e in validate(replace(bolted, products=parts))]
+
+
 def test_bolted_ties_clear_the_lips(bolted):
     parts = tuple(replace(p, cross_positions=(173,)) if p.id == "test.boxb.2000" else p for p in bolted.products)
     assert any("cross_positions" in e.message for e in validate(replace(bolted, products=parts)))

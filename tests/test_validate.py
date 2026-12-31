@@ -1258,6 +1258,9 @@ def test_side_bar_return_height_is_independent_of_the_bar_height(mutate, tmp_pat
     ({"end_plate_return_height": 246, "end_plate_height": 244, "end_plate_chamfer": 50}, "bar"),
     ({"end_plate_return_height": 200, "bars": "top-bottom"}, "sides"),
     ({"end_plate_return_height": 200, "end_plate_return": None}, "needs end_plate_return"),
+    ({"end_plate_return_height": 200, "end_plate_recess": 10, "alignment": None, "end_plate_inset": None,
+      "end_plate_height": None, "end_plate_chamfer": None, "end_frame_depth": None, "end_frame_width": None},
+     "chamfered"),
 ])
 def test_return_height_needs_a_side_flange_and_room_behind_the_bar(mutate, tmp_path, changes, why):
     said = _plate_said(mutate, tmp_path, *_chamfered(**changes))
@@ -3964,9 +3967,22 @@ def test_bays_refuse_forks_stacking_feet_and_a_centre_rail(mutate, tmp_path, nam
     assert f"{name} is not used with frame_every" in _bays_said(mutate, tmp_path, *_figures(**{name: 10.0}), panels=4)
 
 
+def test_a_lowered_end_frame_is_nearer_a_member_inside_a_bay(mutate, tmp_path):
+    # A frame 20 mm wide starts 25 - 20 = 5 mm above the axis: 80 / 2 + sqrt(8.5**2 - 5**2) = 46.9 mm, under a
+    # panel of 1900 / 40 = 47.5 mm. Set back by 4 mm it starts 1 mm above: 40 + sqrt(8.5**2 - 1) = 48.4 mm.
+    def said(folder, **setback):
+        ends = _chamfered(bars="top-bottom", end_plate_return=None, end_frame_depth=80, end_frame_width=20,
+                          **setback)
+        return _bays_said(mutate, tmp_path / folder, *ends, *_figures(bay_top_od=17.0), panels=40)
+
+    assert said("flush") == []
+    assert said("lowered", end_frame_setback=4) == [IN_THE_END_FRAME]
+
+
 @pytest.mark.parametrize(("name", "line"), [
     ("diagonal_spans", "diagonal_spans = [[100, 500], [500, 900], [1100, 1500], [1500, 1900]]"),
     ("cross_positions", "cross_positions = [500, 1500]"),
+    ("cross_positions", "cross_positions = []"),
     ("frame_centres", "frame_centres = [100, 1900]"),
     ("internal_frames", "internal_frames = [500, 1500]"),
 ])
@@ -4299,6 +4315,25 @@ def test_the_rules_of_a_corner_part_say_nothing_of_a_value_that_is_no_size(mutat
 def test_the_rules_of_a_corner_part_say_nothing_without_the_chord(mutate, tmp_path):
     catalog = mutate(tmp_path, (BOXB, "chord_od   =", "#chord_od ="), _added(*_corner_lines(end_plate_bar=60.3)))
     assert {message for _, message in _said(catalog)} == {"chord_od is missing"}
+
+
+NO_CHORD_OD = (BOXB, "chord_od   =", "#chord_od =")
+
+
+def test_a_chord_pitch_without_the_chord_is_said_by_the_plate_rules(mutate, tmp_path):
+    said = _said(mutate(tmp_path, NO_CHORD_OD, _added(*_figures(chord_pitch=249))))
+    assert "chord_od is missing" in [message for _, message in said]
+
+
+def test_a_chord_pitch_without_the_chord_is_said_where_the_panels_are_estimated(mutate, tmp_path):
+    said = _bays_said(mutate, tmp_path, *_figures(chord_pitch=249), edits=(NO_CHORD_OD,))
+    assert "chord_od is missing" in said
+
+
+@pytest.mark.parametrize("pitch", ["nan", 0, -50])
+def test_a_chord_pitch_of_no_size_is_said_where_the_panels_are_estimated(mutate, tmp_path, pitch):
+    said = _bays_said(mutate, tmp_path, *_figures(chord_pitch=pitch))
+    assert "chord_pitch must be a finite number above zero" in said
 
 
 def test_an_absurd_section_gets_messages_and_no_traceback(mutate, tmp_path):
