@@ -3233,3 +3233,18 @@ def test_sloped_frames_with_vertical_posts_and_flat_side_webs(mutate, tmp_path, 
         assert any(reason in msg for _, msg in _said(cat))
     else:
         assert _said(cat) == []
+
+
+@pytest.mark.parametrize("cross, wall, problem", [
+    (50, 3, None), (48, 3, "frame_cutback"), (50, 25, "cross_wall"),
+])
+def test_sloped_side_bars_allow_paired_ties_without_posts(mutate, tmp_path, cross, wall, problem):
+    lines = _chamfered(end_frame_cut=11, end_frame_wall=2, cross_od=cross, cross_wall=wall)
+    shoulders = (BOXB, NAME_2M, f'{NAME_2M}\ncross_positions = [500, 1000, 1500]\n'
+                 'notes = "Paired tubes measured from the first plate."\n'
+                 'frame_cutback = { mm = 15, estimated = true, basis = "tie shoulder in plan" }')
+    said = _said(mutate(tmp_path, SIDES, _added(*lines), shoulders))
+    if problem:
+        assert any(problem in message for _, message in said)
+    else:
+        assert said == []
