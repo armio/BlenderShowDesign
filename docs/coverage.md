@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 13 | 0 | 0 | 41 |
+| 2 | Tyler Truss | 14 | 0 | 0 | 44 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -64,6 +64,9 @@ Draft products:
 - `tyler.standard12-bolt.820072p`: No drawing or total weight for this length. The plate corners and brace layout are unverified.
 - `tyler.standard12-bolt.820096p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners. The internal braces differ by about 20 mm between drawings.
 - `tyler.standard12-bolt.820120p`: The cut sheet shows chamfered plate corners. The CAD drawing shows square corners.
+- `tyler.standard12x18-bolt.818060p`: Confirm 818060P, weight, and the plate and tube cuts estimated from the 120 in sheet.
+- `tyler.standard12x18-bolt.818096p`: Confirm 818096P, weight, and the plate and tube cuts estimated from the 120 in sheet.
+- `tyler.standard12x18-bolt.818120p`: Confirm the small camlock wording, Standard and AV PLUS naming, plate chamfers, frame and tie cuts, and vertical bolt spacing.
 - `tyler.standard16-bolt.826060p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The CAD side diagonals are offset by 2.7 mm in y. The catalog omits the weight unit.
 - `tyler.standard16-bolt.826096p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog omits the weight unit.
 - `tyler.standard16-bolt.826120p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb.
@@ -86,6 +89,8 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.standard12x18-bolt.818060p`: weight
+- `tyler.standard12x18-bolt.818096p`: weight
 - `tyler.tmax12-bolt`: section_braces, first_section_brace
 - `tyler.tmax12-sb-bolt`: section_braces, first_section_brace
 - `tyler.tmax16-bolt`: section_braces, first_section_brace

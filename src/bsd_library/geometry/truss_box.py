@@ -336,7 +336,7 @@ def generate_straight(product: Product) -> Generated:
         if fitted:
             if series.end_frame_wall:
                 flat_web = product.diagonal_cut == "flat" or (series.stack_plate and series.end_plate_bars == "sides")
-                if flat_web and p0[2] != p1[2]:
+                if flat_web and p0[1] == p1[1] and p0[2] != p1[2]:
                     return _flat_web(p0, p1, size[0] / 2, series.brace_wall.value / 1000, chord_od / 2)
                 flat = cutback if p0[0] == p1[0] and p0[2] == p1[2] else 0.
                 return fitted_tube(p0, p1, size[0], SLOPED_CHORD_SIDES, chord_od / 2,

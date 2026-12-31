@@ -2369,3 +2369,43 @@ def test_rectangular_frame_corner_plates_overlap_the_rails_but_returns_stop_insi
                 rim = [v for v in plate if abs(v[0] - end - direction * depth) < 1e-9 and
                        abs(math.hypot(abs(v[1]) - .15, abs(v[2]) - .15) - .0075) < 1e-9]
                 assert len(rim) == 64
+
+
+@pytest.mark.parametrize("horizontal", [False, True])
+@pytest.mark.parametrize("rolled", [False, True])
+def test_rectangular_hole_pattern_on_chamfered_bars(fixture_catalog, assert_closed_and_outwards, horizontal, rolled):
+    p = _inset_product(fixture_catalog)
+    y, z = (75, 117) if horizontal else (117, 75)
+    p = _sized(p, 300 if horizontal else 360, 360 if horizontal else 300)
+    p = _series(p, end_plate_bars="top-bottom" if horizontal else "sides",
+                bolt_centres=_mm(p, 2 * y), bolt_centres_vertical=_mm(p, 2 * z))
+    if rolled:
+        p = dataclasses.replace(p, plate_corner_cut=_mm(p, 56), plate_edge_radius=_mm(p, 2),
+                                bolt_edge_radius=_mm(p, 1))
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert [c.turns for c in g.connections] == [2, 2]
+    for x0, x1 in PLATE_ENDS:
+        for sy, sz in itertools.product((-1, 1), repeat=2):
+            assert len(_hole_vertices(g.standard, x0, x1, sy * y / 1000, sz * z / 1000)) >= 40
+            assert not _hole_vertices(g.standard, x0, x1, sy * z / 1000, sz * y / 1000)
+
+
+def test_flat_side_web_keeps_the_internal_brace_between_opposite_chords(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    p = _series(p, brace_verticals=True, cross_od=_mm(p, 50), cross_wall=_mm(p, 3),
+                end_frame_depth=_mm(p, 50), end_frame_width=_mm(p, 25), end_frame_wall=_mm(p, 3),
+                end_frame_cut=_mm(p, 11), brace_wall=_mm(p, 3), diagonal_run=_mm(p, 250), brace_inset=_mm(p, 50))
+    p = dataclasses.replace(p, brace_panels=4, frame_cutback=_mm(p, 16), diagonal_cut="flat",
+                            section_braces=(900,), first_section_brace="down")
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    # At the centre, a section diagonal crosses from one side to the other.
+    internal = [part for part in _parts(g.standard) if all(abs(x - .9) < .013 for x, y, z in part)]
+    assert len(internal) == 1
+    assert max(y for x, y, z in internal[0]) > .1 and min(y for x, y, z in internal[0]) < -.1
+    # The first panel centre is at 412.5 mm. The lower flat is 100 mm below the axis.
+    rim = [(x, y) for x, y, z in g.standard.vertices if abs(z + .1) < 1e-8
+           and abs(x - .3125) < .021 and abs(y - .125) < .013]
+    assert {round(math.hypot((x - .3125) / math.sqrt(2), y - .125), 7) for x, y in rim} == {.0125, .0095}

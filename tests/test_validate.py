@@ -3197,3 +3197,39 @@ def test_corner_plate_flats_end_at_the_inner_frame_face(mutate, tmp_path, change
 def test_clipped_corner_plates_need_rectangular_tubes(mutate, tmp_path):
     cat = _corner_record(mutate, tmp_path, corner_plate_radius=None, corner_plate_gap=8)
     assert any("rectangular" in msg for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("bars,across,up,fits", [
+    ("sides", 200, 124, True),
+    ("sides", 200, 200, False),
+    ("sides", 176, 16, False),
+    ("top-bottom", 124, 200, True),
+    ("top-bottom", 200, 200, False),
+    ("top-bottom", 16, 176, False),
+])
+def test_unequal_bolt_pitches_clear_the_bar_and_cut(mutate, tmp_path, bars, across, up, fits):
+    lines = _chamfered(bars=bars, bolt_centres=across, bolt_centres_vertical=up)
+    problems = _plate_said(mutate, tmp_path, *lines)
+    if fits:
+        assert problems == []
+    else:
+        assert any("bolt holes" in msg for _, msg in problems)
+
+
+def test_vertical_bolt_pitch_requires_a_chamfered_plate(mutate, tmp_path):
+    lines = [PLATE, *_figures(bolt_centres=180, bolt_centres_vertical=200, bolt_hole=14)]
+    assert any("bolt_centres_vertical needs" in msg for _, msg in _plate_said(mutate, tmp_path, *lines))
+
+
+@pytest.mark.parametrize("wall, reason", [(3, None), (25, "cross_wall")])
+def test_sloped_frames_with_vertical_posts_and_flat_side_webs(mutate, tmp_path, wall, reason):
+    sizes = _chamfered(end_frame_wall=3, end_frame_cut=11, cross_od=50, cross_wall=wall,
+                       brace_wall=3, diagonal_run=250, brace_inset=52)
+    cat = mutate(tmp_path, _added(*sizes, "brace_verticals = true"),
+                 (BOXB, 'diagonal_faces = "all"', 'diagonal_faces = "sides"'),
+                 (BOXB, "rev = 1", 'rev = 1\ndiagonal_cut = "flat"\n'
+                                    'frame_cutback = { mm = 16, estimated = true, basis = "fit" }'))
+    if reason:
+        assert any(reason in msg for _, msg in _said(cat))
+    else:
+        assert _said(cat) == []
