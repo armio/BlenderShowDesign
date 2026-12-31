@@ -248,7 +248,8 @@ round both.
 | `end_insert_depth` | total depth from the end face to the back of the insert | with end inserts | quantity in `mm`, below half the length of every straight |
 | `end_insert_lip` | exposed length of the insert | with end inserts | quantity in `mm`, below `end_insert_depth` |
 | `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
-| `bolt_centres` | distance between bolt hole centres | required with corner or chamfered plates | quantity in `mm` |
+| `bolt_centres` | horizontal spacing of bolt hole centres, also used vertically by default | required with corner or chamfered plates | quantity in `mm` |
+| `bolt_centres_vertical` | vertical spacing of bolt hole centres | optional with chamfered bars | quantity in `mm` |
 | `bolt_hole` | diameter of a bolt hole | with `end_plate` and `bolt_centres`, required for corner or chamfered plates | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -525,6 +526,18 @@ Leave out `end_plate_recess`.
   turn. Measure `end_plate_height` across the section and `end_plate_inset`
   down from the top. Omit `end_plate_return` for flat bars without a flange.
 
+For a rectangular bolt pattern, give `bolt_centres` across the section
+and `bolt_centres_vertical` up the section. Both are full centre distances
+measured on the end view. The directions stay the same with horizontal
+bars. Omit the second pitch for a square pattern.
+
+On sloped end frames with side bars, paired ties and `brace_verticals`,
+record the tie wall with `cross_wall`. Use `frame_cutback` for the tie
+shoulders when the tie diameter equals the chord diameter. If the side
+webs stop flat at the inside chord tangents, give `diagonal_cut = "flat"`
+with `brace_wall` and `diagonal_run`. Internal diagonals still run from
+one side of the section to the other.
+
 The bars must meet the frame and leave a gap between them. The 45° cuts
 must clear the chords and leave part of each edge intact. An inner return
 is as thick as the plate and must fit behind it up to the frame.
@@ -601,7 +614,7 @@ All of these are needed.
 | `side_hole_inset` | distance from the pin plane to the first transverse hole | optional with individual corner feet | estimated quantity in `mm` |
 | `side_hole_pitch` | spacing between the two transverse holes | optional with individual corner feet | estimated quantity in `mm` |
 | `insert_pin_shank` | outside diameter of the slotted pin behind the bevel | through pin only | estimated quantity in `mm` |
-| `diagonal_cut` | how side diagonals meet the chords | optional on corner plates with stacking feet | `flat` for a tangent cut |
+| `diagonal_cut` | how side diagonals meet the chords | optional on corner plates with stacking feet or sloped frames with side posts | `flat` for a tangent cut |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
@@ -1099,7 +1112,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
-`end_insert_clearance`, `bolt_centres`, `bolt_hole`, `cross_od`, `diagonal_run`,
+`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`,
