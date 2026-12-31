@@ -165,6 +165,11 @@ class Series:
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
 
     @property
+    def alternating_forks(self) -> bool:
+        """Horizontal forks and single alternating cross tubes without stacking blocks."""
+        return self.cross_tubes == "alternating" and self.fork_slot is not None and self.stack_plate is None
+
+    @property
     def vertical_fork_frames(self) -> bool:
         """Gusseted frames with horizontal pin axes."""
         if self.pin_layout == "horizontal-mixed":

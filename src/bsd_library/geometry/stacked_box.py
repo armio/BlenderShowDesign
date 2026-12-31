@@ -183,6 +183,8 @@ def _plan(series, half, radius, length, frames, ties, blocks, *, tongue_reach=No
                 yield tuple((x + r * a, y + r * b) for a, b in (*circle, circle[0]))
     for x in (*frames, *ties):
         yield ((x, -half), (x, half))
+    if series.alternating_forks:
+        return
     if series.stack_offset is not None:
         yield from foot_plan(series, frames, half, radius, circle)
         return
@@ -219,7 +221,7 @@ def generate_stacked_box(product: Product) -> Generated:
             for sy in (-1, 1):
                 parts.append(corner_foot(series, x, direction, sy, False))
                 simple.append(corner_foot(series, x, direction, sy, True))
-    elif not vertical:
+    elif not vertical and not series.alternating_forks:
         setback = series.stack_inset.value / 1000
         blocks = setback, length - setback
         for x in blocks:
@@ -261,7 +263,8 @@ def generate_stacked_box(product: Product) -> Generated:
     # Single ties follow the peaks and troughs of the side webs.
     z = -rise if product.first_diagonal == "up" else rise
     # Full frames are clear of the side saddles at both ends of each bay.
-    cuts = ties if series.cross_tubes == "paired-frames" or series.stack_offset is not None else ()
+    trim = series.cross_tubes == "paired-frames" or series.stack_offset is not None or series.alternating_forks
+    cuts = ties if trim else ()
     for i, (a, b) in enumerate(product.diagonal_spans):
         if i and not (backbone or framed):
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
@@ -279,7 +282,7 @@ def generate_stacked_box(product: Product) -> Generated:
     reach = series.fork_reach.value / 1000
     up, turns = (0., 0., 1.), joint_turns(series)
     start, end = ("tongue", "fork") if uniform_ends else ("end_a", "end_b")
-    depth = 0. if vertical else series.stack_depth.value / 1000
+    depth = 0. if vertical or series.alternating_forks else series.stack_depth.value / 1000
     return Generated(
         standard=merge(parts), simple=merge(simple),
         symbol=tuple(_plan(series, half, radius, length, frames, ties, blocks)),
@@ -287,5 +290,5 @@ def generate_stacked_box(product: Product) -> Generated:
                      Connection(end, (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(-reach, -width / 2, -height / 2 - depth),
         expected_hi=(length + reach, width / 2, height / 2),
-        estimated=("diagonal_spans", "cross_positions") + (() if backbone else ("section_braces",)),
+        estimated=("diagonal_spans", "cross_positions") + (() if backbone or series.alternating_forks else ("section_braces",)),
     )

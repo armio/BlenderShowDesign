@@ -319,6 +319,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired upper and lower ties. "
                "Posts complete the frames at both ends and every second tie position. The stacking blocks stay below.")
+    elif series.alternating_forks:
+        key = ("Each end has two horizontal forks and two tongues. Length runs between the vertical pin axes. "
+               "Single ties alternate between top and bottom at the bends. Measure from the start pin plane. "
+               "The gussets face outwards. Keep the upper chords on top.")
     elif series.stack_inset is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Both tips project beyond the pins. Measure positions from the start pin plane. "
@@ -536,7 +540,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"side_offsets: {offsets} mm along y", True))
     rails = product.series.cross_tubes in ("bottom", "ladder", "top-ladder")
     paired_faces = product.series.plan_brace_od is not None and product.series.receiver_rings is not None
-    fork_frames = product.series.stack_plate is not None or product.series.vertical_fork_frames
+    fork_frames = (product.series.stack_plate is not None or product.series.vertical_fork_frames
+                   or product.series.alternating_forks)
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("bottom_spans", product.bottom_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
@@ -648,7 +653,7 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "diagonal_spans": f"start and end positions of the {faces} diagonals",
             "first_top_diagonal": "direction of the first diagonal on top",
         }
-    if product.series.stack_plate is not None:
+    if product.series.stack_plate is not None or product.series.alternating_forks:
         estimated_words = estimated_words | {
             "fork_root_radius": "radius at the root of the slot",
             "fork_outer_floor": "distance from the chord axis to the upper recess floor",

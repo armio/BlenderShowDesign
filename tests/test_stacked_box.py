@@ -851,3 +851,50 @@ def test_rolling_frame_needs_clear_saddles_and_paired_swivels(stacked, rolling_f
         (dict(rolling_height=replace(p.rolling_height, value=780)), "rolling_height"),
     ]:
         assert any(message in e for e in _errors(stacked, replace(p, **values)))
+
+
+@pytest.fixture
+def alternating_fork(stacked):
+    from bsd_library.props import FORK_FRAME_SIZES, STACK_SIZES
+
+    p = _part(stacked)
+    remove = {k: None for k in STACK_SIZES if k not in FORK_FRAME_SIZES}
+    s = replace(p.series, cross_tubes="alternating", **remove)
+    return replace(p, series=s, section_braces=(), first_section_brace=None)
+
+
+def test_horizontal_forks_without_stacking_hardware(stacked, alternating_fork, assert_closed_and_outwards):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    p = alternating_fork
+    assert not _errors(stacked, p)
+    gen = generate(p)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.15, -.15))
+        assert hi == pytest.approx((2.028, .15, .15))
+    assert [(c.name, c.turns) for c in gen.connections] == [("end_a", 1), ("end_b", 1)]
+    assert len(gen.symbol) == 2 + 4 + 2 + 2 + len(p.cross_positions)
+    assert gen.estimated == ("diagonal_spans", "cross_positions")
+    for i, x in enumerate(p.cross_positions):
+        z = [w for u, y, w in gen.standard.vertices if abs(u - x / 1000) < 1e-7 and abs(y) < .1]
+        assert (min(z) + max(z)) / 2 == pytest.approx(.12 if i % 2 == 0 else -.12)
+    sheet = render_contact_sheet(p.series, [p], {p.id: gen}, {})
+    text = " ".join(" ".join(fromstring(sheet).itertext()).split())
+    assert "two horizontal forks" in text and "Single ties alternate" in text
+    assert "stacking blocks" not in text
+
+
+def test_alternating_forks_keep_clear_of_the_posts(stacked, alternating_fork):
+    p = alternating_fork
+    for values, message in [
+        (dict(section_braces=(800.,), first_section_brace="up"), "section_braces"),
+        (dict(cross_positions=(120., 1000., 1450.)), "cross_positions"),
+        (dict(diagonal_spans=((96., 530.), *p.diagonal_spans[1:])), "end posts"),
+        (dict(series=replace(p.series, stack_width=p.series.cross_wall)), "stack_width"),
+    ]:
+        assert any(message in e for e in _errors(stacked, replace(p, **values)))
