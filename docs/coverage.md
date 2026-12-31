@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 15 | 0 | 0 | 46 |
+| 2 | Tyler Truss | 15 | 0 | 0 | 47 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -52,6 +52,7 @@ Draft products:
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.
 - `tyler.md205-bolt.830120`: Check the corner return, large camlock label, duplicate DWG tubes and drawing weight.
 - `tyler.sd205x30-bolt.8a0060p`: Confirm 8A0060P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
+- `tyler.sd205x30-bolt.8a0096p`: Confirm 8A0096P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-bolt.8a0120p`: Confirm 8A0120P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.stackmaster12-fh.821060-fhp`: Verify the fork and plate cuts, saddle profile and measured stations.
 - `tyler.stackmaster12-fh.821096-fhp`: Confirm the crossing order against the end view and the estimated plate recesses.
@@ -89,6 +90,7 @@ Not published by the maker:
 - `tyler.avplus12-bolt`: section_braces, first_section_brace
 - `tyler.sd205x30-bolt`: load_document
 - `tyler.sd205x30-bolt.8a0060p`: weight
+- `tyler.sd205x30-bolt.8a0096p`: weight
 - `tyler.sd205x30-bolt.8a0120p`: weight
 - `tyler.standard12-bolt.820024p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight

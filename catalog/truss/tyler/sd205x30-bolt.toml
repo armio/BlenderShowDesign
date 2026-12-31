@@ -99,6 +99,14 @@ edition = "6 July 2017 solid header, download updated 4 April 2022"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/20-5x30-96bolt-truss-cad/"
+title = "20.5x30 (96)(Bolt Truss) - CAD"
+edition = "6 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "tyler.sd205x30-bolt.8a0120p"
 kind = "straight"
@@ -138,3 +146,23 @@ status = "draft"
 status_reason = "Confirm 8A0060P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements."
 rev = 1
 notes = "Cad60 has 37 solids. Both sides rise first after the roll. Project the 22.427 degree web axes from vertical over the 28 in rise. One internal diagonal rises at 36.24998 in. Equal 14.31250 in pitches fit the frames and ties within 0.002 mm. The far plate face lies 0.0015 mm short of the 60 in chord ends. Use the nominal length and one estimated joining orientation to align the small upper ties."
+
+[[product]]
+id = "tyler.sd205x30-bolt.8a0096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["8A0096P"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat", page = "26" }
+not_published = ["weight"]
+brace_panels = 6
+diagonal_spans = [[88.03421, 414.67128], [444.69613, 771.3332], [877.54795, 1204.18503], [1234.20988, 1560.84695], [1667.0592, 1993.69628], [2023.72113, 2350.3582]]
+first_diagonal = "up"
+section_braces = [682.32822, 1756.0637]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "md120", basis = "Cad96 takes the 2 in frame members and lower ties to the chord axes. On md120 the same diameter shoulders extend 1.08 points past the chord tangent at 2.88 points per inch. Estimate .625 in from the axis on 20.5x30." }
+corner_plate_offset = { mm = 26.9875, estimated = true, source = "cad96", basis = "The nearer edge of each 45 degree strip meets both frame axes 1.502602 in from the chord. Divide by the square root of two for a 1.0625 in perpendicular offset." }
+status = "draft"
+status_reason = "Confirm 8A0096P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements."
+rev = 1
+notes = "Cad96 has 48 solids. Both sides rise first after the roll. Project the 24.668 degree web axes from vertical over the 28 in rise. Two internal diagonals fall then rise at 26.86332 and 69.13637 in. Equal 15.54167 in pitches fit the frames and ties within 0.007 mm. The far plate face lies 0.0079 mm short of the 96 in chord ends. Use the nominal length and one estimated joining orientation to align the small upper ties."
