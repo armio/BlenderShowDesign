@@ -39,8 +39,7 @@ not_published = ["finishes"]
 #
 # Measure X from the low-X chord ends in each DWG. Subtract the section
 # centre from Y and Z. Align the frame rails with the chord centres,
-# removing a 0.05 mm shift in Y. The duplicate set of solids in each
-# drawing has the same positions. Count each member once.
+# removing a 0.05 mm shift in Y. Count each model-space solid handle once.
 
 [[source]]
 key = "cad"
@@ -74,6 +73,14 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "dt-gp20-4ft"
+url = "https://www.globaltruss.com/dt-gp20-4ft"
+title = "DT-GP20-4FT, SKU GP0183 and product illustration"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.dt-gp20.dt-gp20-3ft"
 kind = "straight"
@@ -93,3 +100,23 @@ status = "draft"
 status_reason = "Check the web wall, bore diameter and section brace position against a physical 3 ft piece."
 rev = 1
 notes = "Projected the diagonal axes in DT-GP20-3FT.dwg onto chord centre levels. Both sides rise then fall. Two 50 mm ties share the midpoint. The single 25 mm section diagonal rises from negative to positive Y at two thirds of the length. The product image shows the side pattern, tie pair, corner plates and open ends. The 10 ft views on S1.0 have a different web layout."
+
+[[product]]
+id = "global-truss.dt-gp20.dt-gp20-4ft"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["DT-GP20-4FT", "GP0183"]
+length = { mm = 1219.2, published = "4'", source = "dt-gp20-4ft", page = "Straight Segment" }
+weight = { kg = 21.4549, published = "47.30 Lbs.", source = "dt-gp20-4ft", page = "Weight" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [[87.70755, 327.13356], [355.82731, 595.25332], [623.94668, 863.37269], [892.06644, 1131.49245]]
+cross_positions = [609.6]
+section_braces = [406.4]
+first_section_brace = "down"
+frame_cutback = { mm = 11, estimated = true, source = "cad", basis = "In DT-GP20-4FT.dwg the flats on the end rails and midspan ties lie 11 mm in from the chord axes, at the 22.44994 mm ordinate of the 25 mm saddle." }
+corner_plate_offset = { mm = 27, estimated = true, source = "cad", basis = "The short diagonal edges in DT-GP20-4FT.dwg intercept the adjacent frame axes at 38.18377 mm. Divide by the square root of two." }
+status = "draft"
+status_reason = "Check the web wall, bore diameter and section brace position against a physical 4 ft piece."
+rev = 1
+notes = "Projected the diagonal axes in DT-GP20-4FT.dwg onto chord centre levels. Four panels per side start by rising on both faces. The two 50 mm ties meet the chords halfway along the length. One 25 mm section diagonal falls from negative to positive Y at one third of the length. The product image shows the four bays, single cross pair, corner plates and open ends."
