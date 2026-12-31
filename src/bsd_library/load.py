@@ -436,6 +436,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         bottom_spans=table.take("bottom_spans", _spans) or (),
         omit_gussets=table.take("omit_gussets", _flag, False),
         frame_cutback=table.quantity("frame_cutback", "mm"),
+        second_section_brace_od=table.quantity("second_section_brace_od", "mm"),
         **{name: table.quantity(name, "mm") for name in PLATE_EDGE_SIZES},
         corner_plate_offset=table.quantity("corner_plate_offset", "mm"),
         corner_plate_radius=table.quantity("corner_plate_radius", "mm"),

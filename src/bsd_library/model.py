@@ -270,6 +270,7 @@ class Product:
     # Distance from a chord axis to the flat tube cut in the frame, in mm.
     omit_gussets: bool = field(default=False, kw_only=True)
     frame_cutback: Quantity | None = field(default=None, kw_only=True)
+    second_section_brace_od: Quantity | None = field(default=None, kw_only=True)
     plate_corner_cut: Quantity | None = field(default=None, kw_only=True)
     plate_edge_radius: Quantity | None = field(default=None, kw_only=True)
     bolt_edge_radius: Quantity | None = field(default=None, kw_only=True)
