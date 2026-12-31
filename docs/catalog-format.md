@@ -165,6 +165,7 @@ round both.
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
 | `lower_tie_od` | diameter of the lower ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
+| `upper_tie_od` | diameter of the upper ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
 | `section_brace_od` | diameter of the internal diagonals | optional with `paired-frames` or `full-frames` | quantity in `mm`, defaults to `brace_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
@@ -289,16 +290,17 @@ frame. Measure `frame_inset` to the post axis from the nearer pin plane.
 
 Use the same side panels and paired tie stations as the full-width block
 layout below. Give `cross_od` equal to `chord_od` for the complete frames
-and all upper ties. At odd stations use `lower_tie_od` for the smaller
-lower tube. Give one `cross_wall` below half the smaller diameter.
-The lower saddle must clear the side webs. Connect keeps this face down
+and the larger tie at each odd station. Specify exactly one of
+`lower_tie_od` and `upper_tie_od` for the smaller tube at those stations.
+Give one `cross_wall` below half the smaller diameter. The smaller
+saddle must clear the side webs. Connect keeps the upper ties on top
 and joins only a fork end to a tongue end.
 
 **Vertical forks with a frame at every station.** Set
 `cross_tubes = "full-frames"` and `pin_layout = "horizontal"`.
 Keep the same pin planes, fork sizes and inboard end gussets. Every
 station in `cross_positions` now has two posts and two rails. Use
-`cross_od` for all four tubes and omit `lower_tie_od`. Measure each
+`cross_od` for all four tubes and omit both `lower_tie_od` and `upper_tie_od`. Measure each
 frame from the tongue pins. Both side saddles in each bay must leave
 room for the posts and the end gussets. Give `frame_cutback` for the
 joint flats and explain the measured layout in `notes`.
@@ -1171,7 +1173,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
-`lower_tie_od`, `section_brace_od`, `diagonal_run`,
+`lower_tie_od`, `upper_tie_od`, `section_brace_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`,

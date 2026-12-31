@@ -97,7 +97,7 @@ def _tie_cuts(edge, other, planes, dx, dz):
         yield point, tuple(a + (b - a) * t for a, b in zip(*other))
 
 
-def _side_brace(start, end, diameter, radius, ties, *, thin_lower=False):
+def _side_brace(start, end, diameter, radius, ties, *, small_tie_z=None):
     """Cut a side saddle back where a transverse tie projects past the chord."""
     mesh = fitted_tube(start, end, diameter, _SIDES, radius, chord_sides=_SIDES)
     if not ties:
@@ -108,8 +108,8 @@ def _side_brace(start, end, diameter, radius, ties, *, thin_lower=False):
     for i, (p, q) in enumerate(((start, end), (end, start))):
         dx, dz = q[0] - p[0], q[2] - p[2]
         centres.append((p[0] + dx / 3, p[1], p[2] + dz / 3))
-        if thin_lower and p[2] < 0:
-            # The smaller lower ties end on the chord before reaching
+        if p[2] == small_tie_z:
+            # The smaller ties end on the chord before reaching
             # the web. The full frames are already clear of the saddles.
             continue
         for tie in ties:
@@ -203,13 +203,18 @@ def generate_stacked_box(product: Product) -> Generated:
             parts.append(stacking_block(series, x, False))
             simple.append(stacking_block(series, x, True))
     cutback = product.frame_cutback.value / 1000 if framed else 0.
+    small_tie_z = None
     if framed:
+        if series.lower_tie_od is not None:
+            small_tie_z = -rise
+        elif series.upper_tie_od is not None:
+            small_tie_z = rise
         # Only the paired layout omits the posts at odd stations.
         # Interior frames have the same mitres as the ends but no gussets.
         for i, x in enumerate(ties, 1):
             if not full and i % 2:
-                lower = series.lower_tie_od.value / 1000 if vertical else 2 * radius
-                for z, diameter in ((-rise, lower), (rise, 2 * radius)):
+                for z, size in ((-rise, series.lower_tie_od), (rise, series.upper_tie_od)):
+                    diameter = size.value / 1000 if size is not None else 2 * radius
                     parts.append(fitted_tube((x, -half, z), (x, half, z), diameter, _SIDES,
                                              radius, chord_sides=_SIDES, cutback=cutback))
             else:
@@ -239,7 +244,7 @@ def generate_stacked_box(product: Product) -> Generated:
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
         for y in (-half, half):
             parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
-                                     cuts, thin_lower=series.lower_tie_od is not None))
+                                     cuts, small_tie_z=small_tie_z))
         z = -z
     z = -rise if product.first_section_brace == "up" else rise
     internal = series.section_brace_od.value / 1000 if series.section_brace_od is not None else brace

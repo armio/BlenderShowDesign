@@ -63,7 +63,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                 "diagonal_faces", "cross_tubes", "lower_tie_od", "section_brace_od", "frame_post_inset", "section_brace_span",
+                 "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "section_brace_od", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
                  *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
@@ -249,6 +249,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "bolt_hole", series.bolt_hole)
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "lower_tie_od", series.lower_tie_od)
+    _check_quantity(subject, series, "upper_tie_od", series.upper_tie_od)
     _check_quantity(subject, series, "section_brace_od", series.section_brace_od)
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
@@ -369,8 +370,10 @@ def _check_cross(subject: _Subject, series: Series) -> None:
         subject.error('full-frames needs vertical forks with pin_layout = "horizontal"')
     if series.cross_tubes == "paired-frames" and series.stack_inset is None and not series.vertical_fork_frames:
         subject.error("paired-frames needs stack_inset or vertical forks with horizontal pins")
-    if series.lower_tie_od is not None and not (series.vertical_fork_frames and series.cross_tubes == "paired-frames"):
-        subject.error("lower_tie_od needs paired-frames with horizontal pins")
+    if not (series.vertical_fork_frames and series.cross_tubes == "paired-frames"):
+        for field in ("lower_tie_od", "upper_tie_od"):
+            if getattr(series, field) is not None:
+                subject.error(f"{field} needs paired-frames with horizontal pins")
     if series.section_brace_od is not None and series.cross_tubes not in ("paired-frames", "full-frames"):
         subject.error("section_brace_od needs paired-frames or full-frames")
     if (series.cross_tubes == "alternating" or _paired_posts(series)) and series.cross_wall is not None:
@@ -465,8 +468,12 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             omit += THROUGH_FOOT_SIZES
     required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
+    small_tie = "upper_tie_od" if series.upper_tie_od is not None else "lower_tie_od"
     if vertical and series.cross_tubes == "paired-frames":
-        required += ("lower_tie_od",)
+        if (series.lower_tie_od is None) == (series.upper_tie_od is None):
+            subject.error("vertical forks need exactly one of lower_tie_od and upper_tie_od")
+            return
+        required += (small_tie,)
     kind = "vertical forks" if vertical else "horizontal forks with stacking blocks"
     for field in required:
         if getattr(series, field) is None:
@@ -535,13 +542,13 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     if vertical and series.cross_tubes == "full-frames":
         return
     if vertical:
-        lower = series.lower_tie_od.value
-        if 2 * series.cross_wall.value >= lower:
-            subject.error("cross_wall must be less than half lower_tie_od")
-        # The lower saddle must end before it reaches the side web,
+        diameter = getattr(series, small_tie).value
+        if 2 * series.cross_wall.value >= diameter:
+            subject.error(f"cross_wall must be less than half {small_tie}")
+        # The smaller saddle must end before it reaches the side web,
         # even at the shallowest part of a chord facet.
-        if math.hypot(lower, series.brace_od.value) >= 2 * radius * math.cos(math.pi / 64):
-            subject.error("lower_tie_od and brace_od must clear each other at the chord")
+        if math.hypot(diameter, series.brace_od.value) >= 2 * radius * math.cos(math.pi / 64):
+            subject.error(f"{small_tie} and brace_od must clear each other at the chord")
         return
     if through:
         _check_short_foot(subject, series, half, radius)
@@ -828,7 +835,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
                 subject.error("diagonal_spans must leave the saddles clear of the frame posts")
                 break
             if vertical and previous is not None and lo <= previous + _SLACK:
-                subject.error("diagonal_spans must keep adjacent saddles apart at the lower ties")
+                subject.error("diagonal_spans must keep adjacent saddles apart at the ties")
                 break
             previous = hi
     elif any(lo <= start + chord / 2 or hi >= end - chord / 2 for lo, hi in bounds):

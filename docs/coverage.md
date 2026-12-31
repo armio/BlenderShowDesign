@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 18 | 0 | 0 | 54 |
+| 2 | Tyler Truss | 19 | 0 | 0 | 55 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -48,6 +48,7 @@ Draft products:
 - `tyler.centerline16x20-fh.845060-fhp`: Confirm the 86 lb catalogue entry and the fork and foot differences from the render. No matching cut sheet found.
 - `tyler.centerline16x20-fh.845096-fhp`: Check the conflicting title, weight and slight offset at the far frame.
 - `tyler.centerline16x20-fh.845120-fhp`: Confirm the weight and order suffix against 845120-AFH.
+- `tyler.hd30-fv.l120`: Confirm the 2011 fork assembly against the later Super Duty listings, including weight, fork details, gussets and web cuts.
 - `tyler.md205-bolt.830060`: Check the revised brace positions, corner plates and mass against the older DWG and catalog.
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.
 - `tyler.md205-bolt.830120`: Check the corner return, large camlock label, duplicate DWG tubes and drawing weight.
@@ -95,6 +96,7 @@ Not published by the maker:
 
 - `tyler.avhd12-bolt`: section_braces, first_section_brace
 - `tyler.avplus12-bolt`: section_braces, first_section_brace
+- `tyler.hd30-fv.l120`: part_numbers
 - `tyler.sd205x30-bolt`: load_document
 - `tyler.sd205x30-bolt.8a0060p`: weight
 - `tyler.sd205x30-bolt.8a0096p`: weight
