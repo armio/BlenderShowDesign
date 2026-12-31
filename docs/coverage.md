@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 2 | 11 | 0 | 8 |
+| 1 | Tomcat | 2 | 11 | 0 | 9 |
 | 2 | Tyler Truss | 34 | 0 | 0 | 81 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
@@ -24,6 +24,7 @@ Draft products:
 - `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.ld12-spigoted.1212-024s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 2 ft drawing. Confirm the unpublished total mass.
 - `tomcat.ld12-spigoted.1212-036s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 3 ft drawing. Confirm the unpublished total mass.
+- `tomcat.ld12-spigoted.1212-048s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 4 ft drawing. Confirm the unpublished total mass.
 - `tomcat.ld12-spigoted.1212-060s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 5 ft drawing.
 - `tomcat.ld12-spigoted.1212-096s`: Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing.
 - `tomcat.ld12-spigoted.1212-120s`: Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces.
@@ -33,6 +34,7 @@ Not published by the maker:
 - `tomcat.ld12-plated.1212-144b`: weight
 - `tomcat.ld12-spigoted.1212-024s`: weight
 - `tomcat.ld12-spigoted.1212-036s`: weight
+- `tomcat.ld12-spigoted.1212-048s`: weight
 
 Published by the maker but not recorded:
 
