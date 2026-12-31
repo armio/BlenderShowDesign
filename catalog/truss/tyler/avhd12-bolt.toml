@@ -105,6 +105,30 @@ edition = "February 2023 DWG"
 retrieved = "2026-12-29"
 access = "open"
 
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-120-AV-.1875-chords-stacking-blocks-cut-sheet.pdf"
+title = "815120 AV with stacking blocks"
+edition = "revision A, 9 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/12x12-120avwith-stackers-and-1875-chords-cad/"
+title = "AV 12x12x120 with stacking blocks"
+edition = "February 2023 DWG"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/816120-AV-12X12X120-scaled.jpg"
+title = "816120 AV 12x12x120 product view"
+edition = "February 2023 upload"
+retrieved = "2026-12-29"
+access = "open"
+
 [[product]]
 id = "tyler.avhd12-bolt.816060-sbp"
 kind = "straight"
@@ -121,3 +145,20 @@ status = "draft"
 status_reason = "Confirm 816060-SBP against the 815060 drawing, end plate details, stacking lip and brace orientation."
 rev = 1
 notes = "One pair at 30 in leaves the 26.625 in plan gap. Four panels rise first on the sheet with feet down. The DWG falls first. Follow the sheet for orientation and cad60 for the measured X stations. Use 816060-SBP from cat p. 25. Cut60 identifies 815060. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
+
+[[product]]
+id = "tyler.avhd12-bolt.816120-sbp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["816120-SBP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 32.205, published = "71 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[79.6927, 333.6927], [372.428, 626.428], [665.1634, 919.1634], [957.8987, 1211.8987], [1250.6341, 1504.6341], [1543.3694, 1797.3694], [1836.1047, 2090.1047], [2128.8401, 2382.8401], [2421.5754, 2675.5754], [2714.3108, 2968.3108]]
+first_diagonal = "up"
+cross_positions = [645.795, 1524.0, 2402.205]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad120", basis = "Subtract 4.375 in to the shoulder of each tie from the 5 in lateral chord offset. Use .625 in at both ends and the same stop on the outer edges of the rectangular end frames." }
+status = "draft"
+status_reason = "Confirm 816120-SBP against the 815120 drawing, end plate details, stacking lip and brace orientation."
+rev = 1
+notes = "Three pairs give the 22.050 and 32.575 in plan gaps. The first of ten diagonals rises in cut120 and view120. Cad120 falls first with feet down. Use its X stations and the sheet orientation. Use 816120-SBP from cat p. 25. Cut120 identifies 815120. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."

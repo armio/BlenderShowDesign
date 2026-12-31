@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 11 | 0 | 0 | 35 |
+| 2 | Tyler Truss | 11 | 0 | 0 | 36 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -37,6 +37,7 @@ Published by the maker but not recorded:
 Draft products:
 
 - `tyler.avhd12-bolt.816060-sbp`: Confirm 816060-SBP against the 815060 drawing, end plate details, stacking lip and brace orientation.
+- `tyler.avhd12-bolt.816120-sbp`: Confirm 816120-SBP against the 815120 drawing, end plate details, stacking lip and brace orientation.
 - `tyler.avplus12-bolt.817060`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.avplus12-bolt.817096`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.avplus12-bolt.817120`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
