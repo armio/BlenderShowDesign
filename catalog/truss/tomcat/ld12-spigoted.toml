@@ -148,3 +148,40 @@ status = "draft"
 status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 5 ft drawing."
 rev = 1
 notes = "Three pairs of side braces rise then fall on web060. One transverse brace falls from negative Y at 27.5 in. No return brace is visible. The inner ties scale to about 1.96 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. Use the 61 lb total in ds and cat. The page gives 12.052 lb/ft."
+
+[[source]]
+key = "web096"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-8ft-w-spigots-1212-096s"
+title = "12x12 Light Duty Truss 8ft w/Spigots, TC 1212-096S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+# For TC 1212-096S use the 3840 x 2160 main image on web096.
+# Calibrate perspective on the chords and end frames, taking the
+# published length between pins. Check the visible outlines against
+# the projected cylinder tangents, sampling the centre 72% of each
+# span and matching alpha transitions within 4 px. Across 7811
+# samples the median absolute residual is under 0.051 px and the
+# 95th percentile under 0.44 px. Fitting each side tube independently
+# puts the extrapolated axes within 0.16 mm of the equal-gap layout.
+# The four left tongue and two outermost right fork tips project to
+# within 0.8 px of the silhouette. Clips obscure the near forks.
+[[product]]
+id = "tomcat.ld12-spigoted.1212-096s"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["TC 1212-096S"]
+length = { mm = 2438.4, published = "8 ft", published_alt = "2438.4 mm", source = "web096", page = "Dimensions, length" }
+weight = { kg = 36.2874, published = "80 lbs", published_alt = "36.3 kgs", source = "ds", page = "1, standard lengths" }
+brace_panels = 8
+first_diagonal = "up"
+diagonal_spans = [[104.3821, 372.2648], [368.304, 636.1867], [670.3258, 938.2085], [934.2477, 1202.1304], [1236.2696, 1504.1523], [1500.1915, 1768.0742], [1802.2133, 2070.096], [2066.1352, 2334.0179]]
+cross_positions = [653.2562, 1219.2, 1785.1437]
+section_braces = [729.4562, 1708.9437]
+first_section_brace = "down"
+omit_gussets = true
+status = "draft"
+status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing."
+rev = 1
+notes = "Four pairs of side braces rise then fall on web096. Two transverse braces fall then rise from negative Y at 28.72 and 67.28 in. The side axes cross inside the upper chords. The tubes clear one another below the chords. The inner ties scale to about 1.97 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. Use the 80 lb total in ds and cat. The page gives 9.966 lb/ft."
