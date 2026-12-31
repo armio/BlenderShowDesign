@@ -1,0 +1,92 @@
+schema = 1
+
+[series]
+id = "global-truss.im-type"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "iM-Type"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-im-type"
+connection_system_published = "Gabelkopfverbinder"
+joint_hardware = "L-TP pins and R3 clips (product sheets, p. 1)"
+finishes = ["Aluminium"]
+cross_section_reference = "centres"
+width = { mm = 299.2, published = "29,92 cm", source = "im-1820", page = "1, Kantenmaß" }
+height = { mm = 299.2, published = "29,92 cm", source = "im-1820", page = "1, Kantenmaß" }
+chord_od = { mm = 48, published = "48 mm", source = "im-1820", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 4.5, published = "4.5 mm", source = "system", page = "1, 48x4.5 mm chord tubes" }
+brace_od = { mm = 25, published = "25 mm", source = "im-1820", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 3, published = "3 mm", source = "im-1820", page = "1, Wandstärke Brace" }
+diagonal_faces = "all"
+cross_tubes = "crossed-ends"
+cross_od = { mm = 25.4, estimated = true, source = "cad", basis = "The projected X tubes extend from 55.8 to 81.2 mm inside the pin planes. No separate diameter is listed for these tubes." }
+frame_inset = { mm = 68.5, estimated = true, source = "cad", basis = "Midpoint of the projected edges of each end X measured from the adjacent pin axis." }
+fork_slot = { mm = 17.5, estimated = true, source = "cad", basis = "The inside cheek flats span Y 140.85 to 158.35 mm on the positive side of the plan." }
+tongue_thickness = { mm = 15.9, estimated = true, source = "cad", basis = "The tongue flats lie 7.95 mm either side of the chord centre plane." }
+fork_reach = { mm = 25, estimated = true, source = "cad", basis = "The tips project 25 mm beyond the pin axes at both ends." }
+fork_nose_radius = { mm = 12, estimated = true, source = "il", basis = "Assume the turned iL nose where its profile matches the iM plan from 48 mm stock to a 24 mm tip." }
+fork_root = { mm = 26, estimated = true, source = "cad", basis = "The slot and tongue flats extend 26 mm inboard of each pin." }
+fork_root_radius = { mm = 6, estimated = true, source = "cad", basis = "The root curves turn through 90 degrees between 26 and 32 mm inboard." }
+fork_pin = { mm = 15.85, estimated = true, source = "il", basis = "The iL through bores have a 7.925 mm radius. The iM system uses the same L-TP pins, but the bore clearance is unknown." }
+fork_spotface = { mm = 28, estimated = true, source = "cad", basis = "The cheek recess extends 14 mm each way along the chord from the pin axis." }
+fork_fillet = { mm = 1.5, estimated = true, source = "il", basis = "Assume the iL blend between the recess floor at radius 12.5 mm and the wall at 14 mm." }
+fork_outer_floor = { mm = 17.5, estimated = true, source = "il", basis = "The iL outer recess floor lies 17.5 mm from the chord centre along the pin axis. Confirm on iM." }
+fork_inner_floor = { mm = 20.85, estimated = true, source = "cad", basis = "The visible inboard flat lies 20.85 mm from the chord centre along the pin axis." }
+fork_shank = { mm = 40, estimated = true, source = "il", basis = "Assume the flush seam seen on IL-1200 and three IL-2400 chords. The iM insert depth and attachments are unknown. Loose hardware, secondary fixings, weld beads and markings are omitted." }
+load_document = { source = "system", page = "1, iM Type" }
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=bcfaa445f5fe42b48e58e0216b7e2b5d"
+title = "Global Truss iM Type, silver Straight DWGs"
+edition = "archive members dated 7 September 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "il"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a2b50c682688454b834da6ef0f1d2ac1"
+title = "Global Truss iL Type, silver Straight DWGs"
+edition = "archive members dated 7 September 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=6d33ced65ad444a6b29878644b157113"
+title = "iM-Type System Data Sheet, English"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-1820"
+url = "https://globaltruss.de/detail/339241572d2c4e2eb26e088d1682b46f/datasheet"
+title = "Global Truss iM 182cm, IM-1820 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-1820-view"
+url = "https://globaltruss.de/iM-182cm/IM-1820"
+title = "Global Truss iM 182cm, IM-1820 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "global-truss.im-type.im-1820"
+kind = "straight"
+name = "iM 182cm"
+part_numbers = ["IM-1820"]
+length = { mm = 1820, published = "182 cm", source = "im-1820", page = "1, Traversenlänge" }
+weight = { kg = 23.57, published = "23,57 kg", source = "im-1820", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [[46, 334], [334, 622], [622, 910], [910, 1198], [1198, 1486], [1486, 1774]]
+status = "draft"
+status_reason = "Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece."
+rev = 1
+notes = "Global Truss iM-1820 Straight.dwg, fork spline 71. EAN 4042659502388. 1820 mm between pins gives 1870 mm over tips. Shipping dimensions are 1880 × 350 × 360 mm. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Six equal 288 mm bays per face. The product view fits roughly 290 mm spacing (outer axes about 40 and 1780 mm). Kept the DWG positions at 46 and 1774 mm. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
