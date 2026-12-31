@@ -21,7 +21,7 @@ from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_FOOT_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
-                               FORK_FRAME_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
+                               FORK_FRAME_SIZES, CABLE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
                                PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
                                SIDE_HOLE_SIZES, STACK_SIZES, THROUGH_FOOT_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
@@ -64,12 +64,12 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "section_brace_od", "frame_post_inset", "section_brace_span",
-                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, "frame_edge_radius",
                  *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                  "castor_tie_wall", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
+                  "castor_tie_wall", "castor_stud_height", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -242,7 +242,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     _check_quantity(subject, series, "end_plate_return_height", series.end_plate_return_height)
     for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_centres_vertical", series.bolt_centres_vertical)
@@ -287,7 +287,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_choice(subject, "pin_layout", series.pin_layout,
                   ("top-vertical", "horizontal", "upper-diagonal", "horizontal-mixed"))
     if series.pin_layout == "horizontal-mixed" and not series.vertical_fork_frames:
-        subject.error("horizontal-mixed needs paired-frames")
+        subject.error("horizontal-mixed needs paired-frames or cable-ladder")
     if series.pin_layout is not None and series.receiver_rings is None and not series.vertical_fork_frames:
         subject.error("pin_layout needs receivers")
     if bool(series.receiver_outer_profile) != bool(series.receiver_inner_profile):
@@ -368,7 +368,12 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
     layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third",
-               "paired-frames", "full-frames")
+               "paired-frames", "full-frames", "cable-ladder")
+    if series.cross_tubes == "cable-ladder":
+        if series.pin_layout != "horizontal-mixed":
+            subject.error("cable-ladder needs mixed vertical forks")
+    elif any(getattr(series, name) is not None for name in CABLE_SIZES):
+        subject.error("castor bar, inclined support and locator sizes need cable-ladder")
     if series.cross_tubes == "full-frames" and not series.vertical_fork_frames:
         subject.error('full-frames needs vertical forks with pin_layout = "horizontal"')
     if series.cross_tubes == "paired-frames" and series.stack_inset is None and not series.vertical_fork_frames:
@@ -460,6 +465,9 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     through = any(getattr(series, name) is not None for name in THROUGH_FOOT_SIZES)
     corner = through or any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES)
     omit = ("fork_fillet", "fork_inner_floor")
+    cable = series.cross_tubes == "cable-ladder"
+    if cable:
+        omit += ("gusset_setback", "gusset_width")
     if vertical:
         omit += tuple(name for name in STACK_SIZES if name not in FORK_FRAME_SIZES)
     else:
@@ -471,6 +479,8 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             omit += THROUGH_FOOT_SIZES
     required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
+    if cable:
+        required += CABLE_SIZES
     small_tie = "upper_tie_od" if series.upper_tie_od is not None else "lower_tie_od"
     if vertical and series.cross_tubes == "paired-frames":
         if (series.lower_tie_od is None) == (series.upper_tie_od is None):
@@ -481,7 +491,7 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     for field in required:
         if getattr(series, field) is None:
             subject.error(f"{kind} need {field}")
-    framed = not corner and series.cross_tubes in ("paired-frames", "full-frames")
+    framed = not corner and series.cross_tubes in ("paired-frames", "full-frames", "cable-ladder")
     if not framed and series.cross_tubes is not None:
         subject.error("stacking blocks cannot be used with cross_tubes")
     for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch",
@@ -539,6 +549,9 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             subject.error("frame_inset must clear fork_shank by more than half cross_od")
     elif inset - radius - series.gusset_plate.value <= shank:
         subject.error("gusset_plate must fit between fork_shank and the frame at frame_inset")
+    if cable:
+        _check_cable_sizes(subject, series, radius, half, rise)
+        return
     near = series.gusset_setback.value
     if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= min(half, rise):
         subject.error("gusset_setback and gusset_width must clear the chord and neighbouring gussets")
@@ -1646,7 +1659,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
                     subject.error("diagonal_cut on a frame with side posts needs brace_wall and diagonal_run")
                 elif _usable(series.brace_od) and 2 * series.brace_wall.value >= series.brace_od.value:
                     subject.error("brace_wall must be less than half brace_od")
-        if stacked_corners:
+        if series.cross_tubes == "cable-ladder":
+            frames = _check_cable_layout(subject, product)
+        elif stacked_corners:
             frames = _check_alternating_feet(subject, product)
         elif series.backbone_od is not None or (series.end_plate is not None and series.stack_plate is not None):
             frames = _check_paired_feet_layout(subject, product)
@@ -1679,15 +1694,17 @@ def _check_product(subject: _Subject, product: Product) -> None:
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
                     subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
             elif series.corner_gusset_leg is None and series.cross_tubes not in (
-                    "alternating-frames", "paired-frames", "full-frames"):
+                    "alternating-frames", "paired-frames", "full-frames", "cable-ladder"):
                 subject.error("frame_cutback needs corner gussets, sloped end frames, alternating frames or paired frames")
             if not product.frame_cutback.estimated:
                 subject.error("frame_cutback must be estimated")
             if any(_usable(q) and 2 * product.frame_cutback.value >= q.value for q in (series.chord_od, series.cross_od)):
                 subject.error("frame_cutback must be less than both the chord and frame tube radii")
-        ties = _check_castors(subject, product, series, frames)
-        if product.castor_tie_wall is not None:
-            _check_castor_tie(subject, product, series, ties)
+        ties = ()
+        if series.cross_tubes != "cable-ladder":
+            ties = _check_castors(subject, product, series, frames)
+            if product.castor_tie_wall is not None:
+                _check_castor_tie(subject, product, series, ties)
         if paired_faces:
             _check_face_spans(subject, product, frames, "separate plan braces")
             _check_plan_clearance(subject, product, series, frames, ties)
@@ -1703,6 +1720,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
     _check_quantity(subject, series, "frame_cutback", product.frame_cutback)
     _check_quantity(subject, series, "castor_diameter", product.castor_diameter)
     _check_quantity(subject, series, "castor_tie_wall", product.castor_tie_wall)
+    _check_quantity(subject, series, "castor_stud_height", product.castor_stud_height)
+    if product.castor_stud_height is not None and series.cross_tubes != "cable-ladder":
+        subject.error("castor_stud_height needs cable-ladder")
     _check_quantity(subject, series, "rolling_height", product.rolling_height, may_estimate=False)
     for name in (*PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES, *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                  *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES):
@@ -2070,7 +2090,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     series, places = product.series, product.cross_positions
     if series.diagonal_faces not in ("sides", "sides-and-top") and series.cross_tubes != "top-ladder":
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top", or cross_tubes = "top-ladder"')
-    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames"):
+    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames", "cable-ladder"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")
@@ -2107,6 +2127,91 @@ def _saddle_bounds(spans: tuple[tuple[float, float], ...], pitch: float, radius:
         slope = (b - a) / pitch
         reach = radius * math.hypot(1, slope) - slope * cut
         yield a - reach, b + reach
+
+
+def _check_cable_sizes(subject: _Subject, series: Series, radius: float, half: float, rise: float) -> None:
+    """An open ladder with square rails, diagonal supports and two relieved locators."""
+    # Each opening occupies a panel extending seven radii from the
+    # centre. Leave one more radius to seat the end rail on the chord.
+    if half <= 8 * radius:
+        subject.error("width must leave room for the cable ladder access panels")
+    if series.cross_wall.value >= .3125 * radius:
+        subject.error("cross_wall must clear the access openings in the end rails")
+    if series.support_width.value > min(2 * radius, series.castor_bar_width.value):
+        subject.error("support_width must fit on the rails and castor bars")
+    if series.castor_bar_width.value < 2 * radius or series.locator_width.value > 2 * radius:
+        subject.error("castor_bar_width must span the rail width and locator_width must fit under it")
+    thick = series.support_thickness.value
+    if thick >= 2 * radius or 2 * series.cross_wall.value >= thick:
+        subject.error("support_thickness must fit the chord and leave room for two walls")
+    run = series.support_run.value
+    if rise <= 2 * radius or not 2 * radius < run < half - thick:
+        subject.error("support_run must clear the side and stop short of the centre of the ladder")
+    if not 0 < series.locator_radius.value < min(half, series.locator_drop.value) - radius * .75:
+        subject.error("locator_radius must leave room for the shoulder and bottom edge")
+    if series.brace_od.value >= radius * math.sqrt(2):
+        subject.error("brace_od must leave the transverse saddle clear")
+
+
+def _check_cable_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    s = product.series
+    if not product.diagonal_spans or not product.first_diagonal or not product.cross_positions:
+        subject.error("cable-ladder needs diagonal_spans, first_diagonal and cross_positions")
+    if (product.side_offsets or product.section_braces or product.plan_spans or product.bottom_spans
+            or product.section_directions or product.first_section_brace or product.side_hole_diameter):
+        subject.error("cable-ladder has no extra plan, transverse or offset webs or chord holes")
+    for name in ("castor_diameter", "castor_tie_wall", "castor_stud_height", "rolling_height", "frame_cutback"):
+        if getattr(product, name) is None:
+            subject.error(f"cable-ladder needs {name}")
+    if not all(_usable(q) for q in (product.length, s.frame_inset, s.chord_od, s.brace_od, s.width, s.height,
+                                    s.castor_bar_width, s.locator_drop, product.castor_diameter,
+                                    product.castor_stud_height, product.rolling_height, product.castor_tie_wall)):
+        return None
+    length, inset = product.length.value, s.frame_inset.value
+    chord = s.chord_od.value
+    half = (s.width.value - chord) / 2
+    wheel = product.castor_diameter.value
+    drop = product.rolling_height.value - s.height.value
+    bar = s.castor_bar_width.value
+    if not 1.22 * wheel < drop < 1.4 * wheel or drop <= s.locator_drop.value:
+        subject.error("rolling_height must clear the locator and fit the swivel above the wheel")
+    if 2 * product.castor_tie_wall.value >= chord:
+        subject.error("castor_tie_wall must leave an opening in the bar")
+    if not .06 * wheel <= product.castor_stud_height.value <= .1 * wheel:
+        subject.error("castor_stud_height must fit the nut and washer")
+    if not math.isclose(chord, wheel / 2) or not math.isclose(bar, .75 * wheel):
+        subject.error("castor_diameter needs a bar three quarters as wide and half as high")
+    bars = sorted({x for x, y, yaw in product.castors})
+    if len(bars) != 2 or len(product.castors) != 4:
+        subject.error("give two castors on each of two bars")
+        return None
+    for x in bars:
+        pair = sorted((y, yaw) for u, y, yaw in product.castors if u == x)
+        if len(pair) != 2 or not math.isclose(pair[0][0], -pair[1][0]):
+            subject.error("castors need opposite pivot positions at each bar")
+            continue
+        for y, yaw in pair:
+            if (abs(yaw) != 90 or abs(y) + .5 * wheel > half - chord / 2 or
+                    abs(y) <= .9 * wheel or abs(y + math.copysign(.390625 * wheel, yaw)) > half + chord / 2 - wheel / 2):
+                subject.error("castors must face across the truss and fit between the sides")
+    rails = [(x, chord / 2) for x in (inset, *(product.cross_positions or ()), length - inset)]
+    rails.extend((x, max(bar / 2, .4 * wheel)) for x in bars)
+    if (not inset < bars[0] < bars[1] < length - inset or
+            any(b - a <= u + v for (a, u), (b, v) in pairwise(sorted(rails)))):
+        subject.error("castor bars and cross_positions must clear the end posts and one another")
+    inner = product.internal_frames
+    if (tuple(sorted(set(inner))) != inner or not set(bars).issubset(inner)
+            or not set(inner).issubset((*bars, *(product.cross_positions or ())))):
+        subject.error("internal_frames must increase and sit on both castor bars and any supported rails")
+    pitch = s.height.value - chord
+    if pitch > 0:
+        bounds = _saddle_bounds(product.diagonal_spans, pitch, s.brace_od.value / 2, chord, sides=64)
+        edge = inset + chord / 2
+        if any(a <= edge or b >= length - edge for a, b in bounds):
+            subject.error("diagonal_spans must clear the cable ladder posts")
+        if any(left[1] >= right[0] for left, right in pairwise(bounds)):
+            subject.error("diagonal_spans must leave adjacent saddles apart")
+    return inset, length - inset
 
 
 def _check_castors(subject: _Subject, product: Product, series: Series,

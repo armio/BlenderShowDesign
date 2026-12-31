@@ -62,6 +62,10 @@ def _flat_web(a, b, radius, wall, chord_radius):
 
 
 def generate_straight(product: Product) -> Generated:
+    if product.series.cross_tubes == "cable-ladder":
+        from .cable_ladder import generate_cable_ladder
+
+        return generate_cable_ladder(product)
     if product.series.cross_tubes == "alternating-frames":
         from .corner_box import generate_corner_box
 

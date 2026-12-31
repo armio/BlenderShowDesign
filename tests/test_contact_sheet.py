@@ -528,6 +528,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'lower_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
          'upper_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
+         'castor_bar_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_thickness = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_run = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_drop = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_radius = { mm = 25, estimated = true, basis = "walk" }\n'
          'section_brace_od = { mm = 32, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
@@ -586,6 +593,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'corner_plate_gap = { mm = 8, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
          'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
+         'castor_stud_height = { mm = 6, estimated = true, basis = "walk" }\n'
          'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
          'side_offsets = [[2.5, 0], [0, -2.5]]\n'
          'plan_spans = [[173.5, 633], [715, 1082]]\n'
@@ -647,6 +655,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
         "Series.lower_tie_od": "lower_tie_od: 23 mm, estimated, basis: walk",
         "Series.upper_tie_od": "upper_tie_od: 23 mm, estimated, basis: walk",
+        "Series.castor_bar_width": "castor_bar_width: 25 mm, estimated, basis: walk",
+        "Series.support_width": "support_width: 25 mm, estimated, basis: walk",
+        "Series.support_thickness": "support_thickness: 25 mm, estimated, basis: walk",
+        "Series.support_run": "support_run: 25 mm, estimated, basis: walk",
+        "Series.locator_width": "locator_width: 25 mm, estimated, basis: walk",
+        "Series.locator_drop": "locator_drop: 25 mm, estimated, basis: walk",
+        "Series.locator_radius": "locator_radius: 25 mm, estimated, basis: walk",
         "Series.section_brace_od": "section_brace_od: 32 mm, estimated, basis: walk",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
@@ -704,6 +719,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.corner_plate_gap": "corner_plate_gap: 8 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
         "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
+        "Product.castor_stud_height": "castor_stud_height: 6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
@@ -750,7 +766,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
-    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "frame_cutback",
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "frame_cutback",
                   "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                   "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
         assert expected[f"Product.{field}"] in marked(svg)
@@ -810,6 +826,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
         "castor_diameter": "wheel diameter",
         "castor_tie_wall": "wall thickness of the full-width castor tie",
+        "castor_stud_height": "fastener height above the castor bar",
         "rolling_height": "overall height including castors",
         "tongue_root": "distance from the pin to the start of the tongue shoulder",
         "tongue_root_radius": "radius at the tongue shoulder",
@@ -930,6 +947,13 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "cross_od": "diameter of cross tubes and end frames",
         "lower_tie_od": "diameter of the lower ties between frames",
         "upper_tie_od": "diameter of the upper ties between frames",
+        "castor_bar_width": "width along x of the castor bars",
+        "support_width": "width along x of each inclined support",
+        "support_thickness": "outside depth across each inclined support",
+        "support_run": "inward run of the inclined support to the bar top",
+        "locator_width": "width along x of each stacking locator",
+        "locator_drop": "height of the locator under the end rail",
+        "locator_radius": "radius of the recess on each locator end",
         "section_brace_od": "diameter of the internal diagonals",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",

@@ -694,3 +694,82 @@ def test_mixed_gussets_need_room_outside_the_frame(stacked, mixed_forks):
     s = mixed_forks.series
     too_close = replace(s, fork_shank=replace(s.fork_shank, value=60))
     assert any("gusset_plate" in e for e in _errors(stacked, replace(mixed_forks, series=too_close)))
+
+
+@pytest.fixture
+def cable_ladder(vertical_fork):
+    s = vertical_fork.series
+
+    def mm(v):
+        return replace(s.chord_od, value=v, published=f"{v} mm")
+
+    def fit(v):
+        return replace(s.frame_inset, value=v)
+
+    series = replace(s, cross_tubes="cable-ladder", pin_layout="horizontal-mixed",
+                     width=mm(620), height=mm(360), lower_tie_od=None, section_brace_od=None,
+                     gusset_width=None, gusset_setback=None, castor_bar_width=mm(90),
+                     support_width=mm(60), support_thickness=mm(30), support_run=fit(180),
+                     locator_width=fit(45), locator_drop=fit(60), locator_radius=fit(32))
+    return replace(vertical_fork, series=series, section_braces=(), first_section_brace=None,
+                   diagonal_spans=((175, 475), (550, 850), (1150, 1450), (1525, 1825)),
+                   cross_positions=(600., 1000., 1400.), internal_frames=(275., 1000., 1725.),
+                   castors=((275., -182., 90.), (275., 182., -90.), (1725., -182., 90.), (1725., 182., -90.)),
+                   castor_diameter=mm(120), castor_tie_wall=mm(4), castor_stud_height=fit(7.5),
+                   rolling_height=mm(515))
+
+
+def test_cable_ladder_envelope_and_open_top(stacked, cable_ladder, assert_closed_and_outwards):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    p = cable_ladder
+    assert not _errors(stacked, p)
+    gen = generate(p)
+    assert not size_errors(gen)
+    assert [(c.name, c.turns, c.pos[2]) for c in gen.connections] == [("end_a", 1, 0.), ("end_b", 1, 0.)]
+    for mesh in (gen.simple, gen.standard):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.31, -.335))
+        assert hi == pytest.approx((2.028, .31, .18))
+        assert all(abs(y) > .2 for x, y, z in mesh.vertices if z > .125)
+        floor = [(x, y) for x, y, z in mesh.vertices if abs(z + .335) < 1e-7]
+        for pivot, offset, yaw in p.castors:
+            contact = [x for x, y in floor if abs(x - pivot / 1000) < .03 and y * offset > 0]
+            assert (min(contact) + max(contact)) / 2 == pytest.approx(pivot / 1000)
+        assert {round(abs(y), 6) for x, y in floor} == {.135125}
+    assert len(gen.symbol) == 2 + 2 + 2 + len(p.cross_positions)
+    props = build_props(p, gen, "test")
+    assert props["bsd_height_mm"] == 515
+    assert {"castor_stud_height", "locator_width", "support_run", "castors"} <= set(json.loads(props["bsd_estimated"]))
+    svg = render_contact_sheet(p.series, [p], {p.id: gen}, {})
+    text = " ".join(" ".join(fromstring(svg).itertext()).split())
+    assert "top is open" in text and "Rolling height includes the wheels" in text
+    assert "locator_radius: 32 mm" in text and "castor_stud_height: 7.5 mm" in text
+
+
+@pytest.mark.parametrize("field", ["support_run", "support_width", "locator_width", "locator_radius", "castor_bar_width"])
+def test_cable_ladder_needs_each_profile(stacked, cable_ladder, field):
+    part = replace(cable_ladder, series=replace(cable_ladder.series, **{field: None}))
+    assert any(field in e for e in _errors(stacked, part))
+
+
+def test_cable_ladder_rejects_unsupported_members_and_collisions(stacked, cable_ladder):
+    p = cable_ladder
+    for values, message in [
+        (dict(series=replace(p.series, width=replace(p.series.width, value=540, published="540 mm"))),
+         "access panels"),
+        (dict(series=replace(p.series, cross_wall=replace(p.series.cross_wall, value=10, published="10 mm"))),
+         "access openings"),
+        (dict(internal_frames=(275., 875., 1725.)), "internal_frames"),
+        (dict(castors=p.castors[1:]), "castors"),
+        (dict(castors=((275., -182., 0.), *p.castors[1:])), "castors"),
+        (dict(cross_positions=(270., 1000., 1400.)), "cross_positions"),
+        (dict(rolling_height=replace(p.rolling_height, value=390, published="390 mm")), "rolling_height"),
+        (dict(castor_stud_height=None), "castor_stud_height"),
+        (dict(frame_cutback=None), "frame_cutback"),
+        (dict(section_braces=(800.,)), "transverse"),
+    ]:
+        assert any(message in e for e in _errors(stacked, replace(p, **values)))
