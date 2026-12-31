@@ -132,3 +132,20 @@ status = "draft"
 status_reason = "Confirm the legacy 96 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
 rev = 1
 notes = "The printed 20.813 and 21.813 in gaps round from 20.8125 and 21.8125 in. Fit three pairs at 25.1875, 48 and 70.8125 in. Eight bays on each face rise first with 11.40625 in pitch. The projected endpoints agree within .45 mm on cut96 at 17.65 pixels per inch and .006 mm on cad96. Check the rounded plate edges."
+
+[[product]]
+id = "tyler.av12-bolt.120in"
+kind = "straight"
+name = "10 ft straight"
+not_published = ["part_numbers"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 25.401, published = "56 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[79.6925, 333.6925], [372.4275, 626.4275], [665.1625, 919.1625], [957.8975, 1211.8975], [1250.6325, 1504.6325], [1543.3675, 1797.3675], [1836.1025, 2090.1025], [2128.8375, 2382.8375], [2421.5725, 2675.5725], [2714.3075, 2968.3075]]
+first_diagonal = "up"
+cross_positions = [645.795, 1524.0, 2402.205]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The tie shoulders span 125 pixels in plan against 171 for the section. Fit 8.75 in between flats or .625 in from each chord axis. Assume the lower ties match." }
+status = "draft"
+status_reason = "Confirm the legacy 120 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
+rev = 1
+notes = "Use the 22.050 and 32.575 in plan gaps for three pairs at 25.425, 60 and 94.575 in. Ten bays on each face rise first with 11.525 in pitch. The projected endpoints agree within 1.25 mm at 14.28 pixels per inch. Both bolt pitches read 6.750 in. Use 171.450 mm although the vertical dimension says 171.452 mm. The plan shows square front edges. Confirm the bore mouths and hidden returns."
