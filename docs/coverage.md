@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 30 | 0 | 0 | 73 |
+| 2 | Tyler Truss | 30 | 0 | 0 | 74 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -69,6 +69,7 @@ Draft products:
 - `tyler.nstd16-fh.827120-fh`: Resolve 827120-FH versus 829120 and the conflicting weights. Check the fitted joints, brace cuts and tie positions against a physical example.
 - `tyler.sd12x30-fh.94122-001`: Check the drawn 1.5 in diagonals against the listed 1 in, confirm mass, fork cuts, plate recesses and block profile.
 - `tyler.sd16-fv.826060-fvp`: Confirm the match of 826060-FVP to cad60, the weight, tube walls, joint cuts and absence of gussets.
+- `tyler.sd16-fv.826096-fvp`: Confirm the match of 826096-FVP to cad96, the weight, tube walls, joint cuts and gusset positions.
 - `tyler.sd205x30-bolt.8a0060p`: Confirm 8A0060P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-bolt.8a0096p`: Confirm 8A0096P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-bolt.8a0120p`: Confirm 8A0120P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
@@ -141,6 +142,7 @@ Not published by the maker:
 Published by the maker but not recorded:
 
 - `tyler.sd16-fv.826060-fvp`: weight
+- `tyler.sd16-fv.826096-fvp`: weight
 - `tyler.sd205x36-fv.8c1120-fvp`: weight
 
 ### Global Truss
