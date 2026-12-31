@@ -143,6 +143,14 @@ edition = "February 2023 DWG"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "cad36"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-36-AV-with-stackers-and-.1875-chords_recover.dwg"
+title = "12 x 12 x 36 AV with stackers and .1875 chords"
+edition = "February 2023 DWG recovery file"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "tyler.avhd12-bolt.816060-sbp"
 kind = "straight"
@@ -215,3 +223,19 @@ status = "draft"
 status_reason = "Confirm availability, weight, brace orientation, end plates and stacking blocks against cad24."
 rev = 1
 notes = "Turn cad24 about its length to put the four feet down. Extend the two side cylinders on each side to the chord axes. The first rises about 40.4128 degrees from vertical. Read the pair of transverse ties at 12 in. The DWG reader reported code 4. The clipped plates match cad60. Use the 6.75 in square bolt pitch for the .6875 in bores. The vertical pitch in CAD is about .00006 in greater. Fit the pads about .002 in shallower as on the longer models. Page 25 of cat lists no 24 in AV-HD item. The series load reference does not establish ratings for this short assembly."
+
+[[product]]
+id = "tyler.avhd12-bolt.36in"
+kind = "straight"
+name = "3 ft straight"
+not_published = ["part_numbers", "weight"]
+length = { mm = 914.4, published = '36"', source = "cad36", page = "drawing name in inches, confirmed between the chord ends" }
+brace_panels = 2
+diagonal_spans = [[131.7629, 385.7629], [528.6371, 782.6371]]
+first_diagonal = "up"
+cross_positions = [457.2]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad36", basis = "The centre ties stop 4.375 in from the midplane at each end. Use the .625 in offset from the outside chord axes at the frame shoulders too." }
+status = "draft"
+status_reason = "Confirm availability, weight, brace orientation, end plates and stacking blocks against cad36."
+rev = 1
+notes = "Turn cad36 about its length to put the four feet down. Extend the two side cylinders on each side to the chord axes. The first rises about 45 degrees from vertical. Read the pair of transverse ties at 18 in. The DWG reader reported code 68. The clipped plates match cad60. Use the 6.75 in square bolt pitch for the .6875 in bores. The vertical pitch in CAD is about .00006 in greater. Fit the pads about .002 in shallower as on the longer models. Page 25 of cat lists no 36 in AV-HD item. The series load reference does not establish ratings for this short assembly."
