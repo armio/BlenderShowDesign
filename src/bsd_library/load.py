@@ -10,7 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
-from bsd_library.props import END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES
+from bsd_library.props import (END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
+                               RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES)
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -366,7 +367,7 @@ def _read_end_fitting(table: _Table) -> dict | None:
     if data is None:
         return None
     fitting = table.child("end_fitting", data)
-    sizes = {name: fitting.quantity(name, "mm") for name in END_FITTING_SIZES}
+    sizes = {name: fitting.quantity(name, "mm") for name in (*END_FITTING_SIZES, *PLATE_FITTING_SIZES)}
     profiles = {name: fitting.take(name, _spans) for name in RECEIVER_PROFILES}
     fitting.close()
     return {name: value for name, value in (sizes | profiles).items() if value is not None}
@@ -420,9 +421,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         top_spans=table.take("top_spans", _spans) or (),
         bottom_spans=table.take("bottom_spans", _spans) or (),
         frame_cutback=table.quantity("frame_cutback", "mm"),
-        plate_corner_cut=table.quantity("plate_corner_cut", "mm"),
-        plate_edge_radius=table.quantity("plate_edge_radius", "mm"),
-        bolt_edge_radius=table.quantity("bolt_edge_radius", "mm"),
+        **{name: table.quantity(name, "mm") for name in PLATE_EDGE_SIZES},
         corner_plate_offset=table.quantity("corner_plate_offset", "mm"),
         corner_plate_radius=table.quantity("corner_plate_radius", "mm"),
         internal_frames=table.take("internal_frames", _numbers) or (),

@@ -545,5 +545,6 @@ def test_each_frame_cut_and_plate_radius_changes_the_fingerprint_only_when_prese
     for name in ("end_frame_wall", "end_frame_cut"):
         series = dataclasses.replace(product.series, **{name: product.series.chord_wall})
         assert fingerprint(dataclasses.replace(product, series=series)) != original
-    for name in ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "corner_plate_offset", "corner_plate_radius"):
+    for name in ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius"):
         assert fingerprint(dataclasses.replace(product, **{name: product.series.chord_wall})) != original

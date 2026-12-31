@@ -1148,6 +1148,29 @@ def test_rounded_plate_edges_apply_to_one_straight_only(mutate, tmp_path, bars):
         assert (q.value, q.unit, q.estimated) == (mm, "mm", True)
 
 
+def test_plate_fitting_overrides_both_bar_inset_and_hole_diameter(mutate, tmp_path):
+    change = _rounded(bolt_edge_radius=None, bolt_edge_bevel=2, plate_return_radius=5,
+                      **{"end_fitting.end_plate_inset": 17, "end_fitting.bolt_hole": 18})
+    cat = mutate(tmp_path, _added(*_chamfered()), change)
+    assert validate(cat) == []
+    piece = next(p for p in cat.products if p.id == "test.boxb.2000")
+    assert (piece.series.end_plate_inset.value, piece.series.bolt_hole.value) == (18, 16)
+    assert (effective_series(piece).end_plate_inset.value, effective_series(piece).bolt_hole.value) == (17, 18)
+
+
+@pytest.mark.parametrize("changes,why", [
+    ({"bolt_edge_bevel": 2}, "only one"),
+    ({"bolt_edge_radius": None, "bolt_edge_bevel": 10}, "less than end_plate"),
+    ({"plate_return_radius": 6}, "half"),
+    ({"end_fitting.bolt_hole": 18}, "end_fitting needs end_plate_inset"),
+    ({"end_fitting.bolt_hole": 70, "end_fitting.end_plate_inset": 17}, "bolt holes"),
+    ({"end_fitting.bolt_hole": 18, "end_fitting.end_plate_inset": 17, "end_fitting.pin_hole": 12}, "receiver"),
+])
+def test_plate_fitting_checks_mouth_return_and_through_clearance(mutate, tmp_path, changes, why):
+    cat = mutate(tmp_path, _added(*_chamfered()), _rounded(**changes))
+    assert any(ident == "test.boxb.2000" and why in msg for ident, msg in _said(cat))
+
+
 @pytest.mark.parametrize("name", PLATE_EDGES)
 def test_rounded_plate_sizes_need_all_three_estimates(mutate, tmp_path, name):
     plates = _added(*_chamfered())

@@ -21,7 +21,7 @@ from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_FOOT_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
                                FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
-                               PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
+                               PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
                                SIDE_HOLE_SIZES, STACK_SIZES, THROUGH_FOOT_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
 
@@ -1204,19 +1204,28 @@ def _check_frame_cuts(subject: _Subject, series: Series) -> None:
 
 
 def _check_plate_edges(subject: _Subject, product: Product, series: Series) -> None:
-    sizes = [getattr(product, name) for name in PLATE_EDGE_SIZES]
-    if all(q is None for q in sizes):
+    sizes = {name: getattr(product, name) for name in PLATE_EDGE_SIZES if getattr(product, name) is not None}
+    if not sizes:
         return
-    if any(q is None for q in sizes):
-        subject.error("plate_corner_cut, plate_edge_radius and bolt_edge_radius must be given together")
+    if product.bolt_edge_bevel and product.bolt_edge_radius:
+        subject.error("give only one of bolt_edge_bevel and bolt_edge_radius")
+    if not (product.plate_corner_cut and product.plate_edge_radius and
+            (product.bolt_edge_radius or product.bolt_edge_bevel)):
+        subject.error("plate_corner_cut, plate_edge_radius and a bolt mouth size must be given together")
         return
-    for name, q in zip(PLATE_EDGE_SIZES, sizes):
+    for name, q in sizes.items():
         if not q.estimated:
             subject.error(f"{name} must be estimated")
+    if _usable(product.plate_return_radius):
+        r = product.plate_return_radius.value
+        if not _usable(series.end_plate_return) or r >= series.end_plate_return.value:
+            subject.error("plate_return_radius must be less than end_plate_return")
+        if _usable(series.end_plate) and 2 * r > series.end_plate.value:
+            subject.error("plate_return_radius cannot exceed half the plate thickness")
     if series.end_plate_chamfer is None or series.end_plate_inset is None:
         subject.error("rounded plate edges need chamfered end plates")
         return
-    if all(map(_usable, sizes)):
+    if all(map(_usable, sizes.values())):
         _check_chamfered_end(subject, series, product)
 
 
@@ -1286,7 +1295,8 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
 
     if rounded is None:
         return
-    for name in ("plate_edge_radius", "bolt_edge_radius"):
+    mouth_field = "bolt_edge_bevel" if rounded.bolt_edge_bevel else "bolt_edge_radius"
+    for name in ("plate_edge_radius", mouth_field):
         if getattr(rounded, name).value >= series.end_plate.value:
             subject.error(f"{name} must be less than end_plate")
     # At the front face the perimeter retreats normally by the radius.
@@ -1297,7 +1307,7 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
     cut = outer + top - limit
     if not _SLACK < cut < min(top, outer - inner) - _SLACK:
         subject.error("plate_edge_radius must leave every edge of the front perimeter intact")
-    mouth = hole + 2 * rounded.bolt_edge_radius.value
+    mouth = hole + 2 * getattr(rounded, mouth_field).value
     front = ((inner, outer), (0, top))
     if centres + mouth / math.sqrt(2) >= limit - _SLACK or not hole_fits((centres / 2, centres / 2), mouth, front):
         subject.error("the bolt mouths must clear the rounded plate edges")
@@ -1705,6 +1715,21 @@ def _check_insert_pin(subject: _Subject, product: Product, series: Series) -> No
 def _check_end_fitting(subject: _Subject, product: Product, series: Series) -> None:
     """Check the entire fitting against the same rules as the series it replaces."""
     base = product.series
+    if any(name in product.end_fitting for name in PLATE_FITTING_SIZES):
+        if base.end_plate_chamfer is None or base.end_plate_bars not in TWO_BARS:
+            subject.error("a plate end_fitting needs chamfered plate bars on the series")
+            return
+        if product.end_fitting.keys() - set(PLATE_FITTING_SIZES):
+            subject.error("end_fitting cannot mix plate and receiver dimensions")
+        for name in PLATE_FITTING_SIZES:
+            if name not in product.end_fitting:
+                subject.error(f"end_fitting needs {name}")
+            else:
+                _check_quantity(subject, series, f"end_fitting.{name}", product.end_fitting[name])
+        # _check_plate_edges checks rounded plates with the piece's own corner cut.
+        if product.plate_corner_cut is None:
+            _check_chamfered_end(subject, series)
+        return
     if base.receiver_rings is None or not (base.receiver_outer_profile and base.receiver_inner_profile):
         subject.error("end_fitting needs measured receiver profiles on the series")
         return

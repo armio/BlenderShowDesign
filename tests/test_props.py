@@ -382,6 +382,7 @@ def test_the_fields_of_one_kind():
                                               "bottom_spans", "internal_frames", "castors", "castor_diameter",
                                               "castor_tie_wall", "rolling_height", "frame_cutback",
                                               "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                                              "bolt_edge_bevel", "plate_return_radius",
                                               "corner_plate_offset", "corner_plate_radius",
                                               "plan_spans", "side_offsets",
                                               "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
@@ -555,10 +556,13 @@ def test_estimated_front_plate_dimensions_are_written_for_one_length(fixture_cat
     rounded = dataclasses.replace(product, plate_corner_cut=dataclasses.replace(guess, value=56),
                                   plate_edge_radius=dataclasses.replace(guess, value=2),
                                   bolt_edge_radius=dataclasses.replace(guess, value=1),
+                                  bolt_edge_bevel=dataclasses.replace(guess, value=2),
+                                  plate_return_radius=dataclasses.replace(guess, value=3),
                                   corner_plate_offset=dataclasses.replace(guess, value=28),
                                   corner_plate_radius=dataclasses.replace(guess, value=4))
     model = generate(product)
     original = build_props(product, model, "0.1.0")
     written = build_props(rounded, model, "0.1.0")
     assert set(json.loads(written["bsd_estimated"])) - set(json.loads(original["bsd_estimated"])) == {
-        "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "corner_plate_offset", "corner_plate_radius"}
+        "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+        "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius"}

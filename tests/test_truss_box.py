@@ -2194,6 +2194,30 @@ def test_rolled_inset_bars_keep_the_plate_back_and_open_the_bolt_mouth(
             assert not has(0, .095, .087)
 
 
+def test_bevelled_bores_and_half_round_returns_follow_the_piece_fitting(fixture_catalog, assert_closed_and_outwards):
+    p = _inset_product(fixture_catalog)
+    piece = dataclasses.replace(p, plate_corner_cut=_mm(p, 59), plate_edge_radius=_mm(p, 3),
+                                bolt_edge_bevel=_mm(p, 2), plate_return_radius=_mm(p, 5),
+                                end_fitting={"bolt_hole": _mm(p, 18), "end_plate_inset": _mm(p, 17)})
+    g = generate_straight(piece)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert g.simple == generate_straight(p).simple
+    for sy, sz in itertools.product((-1, 1), repeat=2):
+        for end, direction in ((0., 1), (3., -1)):
+            points = [((x - end) * direction, sy * y, sz * z) for x, y, z in g.standard.vertices]
+            # Three rings only. A rounded mouth would leave intermediate samples.
+            rings = {(round(x, 6), round(math.hypot(y - .087, z - .087), 6))
+                     for x, y, z in points if x <= .010001 and math.hypot(y - .087, z - .087) < .012}
+            assert rings == {(0., .011), (.002, .009), (.010, .009)}
+            assert min(math.dist(q, (.010, .133, .073)) for q in points) < 1e-9
+            nose = [(x, y) for x, y, z in points if .028999 < x < .035 and .052 < y < .064 and z > .12]
+            assert len(nose) >= 13
+            assert max(x for x, y in nose) == pytest.approx(.034)
+            for x, y in nose:
+                assert math.hypot(x - .029, y - .058) == pytest.approx(.005)
+
+
 def test_open_frame_tubes_have_sloping_cuts_tangent_to_the_chords(
     fixture_catalog, assert_closed_and_outwards,
 ):

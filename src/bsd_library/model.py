@@ -173,7 +173,7 @@ class Product:
     opposed_panel_offset: float | None = field(default=None, kw_only=True)
     bend_radius: Quantity | None = field(default=None, kw_only=True)
     end_bend: bool = field(default=False, kw_only=True)
-    # A complete set of measured receiver sizes and profiles for this straight.
+    # Measured receiver or plate dimensions that vary for this straight.
     end_fitting: dict[str, Quantity | tuple[tuple[float, float], ...]] | None = field(default=None, kw_only=True)
     # Sizes specific to this straight in place of common series sizes.
     insert_cap_offset: Quantity | None = field(default=None, kw_only=True)
@@ -202,6 +202,8 @@ class Product:
     plate_corner_cut: Quantity | None = field(default=None, kw_only=True)
     plate_edge_radius: Quantity | None = field(default=None, kw_only=True)
     bolt_edge_radius: Quantity | None = field(default=None, kw_only=True)
+    bolt_edge_bevel: Quantity | None = field(default=None, kw_only=True)
+    plate_return_radius: Quantity | None = field(default=None, kw_only=True)
     # The inset and optional front round of the diagonal edges of each corner plate.
     corner_plate_offset: Quantity | None = field(default=None, kw_only=True)
     corner_plate_radius: Quantity | None = field(default=None, kw_only=True)

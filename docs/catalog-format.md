@@ -564,12 +564,14 @@ All of these are needed.
 | `top_panel_nodes` | estimated positions of the top and bottom panel boundaries along x | optional with `diagonal_faces = "all"` and `panel_nodes` | as many positions in mm as `panel_nodes`, with the same limits |
 | `bend_radius` | centreline radius of each turn in a continuous round rod | optional with measured `panel_nodes` on all four faces | quantity in `mm` |
 | `end_bend` | the rod ends at the apex of a final bend | optional with `bend_radius` | true or false, default false |
-| `end_fitting` | dimensions of the chord wall, receiver and frame for this piece | optional with measured series profiles | table, see below |
+| `end_fitting` | receiver or plate dimensions for this piece | optional with measured receiver profiles or chamfered bars | table, see below |
 | `corner_plate_offset` | perpendicular distance from the chord axis to the nearer diagonal edge of a corner plate | required with `end_plate_bars = "corners"` | estimated quantity in `mm` |
 | `corner_plate_radius` | round on the two diagonal edges of the mating face | optional with `end_plate_bars = "corners"` | estimated quantity in `mm` |
-| `plate_corner_cut` | length cut off along each edge of an outer plate corner on this straight | with both radii below | estimated quantity in `mm` |
+| `plate_corner_cut` | length cut off along each edge of an outer plate corner on this straight | with the perimeter radius and one bolt mouth size | estimated quantity in `mm` |
 | `plate_edge_radius` | radius around the front perimeter of each plate bar | with `plate_corner_cut` | estimated quantity in `mm` |
-| `bolt_edge_radius` | radius at the front mouth of each bolt hole | with `plate_corner_cut` | estimated quantity in `mm` |
+| `bolt_edge_radius` | radius at the front mouth of each bolt hole | rounded mouths only | estimated quantity in `mm` |
+| `bolt_edge_bevel` | axial depth and radial width of the 45° cut at each bolt mouth | bevelled mouths only | estimated quantity in `mm` |
+| `plate_return_radius` | radius of the two rear corners of the return in section | optional with rounded plate edges and a return | estimated quantity in `mm` |
 | `insert_cap_offset` | distance from each end face to the cap centre along x | with `insert_cap_diameter` when cap sizes vary by straight | quantity in `mm` |
 | `insert_cap_diameter` | outside diameter of the cap face | with `insert_cap_offset` when the series omits both sizes | quantity in `mm` |
 | `insert_cap_layout` | directions the insert caps face on both ends | required when the series or straight gives cap sizes | `horizontal`, `negative-y-vertical` or `top-vertical` |
@@ -615,7 +617,8 @@ All of these are needed.
 
 A straight may not have `ways`, `size` or `extent`. A junction may not have
 `length`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_bend`, `end_fitting`,
-`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `bolt_edge_bevel`, `plate_return_radius`,
+`corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
@@ -680,15 +683,17 @@ braces alternate. In `notes`, explain the measurements and the single
 joining orientation assumed to keep the thinner ties on top.
 
 **Rounded plate edges.** Give `plate_corner_cut`, `plate_edge_radius` and
-`bolt_edge_radius` together on a straight with chamfered plates.
+one of `bolt_edge_radius` or `bolt_edge_bevel` on a straight with chamfered plates.
 `plate_corner_cut` replaces `end_plate_chamfer` for this straight alone.
-Measure it at the full outline behind the rounded front edge. Both radii
-must be smaller than the plate thickness. The flat front face must retain
+Measure it at the full outline behind the rounded front edge. The edge
+radius and the bolt mouth size must each be smaller than the plate thickness. The flat front face must retain
 part of each edge after the perimeter moves inward by `plate_edge_radius`,
 measured perpendicular to each edge including the 45° cuts. At the front
-face the hole diameter increases by twice `bolt_edge_radius`. Each wider
+face the hole diameter increases by twice the bolt mouth size. Each wider
 mouth must clear the reduced outline. The through bore must still clear
-the return and frame.
+the return and frame. If the return has a rounded free edge, give
+`plate_return_radius` up to half the plate thickness and smaller than
+the return depth. Two quarter circles meet in a semicircle at the limit.
 
 **Opposite faces.** With `diagonal_faces = "all-opposed"`, the first
 diagonal falls on the −y side and rises on the +y side by default. The
@@ -718,7 +723,12 @@ of that last bend instead. Each bend must have a radius greater than
 the rod radius and fit between the chords. Leave more than two bend
 radii between nodes. Omit separate runs, spans and verticals.
 
-**Different end fittings.** If the maker draws a different receiver on
+**Different end fittings.** When the inset and drilling vary between lengths
+of a series with chamfered bars, supply both `end_plate_inset` and
+`bolt_hole` in `[product.end_fitting]`. Use the series measurement rules
+and keep receiver dimensions out of this table for plated ends.
+
+If the maker draws a different receiver on
 one length, keep its dimensions together under `[product.end_fitting]`
 at the end of that product. Supply the eight quantities `chord_wall`,
 `frame_inset`, `receiver_length`, `receiver_od`, `receiver_bore`,
@@ -1048,7 +1058,8 @@ Never guess a figure. Say that it is missing.
 
 The names a product may list in either are `part_numbers`, `finish`, `length`, `size`,
 `extent`, `ways`, `brace_panels`, `panel_nodes`, `top_panel_nodes`, `bend_radius`, `end_fitting`,
-`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `corner_plate_offset`, `corner_plate_radius`,
+`plate_corner_cut`, `plate_edge_radius`, `bolt_edge_radius`, `bolt_edge_bevel`, `plate_return_radius`,
+`corner_plate_offset`, `corner_plate_radius`,
 `insert_cap_offset`, `insert_cap_diameter`, `insert_cap_layout`, `insert_cap_inner_diameter`,
 `insert_cap_slot_angle`, `insert_cap_bevel_angle`, `insert_pin_hole`, `insert_pin_shank`,
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`, `panel_run`,
