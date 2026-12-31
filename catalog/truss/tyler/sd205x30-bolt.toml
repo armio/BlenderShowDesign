@@ -1,0 +1,112 @@
+schema = 1
+
+[series]
+id = "tyler.sd205x30-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x30 Heavy Duty Bolt"
+category = "truss"
+profile = "box"
+connection_system = "sd205x30-bolt"
+connection_system_published = "Bolt"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.5"', source = "cat", page = "15, bolt plate reference" }
+height = { mm = 762.0, published = '30"', source = "cat", page = "15, bolt plate reference" }
+chord_od = { mm = 50.8, estimated = true, source = "cad120", basis = "The four longitudinal solids have 1 in radius. Adding their 2 in diameter to the 18.5 and 28 in pitches gives the published outside dimensions." }
+chord_wall = { mm = 4.7625, estimated = true, source = "fork120", basis = "The bolt DWG omits the bores of the tubes. Estimate .1875 in from the same diameter and section in fork120 item 1. Cat p. 14 also offers .375 in chords. Confirm the wall on the bolted version." }
+brace_od = { mm = 25.4, estimated = true, source = "cad120", basis = "The side and internal diagonals and the smaller ties all have radius .5 in in the bolt DWG. Fork120 item 5 gives 1.5 in for its side diagonals." }
+brace_wall = { mm = 3.175, estimated = true, source = "md120", basis = "Estimate .125 in from the 1 in ties, side and internal diagonals on the Medium Duty bolt drawing, items 4 to 6. Confirm for 20.5x30." }
+diagonal_faces = "sides"
+cross_tubes = "alternating-frames"
+cross_od = { mm = 50.8, estimated = true, source = "cad120", basis = "Double the 1 in cylinder radius of the frame posts and large ties." }
+cross_wall = { mm = 3.175, estimated = true, source = "md120", basis = "Estimate .125 in from the 2 in horizontal and vertical tubes on the Medium Duty bolt drawing, items 2 and 3. Fork120 gives the same wall on its 2 in frame tubes." }
+end_plate = { mm = 9.525, estimated = true, source = "cad120", basis = "The four near plates run from 0 to .375 in along X. The far plates also span .375 in." }
+end_plate_bars = "corners"
+end_plate_bar = { mm = 127.0, estimated = true, source = "cad120", basis = "The diagonal edges intercept each frame axis 1.502602 and 8.573670 in from the chord axis. Divide the difference by the square root of two for a 5 in strip." }
+bolt_centres = { mm = 349.25, estimated = true, source = "cad120", basis = "The bolt bore axes sit 6.875 in each side of the centre plane. The horizontal pitch is 13.75 in." }
+bolt_centres_vertical = { mm = 590.55, estimated = true, source = "cad120", basis = "The bore axes sit 11.625 in above and below mid-height. The vertical pitch is 23.25 in, leaving the same 2.375 in between bolt and chord axes as across the width." }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad120", basis = "Each corner plate has one cylindrical through bore of radius .34375 in. Double it for an 11/16 in diameter." }
+not_published = ["load_document"]
+
+# Cat p. 14 uses Super Duty for the 20.5W x 30H family. Use Heavy Duty
+# for the bolt plate variant named on pp. 15 and 26. Follow the item
+# descriptions and web dimensions where the p. 26 heading swaps W and H.
+# Page 14 lists Bolt, mill and colors. The P suffix on p. 26 denotes
+# semi-gloss black powder coating. Exclude the optional fifth chord.
+#
+# Web labels the weights as fork ended. The two 10 ft weights on cat
+# p. 14 refer to different chord walls without a specific bolt code.
+# Fork120 shows steel fork ends. Its 141 lb weight and load document
+# do not apply here. Use the bolt DWGs for the member sizes and layout.
+# All three bolted DWGs show plain plates. Omit the rear flange shown
+# on md120. Verify whether the drawings simplify the backs of the plates.
+# The reader returned code 68. Verify the measured solid geometry.
+#
+# Start at the lower X end of the unscaled block. Centre the chord
+# pattern at Y = 9.25 in, Z = 14 in and roll 180 degrees about X.
+# This puts the 1 in ties above the 2 in ties at odd stations. Even
+# stations carry full frames. Fit equal pitches between the end frame
+# axes 1.375 in from each end. Extend the side axes to the two chord
+# levels. Measure section slopes from negative to positive Y.
+# Keep the fitted coordinates for alignment only.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, 20.5x30"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/20-5x30/"
+title = "20.5x30"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "fork120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-30-x-120-Super-Duty-Cut-Sheet.pdf"
+title = '20.5" x 30" x 120" Super Duty Truss, fork end comparison'
+edition = "Revision A, 28 February 2011"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "md120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/830120-20.5X20.5X120_MEDIUM_DUTY_BOLTING_Cut_Sheet.pdf"
+title = "830120 20.5x20.5x120 Medium Duty bolting, frame and plate comparison"
+edition = "Revision A, 22 April 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/20-5x30-120bolt-truss-cad/"
+title = "20.5x30 (120)(Bolt Truss) - CAD"
+edition = "7 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd205x30-bolt.8a0120p"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["8A0120P"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120"', source = "cat", page = "26" }
+not_published = ["weight"]
+brace_panels = 6
+diagonal_spans = [[87.21766, 514.54973], [548.01873, 975.35081], [1079.93335, 1507.26542], [1540.73443, 1968.0665], [2072.65709, 2499.98916], [2533.45816, 2960.79023]]
+first_diagonal = "up"
+section_braces = [900.82539, 2147.17881]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "md120", basis = "Cad120 takes the 2 in frame members and lower ties to the chord axes. On md120 the same diameter shoulders extend 1.08 points past the chord tangent at 2.88 points per inch. Estimate .625 in from the axis on 20.5x30." }
+corner_plate_offset = { mm = 26.9875, estimated = true, source = "cad120", basis = "The nearer edge of each 45 degree strip meets both frame axes 1.502602 in from the chord. Divide by the square root of two for a 1.0625 in perpendicular offset." }
+status = "draft"
+status_reason = "Confirm 8A0120P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements."
+rev = 1
+notes = "Cad120 has 48 solids. Both sides rise first after the roll. Project the 31.000 degree web axes from vertical over the 28 in rise. Two internal diagonals fall then rise at 35.46557 and 84.53460 in. Equal 19.54167 in pitches fit the frames and ties within 0.006 mm. The far plate face lies 0.0039 mm beyond the 120 in chord ends. Use the nominal length and one estimated joining orientation to align the small upper ties."
