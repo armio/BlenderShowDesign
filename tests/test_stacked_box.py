@@ -521,3 +521,63 @@ def test_inboard_gussets_and_distinct_internal_diameters(stacked, vertical_fork)
     assert _errors(stacked, part) == []
     larger = replace(part.series, section_brace_od=None)
     assert any("side diagonals" in e for e in _errors(stacked, replace(part, series=larger)))
+
+
+@pytest.fixture
+def full_frames(vertical_fork):
+    series = replace(vertical_fork.series, cross_tubes="full-frames", lower_tie_od=None)
+    return replace(vertical_fork, series=series, diagonal_spans=((155, 500), (600, 940), (1060, 1400), (1500, 1845)))
+
+
+def test_every_station_has_posts_and_full_diameter_ties(stacked, full_frames, assert_closed_and_outwards):
+    assert _errors(stacked, full_frames) == []
+    gen = generate(full_frames)
+    assert not size_errors(gen)
+    assert_closed_and_outwards(gen.standard)
+    assert_closed_and_outwards(gen.simple)
+    pts = {tuple(round(c, 7) for c in p) for p in gen.standard.vertices}
+    for x in (.096, .55, 1., 1.45, 1.904):
+        for y in (-.12, .12):
+            assert (round(x + .03, 7), y, 0.) in pts
+        for z in (-.23, .23):
+            assert (round(x + .03, 7), 0., z) in pts
+        assert gen.symbol.count(((x, -.12), (x, .12))) == 1
+    assert [(c.name, c.turns) for c in gen.connections] == [("tongue", 1), ("fork", 1)]
+
+
+@pytest.mark.parametrize("lengths", [
+    ((155, 530), (600, 940)), ((155, 500), (570, 940)),
+])
+def test_side_web_must_clear_each_side_of_an_odd_post(stacked, full_frames, lengths):
+    part = replace(full_frames, diagonal_spans=(*lengths, *full_frames.diagonal_spans[2:]))
+    assert any("both frame posts" in e for e in _errors(stacked, part))
+
+
+def test_internal_braces_are_length_specific_on_full_frames(stacked, full_frames):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    bare = replace(full_frames, section_braces=(), first_section_brace=None)
+    one = replace(full_frames, section_braces=(720.,))
+    for part in (bare, one):
+        assert _errors(stacked, part) == []
+    for part in (replace(bare, first_section_brace="up"), replace(one, first_section_brace=None)):
+        assert any("first_section_brace" in e for e in _errors(stacked, part))
+    a, b, c = map(generate, (bare, one, full_frames))
+    assert a.simple == b.simple == c.simple
+    assert len(a.standard.vertices) < len(b.standard.vertices) < len(c.standard.vertices)
+    for part, gen in ((bare, a), (one, b)):
+        estimated = json.loads(build_props(part, gen, "test")["bsd_estimated"])
+        assert ("section_brace_od" in estimated) == bool(part.section_braces)
+        svg = render_contact_sheet(part.series, [part], {part.id: gen}, {})
+        text = " ".join(" ".join(fromstring(svg).itertext()).split())
+        assert ("none in the model" in text) == (part is bare)
+        assert "two posts and two rails" in text
+        assert "smaller ties" not in text
+
+
+def test_full_frames_exclude_lower_tie_overrides_and_vertical_pins(stacked, full_frames):
+    for name, value in (("lower_tie_od", full_frames.series.cross_od), ("pin_layout", "top-vertical")):
+        part = replace(full_frames, series=replace(full_frames.series, **{name: value}))
+        assert any(name in e for e in _errors(stacked, part))

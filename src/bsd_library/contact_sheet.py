@@ -275,6 +275,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "full-frames":
+        key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
+               "Each line across the plan marks two posts and two rails. The end gussets face inwards. "
+               "Internal diagonals are listed separately for each length.")
     elif series.vertical_fork_frames:
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
                "Every second tie pair has posts. Between frames the lower ties are smaller than the upper ones. "
@@ -527,6 +531,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         measured = product.series.cross_tubes in ("ladder", "alternating-frames") or fork_frames
         places = ", ".join(f"{_number(x) if measured else format(x, 'g')} mm" for x in product.section_braces)
         lines.append((f"section_braces: {places} from the start end", measured))
+    elif product.series.cross_tubes == "full-frames":
+        lines.append(("section_braces: none in the model", True))
     if product.first_section_brace:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
     if product.section_directions:
@@ -616,12 +622,16 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "fork_outer_floor": "distance from the chord axis to the upper recess floor",
             "cross_positions": "positions of the alternating upper and lower ties",
         }
-    if product.series.cross_tubes == "paired-frames":
+    if product.series.cross_tubes in ("paired-frames", "full-frames"):
         estimated_words = estimated_words | {
             "fork_root_radius": "radius at the root of the slot",
             "cross_positions": "positions of the paired upper and lower ties",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
         }
+    if product.series.cross_tubes == "full-frames":
+        estimated_words["cross_positions"] = "positions of the complete intermediate frames"
+        if not product.section_braces:
+            estimated_words["section_braces"] = "absence of internal diagonals"
     if product.series.stack_offset is not None:
         estimated_words = estimated_words | {"stack_width": "width across the diagonal foot"}
         if product.series.backbone_od is not None or product.series.end_plate is not None:

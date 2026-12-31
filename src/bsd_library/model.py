@@ -154,8 +154,8 @@ class Series:
 
     @property
     def vertical_fork_frames(self) -> bool:
-        """Paired ties with horizontal pins and one fitting type per end."""
-        return self.cross_tubes == "paired-frames" and self.pin_layout == "horizontal"
+        """Gusseted frames with horizontal pins and one fitting type per end."""
+        return self.cross_tubes in ("paired-frames", "full-frames") and self.pin_layout == "horizontal"
 
 
 @dataclass(frozen=True)

@@ -363,13 +363,16 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third", "paired-frames")
+    layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third",
+               "paired-frames", "full-frames")
+    if series.cross_tubes == "full-frames" and not series.vertical_fork_frames:
+        subject.error('full-frames needs vertical forks with pin_layout = "horizontal"')
     if series.cross_tubes == "paired-frames" and series.stack_inset is None and not series.vertical_fork_frames:
         subject.error("paired-frames needs stack_inset or vertical forks with horizontal pins")
-    if series.lower_tie_od is not None and not series.vertical_fork_frames:
+    if series.lower_tie_od is not None and not (series.vertical_fork_frames and series.cross_tubes == "paired-frames"):
         subject.error("lower_tie_od needs paired-frames with horizontal pins")
-    if series.section_brace_od is not None and series.cross_tubes != "paired-frames":
-        subject.error("section_brace_od needs paired-frames")
+    if series.section_brace_od is not None and series.cross_tubes not in ("paired-frames", "full-frames"):
+        subject.error("section_brace_od needs paired-frames or full-frames")
     if (series.cross_tubes == "alternating" or _paired_posts(series)) and series.cross_wall is not None:
         if cross is None:
             subject.error("cross_wall needs cross_od on alternating tubes" if not _paired_posts(series) else
@@ -462,13 +465,13 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             omit += THROUGH_FOOT_SIZES
     required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
-    if vertical:
+    if vertical and series.cross_tubes == "paired-frames":
         required += ("lower_tie_od",)
     kind = "vertical forks" if vertical else "horizontal forks with stacking blocks"
     for field in required:
         if getattr(series, field) is None:
             subject.error(f"{kind} need {field}")
-    framed = not corner and series.cross_tubes == "paired-frames"
+    framed = not corner and series.cross_tubes in ("paired-frames", "full-frames")
     if not framed and series.cross_tubes is not None:
         subject.error("stacking blocks cannot be used with cross_tubes")
     for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch",
@@ -529,6 +532,8 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     near = series.gusset_setback.value
     if near < radius or (near + series.gusset_width.value) * math.sqrt(2) >= min(half, rise):
         subject.error("gusset_setback and gusset_width must clear the chord and neighbouring gussets")
+    if vertical and series.cross_tubes == "full-frames":
+        return
     if vertical:
         lower = series.lower_tie_od.value
         if 2 * series.cross_wall.value >= lower:
@@ -757,12 +762,13 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     vertical = series.vertical_fork_frames
     kind = "vertical forks" if vertical else "stacking blocks"
     ties, spans, sections = product.cross_positions, product.diagonal_spans, product.section_braces
-    framed = series.cross_tubes == "paired-frames"
+    full = series.cross_tubes == "full-frames"
+    framed = full or series.cross_tubes == "paired-frames"
     if framed and product.frame_cutback is None:
-        subject.error("paired frames need frame_cutback")
+        subject.error("frames with paired ties need frame_cutback")
     if not spans or not product.first_diagonal or len(spans) % 2:
         subject.error(f"{kind} need an even number of diagonal_spans and first_diagonal")
-    if not sections or not product.first_section_brace:
+    if (not full or sections) and not product.first_section_brace:
         subject.error(f"{kind} need section_braces and first_section_brace")
     for field in ("side_offsets", "plan_spans", "diagonal_directions", "section_directions"):
         if getattr(product, field):
@@ -802,10 +808,17 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
         obstacles = "gussets" if vertical else "blocks"
         subject.error(f"section_braces must increase and clear the ties and {obstacles}")
     bounds = _saddle_bounds(spans, rise, brace / 2, chord, sides=64 if framed else CHORD_SIDES)
-    if framed:
-        # Only even stations have posts. Inboard gussets add their
-        # thickness to the two end posts. Narrow ties leave the side
-        # saddles untrimmed, so the neighbouring webs must stay apart.
+    if full:
+        # The inboard strips add thickness only at the two end frames.
+        for i, ((lo, hi), (left, right)) in enumerate(zip(bounds, pairwise(stations))):
+            low = edge if i == 0 else left + chord / 2
+            high = length - edge if i == len(spans) - 1 else right - chord / 2
+            if lo <= low + _SLACK or hi >= high - _SLACK:
+                subject.error("diagonal_spans must clear both frame posts and any inboard gussets in each bay")
+                break
+    elif framed:
+        # Only even stations have posts in the paired layout. Narrow
+        # ties leave adjacent side saddles untrimmed.
         previous = None
         for i, ((lo, hi), (left, right)) in enumerate(zip(bounds, pairwise(stations))):
             gap = lo - left if i % 2 == 0 else right - hi
@@ -1639,7 +1652,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 if ((series.cross_tubes != "alternating" and not paired) or not _usable(series.cross_od) or
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
                     subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
-            elif series.corner_gusset_leg is None and series.cross_tubes not in ("alternating-frames", "paired-frames"):
+            elif series.corner_gusset_leg is None and series.cross_tubes not in (
+                    "alternating-frames", "paired-frames", "full-frames"):
                 subject.error("frame_cutback needs corner gussets, sloped end frames, alternating frames or paired frames")
             if not product.frame_cutback.estimated:
                 subject.error("frame_cutback must be estimated")
@@ -2030,7 +2044,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     series, places = product.series, product.cross_positions
     if series.diagonal_faces not in ("sides", "sides-and-top") and series.cross_tubes != "top-ladder":
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top", or cross_tubes = "top-ladder"')
-    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder", "paired-frames"):
+    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")
