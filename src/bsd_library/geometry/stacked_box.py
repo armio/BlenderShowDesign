@@ -55,14 +55,17 @@ def _chords(product: Product, length: float, half: float, rise: float, simple: b
                        chord.faces)
 
 
-def _gussets(series: Series, x: float, half: float, rise: float):
+def _gussets(series: Series, x: float, half: float, rise: float, *, lower_drop=0.):
     """Four flat diagonal strips clipped to the centre lines of the frame rails."""
     near = math.sqrt(2) * series.gusset_setback.value / 1000
     far = near + math.sqrt(2) * series.gusset_width.value / 1000
-    shape = ((half, rise - near), (half - near, rise), (half - far, rise), (half, rise - far))
     depth = series.gusset_plate.value / 2000
     faces = ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for sy, sz in pairs((-1, 1), repeat=2):
+        # Extend the 45 degree edges to the actual rail centre line.
+        drop = lower_drop if sz < 0 else 0.
+        shape = ((half, rise - near), (half - near - drop, rise + drop),
+                 (half - far - drop, rise + drop), (half, rise - far))
         vertices = tuple((u, sy * y, sz * z) for u in (x - depth, x + depth) for y, z in shape)
         yield MeshData(vertices, faces if sy == sz else tuple(f[::-1] for f in faces))
 
@@ -151,7 +154,7 @@ def _side_brace(start, end, diameter, radius, ties, *, small_tie_z=None):
     return _close_brace(list(vertices), len(rims[0]), centres=tuple(centres))
 
 
-def _plan(series, half, radius, length, frames, ties, blocks):
+def _plan(series, half, radius, length, frames, ties, blocks, *, tongue_reach=None):
     reach = series.fork_reach.value / 1000
     if series.vertical_fork_frames:
         # Horizontal pins are hidden in plan. Show the two prongs and tab.
@@ -159,10 +162,11 @@ def _plan(series, half, radius, length, frames, ties, blocks):
         shoulder = series.tongue_root.value / 1000
         root = length - series.fork_root.value / 1000
         tip = length + reach
+        start = -(tongue_reach if tongue_reach is not None else reach)
         for y in (-half, half):
-            outline = ((-reach, y - tab), (shoulder, y - tab), (shoulder, y - radius), (tip, y - radius),
+            outline = ((start, y - tab), (shoulder, y - tab), (shoulder, y - radius), (tip, y - radius),
                        (tip, y - gap), (root, y - gap), (root, y + gap), (tip, y + gap), (tip, y + radius),
-                       (shoulder, y + radius), (shoulder, y + tab), (-reach, y + tab), (-reach, y - tab))
+                       (shoulder, y + radius), (shoulder, y + tab), (start, y + tab), (start, y - tab))
             if series.pin_layout == "horizontal-mixed" and y < 0:
                 outline = tuple((length - x, v) for x, v in reversed(outline))
             yield outline

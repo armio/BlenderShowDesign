@@ -773,3 +773,81 @@ def test_cable_ladder_rejects_unsupported_members_and_collisions(stacked, cable_
         (dict(section_braces=(800.,)), "transverse"),
     ]:
         assert any(message in e for e in _errors(stacked, replace(p, **values)))
+
+
+@pytest.fixture
+def rolling_fork(vertical_fork):
+    s = vertical_fork.series
+
+    def mm(v):
+        return replace(s.chord_od, value=v, published=f"{v} mm")
+
+    def fit(v):
+        return replace(s.frame_inset, value=v)
+
+    series = replace(s, cross_tubes="rolling-frames", width=mm(630), height=mm(760), lower_tie_od=None,
+                     chord_od=mm(76.2), cross_od=fit(44), brace_od=fit(32), section_brace_od=fit(36),
+                     castor_bar_width=mm(76.2), castor_bar_height=mm(50.8),
+                     far_frame_inset=fit(99), lower_tie_drop=fit(2), gusset_setback=fit(38.1),
+                     tongue_root=fit(33), tongue_root_radius=fit(6), tongue_nose_radius=fit(38.1),
+                     fork_crown_offset=fit(5), fork_reach=fit(32), fork_nose_radius=fit(11),
+                     fork_slot=fit(28), fork_root_radius=fit(14), fork_pin=fit(22), tongue_thickness=fit(23),
+                     fork_spotface=fit(40), fork_outer_floor=fit(34), fork_inner_floor=fit(34))
+    return replace(vertical_fork, series=series, first_diagonal="up", frame_cutback=None,
+                   diagonal_spans=((152, 535), (570, 932), (1050, 1420), (1460, 1840)),
+                   cross_positions=(996.,), section_braces=(740., 1250.),
+                   castors=((290., -171., 180.), (290., 173., 180.), (1700., -171., 180.), (1700., 173., 180.)),
+                   castor_diameter=mm(101.6), castor_trail=fit(40), rolling_height=fit(891))
+
+
+def test_rolling_frame_unequal_tips_wheel_trail_and_lower_rails(stacked, rolling_fork, assert_closed_and_outwards):
+    p = rolling_fork
+    assert _errors(stacked, p) == []
+    gen = generate(p)
+    assert not size_errors(gen)
+    assert [(c.name, c.pos[0], c.turns) for c in gen.connections] == [("tongue", 0., 1), ("fork", 2., 1)]
+    assert len(gen.symbol) == 7
+    assert sorted(row[0][0] for row in gen.symbol if len(row) == 2) == pytest.approx([.096, .996, 1.901])
+    for mesh in (gen.simple, gen.standard):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.0381, -.315, -.511))
+        assert hi == pytest.approx((2.032, .315, .38))
+        wheels = {(round(x, 5), y > 0) for x, y, z in mesh.vertices if abs(z + .511) < 1e-7}
+        assert wheels == {(.25, False), (.25, True), (1.66, False), (1.66, True)}
+    for station in (.096, .996, 1.901):
+        rail = [z for x, y, z in gen.standard.vertices if abs(x - station) < 1e-7 and .22 < abs(y) < .25 and z < -.3]
+        assert (min(rail), max(rail)) == pytest.approx((-.3659, -.3219))
+    props = build_props(p, gen, "test")
+    assert props["bsd_height_mm"] == pytest.approx(891)
+    assert {"fork_crown_offset", "castor_trail", "lower_tie_drop", "far_frame_inset",
+            "rolling_height"} <= set(json.loads(props["bsd_estimated"]))
+
+
+@pytest.mark.parametrize(("name", "value", "message"), [
+    ("fork_crown_offset", 14, "fork_crown_offset"),
+    ("tongue_root", 9, "tongue_root"),
+    ("tongue_nose_radius", 38.100000001, "tongue_nose_radius"),
+    ("fork_inner_floor", 31, "recess floor"),
+    ("fork_slot", 24, "semicircular"),
+    ("lower_tie_drop", 10, "lower_tie_drop"),
+    ("far_frame_inset", 70, "frame_inset"),
+    ("castor_bar_height", 54, "castor bars"),
+])
+def test_rolling_frame_requires_compatible_profiles(stacked, rolling_fork, name, value, message):
+    s = rolling_fork.series
+    part = replace(rolling_fork, series=replace(s, **{name: replace(s.frame_inset, value=value)}))
+    assert any(message in e for e in _errors(stacked, part))
+
+
+def test_rolling_frame_needs_clear_saddles_and_paired_swivels(stacked, rolling_fork):
+    p = rolling_fork
+    for values, message in [
+        (dict(cross_positions=(520.,)), "diagonal_spans"),
+        (dict(section_braces=(996.,)), "section_braces"),
+        (dict(castors=p.castors[1:]), "castors"),
+        (dict(castors=((290., -171., 90.), *p.castors[1:])), "trail towards"),
+        (dict(castor_trail=None), "castor_trail"),
+        (dict(rolling_height=replace(p.rolling_height, value=780)), "rolling_height"),
+    ]:
+        assert any(message in e for e in _errors(stacked, replace(p, **values)))
