@@ -292,6 +292,21 @@ from −y to +y and bottom diagonals run from +y to −y. Give `cross_od` for
 the four rails and the X of each end frame. Record `frame_inset` inwards
 from the pin. Explain all measurements in `notes`.
 
+**Horizontal forks with single alternating ties.** Set
+`cross_tubes = "alternating"` with `diagonal_faces = "sides"` and
+an outside square section. Give the horizontal fork and tongue sizes,
+`frame_inset`, `cross_od`, `cross_wall` and the three gusset sizes.
+Omit `pin_layout`, the stacking hardware and `section_braces`.
+Each end has two forks and two tongues at opposite corners. At the
+start pin plane the upper fork is on the negative y side. The pin
+axes run along z and both projecting tips count in the overall length.
+
+Give an even number of `diagonal_spans` and one `cross_positions`
+entry at each bend. When `first_diagonal` is `up`, the first tie
+runs between the upper chords. Alternate top and bottom from there.
+Place the gussets outside both end frames. Keep the upper chords on
+top when joining either end.
+
 **Vertical forks with paired ties.** Set `cross_tubes = "paired-frames"`
 and `pin_layout = "horizontal"`. Measure `length` between the pin planes.
 All four tongues start at x = 0 and all four forks end at x = `length`.

@@ -74,7 +74,8 @@ def generate_straight(product: Product) -> Generated:
         from .corner_box import generate_corner_box
 
         return generate_corner_box(product)
-    if product.series.vertical_fork_frames or (product.series.stack_plate is not None and product.series.end_plate is None):
+    if (product.series.vertical_fork_frames or product.series.alternating_forks or
+            (product.series.stack_plate is not None and product.series.end_plate is None)):
         from .stacked_box import generate_stacked_box
 
         return generate_stacked_box(product)
