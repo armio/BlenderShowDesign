@@ -1,0 +1,151 @@
+schema = 1
+
+[series]
+id = "tyler.cable-prt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x12 Cable PRT"
+category = "truss"
+profile = "box"
+connection_system = "cable-prt"
+connection_system_published = "Fixed Vertical Forks"
+finishes = ["mill", "semi-gloss black"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.500"', published_alt = "520.7 mm", source = "cut60", page = "1, plan" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, items 2 and 3, round posts and square ties" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, items 2 and 3" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 4" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 4" }
+diagonal_faces = "sides"
+cross_tubes = "cable-ladder"
+pin_layout = "horizontal-mixed"
+castor_bar_width = { mm = 76.2, published = '3"', source = "cut60", page = "1, item 5, long side along X in plan" }
+support_width = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 9, long side along X in plan" }
+support_thickness = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 9, short side in end view" }
+support_run = { mm = 154.94, estimated = true, source = "cut60", basis = "In end view a support slopes from the upper chord axis 9.25 in off centre to the bar top 9 in lower. Its foot spans about 2.55 to 3.75 in off centre. Fit a 6.10 in run to the midpoint." }
+locator_width = { mm = 38.1, estimated = true, source = "cut60", basis = "In elevation the first black locator spans 2.4375 to 3.9375 in from the pin. Fit a 1.5 in width under each end post." }
+locator_drop = { mm = 50.8, estimated = true, source = "cut60", basis = "The lower edge is 5.76 pt below the bottom chord at 2.88 pt per inch. Use 2 in." }
+locator_radius = { mm = 26.9875, estimated = true, source = "cut60", basis = "The end view shows concave transitions from the lip about .5 in down to the narrower underside. The drawn arcs span about 1 to 1.1 in. Fit a 1.0625 in radius within the 1.125 in step." }
+gusset_plate = { mm = 6.35, estimated = true, source = "cut60", basis = "The small plates on the pin side of the four upper corners run 1.9375 to 2.1875 in from the pin planes. Estimate .25 in thick with a sloping lower edge reaching about 3.25 in below the upper chord axis." }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut60", basis = "The first post edges in elevation are at 156.42 and 162.18 pt. Centre the post 3.1875 in from the pin at 150.12 pt. Both ends of cut96 and cut120 give the same offset." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut60", basis = "The inner cheek opening in plan is .75 in across. The elevation circles on the three sheets scale to .6875 or .8125 in on a .0625 in grid. Estimate .75 in along Y." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut96", basis = "The overall 97.875 in (2486.0 mm) exceeds the pin spacing by 1.875 in. Divide equally. Cut60 and cut120 show the same .9375 in projection." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut60", basis = "The left joint is at 155.34 pt in plan, 5.22 pt or 1.8125 in from the pin. All three lengths agree." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cut60", basis = "The plan shows .3125 and .375 in from the chord axis to the opposite cheek flats. Centre the .6875 in gap." }
+fork_root = { mm = 30.95625, estimated = true, source = "cut60", basis = "The parallel slot edges end about 1.25 in behind the pin. Cut96 gives 1.1875 in and cut120 gives 1.25 in. Fit their midpoint, 1.21875 in." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cut60", basis = "The plan shows a round end to the slot. Fit a semicircle of radius .34375 in across the opening." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cut60", basis = "The fork rounds run from .75 in beyond the pin to the tip at .9375 in. Use .1875 in for the corners and the slot mouth." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut60", basis = "Only the outside cheek has the larger recess. Its opening spans 1.125 in in plan and the outside ring has the same diameter in elevation." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cut60", basis = "The lowest point of the outer opening in plan lies .8125 in from the chord axis. Cut96 and cut120 agree." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut60", basis = "The two flats are .3125 in either side of the chord axis in plan. The end view also gives a .625 in tongue." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cut60", basis = "The tongue flats end 3.06 pt behind the pin axis in plan, giving 1.0625 in." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cut60", basis = "The shoulder runs from 1.0625 to 1.5625 in from the pin and widens by .5 in on each side. Fit a .5 in radius." }
+tongue_nose_radius = { mm = 4.7625, estimated = true, source = "cut60", basis = "In elevation the tongue tip rounds span .75 to .9375 in from the pin. Fit .1875 in. The quarter arcs on the three sheets range from .15625 to .21875 in." }
+load_document = { source = "web", page = "Cut Sheets and Load Tables, page 1 of each length-specific PDF" }
+
+# Web identifies Cable PRT with stacking blocks, fixed vertical forks,
+# mill or powder finish and blue swivel castors. Cat pp. 8 and 27 list
+# powder-coated 8H2060-AFVP, 8H2096-AFVP and 8H2120-AFVP as asexual
+# vertical. Use the drawing numbers and the mill finish indicated by
+# the key on p. 27 for numbers without the P suffix. Each title block
+# gives lbmass. The rounded catalog weights agree. Web gives much lower
+# weights. Its family render shows four forks at one end. Follow each
+# sheet for the actual corners, ladder supports and side webs.
+#
+# Read X from the left pin. Here the near upper and far lower corners
+# have forks. The other two have tongues. All four reverse at the far
+# end. Item 6 gives 6061 aluminum. No chord retaining rings are shown.
+# The upper corners carry small outboard plates. The bottom ties are
+# 2 in square. The castor bars are 3 in along X and 2 in high. Item 9
+# gives 1/8 in walls for the 1 by 2 in ladder supports, matching the
+# .125 in walls of the round posts, square ties and castor bars.
+#
+# Scale each drawing at 2.88 pt per inch from the 20.500 in width,
+# 12.000 in height and 10.000 in from the top of the lower rail to
+# the top of the upper chord, equal to the axis pitch. The 16.500 in
+# inside width checks the 18.5 in transverse pitch. The outlines lie
+# on a .18 pt grid. Extend side tube axes from midway between the
+# outlines to the chord centres. Average each pair of mirrored spans.
+# Place the ladder supports on the bar or tie axes. Fit the swivel
+# centres midway between the bolt rows at 4.5 and 7.625 in off centre.
+# The end views show two rounded slots in the rail under each pair
+# of posts. Fit 2.75 by 1.375 in openings with .125 in corner rounds
+# centred 5.25 in to either side. The fasteners show through them.
+# The castor axes appear 1.5625 in from the pivots. Fit a 1.3125 in
+# tyre width from the side view. The end views set the swivel yaw.
+# The UHMW locator extends 9.25 in each side of centre at the top.
+# Fit a .5 in lip, 1.125 in recess and .125 in bottom corner radius
+# from the end profiles. The outside slope on each upper plate runs
+# from 3.25 in below the chord to about 1.44 in inwards. Fit a .5 in
+# round where it returns to the chord. Wheel trail, yokes, fasteners,
+# locator contours, plates and concealed end cuts remain estimates.
+# Fit .125 in mounting plates on the 60 and .1875 in on the longer
+# lengths. Estimate the hub recesses and end bolt tips, which finish
+# .125 in below the lower chord axes inside the access windows.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Tyler Cable Truss"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/cable-truss/"
+title = "Cable Truss"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2026/04/8H2060-AVF-CUT-SHEET-12X20.5X60-CABLE-TRUSS-ASEXUAL-VERTICAL-FORKENDED.pdf"
+title = "12X20.5X60 Cable Truss Forkended"
+edition = "29 January 2026, 8H2060-AVF, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2026/04/8H2096-F-CUT-SHEET-12X20.5X96-CABLE-TRUSS-FORKENDED.pdf"
+title = "20.5X12X96 Cable Truss"
+edition = "29 January 2026, 8H2096-F, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2026/04/8H2120-F-CUT-SHEET-12X20.5X120-CABLE-TRUSS-FORKENDED.pdf"
+title = "12X20.5X120 Cable Truss"
+edition = "29 January 2026, 8H2120-F, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.cable-prt.8h2060-avf"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["8H2060-AVF"]
+finish = "mill"
+length = { mm = 1524.0, published = "5’", source = "cat", page = "8, Tyler Cable Truss, 5 ft row and 8H2060-AFVP" }
+weight = { kg = 36.635, published = "80.766 lbmass", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[161.925, 415.925], [477.04375, 731.04375], [792.95625, 1046.95625], [1108.075, 1362.075]]
+first_diagonal = "up"
+cross_positions = [330.2, 762.0, 1193.8]
+internal_frames = [206.375, 1317.625]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The post flats lie 1.80 pt from the chord axes in elevation. Fit .625 in at 2.88 pt per inch." }
+castor_diameter = { mm = 101.6, published = '4"', source = "cut60", page = "1, item 8" }
+castor_tie_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 5" }
+castor_stud_height = { mm = 9.525, estimated = true, source = "cut60", basis = "The exposed fasteners in elevation rise about 1.08 pt above the top face of the bar. Estimate .375 in." }
+rolling_height = { mm = 435.9402, published = '17.163"', published_alt = "435.9 mm", source = "cut60", page = "1, elevation including castors" }
+castors = [[206.375, -153.9875, 90], [206.375, 153.9875, 90], [1317.625, -153.9875, 90], [1317.625, 153.9875, 90]]
+status = "draft"
+status_reason = "Confirm the finish and part number against the powder listing, the conflicting web weight, the mixed ends, support cuts, locators and castor hardware."
+rev = 1
+notes = "The title block gives 8H2060-AVF. The table heading shortens it to 8H2060-F. Web labels the 60 in link 8H2096-AVF but links the 8H2060-AVF drawing. Use the nominal 60 in length from the title, confirmed by 5 ft on cat p. 8 and a scaled pin pitch of 172.8 pt. The drawing weight rounds to 81 lb on cat p. 8. Web gives 59 lbs. Each side has four 45 degree diagonals, rising first. Bottom ties at 13, 30 and 47 in leave the printed 15.000 in (381.0 mm) gap. Pair the four ladder supports over bars at 8.125 and 51.875 in. Both visible wheels trail towards positive Y."

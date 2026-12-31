@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 20 | 0 | 0 | 56 |
+| 2 | Tyler Truss | 21 | 0 | 0 | 57 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -42,6 +42,7 @@ Draft products:
 - `tyler.avplus12-bolt.817060`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.avplus12-bolt.817096`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
 - `tyler.avplus12-bolt.817120`: Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue.
+- `tyler.cable-prt.8h2060-avf`: Confirm the finish and part number against the powder listing, the conflicting web weight, the mixed ends, support cuts, locators and castor hardware.
 - `tyler.centerline16-fh.841060-fhp`: Confirm the fork code, weight and different brace stations in the drawing and CAD.
 - `tyler.centerline16-fh.841096-fhp`: Confirm the fork code, weight, transverse openings and lower rail alignment.
 - `tyler.centerline16-fh.841120-fhp`: Check the fork code, weight, assumed through holes and the four brace cuts at the lower ties.
