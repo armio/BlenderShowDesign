@@ -263,8 +263,8 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
     return sleeve(0, span, edge, bore)
 
 
-def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side):
-    """One flat bar with four through holes and no internal faces at the cell boundaries."""
+def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side, *, reach=0., opening=0.):
+    """One continuous four-hole bar, optionally turned back along its inside edge."""
     cy, cz = centre
     split = (cz + offset) / 2
     vertices, faces = {}, []
@@ -274,6 +274,18 @@ def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side
         faces.append(indices if side > 0 else indices[::-1])
 
     start, end = span
+    if reach:
+        # Leave a strip one plate thickness wide for the bent lip. The
+        # return stops at the inner tangents of the two vertical posts.
+        edge = inner
+        inner += end - start
+        root = end if reach > 0 else start
+        for depth, length, v in ((start, end, height), (*sorted((root, root + reach)), opening)):
+            for sign in (-1, 1):
+                corners = [(x, (u, sign * v)) for x, u in
+                           ((depth, edge), (length, edge), (length, inner), (depth, inner))]
+                face(*corners[::sign])
+
     for sign in (-1, 1):
         for lo, hi, axis in ((0., split, offset), (split, height, cz)):
             # In the bar plane, each hole sees all corners of its convex cell.
@@ -282,12 +294,26 @@ def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side
             if lo < shoulder < hi:
                 corners.append((outer, shoulder))
             corners.extend(((outer - max(0., hi - shoulder), hi), (inner, hi)))
+            if reach and lo < opening < hi:
+                corners.append((inner, opening))
             corners = [(u, sign * v) for u, v in corners][::sign]
             axis *= sign
             arcs = []
             for a, b in zip(corners, corners[1:] + corners[:1]):
                 # Omit the common edges at the midline and between the two pitches.
-                if a[1] != b[1] or abs(a[1]) == height:
+                if reach and a[0] == b[0] == inner:
+                    # Follow the section around the lip instead of closing
+                    # the bar and adding a second solid against its back.
+                    path = [(start, inner), (start, edge), (end, edge), (end, inner)]
+                    if max(abs(a[1]), abs(b[1])) <= opening:
+                        tip = [(root + reach, edge), (root + reach, inner)]
+                        if reach > 0:
+                            path[-1:-1] = tip
+                        else:
+                            path[1:1] = tip[::-1]
+                    for (x, u), (y, v) in zip(path, path[1:]):
+                        face((x, (u, a[1])), (x, (u, b[1])), (y, (v, b[1])), (y, (v, a[1])))
+                elif a[1] != b[1] or abs(a[1]) == height:
                     face((start, a), (start, b), (end, b), (end, a))
                 angle = math.atan2(a[1] - axis, a[0] - cy)
                 sweep = (math.atan2(b[1] - axis, b[0] - cy) - angle) % math.tau
@@ -306,6 +332,25 @@ def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side
                 face(*((end, pt) for pt in cap))
                 face(*((start, pt) for pt in reversed(cap)))
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def horizontal_bars(series: Series, length: float, half_width: float, rise: float) -> Iterator[MeshData]:
+    """Two four-hole bars per end on a fully round frame."""
+    thick = series.end_plate.value / 1000
+    outer = rise + series.chord_od.value / 2000 - series.end_plate_inset.value / 1000
+    inner = outer - series.end_plate_bar.value / 1000
+    half = series.end_plate_height.value / 2000
+    cut = series.end_plate_chamfer.value / 1000
+    centre = tuple(mm / 1000 for mm in bar_hole_centre(series))
+    offset = series.bolt_centres_inner.value / 2000
+    radius = series.bolt_hole.value / 2000
+    opening = half_width - series.cross_od.value / 2000
+    reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.
+    for span, depth in (((0., thick), reach), ((length - thick, length), -reach)):
+        for side in (-1, 1):
+            part = _four_hole_bar(span, inner, outer, half, cut, centre, offset, radius, side,
+                                  reach=depth, opening=opening)
+            yield MeshData(tuple((x, -v, u) for x, u, v in part.vertices), part.faces)
 
 
 def _member(span: Span, half: float, axis: float, radius: float, width: float,

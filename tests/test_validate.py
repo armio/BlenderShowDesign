@@ -3307,3 +3307,26 @@ def test_four_holes_per_bar_need_clear_spacing(mutate, tmp_path, inner, problem)
 def test_second_horizontal_pitch_rejects_side_plates(mutate, tmp_path):
     lines = _chamfered(bolt_centres_inner=70)
     assert any("bolt_centres_inner needs" in msg for _, msg in _plate_said(mutate, tmp_path, *lines))
+
+
+@pytest.mark.parametrize("changes, problem", [
+    ({}, None), (dict(end_plate_return=None), None), (dict(end_plate_return=26), "round frame axis"),
+    (dict(end_plate_inset=27), "resting on the round frame"), (dict(end_plate_height=200), "span the opening"),
+    (dict(end_plate_chamfer=66), "return thickness"), (dict(end_frame_depth=50), "end_frame_depth"),
+    (dict(bolt_centres_inner=None), "bolt_centres_inner"), (dict(cross_od=40), "equal to chord_od"),
+])
+def test_two_pitches_and_a_return_on_round_frames(mutate, tmp_path, changes, problem):
+    sizes = dict(end_plate=10, end_plate_bar=75, end_plate_return=25, end_plate_inset=25,
+                 end_plate_height=250, end_plate_chamfer=40, bolt_centres=170,
+                 bolt_centres_inner=100, bolt_hole=16, cross_od=50) | changes
+    bars = _bars("top-bottom") + _figures(**{k: v for k, v in sizes.items() if v is not None})
+    layout = ['brace_panels = 4', 'first_diagonal = "up"', 'first_section_brace = "down"',
+              'diagonal_spans = [[95,495],[540,940],[1060,1460],[1505,1905]]',
+              'section_braces = [1320]', 'notes = "Scaled in plan. Keep lighter ties on top."',
+              *_figures(frame_cutback=15)]
+    cat = mutate(tmp_path, SIDES, (BOXB, PANELS, ""), _added(*bars, 'cross_tubes = "alternating-frames"'),
+                 (BOXB, NAME_2M, "\n".join([NAME_2M, *layout])))
+    if problem:
+        assert any(problem in msg for _, msg in _said(cat))
+    else:
+        assert _said(cat) == []
