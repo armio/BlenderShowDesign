@@ -692,15 +692,22 @@ def _check_short_foot(subject: _Subject, series: Series, half: float, radius: fl
 def _check_bolted_feet(subject: _Subject, series: Series) -> None:
     foot = ("stack_width", "stack_depth", "stack_plate", "stack_lip", "stack_foot", "stack_offset",
             "stack_hole", "stack_countersink", "stack_sink_depth", "stack_counterbore", "stack_counterbore_depth")
-    corners = series.end_plate_bars == "corners" and series.cross_tubes == "alternating"
-    # The corner plate checks already require the inset and rectangular end tubes.
+    rail = series.backbone_od is not None
+    corners = series.end_plate_bars == "corners" and (rail or series.cross_tubes == "alternating")
+    if rail and (not corners or series.end_plate_return is not None):
+        subject.error("a bolted centre rail needs corner plates without returns")
+    # Corner plate checks cover the end tubes on alternating layouts.
     bars = () if corners else CHAMFERED_END_SIZES
-    required = (*foot, *SLOPED_FRAME_SIZES, *bars, "width", "height", "chord_od", "cross_od",
+    frame = ("backbone_od", "backbone_wall") if rail else SLOPED_FRAME_SIZES
+    required = (*foot, *frame, *bars, "width", "height", "chord_od", "cross_od",
                 "cross_wall", "brace_od", "brace_wall")
     for name in required:
         if getattr(series, name) is None:
             subject.error(f"bolted stacking feet need {name}")
-    allowed = (*foot, "stack_hole_shift") + (("cross_tubes",) if corners else ())
+    if rail:
+        allowed = (*foot, *frame)
+    else:
+        allowed = (*foot, "stack_hole_shift") + (("cross_tubes",) if corners else ())
     for name in (*STACK_SIZES, *FORK_SIZES, *PLAN_BRACE_SIZES, "cross_tubes", "frame_inset",
                  "receiver_rings", "chord_pitch", "brace_pitch"):
         if name not in allowed and getattr(series, name) is not None:
@@ -708,10 +715,12 @@ def _check_bolted_feet(subject: _Subject, series: Series) -> None:
     if (series.profile != "box" or series.diagonal_faces != "sides" or
             series.cross_section_reference != "outside" or (not corners and series.end_plate_bars != "sides")):
         subject.error("bolted stacking feet need an outside box with side bars or alternating corner plates and side diagonals")
-    if not all(_usable(getattr(series, name)) for name in required) or not _usable(series.end_frame_depth):
+    if not all(_usable(getattr(series, name)) for name in required):
+        return
+    if not rail and not _usable(series.end_frame_depth):
         return
     chord = series.chord_od.value
-    if series.end_frame_depth.value != chord or series.cross_od.value != chord:
+    if (not rail and series.end_frame_depth.value != chord) or series.cross_od.value != chord:
         subject.error("end_frame_depth and cross_od must equal chord_od for bolted stacking feet")
     if series.cross_wall.value * 2 >= chord:
         subject.error("cross_wall must be less than half cross_od")
@@ -725,7 +734,7 @@ def _check_bolted_feet(subject: _Subject, series: Series) -> None:
 def _check_corner_foot(subject: _Subject, series: Series, half: float, radius: float) -> None:
     offset = series.stack_offset.value
     reach = series.stack_width.value / math.sqrt(2)
-    if series.end_plate is not None:
+    if series.backbone_od is None:
         if (2 * offset - reach <= 2 * radius or 2 * offset + reach - radius >= half or
                 2 * reach <= radius + series.stack_lip.value):
             subject.error("stack_width and stack_offset must separate the feet and leave a flat lip")
@@ -829,8 +838,8 @@ def _check_paired_feet_layout(subject: _Subject, product: Product) -> tuple[floa
     """Each internal station has an upper and a lower tie."""
     series = product.series
     ties, spans = product.cross_positions, product.diagonal_spans
-    bolted = series.end_plate is not None
-    label = "the bolted frame" if bolted else "the centre rail"
+    rectangular = series.end_plate is not None and series.backbone_od is None
+    label = "the bolted frame" if rectangular else "the centre rail"
     if not spans or not product.first_diagonal:
         subject.error(f"{label} needs diagonal_spans and first_diagonal")
     if not ties:
@@ -838,21 +847,22 @@ def _check_paired_feet_layout(subject: _Subject, product: Product) -> tuple[floa
     for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
         if getattr(product, field):
             subject.error(f"{label} cannot be used with {field}")
-    inset = (series.end_plate, series.end_frame_depth) if bolted else (series.frame_inset,)
+    depth = series.end_frame_depth if rectangular else series.chord_od
+    inset = (series.end_plate, depth) if series.end_plate is not None else (series.frame_inset,)
     if not all(_usable(q) for q in (series.height, series.chord_od, product.length, *inset,
                                     series.stack_offset, series.stack_width, series.stack_lip, series.brace_od)):
         return None
-    start = series.end_plate.value + series.end_frame_depth.value / 2 if bolted else series.frame_inset.value
+    start = series.end_plate.value + depth.value / 2 if series.end_plate is not None else series.frame_inset.value
     end = product.length.value - start
     chord = series.chord_od.value
     reach = 2 * series.stack_offset.value + series.stack_width.value / math.sqrt(2) + series.stack_lip.value
     if (end - start <= 2 * reach or
             any(not start + reach + chord / 2 < x < end - reach - chord / 2 for x in ties or ()) or
             any(b - a <= chord for a, b in pairwise(ties or ()))):
-        subject.error("cross_positions must clear the feet and other ties" if bolted else
+        subject.error("cross_positions must clear the feet and other ties" if rectangular else
                       "cross_positions must leave room for the feet and the rail between each pair of ties")
     pitch = series.height.value - chord
-    if bolted:
+    if rectangular:
         if pitch <= chord:
             subject.error("height must leave space for diagonal_spans between the chord tangents")
             return None
@@ -1293,7 +1303,8 @@ def _radius_at(profile: tuple[tuple[float, float], ...], x: float) -> float:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
-    corner_frames = series.end_plate_bars == "corners" and series.cross_tubes == "alternating-frames"
+    corner_frames = series.end_plate_bars == "corners" and (
+        series.cross_tubes == "alternating-frames" or series.backbone_od is not None)
     if series.bolt_centres_vertical is not None and not corner_frames and (
             series.end_plate_bars not in TWO_BARS or series.end_plate_chamfer is None):
         subject.error("bolt_centres_vertical needs chamfered bars or corner plates on alternating frames")
@@ -1332,14 +1343,14 @@ def _check_corner_plates(subject: _Subject, series: Series) -> None:
         if (_usable(series.end_plate_return) and _usable(series.end_frame_depth) and
                 series.end_plate_return.value > series.end_frame_depth.value + _SLACK):
             subject.error("end_plate_return must stay within end_frame_depth")
-    elif series.cross_tubes != "alternating-frames":
-        subject.error("corner plates need alternating or alternating-frames cross tubes")
+    elif series.cross_tubes != "alternating-frames" and series.backbone_od is None:
+        subject.error("corner plates need alternating or alternating-frames cross tubes or a centre rail")
     if series.profile != "box" or series.cross_section_reference != "outside":
         subject.error("corner plates need a box with outside dimensions")
     if _usable(series.width) and _usable(series.height):
         width, height = series.width.value, series.height.value
         vertical = series.bolt_centres_vertical
-        if width != height and series.cross_tubes != "alternating-frames":
+        if width != height and rectangular:
             subject.error("corner plates on rectangular tubes need a square box")
         elif width != height and vertical is None:
             subject.error("non-square alternating frames need bolt_centres_vertical")
@@ -1740,7 +1751,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         frames = _check_receiver_frames(subject, product, series) if series.receiver_rings is not None else None
         if any(getattr(product, name) is not None for name in SIDE_HOLE_SIZES):
             _check_side_holes(subject, product)
-        stacked_corners = series.end_plate_bars == "corners" and series.stack_plate is not None
+        stacked_corners = (series.end_plate_bars == "corners" and series.stack_plate is not None
+                           and series.backbone_od is None)
         if product.diagonal_cut is not None:
             _check_choice(subject, "diagonal_cut", product.diagonal_cut, ("flat",))
             if not stacked_corners and not _paired_posts(series):

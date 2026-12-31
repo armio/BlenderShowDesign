@@ -8,7 +8,7 @@ from . import Connection, Generated, joint_turns, rectangle, section_outside
 from .corner_foot import corner_foot, foot_plan
 from .fork_frame import corner_frame, cross_tube, slender_post
 from .horizontal_fork import horizontal_chord
-from .inset import _close_brace, fitted_tube
+from .inset import _close_brace, fitted_tube, open_chord
 from .mesh import MeshData, merge, tube
 from .stacking_block import stacking_block
 
@@ -198,18 +198,46 @@ def _plan(series, half, radius, length, frames, ties, blocks, *, tongue_reach=No
                 yield tuple((x + r * a, y + r * b) for a, b in (*circle, circle[0]))
 
 
+def _bolted_plan(product, half, radius, length, frames, ties):
+    series = product.series
+    plate = series.end_plate.value / 1000
+    reach = math.sqrt(2) * (product.corner_plate_offset.value + series.end_plate_bar.value) / 1000
+    for sign in (-1, 1):
+        y = sign * half
+        yield rectangle(0., y - radius, length, y + radius)
+        for x in (0., length - plate):
+            yield rectangle(x, y - sign * reach, x + plate, y)
+    for x in (*frames, *ties):
+        yield ((x, -half), (x, half))
+    circle = [(math.cos(i * math.pi / 12), math.sin(i * math.pi / 12)) for i in range(24)]
+    yield from foot_plan(series, frames, half, radius, circle)
+
+
 def generate_stacked_box(product: Product) -> Generated:
-    """Join at the pin planes, with both tips projecting beyond them."""
+    """Join at the plate faces or pin planes. Only the forks project past the joint."""
     series = product.series
     length = product.length.value / 1000
     width, height = section_outside(series)
     radius, brace = series.chord_od.value / 2000, series.brace_od.value / 1000
     half, rise = width / 2 - radius, height / 2 - radius
-    inset = series.frame_inset.value / 1000
-    frames = inset, length - inset
+    bolted = series.end_plate is not None
     ties = [x / 1000 for x in product.cross_positions]
-    parts = list(_chords(product, length, half, rise, False))
-    simple = list(_chords(product, length, half, rise, True))
+    if bolted:
+        from .corner_box import corner_plates
+
+        inset = series.end_plate.value / 1000 + radius
+        wall = series.chord_wall.value / 1000
+        parts, simple = [], []
+        for y, z in pairs((-half, half), (-rise, rise)):
+            parts.append(open_chord(y, z, length, radius, wall, sides=_SIDES))
+            simple.append(tube((0., y, z), (length, y, z), 2 * radius, 16))
+        for x, direction in ((0., 1), (length, -1)):
+            parts.extend(corner_plates(product, x, direction, half, None, rise=rise))
+    else:
+        inset = series.frame_inset.value / 1000
+        parts = list(_chords(product, length, half, rise, False))
+        simple = list(_chords(product, length, half, rise, True))
+    frames = inset, length - inset
     backbone = series.backbone_od is not None
     full = series.cross_tubes == "full-frames"
     framed = full or series.cross_tubes == "paired-frames"
@@ -261,7 +289,7 @@ def generate_stacked_box(product: Product) -> Generated:
     for x, sign in zip(frames, (-1, 1)):
         frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
         parts.append(frame)
-        if product.omit_gussets:
+        if bolted or product.omit_gussets:
             continue
         # Frames with all tongues at one end carry the strips inside.
         centre = x + (-sign if uniform_ends else sign) * (radius + series.gusset_plate.value / 2000)
@@ -286,13 +314,14 @@ def generate_stacked_box(product: Product) -> Generated:
         parts.append(fitted_tube((x, -half, z), (x, half, -z), internal, _SIDES, radius, chord_sides=_SIDES))
         z = -z
 
-    reach = series.fork_reach.value / 1000
+    reach = 0. if bolted else series.fork_reach.value / 1000
     up, turns = (0., 0., 1.), joint_turns(series)
     start, end = ("tongue", "fork") if uniform_ends else ("end_a", "end_b")
     depth = 0. if vertical or series.alternating_forks else series.stack_depth.value / 1000
     return Generated(
         standard=merge(parts), simple=merge(simple),
-        symbol=tuple(_plan(series, half, radius, length, frames, ties, blocks)),
+        symbol=(tuple(_bolted_plan(product, half, radius, length, frames, ties)) if bolted else
+                tuple(_plan(series, half, radius, length, frames, ties, blocks))),
         connections=(Connection(start, (0., 0., 0.), (-1., 0., 0.), up, turns),
                      Connection(end, (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(-reach, -width / 2, -height / 2 - depth),

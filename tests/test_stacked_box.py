@@ -66,6 +66,52 @@ def paired(stacked):
     return part
 
 
+@pytest.fixture
+def bolted_rail(paired):
+    s = paired.series
+
+    def mm(value):
+        return replace(s.chord_od, value=value, published=f"{value} mm")
+
+    s = replace(s, fork_slot=None, tongue_thickness=None, fork_reach=None, fork_nose_radius=None,
+                fork_root=None, fork_root_radius=None, fork_pin=None, fork_spotface=None,
+                fork_outer_floor=None, fork_shank=None, tongue_root=None, tongue_root_radius=None,
+                tongue_nose_radius=None, frame_inset=None, gusset_setback=None, gusset_width=None,
+                gusset_plate=None, brace_wall=mm(3), height=mm(570), end_plate=mm(11), end_plate_bars="corners",
+                end_plate_bar=mm(82), bolt_centres=mm(290), bolt_centres_vertical=mm(400), bolt_hole=mm(18))
+    return replace(paired, series=s, corner_plate_offset=replace(s.stack_width, value=35))
+
+
+def test_bolted_rail_uses_the_plates_as_joining_planes(stacked, bolted_rail, assert_closed_and_outwards):
+    assert _errors(stacked, bolted_rail) == []
+    gen = generate(bolted_rail)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((0., -.23, -.336))
+        assert hi == pytest.approx((2., .23, .285))
+    assert [(c.name, c.turns) for c in gen.connections] == [("end_a", 1), ("end_b", 1)]
+    # All four bores traverse the whole plate at each end.
+    for x in (0., .011, 1.989, 2.):
+        for y in (-.145, .145):
+            for z in (-.2, .2):
+                ring = [(v, w) for u, v, w in gen.standard.vertices if abs(u - x) < 1e-8
+                        and abs(math.hypot(v - y, w - z) - .009) < 1e-8]
+                assert len(ring) >= 16
+    for sign in (-1, 1):
+        assert any(len(line) == 2 and line[0] == pytest.approx((.041, sign * .03)) and
+                   line[1] == pytest.approx((1.959, sign * .03)) for line in gen.symbol)
+
+
+def test_bolted_rail_requires_plain_plates_and_equal_hole_insets(stacked, bolted_rail):
+    s = bolted_rail.series
+    for changes in (dict(end_plate_return=s.chord_od), dict(bolt_centres_vertical=s.bolt_centres),
+                    dict(backbone_wall=None), dict(cross_tubes="alternating"), dict(end_plate_bars="sides")):
+        assert _errors(stacked, replace(bolted_rail, series=replace(s, **changes)))
+
+
+
 def test_backbone_runs_between_lower_ties_and_all_four_feet_keep_their_pitch(
         stacked, paired, assert_closed_and_outwards):
     assert _errors(stacked, paired) == []

@@ -323,6 +323,8 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     key = _KEY_RECEIVERS if series.receiver_rings is not None else _KEY + plates
     if series.stack_offset is not None and series.end_plate is not None:
         ties = "only the upper ties of the alternating layout" if series.cross_tubes == "alternating" else "paired ties"
+        if series.backbone_od is not None:
+            ties = "four diagonal corner plates per end, paired ties, the lower centre rail"
         key = ("Key: measure length between the outside plate faces, and all positions from the start face. "
                f"The plan shows {ties} and four feet. Keep the feet underneath when joining ends.")
     elif series.stack_block_hole is not None:

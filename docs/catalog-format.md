@@ -913,6 +913,21 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
+**Bolted ends with a lower centre rail.** Use the four corner plates
+below on round end frames. Omit the plate returns, fork dimensions,
+gussets, `cross_tubes`, `frame_cutback` and `frame_inset`. Each end
+frame axis sits half a chord diameter behind the plate. Measure
+`length` between the outside plate faces and all longitudinal
+positions from the start face.
+
+Give `backbone_od` and `backbone_wall` for the lower centre rail.
+Match the rail, end frame and tie diameters to `chord_od`. Each
+`cross_positions` entry places an upper and a lower tie without
+intermediate posts. The centre rail meets every lower tie and both
+end frames. Use the four individual feet with centred bores. Give
+`diagonal_spans` at the chord axes and set `first_diagonal` from the
+side view with the feet down. Leave out internal diagonals.
+
 **Corner plates.** On a box straight with outside dimensions,
 use `end_plate_bars = "corners"` together with `diagonal_faces = "sides"`.
 There are four separate plates at each end. Give `end_plate` for their
