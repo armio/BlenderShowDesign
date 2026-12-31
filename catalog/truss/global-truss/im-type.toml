@@ -172,6 +172,22 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "im-0390"
+url = "https://globaltruss.de/detail/2dd354931a194bcfa5368f456a45b523/datasheet"
+title = "Global Truss iM 39cm, IM-0390 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-0390-view"
+url = "https://globaltruss.de/iM-39cm/IM-0390"
+title = "Global Truss iM 39cm, IM-0390 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.im-type.im-1820"
 kind = "straight"
@@ -277,3 +293,18 @@ status = "draft"
 status_reason = "No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece."
 rev = 1
 notes = "Global Truss iM-4000 Straight.dwg, fork spline 9B. EAN 4251665075933. 4000 mm between pins gives 4050 mm over tips. Shipping dimensions are 4050 × 350 × 350 mm. The matching DWG gives Weight_Metric 42,34 and Weight_Imperial 93,34 without units. The sheet lists 42,34 kg under shipping only. Omitted the weight pending confirmation. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Fourteen spans per face. Both end spans project 274.799 mm. The twelve middle spans project 280 mm. Projected the plan edge midlines to the chord axes. The plan edge pairs agree with the published 25 mm webs. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The product view also shows an X at midspan absent from the plan. Its projected station is about 2000.5 mm. Estimated the centre at the 2000 mm node and the tube diameter from the end X. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.9 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
+
+[[product]]
+id = "global-truss.im-type.im-0390"
+kind = "straight"
+name = "iM 39cm"
+part_numbers = ["IM-0390"]
+length = { mm = 390, published = "39 cm", source = "im-0390", page = "1, Traversenlänge" }
+weight = { kg = 9.64, published = "9,64 kg", source = "im-0390", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "crossed"
+diagonal_spans = [[45.61561, 344.38439], [45.18407, 344.81593]]
+status = "draft"
+status_reason = "Confirm the web diameter, orientation of each crossing, cut details and iL-derived fork dimensions on an iM piece."
+rev = 1
+notes = "Global Truss iM-0390 Straight.dwg, fork profiles 83 and 8C. EAN 4042659502333. The 390 mm pin pitch gives 440 mm over tips. Shipping dimensions are 450 × 350 × 360 mm. The 299.2 mm chord pitch gives 347.2 mm outside. The plan shows two diagonals crossing at x = 195 mm. Projecting their edges to the chord axes gives two nearly 45 degree runs. Retained the slight tilt from the E0/E4 and E8/E6 edge pairs for the rising diagonal and DE/DD and EF/EB for the falling diagonal. Their chord intercepts differ from a square X by about 0.216 mm. The decimal places preserve the projections. Manufacturing tolerances are unknown. Used the published 25 mm webs despite about 25.4 mm in plan. The product view supports one X on each longitudinal face and one at each end without perimeter rails. Inferred the side and lower arms from the plan. Modelled coplanar mitres. The actual welds and cut order are unknown. The view suggests 15.8 mm tongue bores and circular fixings about 65 and 125 mm from each pin on the upper near chord, 95 mm on the lower near chord. Their hidden construction is unknown."
