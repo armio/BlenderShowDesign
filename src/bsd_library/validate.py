@@ -973,7 +973,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
             previous = hi
     elif any(lo <= start + chord / 2 or hi >= end - chord / 2 for lo, hi in bounds):
         subject.error("diagonal_spans must clear the end posts")
-    _check_section_clearance(subject, product, width, rise, (brace + internal) / 2)
+    _check_section_clearance(subject, product, width, rise, brace / 2, internal / 2)
     return start, end
 
 
@@ -2546,7 +2546,7 @@ def _check_rolling_layout(subject: _Subject, product: Product) -> tuple[float, f
     if (any(not inset < x < far or any(abs(x - t) <= (frame + diagonal) / 2 for t in stations)
             for x in sections) or any(b - a <= diagonal for a, b in pairwise(sections))):
         subject.error("section_braces must increase and clear the transverse frames")
-    _check_section_clearance(subject, product, width, pitch, (brace + diagonal) / 2)
+    _check_section_clearance(subject, product, width, pitch, brace / 2, diagonal / 2)
     wheel, trail = product.castor_diameter.value, product.castor_trail.value
     if not (math.isclose(wheel, 101.6) and math.isclose(s.castor_bar_width.value, .75 * wheel) and
             math.isclose(s.castor_bar_height.value, .5 * wheel) and math.isclose(chord, .75 * wheel)):
@@ -2960,17 +2960,24 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     if (any(not start < x < end or abs(math.remainder(x - start, step)) <= chord / 2 + radius
             for x in places) or any(b - a <= 2 * radius for a, b in pairwise(places))):
         subject.error("section_braces must increase and clear the frames, ties and one another")
-    _check_section_clearance(subject, product, width, rise, 2 * radius)
+    _check_section_clearance(subject, product, width, rise, radius, radius)
 
 
-def _check_section_clearance(subject: _Subject, product: Product, width: float, rise: float, radii: float) -> None:
+def _check_section_clearance(subject: _Subject, product: Product, width: float, rise: float,
+                             side_radius: float, section_radius: float) -> None:
     if min(width, rise) <= 0:
         return
     # The axes in the section and on the side have directions (0, width, ±rise)
     # and (run, 0, ±rise). Project the station gap onto their common normal.
     for a, b in product.diagonal_spans:
-        separation = radii * math.hypot(1., (b - a) / rise, (b - a) / width)
-        if any(min(abs(x - a), abs(x - b)) <= separation for x in product.section_braces):
+        slope = (b - a) / rise
+        separation = (side_radius + section_radius) * math.hypot(1., slope, (b - a) / width)
+        # The closest points on the infinite axes can lie beyond a chord.
+        # Between chord levels the side tube projects at most this much
+        # past each endpoint along X, even before cutting the saddles.
+        reach = side_radius * math.hypot(1., slope) + section_radius
+        if any(a - reach <= x <= b + reach and min(abs(x - a), abs(x - b)) <= separation
+               for x in product.section_braces):
             subject.error("section_braces must pass clear of the side diagonals")
             break
 
