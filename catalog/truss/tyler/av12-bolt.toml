@@ -112,3 +112,23 @@ status = "draft"
 status_reason = "Confirm the legacy 60 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
 rev = 1
 notes = "The 26.625 in plan clearance gives a single pair at 30 in. Four bays on each face rise first with 13.8125 in pitch. The projected endpoints agree within .30 mm on cut60 at 21.03 pixels per inch and .002 mm on cad60. Check the rounded plate edges against this drawing."
+
+[[product]]
+id = "tyler.av12-bolt.96in"
+kind = "straight"
+name = "8 ft straight"
+not_published = ["part_numbers"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, elevation" }
+weight = { kg = 23.587, published = "52 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[78.184375, 332.184375], [367.903125, 621.903125], [657.621875, 911.621875], [947.340625, 1201.340625], [1237.059375, 1491.059375], [1526.778125, 1780.778125], [1816.496875, 2070.496875], [2106.215625, 2360.215625]]
+first_diagonal = "up"
+cross_positions = [639.7625, 1219.2, 1798.6375]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "The tie shoulders span 154.5 pixels in plan against 211.5 for the section. Fit 8.75 in between flats or .625 in from each chord axis. Assume the lower ties match." }
+plate_corner_cut = { mm = 61.595, estimated = true, source = "cut96", basis = "At 16.67 pixels per inch the outer cut projects to a line whose two absolute offsets from centre sum to about 8.22 in. Subtract from 5.270 plus 5.375 in and fit 2.425 in legs." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The plan shows a rounded front at the inner edge of each bar. Fit half the .375 in thickness. Confirm the same relief on the diagonal and outer edges." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut96", basis = "The heavy bore outline centres span about 12.5 pixels at 16.67 pixels per inch. Assume a .0625 in round from the .6875 in hole to an .8125 in mouth. Verify against a bevel." }
+status = "draft"
+status_reason = "Confirm the legacy 96 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
+rev = 1
+notes = "The printed 20.813 and 21.813 in gaps round from 20.8125 and 21.8125 in. Fit three pairs at 25.1875, 48 and 70.8125 in. Eight bays on each face rise first with 11.40625 in pitch. The projected endpoints agree within .45 mm on cut96 at 17.65 pixels per inch and .006 mm on cad96. Check the rounded plate edges."
