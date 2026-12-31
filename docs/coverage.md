@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 11 | 0 | 0 | 37 |
+| 2 | Tyler Truss | 12 | 0 | 0 | 38 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -67,6 +67,7 @@ Draft products:
 - `tyler.standard16-bolt.826060p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The CAD side diagonals are offset by 2.7 mm in y. The catalog omits the weight unit.
 - `tyler.standard16-bolt.826096p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog omits the weight unit.
 - `tyler.standard16-bolt.826120p`: The model follows the flush end frames in cut120. The CAD drawing centres them on the chords. The catalog lists 80 without a unit. The cut sheet gives 95 lb.
+- `tyler.tmax12-bolt.819096`: Confirm the 819096 version without stacking blocks, mass, clipped plate ends, hole size and frame cuts.
 - `tyler.tmax16-bolt.822060`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
 - `tyler.tmax16-bolt.822096`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
 - `tyler.tmax16-bolt.822120`: Check the T-Max plate return, edge profile, frame wall and measured side runs against hardware.
@@ -82,6 +83,7 @@ Not published by the maker:
 - `tyler.standard12-bolt.820036p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820048p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
 - `tyler.standard12-bolt.820072p`: brace_panels, first_diagonal, section_braces, first_section_brace, weight
+- `tyler.tmax12-bolt`: section_braces, first_section_brace
 - `tyler.tmax16-bolt`: section_braces, first_section_brace
 
 Published by the maker but not recorded:
