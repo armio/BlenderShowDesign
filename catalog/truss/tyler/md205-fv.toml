@@ -1,0 +1,133 @@
+schema = 1
+
+[series]
+id = "tyler.md205-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x20.5 Medium Duty Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "md205-fv"
+connection_system_published = "Vertical Forkend"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.500"', published_alt = "520.700 mm", source = "cut120", page = "1, end view" }
+height = { mm = 520.7, published = '20.500"', published_alt = "520.700 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 2 and 3" }
+upper_tie_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 4 and isometric view" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2 to 4" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 5, side diagonals" }
+section_brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 6, internal diagonals" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 5 and 6" }
+diagonal_faces = "sides"
+cross_tubes = "paired-frames"
+pin_layout = "horizontal"
+gusset_plate = { mm = 9.525, published = '.375"', source = "cut120", page = "1, item 7" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut120", basis = "The end posts centre about 39 pixels from each pin plane at 12.16 pixels per inch. Fit 3.1875 in for six equal bays. The first post in cad120 lies at 4.125 in with the pin .9375 in from the tip." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad120", basis = "Both end blocks have .375 in bore radii. A .75 in pin matches the roughly 9 pixel tongue hole in the cut120 elevation." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut120", basis = "The plan gives 121.875 in (3095.625 mm) overall. Halve the excess over the 120 in pin pitch. Both local profiles in cad120 project .9375 in." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad120", basis = "Each fitting measures 2.75 in including the .9375 in tip. The resulting 1.8125 in lies close to the 22 pixel distance to the chord seam in cut120." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad120", basis = "The fork flats lie .34375 in either side of centre. The .6875 in opening scales to about 8 pixels as seen in the plan." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad120", basis = "The centre of the slot end cylinder is 1.21875 in behind the pin in the female block." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad120", basis = "Use the .34375 in half round at the back of the slot." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad120", basis = "Both inner tip cylinders have .1875 in radii. Fit the same radius to the rounded outside tips." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad120", basis = "The female block has one .5625 in radius recess. Fit it to the outer cheek, where the ring scales to about 14 pixels in elevation." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad120", basis = "The recess floor sits .8125 in from the shaft axis in the female block. Its depth is hidden in cut120." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad120", basis = "The tongue flats are .3125 in either side of centre. The .625 in thickness agrees with about 8 pixels in plan." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad120", basis = "The male block has shoulder cylinders centred 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad120", basis = "Fit the .5 in radius on each shoulder of the male block." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad120", basis = "The tip face is .375 in beyond the start of the round on the male block. Fit this radius to the rounded tongue in cut120." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad120", basis = "The near diagonal edge of the strip lies 1 in from the chord axis measured normal to the edge. The frame hides this edge in cut120." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut120", basis = "The end view shows about 2.2 in of strip along each inside rail. At 45 degrees the outer edge sits about 3 in from the chord axis. Fit a 2 in strip as in cad120." }
+load_document = { source = "cut120", page = "1, 830120-F table on the 830120-FV sheet" }
+
+# Use 830120-FV from the title block and file name. The load table
+# abbreviates it to 830120-F. Web links this fork drawing as a Medium
+# Duty cut sheet, with a separate 830120 bolted sheet. The 87 lb web
+# weight for 10 ft matches MD Bolt. Cat24 and cat27 p. 11 each list
+# 87 for bolt and 127 for fork. Use the explicit 127 lbs in cut120.
+# Cat24 p. 22 and cat27 p. 26 give 830120-FVP. Their item keys
+# identify P as powder coating and the number minus P as mill finish.
+# Cat27 p. 11 lists both standard finishes and optional colors.
+#
+# Rotate the sheet plan a half turn about Z, reversing both X and Y.
+# All four male ends (item 8) are then at X = 0, all four female ends
+# (item 9) at X = 120 in. Both are 12L14 steel. The elevation shows
+# horizontal pin axes along Y. Exclude the optional indexable fittings
+# and fifth chord on web. Fit the strips inboard as drawn. Item 7
+# specifies .375 in although the exposed edge scales to about .25 in.
+#
+# The Standard Spigot DWG linked on web has a different assembly.
+# The 46 solids and block inserts show stacking hardware, mixed ends
+# with pins along Z, .25 in outboard gussets, 45 degree side diagonals
+# and no full interior frames. The DWG reader reported code 68.
+# Use only comparable local profile measurements as estimates.
+# Retain the positions, orientations and stock sizes from cut120.
+#
+# Measure the embedded 3297 by 2533 pixel image. The two pin axes span
+# about 1459 pixels. Fit both edges of each side diagonal in elevation
+# and extend the centreline to the chord axes 18.5 in apart. The plan
+# and isometric view show 1 in upper ties over 2 in lower ties at odd
+# stations. Even stations have full frames with 2 in ties and posts.
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/830120-FV-20.5x20.5x120_Forkend_Medium_Duty_Truss_Cut_Sheet.pdf"
+title = '830120-FV 20.5" x 20.5" x 120" Spigoted Truss'
+edition = "Revision A, 24 August 2015"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/20-5x20-5/"
+title = "20.5×20.5"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, Medium Duty 20.5x20.5"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Medium Duty 20.5x20.5"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/20-5x20-5-120standard-spigot-cad/"
+title = "20.5×20.5 (120)(Standard Spigot) – CAD"
+edition = "14 June 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.md205-fv.830120-fv"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["830120-FV"]
+finish = "mill"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 57.606, published = "127 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[120.015, 558.203839], [565.746161, 1003.935], [1082.04, 1520.228839], [1527.771161, 1965.96], [2044.065, 2482.253839], [2489.796161, 2927.985]]
+first_diagonal = "up"
+cross_positions = [561.975, 1042.9875, 1524.0, 2005.0125, 2486.025]
+section_braces = [909.32, 2138.68]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The end frame flats lie about 8 pixels from the chord axes in the plan and elevation. Fit .625 in on the 2 in members." }
+status = "draft"
+status_reason = "Confirm the pin and shoulder profiles, gusset thickness and fitted web cuts against a fixed 830120-FV. The linked CAD depicts another assembly."
+rev = 1
+notes = "Fit six 18.9375 in bays. The clear gap between 2 in ties is 16.9375 in, printed as 16.938 in (430.216 mm). Both sides rise first. The six slopes measure 42.98 to 43.01 degrees from vertical. Fit 43 degrees from X = 4.725 in, reflect at 22.125 in and repeat every 37.875 in. Item 6 and the plan locate the transverse diagonals at about 35.8 and 84.2 in, falling then rising with Y."
