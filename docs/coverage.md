@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 22 | 0 | 0 | 60 |
+| 2 | Tyler Truss | 23 | 0 | 0 | 61 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -55,6 +55,7 @@ Draft products:
 - `tyler.md205-bolt.830060`: Check the revised brace positions, corner plates and mass against the older DWG and catalog.
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.
 - `tyler.md205-bolt.830120`: Check the corner return, large camlock label, duplicate DWG tubes and drawing weight.
+- `tyler.md205-fv.830120-fv`: Confirm the pin and shoulder profiles, gusset thickness and fitted web cuts against a fixed 830120-FV. The linked CAD depicts another assembly.
 - `tyler.sd12x30-fh.94122-001`: Check the drawn 1.5 in diagonals against the listed 1 in, confirm mass, fork cuts, plate recesses and block profile.
 - `tyler.sd205x30-bolt.8a0060p`: Confirm 8A0060P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
 - `tyler.sd205x30-bolt.8a0096p`: Confirm 8A0096P tube walls, flat plate backs, shoulder cuts and bolted weight. Check the DWG measurements.
