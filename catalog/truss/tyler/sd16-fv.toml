@@ -162,3 +162,22 @@ status = "draft"
 status_reason = "Confirm the match of 826096-FVP to cad96, the weight, tube walls, joint cuts and gusset positions."
 rev = 1
 notes = "Cad96 gives six panels per side at 40.4141 degrees from vertical. Two internal diagonals fall then rise at 28.22926 and 67.77094 in from the tongue pins. Fit the eight inboard strips against the end frames. This moves the first four strips .0051 mm and the first pair of ties .0045 mm towards the tongues. Web gives 106 lbs for the 8 ft fork truss without specifying the fork type. Confirm the weight for 826096-FVP."
+
+[[product]]
+id = "tyler.sd16-fv.826120-fvp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["826120-FVP"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120"', source = "cat27", page = "26, 826120-FVP" }
+not_recorded = ["weight"]
+brace_panels = 8
+diagonal_spans = [[120.98297, 423.77296], [478.73212, 781.52211], [836.15045, 1138.94044], [1193.8996, 1496.68959], [1551.31793, 1854.10792], [1909.06708, 2211.85707], [2266.48541, 2569.2754], [2624.23456, 2927.02455]]
+first_diagonal = "down"
+cross_positions = [451.25193, 808.83567, 1166.41941, 1524.00315, 1881.58689, 2239.17063, 2596.75437]
+section_braces = [1039.41866, 2008.58642]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm the match of 826120-FVP to cad120, the weight, tube walls, joint cuts and gusset positions."
+rev = 1
+notes = "Cad120 gives eight panels per side at 40.4141 degrees from vertical. Two internal diagonals fall then rise at 40.921994 and 79.078206 in from the tongue pins. Both end frames align with their post axes. Fit the eight strips against the inboard faces of the frames, shifting the first four .0051 mm towards the tongues. Web gives 127 lbs for the 10 ft fork truss without specifying the fork type. Confirm the weight for 826120-FVP."
