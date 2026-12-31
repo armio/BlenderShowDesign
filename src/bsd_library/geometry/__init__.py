@@ -76,7 +76,7 @@ def joint_turns(series: Series) -> int:
     """
     if series.stack_plate is not None:
         return 1  # Leave the stacking blocks underneath, even for a square section.
-    if series.vertical_fork_frames or series.alternating_forks or series.cross_tubes in ("ladder", "top-ladder", "alternating-frames", "leg-sockets"):
+    if series.vertical_fork_frames or series.alternating_forks or series.cross_tubes in ("ladder", "top-ladder", "alternating-frames", "leg-sockets", "square-sockets"):
         # The rung face must continue on the same side of the assembly.
         return 1
     if series.pin_layout in ("top-vertical", "upper-diagonal"):

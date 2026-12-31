@@ -484,7 +484,13 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
                 stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5,
                 backbone_od=55, backbone_wall=4, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38,
-                stack_saddle_drop=7, stack_block_hole=9, stack_hole_shift=2)
+                stack_saddle_drop=7, stack_block_hole=9, stack_hole_shift=2,
+                fork_od=52, chord_corner=6, leg_height=341, capture_reach=42, capture_clip=15,
+                capture_tab=7, gusset_wall=3, gusset_run=138, bumper_width=40, bumper_height=339,
+                bumper_depth=8, bumper_bevel=6, bumper_neck=20, bumper_notch=18, bumper_outer=155,
+                bumper_inner=79, bumper_hole=6, bumper_recess=11, rail_hole=14, rail_pitch=51,
+                tie_hole=13, tie_offset=94, tie_shift=1, post_hole=5, post_offset=110,
+                end_hole=17, end_offset=39)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -602,6 +608,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'corner_plate_gap = { mm = 8, estimated = true, basis = "walk" }\n'
          'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
          'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
+         'rail_starts = [133, 719]\nrail_counts = [5, 6]\n'
          'leg_bore = { mm = 6, estimated = true, basis = "walk" }\n'
          'leg_front = { mm = 6, estimated = true, basis = "walk" }\n'
          'leg_rear = { mm = 6, estimated = true, basis = "walk" }\n'
@@ -741,6 +748,8 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.corner_plate_gap": "corner_plate_gap: 8 mm, estimated, basis: walk",
         "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
         "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
+        "Product.rail_starts": "rail_starts: 133, 719 mm from the start pin plane",
+        "Product.rail_counts": "rail_counts: 5, 6",
         "Product.leg_bore": "leg_bore: 6 mm, estimated, basis: walk",
         "Product.leg_front": "leg_front: 6 mm, estimated, basis: walk",
         "Product.leg_rear": "leg_rear: 6 mm, estimated, basis: walk",
@@ -793,7 +802,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
     for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail", "frame_cutback",
-                  "leg_bore", "leg_front", "leg_rear",
+                  "leg_bore", "leg_front", "leg_rear", "rail_starts", "rail_counts",
                   "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                   "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
         assert expected[f"Product.{field}"] in marked(svg)
@@ -980,6 +989,35 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "upper_tie_od": "diameter of the upper ties between frames",
         "castor_bar_height": "height of the rectangular castor bars",
         "far_frame_inset": "distance from the fork pins to the far frame",
+        "fork_od": "turned diameter of the cylindrical fork and tongue blanks",
+        "chord_corner": "outside corner radius of the square chords",
+        "leg_height": "overall height of a barrel including both captures",
+        "capture_reach": "distance from the socket axis to each free edge of its capture",
+        "capture_clip": "setback of the diagonal cut on both edges touching the frame",
+        "capture_tab": "width of the two opposed flush tabs at each receiver end",
+        "gusset_wall": "wall of the rectangular upper gusset tubes",
+        "gusset_run": "distance across the tie from the post face to the inner tip of the gusset",
+        "bumper_width": "full bumper width along X",
+        "bumper_height": "full bumper height",
+        "bumper_depth": "projection of each bumper beyond the chord face",
+        "bumper_bevel": "edge setback on the outer bumper face",
+        "bumper_neck": "width across the bumper at the outer mounting holes",
+        "bumper_notch": "height of each narrow section of a bumper",
+        "bumper_outer": "vertical distance from centre to the outer mounting holes",
+        "bumper_inner": "vertical distance from centre to the inner mounting holes",
+        "bumper_hole": "diameter of each bumper mounting hole",
+        "bumper_recess": "diameter of the recess at each bumper mounting hole",
+        "rail_hole": "diameter of each vertical hole along the upper centre rail",
+        "rail_pitch": "spacing of successive holes in each length of centre rail",
+        "tie_hole": "diameter of the through holes in the upper ties and intermediate posts",
+        "tie_offset": "distance to each vertical hole from the centre of its tie pattern",
+        "tie_shift": "shift of the intermediate tie pattern towards negative Y",
+        "post_hole": "diameter of the small holes through the posts",
+        "post_offset": "vertical distance from centre to each small axial hole in a post",
+        "end_hole": "diameter of the larger axial holes in the end posts and ties",
+        "end_offset": "vertical distance from centre to the larger axial holes in an end post",
+        "rail_starts": "first hole positions along the upper centre rail",
+        "rail_counts": "hole counts along each centre rail section",
         "leg_inset": "distance from pin plane to socket axis",
         "leg_radius": "outside radius of each leg socket",
         "leg_plate": "thickness of each socket flange",
