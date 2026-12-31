@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
+from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
                     RECEIVER_SIZES, SIDE_HOLE_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
                     not_recorded_names)
@@ -84,7 +84,7 @@ _WORDS = {
     "bumper_recess": "diameter of the recess at each bumper mounting hole",
     "rail_hole": "diameter of each vertical hole along the upper centre rail",
     "rail_pitch": "spacing of successive holes in each length of centre rail",
-    "tie_hole": "diameter of the through holes in the upper ties and intermediate posts",
+    "tie_hole": "diameter of the tie holes and any matching post holes",
     "tie_offset": "distance to each vertical hole from the centre of its tie pattern",
     "tie_shift": "shift of the intermediate tie pattern towards negative Y",
     "post_hole": "diameter of the small holes through the posts",
@@ -93,6 +93,9 @@ _WORDS = {
     "end_offset": "vertical distance from centre to the larger axial holes in an end post",
     "rail_starts": "first hole positions along the upper centre rail",
     "rail_counts": "hole counts along each centre rail section",
+    "gusset_inner": "clear gap between the inner gusset edges at the upper tie",
+    "gusset_outer": "span over the outer gusset edges at the upper tie",
+    "tie_pitch": "distance between the two holes in an intermediate tie",
     "leg_inset": "distance from pin plane to socket axis",
     "leg_radius": "outside radius of each leg socket",
     "leg_plate": "thickness of each socket flange",
@@ -328,6 +331,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "video-sockets":
+        key = (f"Measure between the {series.pin_layout} pin axes, starting at the tongues. "
+               "The upper ties between the two end frames each have two vertical bores. "
+               "The underside is open. The four sockets stay with the truss when the legs are removed.")
     elif series.cross_tubes == "square-sockets":
         key = ("Measure between horizontal pin axes from the tongues. The section excludes the side bumpers. "
                "The plan shows the bumper outlines, four sockets and the upper centre rail. "
@@ -420,7 +427,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height",
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *SQUARE_SIZES, "frame_edge_radius",
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -586,7 +593,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     rails = product.series.cross_tubes in ("bottom", "ladder", "top-ladder")
     paired_faces = product.series.plan_brace_od is not None and product.series.receiver_rings is not None
     fork_frames = (product.series.stack_plate is not None or product.series.vertical_fork_frames
-                   or product.series.alternating_forks or product.series.cross_tubes in ("leg-sockets", "square-sockets"))
+                   or product.series.alternating_forks or product.series.cross_tubes in ("leg-sockets", "square-sockets", "video-sockets"))
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("bottom_spans", product.bottom_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
@@ -714,7 +721,7 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": "positions of the paired upper and lower ties",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
         }
-    if product.series.cross_tubes in ("leg-sockets", "square-sockets"):
+    if product.series.cross_tubes in ("leg-sockets", "square-sockets", "video-sockets"):
         estimated_words = estimated_words | {"cross_positions": "positions of intermediate posts and upper ties"}
     if product.series.cross_tubes == "rolling-frames":
         estimated_words = estimated_words | {

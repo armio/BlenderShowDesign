@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, Source
-from bsd_library.props import (CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, SQUARE_SIZES, END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
+from bsd_library.props import (CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
                                RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES)
 
 APPROVED_FILENAME = "approved.json"
@@ -348,7 +348,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         cross_od=table.quantity("cross_od", "mm"),
         lower_tie_od=table.quantity("lower_tie_od", "mm"),
         upper_tie_od=table.quantity("upper_tie_od", "mm"),
-        **{name: table.quantity(name, "mm") for name in (*CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *SQUARE_SIZES)},
+        **{name: table.quantity(name, "mm") for name in (*CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES)},
         section_brace_od=table.quantity("section_brace_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),

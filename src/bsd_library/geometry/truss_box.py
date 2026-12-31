@@ -66,7 +66,7 @@ def generate_straight(product: Product) -> Generated:
         from .square_frame import generate_square_frame
 
         return generate_square_frame(product)
-    if product.series.cross_tubes == "leg-sockets":
+    if product.series.cross_tubes in ("leg-sockets", "video-sockets"):
         from .socket_frame import generate_socket_frame
 
         return generate_socket_frame(product)

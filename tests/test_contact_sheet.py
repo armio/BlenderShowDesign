@@ -490,7 +490,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 bumper_depth=8, bumper_bevel=6, bumper_neck=20, bumper_notch=18, bumper_outer=155,
                 bumper_inner=79, bumper_hole=6, bumper_recess=11, rail_hole=14, rail_pitch=51,
                 tie_hole=13, tie_offset=94, tie_shift=1, post_hole=5, post_offset=110,
-                end_hole=17, end_offset=39)
+                end_hole=17, end_offset=39, gusset_inner=231, gusset_outer=352, tie_pitch=179)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -1009,7 +1009,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "bumper_recess": "diameter of the recess at each bumper mounting hole",
         "rail_hole": "diameter of each vertical hole along the upper centre rail",
         "rail_pitch": "spacing of successive holes in each length of centre rail",
-        "tie_hole": "diameter of the through holes in the upper ties and intermediate posts",
+        "tie_hole": "diameter of the tie holes and any matching post holes",
         "tie_offset": "distance to each vertical hole from the centre of its tie pattern",
         "tie_shift": "shift of the intermediate tie pattern towards negative Y",
         "post_hole": "diameter of the small holes through the posts",
@@ -1018,6 +1018,9 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_offset": "vertical distance from centre to the larger axial holes in an end post",
         "rail_starts": "first hole positions along the upper centre rail",
         "rail_counts": "hole counts along each centre rail section",
+        "gusset_inner": "clear gap between the inner gusset edges at the upper tie",
+        "gusset_outer": "span over the outer gusset edges at the upper tie",
+        "tie_pitch": "distance between the two holes in an intermediate tie",
         "leg_inset": "distance from pin plane to socket axis",
         "leg_radius": "outside radius of each leg socket",
         "leg_plate": "thickness of each socket flange",
