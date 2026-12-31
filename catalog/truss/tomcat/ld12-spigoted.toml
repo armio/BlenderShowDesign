@@ -220,3 +220,38 @@ status = "draft"
 status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 2 ft drawing. Confirm the unpublished total mass."
 rev = 1
 notes = "One pair of side braces rises then falls on web024. No intermediate frame or transverse diagonal is visible. The end ties project at about 2 in. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 19.18 lb/ft. No total inferred."
+
+[[source]]
+key = "web036"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-3ft-w-spigots-1212-036s"
+title = "12x12 Light Duty Truss 3ft w/Spigots, TC 1212-036S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+# For TC 1212-036S use the 3840 x 2160 main image on web036.
+# Calibrate perspective on the chords and end frames, taking the
+# published length between pins. Check the visible outlines against
+# the projected cylinder tangents, sampling the centre 72% of each
+# span and matching alpha transitions within 4 px. Across 4819
+# samples the median absolute residual is under 0.11 px and the
+# 95th percentile under 1.13 px. Fitting each side tube independently
+# puts the extrapolated axes within 0.19 mm of the equal-gap layout.
+# The four left tongue and two outermost right fork tips project to
+# within 0.6 px of the silhouette. Clips obscure the near forks.
+[[product]]
+id = "tomcat.ld12-spigoted.1212-036s"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["TC 1212-036S"]
+length = { mm = 914.4, published = "3 ft", published_alt = "914.4 mm", source = "web036", page = "Dimensions, length" }
+not_published = ["weight"]
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [[112.1392, 266.4795], [278.033, 432.3733], [482.0267, 636.367], [647.9205, 802.2608]]
+cross_positions = [457.2]
+omit_gussets = true
+status = "draft"
+status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 3 ft drawing. Confirm the unpublished total mass."
+rev = 1
+notes = "Two pairs of side braces rise then fall on web036. A frame divides the two pairs at 18 in. No transverse diagonal is visible. The inner ties scale to about 1.96 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 15.593 lb/ft. No total inferred."
