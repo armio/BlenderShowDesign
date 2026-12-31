@@ -1306,6 +1306,45 @@ def test_chamfered_plate_holes_must_clear_the_frame_behind_them(mutate, tmp_path
     assert len(said) == 1 and "bolt holes" in said[0][1]
 
 
+@pytest.mark.parametrize("offset", [1.27, 12.5])
+def test_horizontal_bar_frame_setback_can_reach_the_chord_centres(mutate, tmp_path, offset):
+    lines = _chamfered(bars="top-bottom", end_plate_return=None, end_frame_setback=offset)
+    cat = mutate(tmp_path, _added(*lines))
+    assert validate(cat) == []
+    setback = next(s for s in cat.series if s.id == "test.boxb").end_frame_setback
+    assert (setback.value, setback.unit, setback.estimated) == (offset, "mm", True)
+
+
+@pytest.mark.parametrize("changes, why", [
+    ({"end_frame_setback": 0}, "above zero"),
+    ({"end_frame_setback": 12.51}, "chord centre"),
+    ({"bars": "sides"}, "top-bottom"),
+    ({"alignment": "centres"}, "outside"),
+    ({"end_plate_chamfer": None}, "chamfered"),
+    ({"end_plate_return": 10}, "returns"),
+    ({"end_frame_wall": 2, "end_frame_cut": 12}, "sloped"),
+])
+def test_end_frame_setback_needs_flat_horizontal_bars(mutate, tmp_path, changes, why):
+    sizes = dict(bars="top-bottom", end_plate_return=None, end_frame_setback=1.27) | changes
+    said = _plate_said(mutate, tmp_path, *_chamfered(**sizes))
+    assert any("end_frame_setback" in msg and why in msg for _, msg in said)
+
+
+def test_end_frame_setback_must_be_estimated(mutate, tmp_path):
+    lines = _chamfered(bars="top-bottom", end_plate_return=None)
+    lines.append('end_frame_setback = { mm = 1.27, published = "1.27 mm", source = "ds", page = "1" }')
+    said = _plate_said(mutate, tmp_path, *lines)
+    assert any("end_frame_setback must be estimated" in msg for _, msg in said)
+
+
+def test_end_frame_setback_leaves_the_bolt_openings_clear(mutate, tmp_path):
+    # The bolt edges at 104.5 mm touch the inner frame face when moved in by 4.5 mm.
+    sizes = dict(bars="top-bottom", end_plate_return=None, end_frame_width=41, bolt_centres=193)
+    assert not _plate_said(mutate, tmp_path / "clear", *_chamfered(**sizes, end_frame_setback=4.49))
+    said = _plate_said(mutate, tmp_path / "touch", *_chamfered(**sizes, end_frame_setback=4.5))
+    assert len(said) == 1 and "bolt holes" in said[0][1]
+
+
 def test_chamfered_plate_holes_can_move_inwards_with_the_plate(mutate, tmp_path):
     # The hole starts half a millimetre outside the return, within the inset plate.
     assert _plate_said(mutate, tmp_path, *_chamfered(bolt_centres=131)) == []

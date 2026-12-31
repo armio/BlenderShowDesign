@@ -8,6 +8,7 @@ from .mesh import MeshData, Span, Vec3, box, sleeve
 
 
 SLOPED_CHORD_SIDES = 120
+SETBACK_CHORD_SIDES = 64
 
 
 def open_chord(y: float, z: float, length: float, radius: float, wall: float, setback: float = 0.0,
@@ -263,14 +264,25 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
 
 
 def _member(span: Span, half: float, axis: float, radius: float, width: float,
-            outside: bool, side: int, vertical: bool) -> MeshData:
+            outside: bool, side: int, vertical: bool, setback: float = 0.) -> MeshData:
     """A rectangular frame member across a pair of chords, trimmed around each chord."""
-    high = radius if outside else width / 2
+    high = radius - setback if outside else width / 2
     profile = []
-    for i in range(9):
-        d = high - width * i / 8
-        along = half - math.sqrt(max(0.0, radius**2 - d**2))
-        profile.append((along, side * (axis + d)))
+    if setback:
+        # The two lips can meet the chord partway along different flats.
+        # Split at every intervening vertex to keep the entire seat on
+        # the polygon, including the steep cuts near the outer lip.
+        step = math.tau / SETBACK_CHORD_SIDES
+        stops = [radius * math.cos(i * step) for i in range(1, SETBACK_CHORD_SIDES // 2)]
+        for d in [high, *(t for t in stops if high - width + 1e-12 < t < high - 1e-12), high - width]:
+            angle = (math.floor(math.acos(d / radius) / step) + .5) * step
+            reach = (radius * math.cos(step / 2) - d * math.cos(angle)) / math.sin(angle)
+            profile.append((half - reach, side * (axis + d)))
+    else:
+        for i in range(9):
+            d = high - width * i / 8
+            along = half - math.sqrt(max(0.0, radius**2 - d**2))
+            profile.append((along, side * (axis + d)))
     profile += [(-a, b) for a, b in reversed(profile)]
     if vertical:
         profile = [(b, a) for a, b in profile]
@@ -430,6 +442,7 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
     depth = series.end_frame_depth.value / 1000
     width = series.end_frame_width.value / 1000
     outside = series.end_frame_alignment == "outside"
+    setback = series.end_frame_setback.value / 1000 if series.end_frame_setback else 0.
     thick = series.end_plate.value / 1000
     outer = y + radius - series.end_plate_inset.value / 1000
     inner = outer - series.end_plate_bar.value / 1000
@@ -452,7 +465,7 @@ def _vertical_ends(product: Product, length: float, y: float, z: float) -> Itera
                                          series.end_frame_cut.value / 1000, side, vertical,
                                          cutback=product.frame_cutback.value / 1000 if series.stack_plate else 0.)
                 else:
-                    yield _member(frame, half, axis, radius, width, outside, side, vertical)
+                    yield _member(frame, half, axis, radius, width, outside, side, vertical, setback)
             if reach:
                 lo, hi = sorted((side * inner, side * (inner + thick)))
                 if product.plate_return_radius:
