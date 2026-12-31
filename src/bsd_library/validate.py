@@ -415,7 +415,12 @@ def _check_cross(subject: _Subject, series: Series) -> None:
         subject.error("paired-frames needs stack_inset or vertical forks with horizontal pins")
     if not (series.vertical_fork_frames and series.cross_tubes == "paired-frames"):
         for field in ("lower_tie_od", "upper_tie_od"):
-            if getattr(series, field) is not None:
+            if (field == "upper_tie_od" and series.cross_tubes == "alternating-frames"
+                    and series.end_plate_bars == "top-bottom"):
+                upper = series.upper_tie_od
+                if _usable(upper) and _usable(cross) and upper.value != cross.value:
+                    subject.error("upper_tie_od on alternating frames must equal cross_od")
+            elif getattr(series, field) is not None:
                 subject.error(f"{field} needs paired-frames with horizontal pins")
     if series.intermediate_post_od is not None:
         if series.cross_tubes != "full-frames":
@@ -2321,7 +2326,8 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     series, places = product.series, product.cross_positions
     if series.diagonal_faces not in ("sides", "sides-and-top") and series.cross_tubes != "top-ladder":
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top", or cross_tubes = "top-ladder"')
-    if not series.alternating_forks and series.cross_tubes not in (
+    round_bars = series.cross_tubes == "alternating-frames" and series.end_plate_bars == "top-bottom"
+    if not round_bars and not series.alternating_forks and series.cross_tubes not in (
             None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames", "raised-backbone", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
@@ -3042,8 +3048,16 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
         return
     chord = series.chord_od.value
     start = series.end_plate.value + chord / 2
-    step = (product.length.value - 2 * start) / count
-    if step <= chord + _SLACK:
+    end = product.length.value - start
+    if product.cross_positions is None:
+        step = (end - start) / count
+        stations = [start + i * step for i in range(count + 1)]
+    elif len(product.cross_positions) != count - 1:
+        subject.error("cross_positions must give every intermediate station on alternating frames")
+        return
+    else:
+        stations = [start, *product.cross_positions, end]
+    if any(b - a <= chord + _SLACK for a, b in pairwise(stations)):
         subject.error("alternating frames need room for each frame and the ties between frames")
         return
     width = series.width.value - chord
@@ -3051,7 +3065,7 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     radius = series.brace_od.value / 2
     bounds = _saddle_bounds(spans, rise, radius, chord)
     for i, ((a, b), (lo, hi)) in enumerate(zip(spans, bounds)):
-        left, right = start + i * step, start + (i + 1) * step
+        left, right = stations[i:i + 2]
         if not left < a < b < right:
             subject.error("diagonal_spans needs one diagonal inside each interval between stations")
             break
@@ -3061,8 +3075,7 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
         if (right - hi if i % 2 == 0 else lo - left) <= _SLACK:
             subject.error("diagonal_spans must keep adjacent saddles apart at the ties")
             break
-    end = product.length.value - start
-    if (any(not start < x < end or abs(math.remainder(x - start, step)) <= chord / 2 + radius
+    if (any(not start < x < end or any(abs(x - station) <= chord / 2 + radius for station in stations)
             for x in places) or any(b - a <= 2 * radius for a, b in pairwise(places))):
         subject.error("section_braces must increase and clear the frames, ties and one another")
     _check_section_clearance(subject, product, width, rise, radius, radius)

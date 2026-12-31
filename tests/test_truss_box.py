@@ -2569,16 +2569,20 @@ def test_both_bolt_pitches_go_through_each_horizontal_bar(fixture_catalog, asser
 
 
 @pytest.mark.parametrize("reach", [0, 25])
-def test_round_frames_have_one_piece_horizontal_bars_and_lighter_upper_ties(
-        fixture_catalog, assert_closed_and_outwards, reach):
+@pytest.mark.parametrize("equal", [True, False])
+def test_round_frames_have_one_piece_horizontal_bars_and_measured_ties(
+        fixture_catalog, assert_closed_and_outwards, reach, equal):
     p = dataclasses.replace(_corner_product(fixture_catalog), corner_plate_offset=None)
     p = _series(p, end_plate_bars="top-bottom", end_plate_inset=_mm(p, 25),
                 end_plate_height=_mm(p, 410), end_plate_chamfer=_mm(p, 40),
-                end_plate_return=_mm(p, reach) if reach else None, bolt_centres_inner=_mm(p, 208))
+                end_plate_return=_mm(p, reach) if reach else None, bolt_centres_inner=_mm(p, 208),
+                upper_tie_od=p.series.cross_od if equal else None)
+    if equal:
+        p = dataclasses.replace(p, cross_positions=(750, 1510, 2250))
     g = generate_straight(p)
     assert not size_errors(g)
     assert_closed_and_outwards(g.standard)
-    assert [joint.turns for joint in g.connections] == [1, 1]
+    assert [joint.turns for joint in g.connections] == ([2, 2] if equal else [1, 1])
     # Four chords, three frames, two tie pairs, eight side webs, a section brace and four bars.
     parts = _parts(g.standard)
     assert len(parts) == 24
@@ -2595,9 +2599,13 @@ def test_round_frames_have_one_piece_horizontal_bars_and_lighter_upper_ties(
         assert len(bars) == 2
         for y, z in itertools.product((-.15, -.104, .104, .15), (-.15, .15)):
             assert len(_hole_vertices(g.standard, x0, x1, y, z, .0075)) >= 128
-    for station in (.7675, 2.2325):
+    assert ("cross_positions" in g.estimated) == equal
+    if equal:
+        assert ((1.51, -.205), (1.51, .205)) in _rounded(g.symbol)
+        assert any(all(abs(x - 1.51) < .026 for x, _, _ in part) for part in parts)
+    for station in ((.75, 2.25) if equal else (.7675, 2.2325)):
         ties = [part for part in parts if all(abs(x - station) < .026 for x, _, _ in part)]
         assert len(ties) == 2
         for tie in ties:
-            diameter = p.series.brace_od.value / 1000 if tie[0][2] > 0 else .05
+            diameter = p.series.brace_od.value / 1000 if tie[0][2] > 0 and not equal else .05
             assert 2 * max(abs(x - station) for x, _, _ in tie) == pytest.approx(diameter)

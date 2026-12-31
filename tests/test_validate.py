@@ -3314,16 +3314,26 @@ def test_second_horizontal_pitch_rejects_side_plates(mutate, tmp_path):
     (dict(end_plate_inset=27), "resting on the round frame"), (dict(end_plate_height=200), "span the opening"),
     (dict(end_plate_chamfer=66), "return thickness"), (dict(end_frame_depth=50), "end_frame_depth"),
     (dict(bolt_centres_inner=None), "bolt_centres_inner"), (dict(cross_od=40), "equal to chord_od"),
+    (dict(upper_tie_od=50), None), (dict(upper_tie_od=47), "upper_tie_od"),
+    (dict(lower_tie_od=50), "lower_tie_od"),
+    (dict(cross_positions=[510, 1000, 1490]), None),
+    (dict(cross_positions=[510, 1490]), "every intermediate station"),
+    (dict(cross_positions=[510, 1000, 1450]), "one diagonal inside"),
+    (dict(cross_positions=[510, 1000, 1340]), "section_braces"),
+    (dict(cross_positions=[510, 1000, 1030]), "room for each frame"),
 ])
 def test_two_pitches_and_a_return_on_round_frames(mutate, tmp_path, changes, problem):
     sizes = dict(end_plate=10, end_plate_bar=75, end_plate_return=25, end_plate_inset=25,
                  end_plate_height=250, end_plate_chamfer=40, bolt_centres=170,
                  bolt_centres_inner=100, bolt_hole=16, cross_od=50) | changes
+    positions = sizes.pop("cross_positions", None)
     bars = _bars("top-bottom") + _figures(**{k: v for k, v in sizes.items() if v is not None})
     layout = ['brace_panels = 4', 'first_diagonal = "up"', 'first_section_brace = "down"',
               'diagonal_spans = [[95,495],[540,940],[1060,1460],[1505,1905]]',
               'section_braces = [1320]', 'notes = "Scaled in plan. Keep lighter ties on top."',
               *_figures(frame_cutback=15)]
+    if positions is not None:
+        layout.append(f"cross_positions = {positions}")
     cat = mutate(tmp_path, SIDES, (BOXB, PANELS, ""), _added(*bars, 'cross_tubes = "alternating-frames"'),
                  (BOXB, NAME_2M, "\n".join([NAME_2M, *layout])))
     if problem:

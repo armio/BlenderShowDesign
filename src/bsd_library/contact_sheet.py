@@ -625,7 +625,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
-                      rails or fork_frames))
+                      rails or fork_frames or product.series.cross_tubes == "alternating-frames"))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.diagonal_cut:
@@ -705,6 +705,11 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "frame_centres": "frame and tie positions and single joining orientation",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
             "diagonal_spans": "start and end positions of the side diagonals",
+        }
+    if product.series.cross_tubes == "alternating-frames" and product.cross_positions is not None:
+        estimated_words = estimated_words | {
+            "cross_positions": "positions of the intermediate frames and tie pairs",
+            "frame_centres": "positions of the end frames",
         }
     if product.series.receiver_rings == 0:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}

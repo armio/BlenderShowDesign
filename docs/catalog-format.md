@@ -178,7 +178,7 @@ round both.
 | `locator_drop` | depth of the locator under the end rail | with `cable-ladder` | quantity in `mm` |
 | `locator_radius` | inside radius of each recessed shoulder | with `cable-ladder` | quantity in `mm` |
 | `lower_tie_od` | diameter of the lower ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
-| `upper_tie_od` | diameter of the upper ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
+| `upper_tie_od` | diameter of the upper ties between full frames | with `paired-frames` and horizontal pins or equal ties on round frames with four-hole bars | quantity in `mm` |
 | `intermediate_post_od` | outside diameter of the narrower posts at interior frames | optional with `full-frames` | quantity in `mm`, smaller than `chord_od` and greater than twice `cross_wall` |
 | `section_brace_od` | diameter of the internal diagonals | required with `rolling-frames`, optional with `paired-frames` or `full-frames` | quantity in `mm`, defaults to `brace_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
@@ -820,7 +820,17 @@ the plate, give its reach from the back face as `end_plate_return`, up
 to the post axis. The return has the plate thickness and runs between
 the inside tangents of the posts. Allow for it when checking the holes.
 Use the round frame stations, cutback and brace positions described below.
-List any unpublished tube walls in `not_published`.
+Where the drawing or perspective shows uneven spacing, list each
+intermediate station in `cross_positions`, excluding the two end frames.
+There is one station between adjacent panels. Count from zero at the
+first end frame. Even stations carry complete frames and odd ones carry
+two ties. Each side span must fit its own bay and leave the posts clear.
+
+If the upper ties between frames have the same diameter and cut as the
+lower ones, set `upper_tie_od` equal to `cross_od`. This permits half
+turns at the joint. Otherwise omit it to use the brace diameter for
+those upper ties and keep them on top. List any unpublished tube walls
+in `not_published`.
 
 On sloped end frames with side bars and paired ties, give `cross_wall`
 for the tie wall. Use `frame_cutback` for the tie shoulders when the tie
@@ -1342,8 +1352,8 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   has ties on both faces.
   Every second bend has posts too.
 - With `cross_tubes = "alternating-frames"`, use corner plates or
-  horizontal four-hole bars on round frames. The smaller top and
-  larger bottom tubes occupy the same stations.
+  horizontal four-hole bars on round frames. The upper and lower
+  tubes occupy the same stations.
 - With `cross_tubes = "alternating"`, only the face where the diagonals
   meet gets a cross tube.
 - With `cross_tubes = "paired-every-second"`, pairs occur at bends 2, 4
