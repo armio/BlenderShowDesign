@@ -613,6 +613,7 @@ NAME_C3 = 'name = "3 way corner"'
      "rolling_height", "junction"),
     (BOX, NAME_C3, "cross_positions = [40]", "cross_positions", "junction"),
     (BOX, NAME_C3, "cross_positions = []", "cross_positions", "junction"),
+    (BOX, NAME_C3, 'cross_faces = ["top"]', "cross_faces", "junction"),
     (BOX, NAME_C3, 'section_directions = ["up"]', "section_directions", "junction"),
     (BOX, NAME_C3, 'first_diagonal = "up"', "first_diagonal", "junction"),
     (BOX, NAME_C3, 'first_top_diagonal = "up"', "first_top_diagonal", "junction"),
@@ -3073,6 +3074,89 @@ def _corner_record(mutate, folder, *, series=None, product=None, edits=(), **siz
 
     return mutate(folder, SIDES, (BOXB, PANELS, ""), _added(*lines(dimensions | fields)),
                   (BOXB, NAME_2M, "\n".join([NAME_2M, *lines(layout | quantities)])), *edits)
+
+
+def _paired_corner_record(mutate, folder, *, series=None, product=None, **sizes):
+    return _corner_record(
+        mutate, folder, series={"cross_tubes": None, "bolt_centres": 210} | (series or {}),
+        product={"cross_positions": "[990]"} | (product or {}),
+        edits=((BOXB, 'cross_section_reference = "outside"', 'cross_section_reference = "centres"'),),
+        **sizes)
+
+
+def test_paired_corner_ties_use_the_chord_centres(mutate, tmp_path):
+    # A 300 mm pitch allows a wider plate than a 300 mm outside size.
+    cat = _paired_corner_record(mutate, tmp_path, series=dict(end_plate_bar=72))
+    assert validate(cat) == []
+
+
+@pytest.mark.parametrize("changes, message", [
+    (dict(product=dict(cross_positions=None)), "cross_positions"),
+    (dict(product=dict(cross_positions="[80]")), "end frames"),
+    (dict(product=dict(cross_positions="[965, 1010]")), "adjacent ties"),
+    (dict(product=dict(cross_positions="[125]"), frame_cutback=10), "side saddles"),
+    (dict(product=dict(first_diagonal=None)), "first_diagonal"),
+    (dict(product=dict(diagonal_spans=None)), "diagonal_spans"),
+    (dict(product=dict(section_braces=None)), "section_braces"),
+    (dict(product=dict(first_section_brace=None)), "first_section_brace"),
+    (dict(product=dict(section_braces="[970]")), "frames and ties"),
+    (dict(product=dict(section_braces="[55]")), "frames and ties"),
+    (dict(product=dict(section_braces="[1320, 1300]")), "section_braces"),
+    (dict(product=dict(section_braces="[540]")), "side diagonals"),
+    (dict(product=dict(diagonal_spans="[[36,495],[540,940],[1060,1460],[1505,1905]]")), "end posts"),
+    (dict(product=dict(diagonal_spans="[[95,590],[510,940],[1060,1460],[1505,1905]]")), "adjacent saddles"),
+    (dict(frame_cutback=None), "frame_cutback"),
+    (dict(series=dict(cross_od=48)), "cross_od"),
+    (dict(series=dict(end_plate_bar=80)), "midline"),
+])
+def test_paired_corner_ties_reject_conflicts(mutate, tmp_path, changes, message):
+    cat = _paired_corner_record(mutate, tmp_path, **changes)
+    assert any(message in msg for _, msg in _said(cat))
+
+
+@pytest.mark.parametrize("faces, accepted", [
+    ('["top", "bottom"]', True),
+    ('["top", "top"]', False),
+    ('["both", "bottom"]', False),
+    ('["bottom", "both"]', False),
+])
+def test_staggered_ties_check_spacing_on_each_face(mutate, tmp_path, faces, accepted):
+    cat = _paired_corner_record(mutate, tmp_path, product=dict(cross_positions="[965, 1010]", cross_faces=faces))
+    errors = _said(cat)
+    if accepted:
+        assert not errors
+    else:
+        assert any("adjacent ties" in msg for _, msg in errors)
+
+
+@pytest.mark.parametrize("place, start, blocked", [
+    (125, "up", "bottom"), (465, "up", "top"), (570, "up", "top"), (910, "up", "bottom"),
+    (125, "down", "top"), (910, "down", "top"),
+])
+def test_only_the_tie_on_the_same_chord_can_hit_a_side_saddle(mutate, tmp_path, place, start, blocked):
+    # The first two spans are [95, 495] and [540, 940]. Probe one
+    # saddle at a time and keep every other station clear.
+    for face in ("top", "bottom", "both"):
+        product = dict(cross_positions=f"[{place}]", cross_faces=f'["{face}"]', first_diagonal=f'"{start}"')
+        cat = _paired_corner_record(mutate, tmp_path / face, product=product, frame_cutback=10)
+        errors = _said(cat)
+        if face in (blocked, "both"):
+            assert any("side saddles" in msg for _, msg in errors)
+        else:
+            assert not errors
+
+
+@pytest.mark.parametrize("faces, message", [
+    ('["left"]', "only"), ('["bottom", "top"]', "one face"), ('[]', "wrong type"), ('"top"', "wrong type"),
+])
+def test_cross_faces_need_one_valid_face_per_position(mutate, tmp_path, faces, message):
+    cat = _paired_corner_record(mutate, tmp_path, product=dict(cross_faces=faces))
+    assert any("cross_faces" in msg and message in msg for _, msg in _said(cat))
+
+
+def test_cross_faces_need_round_end_frames_with_corner_plates(mutate, tmp_path):
+    cat = mutate(tmp_path, SIDES, (BOXB, NAME_2M, f'{NAME_2M}\ncross_faces = ["top"]'))
+    assert any("cross_faces" in msg and "corner plates" in msg for _, msg in _said(cat))
 
 
 @pytest.mark.parametrize("radius", [None, 4])

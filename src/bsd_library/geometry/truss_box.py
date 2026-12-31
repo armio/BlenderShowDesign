@@ -82,7 +82,7 @@ def generate_straight(product: Product) -> Generated:
         from .cable_ladder import generate_cable_ladder
 
         return generate_cable_ladder(product)
-    if product.series.cross_tubes == "alternating-frames":
+    if product.series.cross_tubes == "alternating-frames" or product.series.independent_corner_ties:
         from .corner_box import generate_corner_box
 
         return generate_corner_box(product)
