@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
 | 2 | Tyler Truss | 35 | 0 | 0 | 84 |
-| 3 | Global Truss | 18 | 0 | 0 | 188 |
+| 3 | Global Truss | 18 | 0 | 0 | 189 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -178,6 +178,7 @@ Draft products:
 - `global-truss.dt-gp.dt-gp8`: Verify the measured brace axes, inserts and differing plate and hole dimensions.
 - `global-truss.dt-gp20.dt-gp20-3ft`: Check the web wall, bore diameter and section brace position against a physical 3 ft piece.
 - `global-truss.dt-gp20.dt-gp20-4ft`: Check the web wall, bore diameter and section brace position against a physical 4 ft piece.
+- `global-truss.dt-gp20.dt-gp20-6ft`: Check the staggered ties, brace wall and bore diameter against a physical 6 ft piece.
 - `global-truss.dt34p-compact.sq-2917p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-compact.sq-2918p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
 - `global-truss.dt34p-compact.sq-2919p`: Check the single frame, diagonal diameter and chord wall against a current spacer.
