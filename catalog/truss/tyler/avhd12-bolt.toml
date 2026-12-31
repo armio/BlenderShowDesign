@@ -55,7 +55,8 @@ stack_counterbore_depth = { mm = 38.1, estimated = true, source = "cad60", basis
 # Bolt is the standard connection in the product details. Item 5 on
 # each drawing calls the end fitting a small camlock. Confirm the code.
 # Keep the flat side cuts, paired ties and clipped frame side of the
-# feet. The reader reported warning 68. All CAD measurements are estimates.
+# feet. The CAD reader reported 68 for the 60 in file and 4 for the
+# 120 in file. Treat all CAD measurements as estimates.
 
 [[source]]
 key = "cat"
@@ -162,3 +163,26 @@ status = "draft"
 status_reason = "Confirm 816120-SBP against the 815120 drawing, end plate details, stacking lip and brace orientation."
 rev = 1
 notes = "Three pairs give the 22.050 and 32.575 in plan gaps. The first of ten diagonals rises in cut120 and view120. Cad120 falls first with feet down. Use its X stations and the sheet orientation. Use 816120-SBP from cat p. 25. Cut120 identifies 815120. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
+
+[[product]]
+id = "tyler.avhd12-bolt.816096-sbp"
+plate_corner_cut = { mm = 61.4369, estimated = true, source = "cad96", basis = "Along the back of the plate the upper edge runs out at 2.8712243 in from centre. Subtract this from the outer 5.290 in reach." }
+plate_edge_radius = { mm = 4.7752, estimated = true, source = "cad96", basis = "The front rolls .188 in back on the sides, top, bottom and both diagonal cuts of each bar." }
+bolt_edge_bevel = { mm = 1.5875, estimated = true, source = "cad96", basis = "The conical mouth narrows from .4065 to .344 in radius in .0625 in of depth." }
+plate_return_radius = { mm = 4.7625, estimated = true, source = "cad96", basis = "Use half the .375 in return thickness for a tangent half round. The two .188 in radii in the file overlap by .001 in." }
+end_fitting.end_plate_inset = { mm = 18.034, estimated = true, source = "cad96", basis = "The back of each bar spans 1.915 to 5.290 in from the middle. Subtract 5.290 in from half the outside width." }
+end_fitting.bolt_hole = { mm = 17.4752, estimated = true, source = "cad96", basis = "Double the .344 in through radius. Use the dimensioned square bolt pitch. Some CAD centres differ from nominal by about .028 mm." }
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["816096-SBP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, elevation" }
+weight = { kg = 23.587, published = "52 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[78.1704, 332.1835], [367.904, 621.9171], [657.6079, 911.621], [947.3415, 1201.3546], [1237.0454, 1491.0585], [1526.779, 1780.7921], [1816.4829, 2070.496], [2106.2165, 2360.2296]]
+first_diagonal = "up"
+cross_positions = [639.7625, 1219.2, 1798.6375]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad96", basis = "Subtract 4.375 in to the shoulder of each tie from the 5 in lateral chord offset. Use .625 in at both ends and the same stop on the outer edges of the rectangular end frames." }
+status = "draft"
+status_reason = "Confirm 816096-SBP against the 815096 drawing, rounded plate returns, bore centres and stacking lip."
+rev = 1
+notes = "The 20.813 and 21.813 in gaps round from 20.8125 and 21.8125 in. The eight panels rise first with feet down in cut96 and cad96. Use cad96 for the brace stations, three pairs of ties and the rolled plate variant. Use 816096-SBP from cat p. 25. Cut96 identifies 815096. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
