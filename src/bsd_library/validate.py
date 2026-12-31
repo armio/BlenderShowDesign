@@ -1361,10 +1361,10 @@ def _check_plate(subject: _Subject, series: Series) -> None:
     if series.end_frame_setback is not None:
         if not series.end_frame_setback.estimated:
             subject.error("end_frame_setback must be estimated")
-        if (series.end_frame_alignment != "outside" or series.end_plate_bars != "top-bottom"
+        if (series.end_frame_alignment != "outside" or series.end_plate_bars not in TWO_BARS
                 or series.end_plate_chamfer is None or series.end_plate_return is not None
                 or any(getattr(series, name) is not None for name in SLOPED_FRAME_SIZES)):
-            subject.error("end_frame_setback needs outside alignment and chamfered top-bottom bars "
+            subject.error("end_frame_setback needs outside alignment and two chamfered bars "
                           "without returns or sloped frame members")
     if series.cross_tubes == "alternating-frames" and series.end_plate_bars != "corners":
         subject.error('alternating-frames needs end_plate_bars = "corners"')
@@ -1593,7 +1593,7 @@ def _check_chamfered_end(subject: _Subject, series: Series, rounded: Product | N
         subject.error("chamfered end plates cannot have end_plate_recess")
     _check_choice(subject, "end_frame_alignment", series.end_frame_alignment, _REFERENCES)
     sizes = (*CHAMFERED_END_SIZES, "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole", "chord_od", "chord_wall")
-    if horizontal and series.end_plate_return is None:
+    if (horizontal or series.end_frame_setback is not None) and series.end_plate_return is None:
         sizes = tuple(name for name in sizes if name != "end_plate_return")
     for name in (*sizes, "end_frame_alignment"):
         if getattr(series, name) is None:

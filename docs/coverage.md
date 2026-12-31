@@ -11,7 +11,7 @@
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
 | 7 | Show Solutions | not started |  |  |  |
-| 8 | Applied | 4 | 0 | 0 | 13 |
+| 8 | Applied | 5 | 0 | 0 | 14 |
 | 9 | Prolyte | 14 | 0 | 0 | 136 |
 | 10 | Trusst | 1 | 0 | 0 | 8 |
 
@@ -434,6 +434,7 @@ Draft products:
 - `applied.ap12-plated.11-12-060`: No drawing confirms the bracing on the 5 ft straight. The plate, return, frame and cross tube sizes are estimates.
 - `applied.ap12-plated.11-12-096`: No drawing confirms the bracing on the 8 ft straight. The plate, return, frame and cross tube sizes are estimates.
 - `applied.ap12-plated.11-12-120`: The bar profile, return, end frame, cross tube diameter and brace spacing are scaled from views. The hidden cuts need verification.
+- `applied.ballroom18x12-plated.9-04-120`: Check the scaled bar profiles, thickness, frame setback, tube sizes and web layout. Confirm that both vertical bars are flat.
 - `applied.hd12-plated.9-12-030`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
 - `applied.hd12-plated.9-12-060`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
 - `applied.hd12-plated.9-12-096`: No drawing confirms the brace layout at this length. The plate profile, frame and cross tube sizes are estimates.
@@ -450,6 +451,7 @@ Not published by the maker:
 - `applied.ap12-plated.11-12-030`: brace_panels, first_diagonal
 - `applied.ap12-plated.11-12-060`: brace_panels, first_diagonal
 - `applied.ap12-plated.11-12-096`: brace_panels, first_diagonal
+- `applied.ballroom18x12-plated`: brace_wall, section_braces, first_section_brace
 - `applied.hd12-plated`: brace_wall, section_braces, first_section_brace
 - `applied.hd12-plated.9-12-030`: brace_panels, first_diagonal
 - `applied.hd12-plated.9-12-060`: brace_panels, first_diagonal

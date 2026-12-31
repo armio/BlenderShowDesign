@@ -1306,9 +1306,10 @@ def test_chamfered_plate_holes_must_clear_the_frame_behind_them(mutate, tmp_path
     assert len(said) == 1 and "bolt holes" in said[0][1]
 
 
+@pytest.mark.parametrize("bars", ["top-bottom", "sides"])
 @pytest.mark.parametrize("offset", [1.27, 12.5])
-def test_horizontal_bar_frame_setback_can_reach_the_chord_centres(mutate, tmp_path, offset):
-    lines = _chamfered(bars="top-bottom", end_plate_return=None, end_frame_setback=offset)
+def test_flat_bar_frame_setback_can_reach_the_chord_centres(mutate, tmp_path, offset, bars):
+    lines = _chamfered(bars=bars, end_plate_return=None, end_frame_setback=offset)
     cat = mutate(tmp_path, _added(*lines))
     assert validate(cat) == []
     setback = next(s for s in cat.series if s.id == "test.boxb").end_frame_setback
@@ -1318,13 +1319,13 @@ def test_horizontal_bar_frame_setback_can_reach_the_chord_centres(mutate, tmp_pa
 @pytest.mark.parametrize("changes, why", [
     ({"end_frame_setback": 0}, "above zero"),
     ({"end_frame_setback": 12.51}, "chord centre"),
-    ({"bars": "sides"}, "top-bottom"),
+    ({"bars": "all"}, "two chamfered bars"),
     ({"alignment": "centres"}, "outside"),
     ({"end_plate_chamfer": None}, "chamfered"),
     ({"end_plate_return": 10}, "returns"),
     ({"end_frame_wall": 2, "end_frame_cut": 12}, "sloped"),
 ])
-def test_end_frame_setback_needs_flat_horizontal_bars(mutate, tmp_path, changes, why):
+def test_end_frame_setback_needs_two_flat_bars(mutate, tmp_path, changes, why):
     sizes = dict(bars="top-bottom", end_plate_return=None, end_frame_setback=1.27) | changes
     said = _plate_said(mutate, tmp_path, *_chamfered(**sizes))
     assert any("end_frame_setback" in msg and why in msg for _, msg in said)
