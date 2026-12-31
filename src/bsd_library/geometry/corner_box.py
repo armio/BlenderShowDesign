@@ -13,8 +13,8 @@ from .mesh import MeshData, merge, tube
 _SIDES = 120
 
 
-def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, radius, seat, overhang=0., gap=0.):
-    """A drilled plate with a return following both frame members.
+def _plate(x, direction, sy, sz, half, rise, offset, width, thick, rounding, centre, radius, seat, overhang, gap):
+    """A drilled plate with an optional return following both frame members.
 
     In plate coordinates d and e measure inwards from a chord centre.
     The two long edges run along d + e = constant.
@@ -25,7 +25,7 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
     lip = far - thick * math.sqrt(2)
 
     def point(depth, d, e):
-        vertices.append((x + direction * depth, sy * (half - d), sz * (half - e)))
+        vertices.append((x + direction * depth, sy * (half - d), sz * (rise - e)))
         return len(vertices) - 1
 
     def face(*loop, reverse=False):
@@ -63,6 +63,16 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
             next_row = outline(rounding * (1 - math.cos(a)), rounding * (1 - math.sin(a)))
             join(row, next_row)
             row = next_row
+
+    if seat is None:
+        # A plain plate sits against both rails with a flat rear face.
+        back = outline(thick, 0.)
+        join(row, back)
+        first, last = bore(0), bore(thick)
+        cap(front, first, True)
+        cap(back, last, False)
+        join(last, first)
+        return MeshData(tuple(vertices), tuple(faces))
 
     # The rear face stops at the inside of the lip. Share the two
     # vertices where its edge meets the return on the frame.
@@ -115,7 +125,7 @@ def _plate(x, direction, sy, sz, half, offset, width, thick, rounding, centre, r
     return MeshData(tuple(vertices), tuple(faces))
 
 
-def corner_plates(product, x, direction, half, seat, overhang=0.):
+def corner_plates(product, x, direction, half, seat, overhang=0., *, rise=None):
     """Four individual plates on either a round or a rectangular frame."""
     series = product.series
     offset = product.corner_plate_offset.value / 1000
@@ -124,10 +134,12 @@ def corner_plates(product, x, direction, half, seat, overhang=0.):
     gap = product.corner_plate_gap.value / 1000 if product.corner_plate_gap else 0.
     width = series.end_plate_bar.value / 1000
     thick = series.end_plate.value / 1000
+    # Each hole has the same inset from its two adjacent chord axes.
+    rise = half if rise is None else rise
     bolt = half - series.bolt_centres.value / 2000
     bore = series.bolt_hole.value / 2000
     for sy, sz in pairs((-1, 1), repeat=2):
-        yield _plate(x, direction, sy, sz, half, offset, width, thick, rounding, bolt, bore, seat, overhang, gap)
+        yield _plate(x, direction, sy, sz, half, rise, offset, width, thick, rounding, bolt, bore, seat, overhang, gap)
 
 
 def generate_corner_box(product):
@@ -136,17 +148,17 @@ def generate_corner_box(product):
     width, height = section_outside(series)
     length = product.length.value / 1000
     radius = series.chord_od.value / 2000
-    half = width / 2 - radius
+    half, rise = width / 2 - radius, height / 2 - radius
     wall = series.chord_wall.value / 1000
     brace = series.brace_od.value / 1000
     thick = series.end_plate.value / 1000
-    inset = thick + series.end_plate_return.value / 1000
+    inset = thick + radius
     offset = product.corner_plate_offset.value / 1000
     plate_width = series.end_plate_bar.value / 1000
     flat = product.frame_cutback.value / 1000
     parts, simple = [], []
     plan = [rectangle(0., -width / 2, length, width / 2)]
-    for y, z in pairs((-half, half), repeat=2):
+    for y, z in pairs((-half, half), (-rise, rise)):
         parts.append(open_chord(y, z, length, radius, wall, sides=_SIDES))
         simple.append(tube((0., y, z), (length, y, z), 2 * radius, 4))
     for y in (-half + radius, half - radius):
@@ -160,25 +172,27 @@ def generate_corner_box(product):
         x = inset + i * pitch
         plan.append(((x, -half), (x, half)))
         if i % 2:
-            web((x, -half, half), (x, half, half))
-            web((x, -half, -half), (x, half, -half), 2 * radius, flat)
+            web((x, -half, rise), (x, half, rise))
+            web((x, -half, -rise), (x, half, -rise), 2 * radius, flat)
         else:
-            frame, seat = corner_frame(x, half, radius, flat, _SIDES)
+            frame, seat = corner_frame(x, half, radius, flat, _SIDES, rise=rise)
             parts.append(frame)
 
+    if series.end_plate_return is None:
+        seat = None
     for x, direction in ((0., 1), (length, -1)):
-        parts.extend(corner_plates(product, x, direction, half, seat))
+        parts.extend(corner_plates(product, x, direction, half, seat, rise=rise))
         for sy in (-1, 1):
             inside = sy * (half - math.sqrt(2) * (offset + plate_width))
             plan.append(rectangle(x, inside, x + direction * thick, sy * half))
 
     # Side webs alternate along X, internal diagonals independently across Y.
-    z = -half if product.first_diagonal == "up" else half
+    z = -rise if product.first_diagonal == "up" else rise
     for a, b in product.diagonal_spans:
         for y in (-half, half):
             web((a / 1000, y, z), (b / 1000, y, -z))
         z = -z
-    z = -half if product.first_section_brace == "up" else half
+    z = -rise if product.first_section_brace == "up" else rise
     for place in product.section_braces:
         x = place / 1000
         web((x, -half, z), (x, half, -z))

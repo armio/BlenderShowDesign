@@ -2312,6 +2312,45 @@ def test_individual_corner_plates_clear_the_chords_and_bolts(fixture_catalog, as
             assert exists(0, .205, .205 - .025)
 
 
+@pytest.mark.parametrize("width,height", [(460, 630), (630, 460)])
+def test_corner_frames_keep_both_chord_pitches(fixture_catalog, assert_closed_and_outwards, width, height):
+    p = _sized(_corner_product(fixture_catalog), width, height)
+    p = _series(p, bolt_centres=_mm(p, width - 160), bolt_centres_vertical=_mm(p, height - 160))
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert_closed_and_outwards(g.simple)
+    half, rise = (width - 50) / 2000, (height - 50) / 2000
+    for x, sy, sz in itertools.product((0, 3), (-1, 1), (-1, 1)):
+        # Outer rim of each hole. Each centre is 55 mm in from both chord axes.
+        rim = (x, sy * (half - .055 + .0075), sz * (rise - .055))
+        assert min(math.dist(v, rim) for v in g.standard.vertices) < 1e-9
+        seat = (.035 if x == 0 else 2.965, sy * (half - .025), sz * (rise + .025 - math.sqrt(2) * .131))
+        assert min(math.dist(v, seat) for v in g.standard.vertices) < 1e-9
+    parts = _parts(g.standard)
+    ties = [part for part in parts if all(abs(x - .7675) <= .025001 for x, _, _ in part)]
+    assert len(ties) == 2
+    assert sorted(round((min(z for _, _, z in part) + max(z for _, _, z in part)) / 2, 6)
+                  for part in ties) == pytest.approx([-rise, rise])
+    frame, = [part for part in parts if all(abs(x - 1.5) <= .025001 for x, _, _ in part)]
+    assert max(z for _, _, z in frame) == pytest.approx(rise + .025)
+    assert max(y for _, y, _ in frame) == pytest.approx(half + .025)
+
+    # Check the rims and the edges between samples against the actual chord
+    # facets. The transverse brace no longer points at a 45 degree vertex.
+    brace, = [part for part in parts if all(abs(x - 1.86) < .025 for x, _, _ in part)]
+    step = math.tau / 120
+    n = len(brace) // 2
+    samples = list(brace)
+    for rim in (brace[:n], brace[n:]):
+        samples.extend(tuple((a + b) / 2 for a, b in zip(rim[i - 1], point)) for i, point in enumerate(rim))
+    for _, y, z in samples:
+        sign = 1 if y > 0 else -1
+        dy, dz = y - sign * half, z + sign * rise
+        normal = (math.floor(math.atan2(dz, dy) / step) + .5) * step
+        assert dy * math.cos(normal) + dz * math.sin(normal) == pytest.approx(.025 * math.cos(step / 2))
+
+
 def test_even_bays_have_full_frames_and_odd_bays_have_light_upper_tubes(fixture_catalog):
     p = _corner_product(fixture_catalog)
     g = generate_straight(p)
@@ -2409,3 +2448,21 @@ def test_flat_side_web_keeps_the_internal_brace_between_opposite_chords(fixture_
     rim = [(x, y) for x, y, z in g.standard.vertices if abs(z + .1) < 1e-8
            and abs(x - .3125) < .021 and abs(y - .125) < .013]
     assert {round(math.hypot((x - .3125) / math.sqrt(2), y - .125), 7) for x, y in rim} == {.0125, .0095}
+
+
+def test_plain_corner_plates_end_at_the_frame_tangents(fixture_catalog, assert_closed_and_outwards):
+    p = _sized(_corner_product(fixture_catalog), 460, 630)
+    p = _series(p, end_plate_return=None, bolt_centres_vertical=_mm(p, 470))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    parts = _parts(g.standard)
+    for x, sign in ((0., 1), (3., -1)):
+        plates = [part for part in parts if max(abs(a - x) for a, _, _ in part) < .011]
+        assert len(plates) == 4
+        for part in plates:
+            depths = {round(sign * (a - x), 6) for a, _, _ in part}
+            assert depths == {0., .01}
+            assert len([a for a, _, _ in part if abs(a - x) < 1e-9]) == 4 + 64
+        frame, = [part for part in parts if max(abs(a - x) for a, _, _ in part) < .061 and part not in plates]
+        assert min(abs(a - x) for a, _, _ in frame) == pytest.approx(.01)

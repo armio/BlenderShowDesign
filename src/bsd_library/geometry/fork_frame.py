@@ -123,7 +123,7 @@ def corner_frame(x, half, radius, cutback, sides, *, rise=None):
     profile = _profile(sides)
     mesh = _rails(x, half, rise, radius, radius, _FRAME_RAILS, profile, cutback=cutback)
     strips = _strips(half, rise, radius, radius, _HORIZONTAL, 1, _VERTICAL, profile, cutback)
-    seat = [(radius - dx, half - stop[1]) for dx, _, stop, _ in strips]
+    seat = [(radius - dx, rise - stop[1]) for dx, _, stop, _ in strips]
     return mesh, seat
 
 

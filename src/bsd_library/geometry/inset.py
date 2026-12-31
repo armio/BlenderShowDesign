@@ -43,10 +43,15 @@ def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> 
     return MeshData(tuple(vertices), tuple(faces))
 
 
-def _facet_angles(sides, chord_sides, ratio, shoulder):
+def _facet_angles(sides, chord_sides, ratio, shoulder, phase):
     """Include every chord vertex crossed by the rim, on both halves of the brace."""
     half = [i * math.tau / sides for i in range(sides // 2 + 1)]
-    offsets = [math.cos(i * math.tau / chord_sides) * ratio for i in range(1, chord_sides // 2)]
+    if phase:
+        # A section diagonal can be oblique to the polygon. Include the
+        # projections for both rims, which see opposite halves of the chord.
+        offsets = [math.cos(i * math.tau / chord_sides + phase) * ratio for i in range(chord_sides)]
+    else:
+        offsets = [math.cos(i * math.tau / chord_sides) * ratio for i in range(1, chord_sides // 2)]
     if shoulder:
         # Where the flat intersects the two chord facets, in chord radii.
         step = math.tau / chord_sides
@@ -76,9 +81,13 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
     frame_cut = False
     vertices = []
     if chord_sides:
-        angles = _facet_angles(sides, chord_sides, 2 * radius / diameter, cutback / radius)
-        sides = len(angles)
         step = math.tau / chord_sides
+        # Angle of the first chord vertex in the (across, along) basis.
+        phase = math.remainder(math.atan2(u, v), step)
+        if abs(phase) < 1e-12:
+            phase = 0.
+        angles = _facet_angles(sides, chord_sides, 2 * radius / diameter, cutback / radius, phase)
+        sides = len(angles)
     for (x, y, z), sign, cross_radius in ((p0, 1, cross_radii[0]), (p1, -1, cross_radii[1])):
         for i in range(sides):
             angle = angles[i] if chord_sides else math.tau * i / sides
@@ -86,7 +95,8 @@ def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
             if chord_sides:
                 # Intersect the generator with a flat chord facet.
                 normal = math.acos(max(-1., min(1., across / radius)))
-                mid = (int(normal / step) + .5) * step
+                shift = sign * phase
+                mid = (math.floor((normal - shift) / step) + .5) * step + shift
                 reach = (radius * math.cos(step / 2) - across * math.cos(mid)) / math.sin(mid)
                 along = sign * max(cutback, reach)
             else:

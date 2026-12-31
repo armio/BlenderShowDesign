@@ -1089,9 +1089,10 @@ def _radius_at(profile: tuple[tuple[float, float], ...], x: float) -> float:
 def _check_plate(subject: _Subject, series: Series) -> None:
     """The bars of a connection plate and its bolt holes."""
     _check_choice(subject, "end_plate_bars", series.end_plate_bars, _PLATE_BARS)
-    if series.bolt_centres_vertical is not None and (
+    corner_frames = series.end_plate_bars == "corners" and series.cross_tubes == "alternating-frames"
+    if series.bolt_centres_vertical is not None and not corner_frames and (
             series.end_plate_bars not in TWO_BARS or series.end_plate_chamfer is None):
-        subject.error("bolt_centres_vertical needs chamfered side or top and bottom bars")
+        subject.error("bolt_centres_vertical needs chamfered bars or corner plates on alternating frames")
     if series.end_plate_return_height is not None and (series.end_plate_bars != "sides" or series.end_plate_return is None):
         subject.error('end_plate_return_height needs end_plate_return and end_plate_bars = "sides"')
     if series.cross_tubes == "alternating-frames" and series.end_plate_bars != "corners":
@@ -1129,10 +1130,22 @@ def _check_corner_plates(subject: _Subject, series: Series) -> None:
             subject.error("end_plate_return must stay within end_frame_depth")
     elif series.cross_tubes != "alternating-frames":
         subject.error("corner plates need alternating or alternating-frames cross tubes")
-    if (series.profile != "box" or series.cross_section_reference != "outside" or
-            (_usable(series.width) and _usable(series.height) and series.width.value != series.height.value)):
-        subject.error("corner plates need a square box with outside dimensions")
-    for name in ("end_plate", "end_plate_bar", "end_plate_return", "bolt_centres", "bolt_hole",
+    if series.profile != "box" or series.cross_section_reference != "outside":
+        subject.error("corner plates need a box with outside dimensions")
+    if _usable(series.width) and _usable(series.height):
+        width, height = series.width.value, series.height.value
+        vertical = series.bolt_centres_vertical
+        if width != height and series.cross_tubes != "alternating-frames":
+            subject.error("corner plates on rectangular tubes need a square box")
+        elif width != height and vertical is None:
+            subject.error("non-square alternating frames need bolt_centres_vertical")
+        elif _usable(vertical) and _usable(series.bolt_centres):
+            # Equal chord diameters cancel when comparing the two insets.
+            if abs((width - series.bolt_centres.value) - (height - vertical.value)) > _SLACK:
+                subject.error("bolt_centres and bolt_centres_vertical must leave equal insets from the chord axes")
+    if rectangular and series.end_plate_return is None:
+        subject.error("corner plates on rectangular tubes need end_plate_return")
+    for name in ("end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
                  "chord_od", "chord_wall", "cross_od", "cross_wall", "brace_od", "brace_wall"):
         if getattr(series, name) is None:
             subject.error(f"corner plates need {name}")
@@ -1169,11 +1182,12 @@ def _check_corner_fit(subject: _Subject, product: Product, series: Series) -> No
     offset, edge = product.corner_plate_offset, product.corner_plate_radius
     if offset is None:
         subject.error("corner plates need corner_plate_offset")
-    if not all(map(_usable, (offset, series.chord_od, series.width, series.end_plate, series.end_plate_bar,
+    if not all(map(_usable, (offset, series.chord_od, series.width, series.height, series.end_plate, series.end_plate_bar,
                               series.bolt_centres, series.bolt_hole))):
         return
     chord = series.chord_od.value
     half = (series.width.value - chord) / 2
+    rise = (series.height.value - chord) / 2
     near = offset.value
     far = near + series.end_plate_bar.value
     thickness = series.end_plate.value
@@ -1194,16 +1208,17 @@ def _check_corner_fit(subject: _Subject, product: Product, series: Series) -> No
             subject.error("corner_plate_gap must put the end of the diagonal on the frame axis")
         if series.end_plate_bar.value * math.sqrt(2) <= extra + _SLACK:
             subject.error("corner_plate_gap must leave a straight edge along the frame")
-    elif far * math.sqrt(2) + extra >= half - _SLACK:
+    elif far * math.sqrt(2) + extra >= min(half, rise) - _SLACK:
         subject.error("corner_plate_offset and end_plate_bar must leave a gap at the midline")
     if radius >= thickness - _SLACK:
         subject.error("corner_plate_radius must be less than end_plate")
-    # On the back the return occupies one plate thickness at the far edge.
+    # If fitted, the return occupies one plate thickness at the far edge.
+    lip = thickness if series.end_plate_return is not None else 0.
     inset = half - series.bolt_centres.value / 2
     normal = math.sqrt(2) * inset
     hole = series.bolt_hole.value / 2
     if (inset <= chord / 2 + hole + _SLACK or normal - hole <= near + radius + _SLACK or
-            normal + hole >= far - thickness - _SLACK):
+            normal + hole >= far - lip - _SLACK):
         subject.error("the bolt holes must clear the frames, diagonal edges and plate returns")
 
 
@@ -2270,7 +2285,7 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     if product.frame_cutback is None:
         subject.error("alternating frames need frame_cutback")
     if not count or len(spans) != count or not all(map(_usable, (
-            series.chord_od, series.brace_od, series.end_plate, series.width, product.length))):
+            series.chord_od, series.brace_od, series.end_plate, series.width, series.height, product.length))):
         return
     chord = series.chord_od.value
     start = series.end_plate.value + chord / 2
@@ -2278,9 +2293,10 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     if step <= chord + _SLACK:
         subject.error("alternating frames need room for each frame and the ties between frames")
         return
-    pitch = series.width.value - chord
+    width = series.width.value - chord
+    rise = series.height.value - chord
     radius = series.brace_od.value / 2
-    bounds = _saddle_bounds(spans, pitch, radius, chord)
+    bounds = _saddle_bounds(spans, rise, radius, chord)
     for i, ((a, b), (lo, hi)) in enumerate(zip(spans, bounds)):
         left, right = start + i * step, start + (i + 1) * step
         if not left < a < b < right:
@@ -2296,12 +2312,12 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     if (any(not start < x < end or abs(math.remainder(x - start, step)) <= chord / 2 + radius
             for x in places) or any(b - a <= 2 * radius for a, b in pairwise(places))):
         subject.error("section_braces must increase and clear the frames, ties and one another")
-    if pitch <= 0:
+    if min(width, rise) <= 0:
         return
-    # The axes in the section and on the side have directions (0, 1, ±1)
-    # and (slope, 0, ±1). Project the station gap onto their common normal.
+    # The axes in the section and on the side have directions (0, width, ±rise)
+    # and (run, 0, ±rise). Project the station gap onto their common normal.
     for a, b in spans:
-        separation = 2 * radius * math.hypot(1., math.sqrt(2) * (b - a) / pitch)
+        separation = 2 * radius * math.hypot(1., (b - a) / rise, (b - a) / width)
         if any(min(abs(x - a), abs(x - b)) <= separation for x in places):
             subject.error("section_braces must pass clear of the side diagonals")
             break
