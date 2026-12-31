@@ -809,7 +809,7 @@ def test_all_faces_can_start_down(mutate, tmp_path):
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
                                                      "alternating-frames, paired-every-second, paired-every-third, "
-                                                     "paired-frames, full-frames, cable-ladder, rolling-frames, leg-sockets, square-sockets, video-sockets, bottom, ladder, top-ladder"),
+                                                     "paired-frames, full-frames, raised-backbone, cable-ladder, rolling-frames, leg-sockets, square-sockets, video-sockets, bottom, ladder, top-ladder"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),

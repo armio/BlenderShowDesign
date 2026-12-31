@@ -713,6 +713,52 @@ def test_upper_tie_needs_a_single_clear_side(stacked, vertical_fork, full_frames
 
 
 @pytest.fixture
+def raised_backbone(vertical_fork):
+    s = vertical_fork.series
+
+    def mm(value):
+        return replace(s.frame_inset, value=value)
+
+    series = replace(s, cross_tubes="raised-backbone", pin_layout="horizontal-mixed",
+                     width=replace(s.width, value=380, published="380 mm"), lower_tie_od=None, section_brace_od=None,
+                     backbone_od=s.chord_od, backbone_wall=mm(4), backbone_rise=mm(100), backbone_inset=mm(5))
+    return replace(vertical_fork, series=series, first_section_brace=None, frame_cutback=None,
+                   section_braces=(), cross_positions=(550., 1000., 1450.),
+                   diagonal_spans=((155., 500.), (600., 940.), (1060., 1400.), (1500., 1845.)))
+
+
+def test_raised_rail_is_open_and_supported_at_the_interior_frames(
+        stacked, raised_backbone, assert_closed_and_outwards):
+    part = raised_backbone
+    assert _errors(stacked, part) == []
+    gen = generate(part)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+    assert [(c.name, c.turns) for c in gen.connections] == [("end_a", 1), ("end_b", 1)]
+    pts = {tuple(round(v, 7) for v in p) for p in gen.standard.vertices}
+    # The 60 mm rail sits 100 mm above the lower chord axes at -230 mm.
+    for x in (.005, 1.995):
+        assert (x, .03, -.13) in pts and (x, .026, -.13) in pts
+    for x in (.55, 1., 1.45):
+        assert (x, .03, -.1) in pts
+        assert (x, -.03, -.1) in pts
+        assert (x, .03, .2) in pts
+    assert ((.005, .03), (1.995, .03)) in gen.symbol
+
+
+def test_raised_rail_needs_space_for_the_supports(stacked, raised_backbone):
+    p = raised_backbone
+    s = p.series
+    for changes in (dict(backbone_rise=s.chord_od), dict(backbone_inset=s.frame_inset),
+                    dict(backbone_od=s.brace_od), dict(backbone_wall=None), dict(pin_layout="horizontal"),
+                    dict(cross_tubes="full-frames"), dict(stack_plate=s.frame_inset)):
+        assert _errors(stacked, replace(p, series=replace(s, **changes)))
+    for ties in ((), (140.,), (550., 600.), (550., 860.)):
+        assert _errors(stacked, replace(p, cross_positions=ties))
+
+
+@pytest.fixture
 def mixed_forks(vertical_fork):
     s = vertical_fork.series
     series = replace(s, pin_layout="horizontal-mixed", lower_tie_od=None, upper_tie_od=s.lower_tie_od)

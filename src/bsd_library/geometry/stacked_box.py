@@ -55,13 +55,15 @@ def _chords(product: Product, length: float, half: float, rise: float, simple: b
                        chord.faces)
 
 
-def _gussets(series: Series, x: float, half: float, rise: float, *, lower_drop=0.):
+def _gussets(series: Series, x: float, half: float, rise: float, *, lower_drop=0., upper_only=False):
     """Four flat diagonal strips clipped to the centre lines of the frame rails."""
     near = math.sqrt(2) * series.gusset_setback.value / 1000
     far = near + math.sqrt(2) * series.gusset_width.value / 1000
     depth = series.gusset_plate.value / 2000
     faces = ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for sy, sz in pairs((-1, 1), repeat=2):
+        if upper_only and sz < 0:
+            continue
         # Extend the 45 degree edges to the actual rail centre line.
         drop = lower_drop if sz < 0 else 0.
         shape = ((half, rise - near), (half - near - drop, rise + drop),

@@ -162,10 +162,10 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `leg-sockets`, `square-sockets`, `video-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `leg-sockets`, `square-sockets`, `video-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder`, `rolling-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
 | `castor_bar_width` | width of each castor bar along x | with `cable-ladder` or `rolling-frames` | quantity in `mm` |
 | `castor_bar_height` | depth of the rectangular castor bar along z | with `rolling-frames` | quantity in `mm` |
 | `far_frame_inset` | distance from fork pin plane to far frame axis | with `rolling-frames` | quantity in `mm` |
@@ -266,8 +266,10 @@ round both.
 | `stack_hole` | diameter of each stacking plate hole | with stacked forks | quantity in `mm` |
 | `stack_countersink` | outside diameter of the stacking plate countersink | with stacked forks | quantity in `mm` |
 | `stack_sink_depth` | depth from the top face to the bottom of the taper | with stacked forks | quantity in `mm` |
-| `backbone_od` | outside diameter of the lower centre rail | with individual corner feet | quantity in `mm` |
-| `backbone_wall` | wall thickness of the lower centre rail | with individual corner feet | quantity in `mm` |
+| `backbone_od` | outside diameter of the lower centre rail | with individual corner feet or `raised-backbone` | quantity in `mm` |
+| `backbone_wall` | wall thickness of the lower centre rail | with individual corner feet or `raised-backbone` | quantity in `mm` |
+| `backbone_rise` | height of the centre rail axis above the lower chord axes | with `raised-backbone` | quantity in `mm` |
+| `backbone_inset` | distance from the pin plane to each open rail end | with `raised-backbone` | quantity in `mm` |
 | `stack_offset` | inward distance to the foot centre from each corner tube axis | with individual corner feet | quantity in `mm` |
 | `stack_hole_shift` | shift of the bore on each axis towards the end and the centre plane | optional on bolted stacking feet | quantity in `mm` |
 | `stack_counterbore` | diameter of the lower recess in each foot | with a lower centre rail | quantity in `mm` |
@@ -277,7 +279,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `cable-ladder` or `rolling-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder` or `rolling-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -460,6 +462,25 @@ its own weight. Give both `leg_front` and `leg_rear` as positive distances
 from the centre plane, even for symmetric bores.
 Where the bore is eccentric, keep it inside the round tube. Explain the
 offset and how the flange thickness and profile were determined.
+
+**Raised centre rail.** Set `cross_tubes = "raised-backbone"` and
+`pin_layout = "horizontal-mixed"`. Each end has two vertical forks and
+two tongues on opposite corners. Measure `length` between the horizontal
+pin axes and positions from the start pins. Place the upper fork on
+the negative Y side at the start. Keep the centre rail below.
+
+The end frames at `frame_inset` have two posts, one upper tie and
+two outward-facing gussets at the top. Each station in `cross_positions`
+adds two posts, an upper tie, a raised transverse tube and an upright
+from the centre rail to the upper tie. Give `cross_od` and `cross_wall`
+for the frames. Match both `cross_od` and `backbone_od` to `chord_od`.
+Measure `backbone_rise` between tube axes and `backbone_inset` from
+each pin plane. Give `backbone_wall` for the through tube. Its open
+ends extend beyond the intermediate frames.
+
+Use `diagonal_spans` and `first_diagonal` for the side web. The braces
+must clear the posts. Omit `section_braces`, `frame_cutback` and
+stacking hardware. Explain any concealed supports in `notes`.
 
 **Open cable ladders.** Set `cross_tubes = "cable-ladder"` and
 `pin_layout = "horizontal-mixed"`. Each end has two forks at opposite
@@ -1280,6 +1301,8 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   pins. Two side panels span each bay. The lower ties sit below the chord axes.
 - With `cross_tubes = "cable-ladder"`, use mixed vertical forks, round
   end posts, square lower rails and two castor bars. The top stays open.
+- With `cross_tubes = "raised-backbone"`, list the frames that carry
+  the centre rail independently of the side bays.
 - With `cross_tubes = "full-frames"`, use vertical forks with horizontal
   pins. Every bend has paired ties and two posts.
 - With `cross_tubes = "paired-frames"`, use vertical forks with horizontal
@@ -1417,7 +1440,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `gusset_plate`, `stack_inset`, `stack_width`, `stack_depth`, `stack_plate`,
 `stack_bevel`, `stack_lip`, `stack_foot`,
 `stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
-`backbone_od`, `backbone_wall`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
+`backbone_od`, `backbone_wall`, `backbone_rise`, `backbone_inset`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
 `stack_hole_shift`, `stack_block_hole`, `stack_saddle_drop`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 

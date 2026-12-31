@@ -59,7 +59,8 @@ FORK_FRAME_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "
                     "gusset_width", "gusset_plate")
 STACK_SIZES = (*FORK_FRAME_SIZES, "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
                "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
-               "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES)
+               "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES,
+               "backbone_rise", "backbone_inset")
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
 ROLLING_SIZES = ("castor_bar_height", "fork_crown_offset", "far_frame_inset", "lower_tie_drop")
