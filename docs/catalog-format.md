@@ -342,6 +342,10 @@ root of two so the diagonals on adjoining faces clear each other at the
 chords. Give one `diagonal_spans` pair per panel in
 `brace_panels`. Measure along x at the chord axes. The spans may extend
 past the X centres but must stay between the two `fork_shank` seams.
+For additional transverse X frames give their centres as `internal_frames`
+from the fork pins, using the same `cross_od`. Place each on a shared
+endpoint of adjacent spans and leave more than one tube diameter
+between successive frames, including the end frames.
 With `first_diagonal = "up"` the first diagonal rises on both sides and
 runs from −y to +y on both horizontal faces. Use `"down"` to reverse
 all four zigzags. Omit `plan_brace_od`, `plan_spans`, `side_offsets` and
@@ -921,7 +925,7 @@ All of these are needed.
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
 | `omit_gussets` | omit all eight inboard end gussets on this length | optional with `full-frames`, explain in `notes` | boolean, defaults to false |
 | `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, `alternating-frames`, `paired-frames`, `full-frames` without `intermediate_post_od` or `cable-ladder` | estimated quantity in `mm` |
-| `internal_frames` | centres of plain internal frames or pairs of ladder supports | required with `cable-ladder`, optional on other castor sections | strictly increasing estimated x positions in mm |
+| `internal_frames` | centres of internal frames or pairs of ladder supports | required with `cable-ladder`, optional with `crossed-ends` or on other castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | quantity in `mm`, estimated on receiver boxes |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | required with `cable-ladder`, optional on other paired castors at the same x | quantity in `mm`, estimated on receiver boxes |
 | `castor_stud_height` | exposed height including nut and washer above each bar | with `cable-ladder` | quantity in `mm` |

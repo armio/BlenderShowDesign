@@ -1,6 +1,7 @@
 """Straights with a slotted fork and a mating tongue on each chord."""
 
 import math
+from bisect import bisect_right
 
 from ..model import Product, Series
 from . import Connection, Generated, joint_turns, section_outside
@@ -129,7 +130,9 @@ def generate_fork_box(product: Product) -> Generated:
 
     parts = list(_chords(_chord(series, length, False), y, z))
     if crossed:
-        parts.extend(crossed_end(x, y, radius, frame_radius) for x in ends)
+        interior = [x / 1000 for x in product.internal_frames]
+        stations = (inset, *interior, length - inset)
+        parts.extend(crossed_end(x, y, radius, frame_radius) for x in stations)
     else:
         parts.extend(frame(x, y, z, radius, frame_radius) for x in ends)
     top = []
@@ -140,9 +143,13 @@ def generate_fork_box(product: Product) -> Generated:
         for i, (a, b) in enumerate(product.diagonal_spans):
             p0, p1 = (a / 1000, sign * y, start), (b / 1000, sign * y, -start)
             if crossed:
-                parts.append(_crossed_web(p0, p1, side, radius, ends, frame_radius))
+                # An internal X is at a shared web node. Each saddle
+                # faces the nearest crossing on its side of the bay.
+                bay = bisect_right(interior, (p0[0] + p1[0]) / 2)
+                limits = stations[bay:bay + 2]
+                parts.append(_crossed_web(p0, p1, side, radius, limits, frame_radius))
                 a0, a1 = (p0[0], start, sign * z), (p1[0], -start, sign * z)
-                parts.append(_crossed_web(a0, a1, side, radius, ends, frame_radius))
+                parts.append(_crossed_web(a0, a1, side, radius, limits, frame_radius))
                 if sign == 1:
                     top.append((a0[:2], a1[:2]))
             elif product.side_offsets and any(product.side_offsets[i]):
@@ -175,6 +182,8 @@ def generate_fork_box(product: Product) -> Generated:
     estimated = ("frame_layout", "diagonal_spans")
     if not crossed:
         estimated += ("cross_positions", "plan_spans")
+    if product.internal_frames:
+        estimated += ("internal_frames",)
     if product.side_offsets:
         estimated += ("side_offsets",)
     return Generated(

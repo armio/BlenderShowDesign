@@ -96,8 +96,14 @@ def test_open_crossings_share_one_zigzag_on_all_faces(fork_catalog, assert_close
         assert line == ((a / 1000, y), (b / 1000, -y))
         y = -y
     # Each transverse plane has an X, with no perimeter tube halfway along a face.
-    for x in (.08, 1.92):
-        points = [(y, z) for u, y, z in g.standard.vertices if abs(u - x) <= .015001]
+    assert "internal_frames" not in g.estimated
+    middle = generate(replace(p, internal_frames=(1000,)))
+    assert_closed_and_outwards(middle.standard)
+    assert middle.simple == g.simple and middle.symbol == g.symbol
+    assert "internal_frames" in middle.estimated
+    assert not any(abs(x - 1) < .015 and abs(y) < .02 and abs(z) < .02 for x, y, z in g.standard.vertices)
+    for x in (.08, 1., 1.92):
+        points = [(y, z) for u, y, z in middle.standard.vertices if abs(u - x) <= .015001]
         assert any(abs(y) < .02 and abs(z) < .02 for y, z in points)
         assert not any(min(abs(y), abs(z)) < .02 and .09 < max(abs(y), abs(z)) for y, z in points)
 

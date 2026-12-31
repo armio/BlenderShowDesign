@@ -1160,6 +1160,13 @@ def _check_fork_layout(subject: _Subject, product: Product) -> tuple[float, floa
         for field in ("plan_spans", "side_offsets"):
             if getattr(product, field):
                 subject.error(f"crossed-ends cannot be used with {field}")
+        if product.internal_frames:
+            stations = (start, *product.internal_frames, end)
+            if any(not b - a > series.cross_od.value for a, b in pairwise(stations)):
+                subject.error("internal_frames must increase and clear each X between the ends")
+            nodes = {b for (_, b), (c, _) in pairwise(product.diagonal_spans) if b == c}
+            if any(x not in nodes for x in product.internal_frames):
+                subject.error("internal_frames must sit at shared diagonal_spans endpoints")
         # With no perimeter rails, the web axes can pass the end X.
         # The saddles are cut at the chords between the two shank seams.
         if product.diagonal_spans and _usable(series.fork_shank):
@@ -2792,8 +2799,8 @@ def _check_castors(subject: _Subject, product: Product, series: Series,
     """Check a rolling section and return the stations of its full-width bottom ties."""
     wheels, diameter, height = product.castors, product.castor_diameter, product.rolling_height
     if not wheels and diameter is None and height is None:
-        if product.bottom_spans or product.internal_frames:
-            subject.error("bottom_spans and internal_frames need castors")
+        if product.bottom_spans or (product.internal_frames and series.cross_tubes != "crossed-ends"):
+            subject.error("bottom_spans and internal_frames need castors except for internal X frames on crossed-ends")
         return set()
     if not wheels or diameter is None or height is None:
         subject.error("give castors, castor_diameter and rolling_height together")

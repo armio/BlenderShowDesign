@@ -2599,6 +2599,20 @@ def test_crossed_ends_require_clear_forks_and_one_shared_schedule(mutate, tmp_pa
     assert any(reason in message for _, message in _said(cat))
 
 
+def test_internal_crossing_at_a_shared_web_node(mutate, tmp_path):
+    cat = _crossed_ends(mutate, tmp_path, (BOXB, NODE_NOTES, NODE_NOTES + '\ninternal_frames = [523, 1477]'))
+    assert _said(cat) == []
+
+
+@pytest.mark.parametrize("places,reason", [
+    ("1477, 523", "increase"), ("523, 523", "increase"), ("70", "clear each X"),
+    ("999", "shared"), ("1000", "shared"), ("1450", "shared"),
+])
+def test_internal_crossings_need_clearance_and_matching_endpoints(mutate, tmp_path, places, reason):
+    cat = _crossed_ends(mutate, tmp_path, (BOXB, NODE_NOTES, NODE_NOTES + f'\ninternal_frames = [{places}]'))
+    assert any(reason in message for _, message in _said(cat))
+
+
 def test_crossed_ends_need_fork_dimensions_even_if_all_are_missing(mutate, tmp_path):
     assert any("fork_slot" in message for _, message in _plate_said(mutate, tmp_path, 'cross_tubes = "crossed-ends"'))
 
