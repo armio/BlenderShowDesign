@@ -162,7 +162,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `leg-sockets`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
@@ -216,6 +216,11 @@ round both.
 | `tongue_root` | distance from the pin to the start of the tongue shoulder | with gusseted forks | quantity in `mm` |
 | `tongue_root_radius` | radius at the tongue shoulder | with gusseted forks | quantity in `mm` |
 | `tongue_nose_radius` | radius of the rounded tongue tip | with gusseted forks | quantity in `mm` |
+| `leg_inset` | distance along x from each pin plane to the nearer socket axis | with `leg-sockets` | quantity in `mm` |
+| `leg_radius` | outside radius of the upright tube tangent to the inside of the chords | with `leg-sockets` | quantity in `mm` |
+| `leg_plate` | thickness of each flange with one rounded corner | with `leg-sockets` | quantity in `mm` |
+| `leg_hole` | diameter of both transverse pin holes in a socket | with `leg-sockets` | quantity in `mm` |
+| `leg_hole_pitch` | vertical distance between their centres, symmetric about z = 0 | with `leg-sockets` | quantity in `mm` |
 | `gusset_setback` | perpendicular distance from the chord axis to the near edge of the diagonal gusset | with gusseted forks | quantity in `mm` |
 | `gusset_width` | width across the diagonal gusset | with gusseted forks | quantity in `mm` |
 | `gusset_plate` | thickness of the diagonal gusset | with gusseted forks | quantity in `mm` |
@@ -363,6 +368,25 @@ The bars are centred 0.0065 inches beyond each pivot along x. The axle
 lies `castor_trail` towards the tongue end. Give `rolling_height` from
 the floor to the top of the chords. Explain the hole pattern, mount
 and swivel estimates in the record.
+
+**Upper backbone and removable legs.** Use `cross_tubes = "leg-sockets"`
+with `diagonal_faces = "sides"`. Give `pin_layout = "horizontal"` for vertical
+forks or `"vertical"` for horizontal forks. The four tongues start at x = 0.
+Measure to the four fork pins. Fit the eight gussets outside the two end
+frames. The upper centre rail stays on top when connecting either detail.
+
+Use the chord diameter for `cross_od` and give `cross_wall` for the posts,
+ties and centre rail. At `frame_inset` from each end there are two posts
+and both ties. Give only the intermediate post positions in `cross_positions`.
+Each of these has an upper tie only. List each side diagonal independently
+in `diagonal_spans` with `first_diagonal` for the initial slope. Leave room
+for the posts between bays. Omit `frame_cutback` and `section_braces`.
+
+The bare section excludes the detachable legs and their wheels. Record
+its own weight. Give both `leg_front` and `leg_rear` as positive distances
+from the centre plane, even for symmetric bores.
+Where the bore is eccentric, keep it inside the round tube. Explain the
+offset and how the flange thickness and profile were determined.
 
 **Open cable ladders.** Set `cross_tubes = "cable-ladder"` and
 `pin_layout = "horizontal-mixed"`. Each end has two forks at opposite
@@ -773,6 +797,9 @@ All of these are needed.
 | `castors` | swivel pivot positions and wheel directions | with `castor_diameter` and `rolling_height` | one estimated `[x, y, yaw]` triple per wheel, in mm, mm and degrees |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
+| `leg_bore` | diameter of the open vertical bore | with `leg-sockets` | quantity in `mm` |
+| `leg_front` | distance from the centre plane to the bore on the negative y side | with `leg-sockets` | quantity in `mm` |
+| `leg_rear` | distance from the centre plane to the bore on the positive y side | with `leg-sockets` | quantity in `mm` |
 | `cross_positions` | estimated centres of paired tubes, staggered ties, bottom rails or ladder rungs along x from the start end | optional with `sides`, required with `sides-and-top` or `top-ladder` | strictly increasing numbers in mm inside the length, or `[]` for no pairs on `sides` |
 | `first_diagonal` | direction of the first diagonal on the −y side from the start end | required with `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od` with receivers, optional with `sides`, `all`, `all-rotated` or, with `panel_nodes`, `all-opposed` | `up` or `down` |
 | `first_top_diagonal` | direction of the first diagonal on top | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers, optional with `panel_nodes` and `all` or `all-opposed` | `up` or `down`, defaults to the side direction for `all` and `up` for `all-opposed` |

@@ -18,6 +18,8 @@ INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
 # Insert cap sizes shared by a series or given per straight.
 INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
+SOCKET_SIZES = ("leg_inset", "leg_radius", "leg_plate", "leg_hole", "leg_hole_pitch")
+SOCKET_LAYOUT = ("leg_bore", "leg_front", "leg_rear")
 SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch",
                    "side_hole_last_pitch", "side_hole_bore")
 INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
@@ -29,7 +31,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
+                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
@@ -64,7 +66,7 @@ RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                      "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "section_brace_od",
-                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES,
+                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                                      *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight")
@@ -184,7 +186,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES,
              "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
-             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES,
+             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
@@ -193,7 +195,7 @@ def estimated_quantities(product: "Product") -> set[str]:
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                                                              *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "castor_diameter",
                                                              "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height",
-                                                             "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
+                                                             "frame_cutback", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     estimates = {name for name, quantity in quantities if quantity is not None and quantity.estimated}

@@ -71,7 +71,7 @@ def _gussets(series: Series, x: float, half: float, rise: float, *, lower_drop=0
 
 
 def _rail(start, end, z, radius):
-    """Turn the same saddle used for the ties along the axis of the lower rail."""
+    """Turn the same saddle used for the ties along the axis of the longitudinal rail."""
     mesh = cross_tube(0., (end - start) / 2, z, radius, radius, chord_sides=_SIDES)
     mid = (start + end) / 2
     return MeshData(tuple((mid + v, -u, w) for u, v, w in mesh.vertices), mesh.faces)
@@ -156,7 +156,7 @@ def _side_brace(start, end, diameter, radius, ties, *, small_tie_z=None):
 
 def _plan(series, half, radius, length, frames, ties, blocks, *, tongue_reach=None):
     reach = series.fork_reach.value / 1000
-    if series.vertical_fork_frames:
+    if series.vertical_fork_frames or (series.cross_tubes == "leg-sockets" and series.pin_layout == "horizontal"):
         # Horizontal pins are hidden in plan. Show the two prongs and tab.
         tab, gap = series.tongue_thickness.value / 2000, series.fork_slot.value / 2000
         shoulder = series.tongue_root.value / 1000

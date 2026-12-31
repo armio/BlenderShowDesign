@@ -5,7 +5,7 @@
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 1 | 11 | 0 | 3 |
-| 2 | Tyler Truss | 24 | 0 | 0 | 62 |
+| 2 | Tyler Truss | 25 | 0 | 0 | 65 |
 | 3 | Global Truss | 17 | 0 | 0 | 186 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
@@ -51,6 +51,9 @@ Draft products:
 - `tyler.centerline16x20-fh.845060-fhp`: Confirm the 86 lb catalogue entry and the fork and foot differences from the render. No matching cut sheet found.
 - `tyler.centerline16x20-fh.845096-fhp`: Check the conflicting title, weight and slight offset at the far frame.
 - `tyler.centerline16x20-fh.845120-fhp`: Confirm the weight and order suffix against 845120-AFH.
+- `tyler.gt-fv.800060-fvp`: Confirm the older fixed assembly, the eight strips absent from the 41 DWG solids and the fitted receiver backs.
+- `tyler.gt-fv.800096-fvp`: Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits.
+- `tyler.gt-fv.800120-fvp`: Confirm the older bore size, receiver flanges and small fastener details against the 10 ft fixed assembly.
 - `tyler.hd30-fv.l120`: Confirm the 2011 fork assembly against the later Super Duty listings, including weight, fork details, gussets and web cuts.
 - `tyler.md205-bolt.830060`: Check the revised brace positions, corner plates and mass against the older DWG and catalog.
 - `tyler.md205-bolt.830096`: Verify the radiused corner plates, tube counts and three published weights.

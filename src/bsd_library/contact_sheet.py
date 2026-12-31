@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
+from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
                     RECEIVER_SIZES, SIDE_HOLE_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
                     not_recorded_names)
@@ -64,6 +64,14 @@ _WORDS = {
     "frame_cutback": "distance from each chord axis to the frame tube cut",
     "castor_diameter": "wheel diameter",
     "castor_tie_wall": "wall thickness of the full-width castor tie",
+    "leg_inset": "distance from pin plane to socket axis",
+    "leg_radius": "outside radius of each leg socket",
+    "leg_plate": "thickness of each socket flange",
+    "leg_hole": "diameter of each transverse socket hole",
+    "leg_hole_pitch": "vertical spacing of the socket holes",
+    "leg_bore": "inside diameter of each leg socket",
+    "leg_front": "distance to the socket bore towards negative Y",
+    "leg_rear": "distance to the socket bore towards positive Y",
     "castor_trail": "distance along the truss from swivel axis to wheel axle",
     "castor_stud_height": "fastener height above the castor bar",
     "rolling_height": "overall height including castors",
@@ -291,6 +299,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "leg-sockets":
+        key = (f"Measure between the {series.pin_layout} pin axes, starting at the tongues. "
+               "The plan shows four open leg sockets and the upper centre rail. Only the end frames "
+               "have lower ties. The gussets face outwards. Separate legs are omitted.")
     elif series.cross_tubes == "rolling-frames":
         key = ("Length runs from the four tongue pins to the four fork pins. The tongues project farther. "
                "Single lines mark complete frames. Rectangles show the two castor bars. "
@@ -375,7 +387,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height",
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, "frame_edge_radius",
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, "frame_edge_radius",
                  "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -491,7 +503,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
     for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail",
-                 "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES):
+                 "frame_cutback", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES):
         quantity = getattr(product, name)
         if quantity is not None:
             lines.append(_line(name, quantity, ""))
@@ -541,7 +553,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     rails = product.series.cross_tubes in ("bottom", "ladder", "top-ladder")
     paired_faces = product.series.plan_brace_od is not None and product.series.receiver_rings is not None
     fork_frames = (product.series.stack_plate is not None or product.series.vertical_fork_frames
-                   or product.series.alternating_forks)
+                   or product.series.alternating_forks or product.series.cross_tubes == "leg-sockets")
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("bottom_spans", product.bottom_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
@@ -665,6 +677,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "cross_positions": "positions of the paired upper and lower ties",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
         }
+    if product.series.cross_tubes == "leg-sockets":
+        estimated_words = estimated_words | {"cross_positions": "positions of intermediate posts and upper ties"}
     if product.series.cross_tubes == "rolling-frames":
         estimated_words = estimated_words | {
             "fork_reach": "projection of the forks beyond their pin plane",
