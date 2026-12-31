@@ -1,11 +1,11 @@
-"""Box straights with a separate bolted plate on each open chord."""
+"""Box straights with round frames at alternate stations and open chords."""
 
 import math
 from itertools import product as pairs
 
 from . import Connection, Generated, joint_turns, rectangle, section_outside
 from .fork_frame import corner_frame
-from .inset import fitted_tube, open_chord
+from .inset import fitted_tube, horizontal_bars, open_chord
 from .mesh import MeshData, merge, tube
 
 # A multiple of eight keeps the section brace's 45 degree projection
@@ -143,7 +143,7 @@ def corner_plates(product, x, direction, half, seat, overhang=0., *, rise=None):
 
 
 def generate_corner_box(product):
-    """Complete frames at even stations, a light upper tube at each odd one."""
+    """Complete frames at even stations and a pair of ties at each odd one."""
     series = product.series
     width, height = section_outside(series)
     length = product.length.value / 1000
@@ -153,8 +153,7 @@ def generate_corner_box(product):
     brace = series.brace_od.value / 1000
     thick = series.end_plate.value / 1000
     inset = thick + radius
-    offset = product.corner_plate_offset.value / 1000
-    plate_width = series.end_plate_bar.value / 1000
+    bars = series.end_plate_bars == "top-bottom"
     flat = product.frame_cutback.value / 1000
     parts, simple = [], []
     plan = [rectangle(0., -width / 2, length, width / 2)]
@@ -178,13 +177,21 @@ def generate_corner_box(product):
             frame, seat = corner_frame(x, half, radius, flat, _SIDES, rise=rise)
             parts.append(frame)
 
-    if series.end_plate_return is None:
-        seat = None
-    for x, direction in ((0., 1), (length, -1)):
-        parts.extend(corner_plates(product, x, direction, half, seat, rise=rise))
-        for sy in (-1, 1):
-            inside = sy * (half - math.sqrt(2) * (offset + plate_width))
-            plan.append(rectangle(x, inside, x + direction * thick, sy * half))
+    if bars:
+        parts.extend(horizontal_bars(series, length, half, rise))
+        edge = series.end_plate_height.value / 2000
+        for x in (0., length - thick):
+            plan.append(rectangle(x, -edge, x + thick, edge))
+    else:
+        offset = product.corner_plate_offset.value / 1000
+        plate_width = series.end_plate_bar.value / 1000
+        if series.end_plate_return is None:
+            seat = None
+        for x, direction in ((0., 1), (length, -1)):
+            parts.extend(corner_plates(product, x, direction, half, seat, rise=rise))
+            for sy in (-1, 1):
+                inside = sy * (half - math.sqrt(2) * (offset + plate_width))
+                plan.append(rectangle(x, inside, x + direction * thick, sy * half))
 
     # Side webs alternate along X, internal diagonals independently across Y.
     z = -rise if product.first_diagonal == "up" else rise

@@ -216,6 +216,7 @@ _WORDS = {
     "pin_exit": "diameter of the pin hole at the exit",
     "bolt_centres": "distance between bolt hole centres",
     "bolt_centres_vertical": "vertical distance between bolt hole centres",
+    "bolt_centres_inner": "horizontal distance between inner bolt hole centres",
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "lower_tie_od": "diameter of the lower ties between frames",
@@ -440,7 +441,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
         facts.append((f"cross_section_reference: {series.cross_section_reference}", False))
     for name in ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", "end_frame_setback",
-                 *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
+                 *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_centres_inner", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  "cross_od", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",

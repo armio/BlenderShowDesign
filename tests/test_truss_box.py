@@ -2534,3 +2534,70 @@ def test_flat_side_bars_on_a_wide_frame_have_no_returns(fixture_catalog, assert_
             assert rectangle(x0, round(sy * .122 - .04, 6), x1, round(sy * .122 + .04, 6)) in _rounded(g.symbol)
             for sz in (-1, 1):
                 assert len(_hole_vertices(g.standard, x0, x1, sy * .117, sz * .075)) >= 40
+
+
+@pytest.mark.parametrize("inner", [110, 132])
+def test_both_bolt_pitches_go_through_each_horizontal_bar(fixture_catalog, assert_closed_and_outwards, inner):
+    p = _sized(_inset_product(fixture_catalog), 300, 360)
+    p = _series(p, end_plate_bars="top-bottom", end_plate_return=None,
+                bolt_centres=_mm(p, 174), bolt_centres_inner=_mm(p, inner), bolt_centres_vertical=_mm(p, 234))
+    g = generate_straight(p)
+    assert_closed_and_outwards(g.standard)
+    assert not size_errors(g)
+    assert g.simple == generate_straight(_series(p, bolt_centres_inner=None)).simple
+    for x0, x1 in PLATE_ENDS:
+        plates = [part for part in _parts(g.standard) if all(x0 - 1e-9 <= x <= x1 + 1e-9 for x, _, _ in part)]
+        assert len(plates) == 2
+        # A watertight ring can still have a triangle folded back over
+        # the opening. Every cap triangle must face out of the plate.
+        plate_vertices = set().union(*plates)
+        for face in g.standard.faces:
+            points = [g.standard.vertices[v] for v in face]
+            if points[0] not in plate_vertices:
+                continue
+            for plane, sign in ((x0, -1), (x1, 1)):
+                if not all(abs(x - plane) < 1e-9 for x, _, _ in points):
+                    continue
+                _, u, v = points[0]
+                for (_, a, b), (_, c, d) in zip(points[1:], points[2:]):
+                    assert sign * ((a - u) * (d - v) - (b - v) * (c - u)) > 0
+        for z in (-.117, .117):
+            for y in (-.087, -inner / 2000, inner / 2000, .087):
+                bore = _hole_vertices(g.standard, x0, x1, y, z)
+                for plane in (x0, x1):
+                    assert sum(abs(x - plane) < 1e-9 for x, _, _ in bore) >= 64
+
+
+@pytest.mark.parametrize("reach", [0, 25])
+def test_round_frames_have_one_piece_horizontal_bars_and_lighter_upper_ties(
+        fixture_catalog, assert_closed_and_outwards, reach):
+    p = dataclasses.replace(_corner_product(fixture_catalog), corner_plate_offset=None)
+    p = _series(p, end_plate_bars="top-bottom", end_plate_inset=_mm(p, 25),
+                end_plate_height=_mm(p, 410), end_plate_chamfer=_mm(p, 40),
+                end_plate_return=_mm(p, reach) if reach else None, bolt_centres_inner=_mm(p, 208))
+    g = generate_straight(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert [joint.turns for joint in g.connections] == [1, 1]
+    # Four chords, three frames, two tie pairs, eight side webs, a section brace and four bars.
+    parts = _parts(g.standard)
+    assert len(parts) == 24
+    for x0, x1 in PLATE_ENDS:
+        bars = [part for part in parts if all(x0 - 1e-9 <= x <= x1 + 1e-9 for x, _, _ in part)]
+        if reach:
+            # The flange reaches the axes of the posts and ends at their inner tangents.
+            front, sign = (0., 1) if x0 == 0 else (3., -1)
+            bars = [part for part in parts if all(-1e-9 <= sign * (x - front) <= .035001 for x, _, _ in part)]
+            for bar in bars:
+                ends = [(abs(y), abs(z)) for x, y, z in bar if abs(sign * (x - front) - .035) < 1e-9]
+                assert max(y for y, _ in ends) == pytest.approx(.18)
+                assert (min(z for _, z in ends), max(z for _, z in ends)) == pytest.approx((.103, .113))
+        assert len(bars) == 2
+        for y, z in itertools.product((-.15, -.104, .104, .15), (-.15, .15)):
+            assert len(_hole_vertices(g.standard, x0, x1, y, z, .0075)) >= 128
+    for station in (.7675, 2.2325):
+        ties = [part for part in parts if all(abs(x - station) < .026 for x, _, _ in part)]
+        assert len(ties) == 2
+        for tie in ties:
+            diameter = p.series.brace_od.value / 1000 if tie[0][2] > 0 else .05
+            assert 2 * max(abs(x - station) for x, _, _ in tie) == pytest.approx(diameter)

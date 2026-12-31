@@ -279,7 +279,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder` or `rolling-frames`, optional with `alternating` or paired ties on sloped side-bar frames | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames` with corner plates, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder` or `rolling-frames`, optional with `alternating` or paired ties on sloped side-bar frames | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -305,6 +305,7 @@ round both.
 | `end_insert_clearance` | radial gap between the insert and the inside of the chord | with end inserts | quantity in `mm` |
 | `bolt_centres` | horizontal spacing of bolt hole centres, also used vertically by default | required with corner or chamfered plates | quantity in `mm` |
 | `bolt_centres_vertical` | vertical spacing of bolt hole centres | optional with chamfered bars, required on non-square sections with round frames and corner plates | quantity in `mm` |
+| `bolt_centres_inner` | horizontal spacing between the two inner holes on each bar | optional with flat chamfered horizontal bars, required on horizontal bars with round frames | quantity in `mm`, smaller than `bolt_centres` |
 | `bolt_hole` | diameter of a bolt hole | with `end_plate` and `bolt_centres`, required for corner or chamfered plates | quantity in `mm`; the holes must lie in the bars |
 | `load_document` | where the maker's load tables are, never a figure from them | warns | `{ source = "ds", page = "2" }` |
 | `not_published` | what the maker does not publish | no | list of names |
@@ -801,6 +802,25 @@ For a rectangular bolt pattern, give `bolt_centres` across the section
 and `bolt_centres_vertical` up the section. Both are full centre distances
 measured on the end view. The directions stay the same with horizontal
 bars. Omit the second pitch for a square pattern.
+
+For four holes in a row on each top and bottom bar, give
+`bolt_centres` between the outer two centres and `bolt_centres_inner`
+between the inner two. Centre both pairs across the section. Use the
+same `bolt_hole` diameter and vertical pitch for both pairs. Keep the
+holes clear of one another and the frame behind them. Omit
+`bolt_centres_inner` for two holes per bar.
+
+For **four-hole bars on round frames**, give `end_plate_bars = "top-bottom"`
+and `cross_tubes = "alternating-frames"`. Use the outside section size
+and set `cross_od` equal to `chord_od`. The round tubes set the frame
+size and position. Omit the rectangular frame dimensions and alignment.
+Measure the chamfers, span and inset as for flat horizontal bars. Keep
+the inset at most one chord radius. If the inner edge folds back behind
+the plate, give its reach from the back face as `end_plate_return`, up
+to the post axis. The return has the plate thickness and runs between
+the inside tangents of the posts. Allow for it when checking the holes.
+Use the round frame stations, cutback and brace positions described below.
+List any unpublished tube walls in `not_published`.
 
 On sloped end frames with side bars and paired ties, give `cross_wall`
 for the tie wall. Use `frame_cutback` for the tie shoulders when the tie
@@ -1321,8 +1341,9 @@ To change this pattern, use `diagonal_faces = "sides"`, leave out
   pins or horizontal forks with full-width stacking blocks. Every bend
   has ties on both faces.
   Every second bend has posts too.
-- With `cross_tubes = "alternating-frames"`, use the corner plate layout
-  above. The smaller top and larger bottom tubes occupy the same stations.
+- With `cross_tubes = "alternating-frames"`, use corner plates or
+  horizontal four-hole bars on round frames. The smaller top and
+  larger bottom tubes occupy the same stations.
 - With `cross_tubes = "alternating"`, only the face where the diagonals
   meet gets a cross tube.
 - With `cross_tubes = "paired-every-second"`, pairs occur at bends 2, 4
@@ -1432,7 +1453,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_bar`, `end_plate_recess`, `end_plate_inset`, `end_plate_height`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`, `end_frame_setback`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
-`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
+`end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_centres_inner`, `bolt_hole`, `cross_od`,
 `castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
 `castor_bar_width`, `support_width`, `support_thickness`, `support_run`,
 `locator_width`, `locator_drop`, `locator_radius`,

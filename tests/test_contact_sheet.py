@@ -531,6 +531,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'insert_cap_diameter = { mm = 16, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
          'bolt_centres_vertical = { mm = 147.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres_inner = { mm = 81.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
          'lower_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
@@ -648,6 +649,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
         "Series.bolt_centres_vertical": "bolt_centres_vertical: 147 mm",
+        "Series.bolt_centres_inner": "bolt_centres_inner: 81 mm",
         "Series.end_plate_recess": "end_plate_recess: 9 mm, estimated, basis: walk",
         "Series.end_plate_inset": "end_plate_inset: 18 mm, estimated, basis: walk",
         "Series.end_plate_height": "end_plate_height: 264 mm, estimated, basis: walk",
@@ -993,6 +995,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "pin_exit": "diameter of the pin hole at the exit",
         "bolt_centres": "distance between bolt hole centres",
         "bolt_centres_vertical": "vertical distance between bolt hole centres",
+        "bolt_centres_inner": "horizontal distance between inner bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",
         "lower_tie_od": "diameter of the lower ties between frames",
