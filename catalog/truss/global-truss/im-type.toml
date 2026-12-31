@@ -124,6 +124,22 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "im-2000"
+url = "https://globaltruss.de/detail/81316eeb3f284569b066e7b8c4dee9d4/datasheet"
+title = "Global Truss iM 200cm, IM-2000 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-2000-view"
+url = "https://globaltruss.de/iM-200cm/IM-2000"
+title = "Global Truss iM 200cm, IM-2000 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.im-type.im-1820"
 kind = "straight"
@@ -183,3 +199,18 @@ status = "draft"
 status_reason = "Check the CAD identifier against the stock code. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece."
 rev = 1
 notes = "Global Truss iM-0660 Straight.dwg, fork spline 77. EAN 4042659502364. 666 mm between pins gives 716 mm over tips. Shipping dimensions are 735 × 350 × 365 mm. Hardware lists 11,70 kg and Versanddaten 11,75 kg. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Traversenlänge reads 66,6000 cm. The filename and drawing attributes say IM-0660. The 666 mm measured pitch agrees with IM-0666. Centred the +Y fork on its chord, removing a 0.15 mm outward shift. Two 290 mm spans per face overlap by 0.4 mm at the projected axes. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
+
+[[product]]
+id = "global-truss.im-type.im-2000"
+kind = "straight"
+name = "iM 200cm"
+part_numbers = ["IM-2000"]
+length = { mm = 2000, published = "200 cm", source = "im-2000", page = "1, Traversenlänge" }
+not_published = ["weight"]
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [[42.924, 359.845], [360.156, 680.156], [679.844, 999.844], [1000.156, 1320.156], [1319.844, 1639.844], [1640.155, 1957.077]]
+status = "draft"
+status_reason = "No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece."
+rev = 1
+notes = "Global Truss iM-2000 Straight.dwg, fork spline 73. EAN 4251665075940. 2000 mm between pins gives 2050 mm over tips. Shipping dimensions are 2050 × 350 × 350 mm. The sheet gives a shipping weight only. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Six spans per face. End panels project about 317 mm and the four middle panels 320 mm. Retained the small alternating gaps and overlaps at the chord axes. Projected the plan edge midlines to the chord axes. Used the published 25 mm webs despite 25.4 mm in plan. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."

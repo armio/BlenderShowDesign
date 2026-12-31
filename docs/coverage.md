@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tomcat | 2 | 11 | 0 | 10 |
 | 2 | Tyler Truss | 34 | 0 | 0 | 81 |
-| 3 | Global Truss | 18 | 0 | 0 | 190 |
+| 3 | Global Truss | 18 | 0 | 0 | 191 |
 | 4 | James Thomas Engineering | not started |  |  |  |
 | 5 | XSF | 2 | 0 | 0 | 12 |
 | 6 | Total Structures | not started |  |  |  |
@@ -362,6 +362,7 @@ Draft products:
 - `global-truss.im-type.im-0666`: Check the CAD identifier against the stock code. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
 - `global-truss.im-type.im-1243`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
 - `global-truss.im-type.im-1820`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
+- `global-truss.im-type.im-2000`: No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece.
 - `global-truss.im-type.im-2400`: Confirm the web diameter, side and lower web positions, end crossings and iL-derived fork details on an iM piece.
 
 Not published by the maker:
@@ -389,6 +390,7 @@ Not published by the maker:
 - `global-truss.f34p-short`: section_braces, first_section_brace, load_document
 - `global-truss.f44`: section_braces, first_section_brace
 - `global-truss.f44p`: section_braces, first_section_brace
+- `global-truss.im-type.im-2000`: weight
 
 Published by the maker but not recorded:
 
