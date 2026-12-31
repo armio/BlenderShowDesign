@@ -391,12 +391,11 @@ Not published by the maker:
 - `global-truss.f34p-short`: section_braces, first_section_brace, load_document
 - `global-truss.f44`: section_braces, first_section_brace
 - `global-truss.f44p`: section_braces, first_section_brace
-- `global-truss.im-type.im-2000`: weight
-- `global-truss.im-type.im-2500`: weight
 
 Published by the maker but not recorded:
 
-- none
+- `global-truss.im-type.im-2000`: weight
+- `global-truss.im-type.im-2500`: weight
 
 ### XSF
 
