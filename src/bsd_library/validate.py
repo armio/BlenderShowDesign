@@ -360,7 +360,9 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     cross, chord = series.cross_od, series.chord_od
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
-    layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third")
+    layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third", "paired-frames")
+    if series.cross_tubes == "paired-frames" and series.stack_inset is None:
+        subject.error("paired-frames needs horizontal forks with full-width stacking blocks at stack_inset")
     if (series.cross_tubes == "alternating" or _paired_posts(series)) and series.cross_wall is not None:
         if cross is None:
             subject.error("cross_wall needs cross_od on alternating tubes" if not _paired_posts(series) else
@@ -451,7 +453,10 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     for field in required:
         if getattr(series, field) is None:
             subject.error(f"horizontal forks with stacking blocks need {field}")
-    for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch", "cross_tubes",
+    framed = not corner and series.cross_tubes == "paired-frames"
+    if not framed and series.cross_tubes is not None:
+        subject.error("stacking blocks cannot be used with cross_tubes")
+    for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch",
                   "brace_inset", "diagonal_run", "chord_pitch"):
         if getattr(series, field) is not None:
             subject.error(f"stacking blocks cannot be used with {field}")
@@ -464,7 +469,7 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     rise = series.height.value / 2 - radius
     if min(half, rise) <= radius:
         subject.error("stacking blocks need width and height greater than twice chord_od")
-    if half != rise and (not corner or through):
+    if half != rise and not framed and (not corner or through):
         subject.error("stacking blocks with alternating ties need a square section")
     if series.cross_od.value != 2 * radius:
         subject.error("cross_od must equal chord_od on stacked frames")
@@ -718,6 +723,9 @@ def _check_paired_feet_layout(subject: _Subject, product: Product) -> tuple[floa
 def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
     series = product.series
     ties, spans, sections = product.cross_positions, product.diagonal_spans, product.section_braces
+    framed = series.cross_tubes == "paired-frames"
+    if framed and product.frame_cutback is None:
+        subject.error("paired frames need frame_cutback")
     if not spans or not product.first_diagonal or len(spans) % 2:
         subject.error("stacking blocks need an even number of diagonal_spans and first_diagonal")
     if not sections or not product.first_section_brace:
@@ -731,12 +739,12 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     short = series.stack_block_hole is not None
     position = series.stack_offset if short else series.stack_inset
     if not all(_usable(q) for q in (product.length, series.frame_inset, series.chord_od, series.brace_od,
-                                    series.width, position, series.stack_width)):
+                                    series.width, series.height, position, series.stack_width)):
         return None
     length, start = product.length.value, series.frame_inset.value
     end = length - start
     chord, brace = series.chord_od.value, series.brace_od.value
-    pitch = series.width.value - chord
+    width, rise = series.width.value - chord, series.height.value - chord
     if short:
         edge = start + 2 * position.value + series.stack_width.value / math.sqrt(2)
     else:
@@ -744,22 +752,24 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     if length <= 2 * edge or any(not edge + chord / 2 < x < length - edge - chord / 2 for x in ties or ()):
         field = "stack_offset" if short else "stack_inset"
         subject.error(f"stack_width and {field} must leave room between the blocks for cross_positions")
-    if any(b - a <= chord for a, b in pairwise((start, *(ties or ()), end))):
+    stations = (start, *(ties or ()), end)
+    if any(b - a <= chord for a, b in pairwise(stations)):
         subject.error("cross_positions must leave room for the tubes and frames")
     if (any(not edge + brace / 2 < x < length - edge - brace / 2 or
             any(abs(x - tie) <= (chord + brace) / 2 for tie in ties or ()) for x in sections) or
             any(b - a <= brace for a, b in pairwise(sections))):
-        subject.error("section_braces must increase and clear the alternating ties and blocks")
-    for lo, hi in _saddle_bounds(spans, pitch, brace / 2, chord):
-        if lo <= start + chord / 2 or hi >= end - chord / 2:
-            subject.error("diagonal_spans must clear the end posts")
-            break
-    if pitch > 0:
-        for a, b in spans:
-            separation = brace * math.hypot(1., math.sqrt(2) * (b - a) / pitch)
-            if any(min(abs(x - a), abs(x - b)) <= separation for x in sections):
-                subject.error("section_braces must pass clear of the side diagonals")
+        subject.error("section_braces must increase and clear the ties and blocks")
+    bounds = _saddle_bounds(spans, rise, brace / 2, chord, sides=64 if framed else CHORD_SIDES)
+    if framed:
+        # The side webs are cut around the ties. Only even stations have posts.
+        for i, ((lo, hi), (left, right)) in enumerate(zip(bounds, pairwise(stations))):
+            gap = lo - left if i % 2 == 0 else right - hi
+            if gap <= chord / 2 + _SLACK:
+                subject.error("diagonal_spans must leave the saddles clear of the frame posts")
                 break
+    elif any(lo <= start + chord / 2 or hi >= end - chord / 2 for lo, hi in bounds):
+        subject.error("diagonal_spans must clear the end posts")
+    _check_section_clearance(subject, product, width, rise, brace)
     return start, end
 
 
@@ -1578,8 +1588,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 if ((series.cross_tubes != "alternating" and not paired) or not _usable(series.cross_od) or
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
                     subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
-            elif series.corner_gusset_leg is None and series.cross_tubes != "alternating-frames":
-                subject.error("frame_cutback needs corner gussets or sloped end frames or alternating frames")
+            elif series.corner_gusset_leg is None and series.cross_tubes not in ("alternating-frames", "paired-frames"):
+                subject.error("frame_cutback needs corner gussets, sloped end frames, alternating frames or paired frames")
             if not product.frame_cutback.estimated:
                 subject.error("frame_cutback must be estimated")
             if any(_usable(q) and 2 * product.frame_cutback.value >= q.value for q in (series.chord_od, series.cross_od)):
@@ -1969,7 +1979,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     series, places = product.series, product.cross_positions
     if series.diagonal_faces not in ("sides", "sides-and-top") and series.cross_tubes != "top-ladder":
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top", or cross_tubes = "top-ladder"')
-    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder"):
+    if series.cross_tubes not in (None, "bottom", "ladder", "top-ladder", "paired-frames"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")
@@ -1995,10 +2005,10 @@ def _check_face_spans(subject: _Subject, product: Product, frames: tuple[float, 
 
 
 def _saddle_bounds(spans: tuple[tuple[float, float], ...], pitch: float, radius: float,
-                   chord: float) -> Iterator[tuple[float, float]]:
+                   chord: float, *, sides: int = CHORD_SIDES) -> Iterator[tuple[float, float]]:
     """Axial limits after the saddle cut at each chord, in mm."""
     # Use the flats of the faceted chord to bound the shallowest cut.
-    flat = chord / 2 * math.cos(math.pi / CHORD_SIDES)
+    flat = chord / 2 * math.cos(math.pi / sides)
     if pitch <= 0 or radius >= flat:
         return
     cut = math.sqrt(flat * flat - radius * radius)
@@ -2312,13 +2322,17 @@ def _check_alternating_frames(subject: _Subject, product: Product, series: Serie
     if (any(not start < x < end or abs(math.remainder(x - start, step)) <= chord / 2 + radius
             for x in places) or any(b - a <= 2 * radius for a, b in pairwise(places))):
         subject.error("section_braces must increase and clear the frames, ties and one another")
+    _check_section_clearance(subject, product, width, rise, 2 * radius)
+
+
+def _check_section_clearance(subject: _Subject, product: Product, width: float, rise: float, brace: float) -> None:
     if min(width, rise) <= 0:
         return
     # The axes in the section and on the side have directions (0, width, ±rise)
     # and (run, 0, ±rise). Project the station gap onto their common normal.
-    for a, b in spans:
-        separation = 2 * radius * math.hypot(1., (b - a) / rise, (b - a) / width)
-        if any(min(abs(x - a), abs(x - b)) <= separation for x in places):
+    for a, b in product.diagonal_spans:
+        separation = brace * math.hypot(1., (b - a) / rise, (b - a) / width)
+        if any(min(abs(x - a), abs(x - b)) <= separation for x in product.section_braces):
             subject.error("section_braces must pass clear of the side diagonals")
             break
 

@@ -160,7 +160,7 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
 | `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
@@ -276,7 +276,7 @@ from −y to +y and bottom diagonals run from +y to −y. Give `cross_od` for
 the four rails and the X of each end frame. Record `frame_inset` inwards
 from the pin. Explain all measurements in `notes`.
 
-**Horizontal forks with stacking blocks.** For a square box measured
+**Horizontal forks with stacking blocks.** For a box measured
 outside the chords, give every size from `tongue_root` to `stack_sink_depth`.
 Also give the fork fields above except `fork_fillet` and `fork_inner_floor`.
 Here `fork_outer_floor` measures the recess on top of each fork. The lower
@@ -290,8 +290,18 @@ Both details include the tips and blocks in the outside size.
 
 Use `diagonal_faces = "sides"`, `brace_panels`, `diagonal_spans` and
 `first_diagonal`. Give an even number of side panels. In `cross_positions`
-give a single tie between consecutive diagonals at the level where they meet,
-alternating top and bottom. Record the internal braces separately with
+give one station between consecutive diagonals. On a square section,
+omit `cross_tubes` for single ties that alternate between the top and
+bottom at the level where the diagonals meet.
+
+For full-width blocks with ties on both faces, set
+`cross_tubes = "paired-frames"`. This layout allows rectangular sections.
+Place both a top and a bottom tie at every station. Count from the
+start frame as zero. The end frames and each even station also have
+two posts. Give `frame_cutback` from the chord axis to the flat on the
+frame tubes and ties. The gussets remain on the two end frames only.
+
+Record the internal braces separately with
 `section_braces` and `first_section_brace`. Omit `plan_spans`,
 `plan_brace_od` and `side_offsets`. Explain the measured layout in `notes`.
 
@@ -334,7 +344,7 @@ bore along the diagonal strip, subtract `stack_hole_shift` from
 distance along each axis. Keep the counterbore and countersink clear
 of the frame.
 
-**Short corner feet with alternating ties.** Keep the fork sizes,
+**Short corner feet with alternating ties.** Use a square section. Keep the fork sizes,
 alternating ties and internal braces. Replace `stack_inset`, `stack_bevel`,
 `stack_hole_pitch`, `stack_lip` and `stack_foot` with `stack_offset`,
 `stack_block_hole` and `stack_saddle_drop`. Give `stack_width` perpendicular
@@ -622,7 +632,7 @@ All of these are needed.
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
-| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors` or `alternating-frames` | estimated quantity in `mm` |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors`, `alternating-frames` or `paired-frames` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames from the start end | optional on castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | estimated quantity in `mm` |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | optional with paired castors at the same x | estimated quantity in `mm` |
@@ -1008,6 +1018,9 @@ normally has a pair of cross tubes, one on top and one underneath.
 To change this pattern, use `diagonal_faces = "sides"`, leave out
 `brace_verticals` and choose one of these settings.
 
+- With `cross_tubes = "paired-frames"`, use horizontal forks and
+  full-width stacking blocks. Every bend has ties on both faces.
+  Every second bend has posts too.
 - With `cross_tubes = "alternating-frames"`, use the corner plate layout
   above. The smaller top and larger bottom tubes occupy the same stations.
 - With `cross_tubes = "alternating"`, only the face where the diagonals

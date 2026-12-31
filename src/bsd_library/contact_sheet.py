@@ -273,6 +273,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "paired-frames":
+        key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
+               "Measure positions from the start pin plane. The plan shows paired upper and lower ties. "
+               "Posts complete the frames at both ends and every second tie position. The stacking blocks stay below.")
     elif series.stack_inset is not None:
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Both tips project beyond the pins. Measure positions from the start pin plane. "
@@ -605,6 +609,9 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "fork_outer_floor": "distance from the chord axis to the upper recess floor",
             "cross_positions": "positions of the alternating upper and lower ties",
         }
+    if product.series.cross_tubes == "paired-frames":
+        estimated_words["cross_positions"] = "positions of the paired upper and lower ties"
+        estimated_words["frame_cutback"] = "distance from the chord axis to the flat on the frame and tie tubes"
     if product.series.stack_offset is not None:
         estimated_words = estimated_words | {"stack_width": "width across the diagonal foot"}
         if product.series.backbone_od is not None or product.series.end_plate is not None:

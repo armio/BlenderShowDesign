@@ -330,3 +330,113 @@ def test_staggered_ties_still_require_a_square(stacked, short_feet):
     for part in (_part(stacked), short_feet):
         series = replace(part.series, height=replace(part.series.height, value=520, published="520 mm"))
         assert any("square" in e for e in _errors(stacked, replace(part, series=series)))
+
+
+@pytest.fixture
+def framed_fork(stacked):
+    original = _part(stacked)
+    tall = replace(original.series.height, value=520, published="520 mm")
+    series = replace(original.series, height=tall, cross_tubes="paired-frames")
+    return replace(original, series=series, frame_cutback=replace(series.stack_lip, value=17),
+                   diagonal_spans=((155, 530), (570, 940), (1060, 1430), (1470, 1845)))
+
+
+def test_paired_frames_put_posts_on_even_stations_and_two_ties_on_odd_ones(
+        stacked, framed_fork, assert_closed_and_outwards):
+    assert _errors(stacked, framed_fork) == []
+    gen = generate(framed_fork)
+    assert not size_errors(gen)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.15, -.311))
+        assert hi == pytest.approx((2.028, .15, .26))
+    vertices = {tuple(round(d, 7) for d in p) for p in gen.standard.vertices}
+    for x in (.096, .55, 1., 1.45, 1.904):
+        # The unbroken ties span the centre without a vertex there.
+        y = -.09 if x in (.55, 1.45) else 0.
+        for z in (-.23, .23):
+            assert (round(x + .03, 7), y, z) in vertices
+        for y in (-.12, .12):
+            assert ((round(x + .03, 7), y, 0.) in vertices) == (x not in (.55, 1.45))
+    assert [c.turns for c in gen.connections] == [1, 1]
+    assert build_props(framed_fork, gen, "test")["bsd_height_mm"] == 571
+    # Five frame lines in plan, with each upper/lower pair drawn just once.
+    for x in (.096, .55, 1., 1.45, 1.904):
+        assert gen.symbol.count(((x, -.12), (x, .12))) == 1
+
+
+def test_paired_frame_sheet_describes_the_two_tie_levels(framed_fork):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    gen = generate(framed_fork)
+    svg = render_contact_sheet(framed_fork.series, [framed_fork], {framed_fork.id: gen}, {})
+    text = " ".join(" ".join(fromstring(svg).itertext()).split())
+    assert "paired upper and lower ties" in text
+    assert "every second" in text
+    assert "alternating upper and lower ties" not in text
+
+
+def _turned(part):
+    return replace(part, series=replace(part.series, width=part.series.height, height=part.series.width))
+
+
+def test_section_brace_clearance_uses_both_chord_pitches(stacked, framed_fork):
+    # The 370 mm web starts at 1060. On a 240 by 460 mm grid the
+    # separation must exceed 25 * sqrt(1 + (370/240)^2 + (370/460)^2).
+    for part in (framed_fork, _turned(framed_fork)):
+        assert _errors(stacked, replace(part, section_braces=(1111,))) == []
+        errors = _errors(stacked, replace(part, section_braces=(1110,)))
+        assert any("side diagonals" in e for e in errors)
+
+
+@pytest.mark.parametrize("post", [957, 1043])
+def test_both_adjacent_saddles_must_clear_the_measured_post(stacked, framed_fork, post):
+    # With less rise, the chord cuts more of the saddle away.
+    part = replace(framed_fork, cross_positions=(550, post, 1450))
+    assert any("frame posts" in e for e in _errors(stacked, part))
+    assert _errors(stacked, _turned(part)) == []
+
+
+def test_odd_stations_have_ties_but_no_post(stacked, framed_fork):
+    spans = ((155, 549), (551, 940), *framed_fork.diagonal_spans[2:])
+    assert _errors(stacked, replace(framed_fork, diagonal_spans=spans)) == []
+
+
+def test_saddles_near_the_chord_flats_still_need_post_clearance(stacked, framed_fork):
+    # Between the inscribed diameters of a 48-sided and a 64-sided chord.
+    s = framed_fork.series
+    series = replace(s, brace_od=replace(s.brace_od, value=59.9, published="59.9 mm"))
+    errors = _errors(stacked, replace(framed_fork, series=series))
+    assert any("frame posts" in e for e in errors)
+
+
+def test_paired_frames_end_on_an_even_station(stacked, framed_fork):
+    part = replace(framed_fork, brace_panels=3, diagonal_spans=framed_fork.diagonal_spans[:3],
+                   cross_positions=(550, 1000))
+    assert any("even" in e for e in _errors(stacked, part))
+
+
+@pytest.mark.parametrize("name,value", [
+    ("frame_cutback", None), ("brace_panels", 3), ("cross_positions", (550, 1450)),
+    ("cross_positions", (550, 940, 1450)), ("section_braces", (551,)),
+    ("first_diagonal", None), ("first_section_brace", None),
+])
+def test_paired_frame_layout_requirements(stacked, framed_fork, name, value):
+    assert any(name in e for e in _errors(stacked, replace(framed_fork, **{name: value})))
+
+
+def test_paired_frames_need_full_width_fork_blocks(stacked, short_feet, fixture_catalog):
+    for cat, part in ((stacked, short_feet), (fixture_catalog, _part(fixture_catalog))):
+        series = replace(part.series, cross_tubes="paired-frames", diagonal_faces="sides")
+        assert any("stack_inset" in e for e in _errors(cat, replace(part, series=series)))
+
+
+def test_paired_frames_retain_tube_limits_and_exclude_other_patterns(stacked, framed_fork):
+    s = framed_fork.series
+    for name, value in (("cross_od", replace(s.cross_od, value=55)), ("brace_od", s.chord_od),
+                        ("cross_tubes", "alternating-frames")):
+        part = replace(framed_fork, series=replace(s, **{name: value}))
+        assert any(name in e for e in _errors(stacked, part))

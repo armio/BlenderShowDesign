@@ -162,7 +162,8 @@ def generate_stacked_box(product: Product) -> Generated:
     ties = [x / 1000 for x in product.cross_positions]
     parts = list(_chords(product, length, half, rise, False))
     simple = list(_chords(product, length, half, rise, True))
-    paired = series.backbone_od is not None
+    backbone = series.backbone_od is not None
+    framed = series.cross_tubes == "paired-frames"
     blocks = ()
     if series.stack_offset is not None:
         for x, direction in zip(frames, (1, -1)):
@@ -175,7 +176,19 @@ def generate_stacked_box(product: Product) -> Generated:
         for x in blocks:
             parts.append(stacking_block(series, x, False))
             simple.append(stacking_block(series, x, True))
-    if paired:
+    cutback = product.frame_cutback.value / 1000 if framed else 0.
+    if framed:
+        # The two ties share a station. At even stations the posts
+        # and ties form one mitred frame without the end gussets.
+        for i, x in enumerate(ties, 1):
+            if i % 2:
+                for z in (-rise, rise):
+                    parts.append(fitted_tube((x, -half, z), (x, half, z), 2 * radius, _SIDES,
+                                             radius, chord_sides=_SIDES, cutback=cutback))
+            else:
+                frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
+                parts.append(frame)
+    if backbone:
         for x in ties:
             for z in (-rise, rise):
                 parts.append(cross_tube(x, half, z, radius, radius, chord_sides=_SIDES))
@@ -184,19 +197,19 @@ def generate_stacked_box(product: Product) -> Generated:
             parts.append(_rail(a, b, -rise, radius))
         simple.append(tube((inset, 0., -rise), (length - inset, 0., -rise), 2 * radius, 16))
     for x, sign in zip(frames, (-1, 1)):
-        frame, _ = corner_frame(x, half, radius, 0., _SIDES, rise=rise)
+        frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
         parts.append(frame)
         centre = x + sign * (radius + series.gusset_plate.value / 2000)
         parts.extend(_gussets(series, centre, half, rise))
 
-    # Without a centre rail the ties alternate between peaks and troughs.
+    # Single ties follow the peaks and troughs of the side webs.
     z = -rise if product.first_diagonal == "up" else rise
     for i, (a, b) in enumerate(product.diagonal_spans):
-        if i and not paired:
+        if i and not (backbone or framed):
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
         for y in (-half, half):
             parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
-                                     ties if series.stack_offset is not None else ()))
+                                     ties if framed or series.stack_offset is not None else ()))
         z = -z
     z = -rise if product.first_section_brace == "up" else rise
     for place in product.section_braces:
@@ -213,5 +226,5 @@ def generate_stacked_box(product: Product) -> Generated:
                      Connection("end_b", (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(-reach, -width / 2, -height / 2 - series.stack_depth.value / 1000),
         expected_hi=(length + reach, width / 2, height / 2),
-        estimated=("diagonal_spans", "cross_positions") + (() if paired else ("section_braces",)),
+        estimated=("diagonal_spans", "cross_positions") + (() if backbone else ("section_braces",)),
     )
