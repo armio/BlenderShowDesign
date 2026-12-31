@@ -29,13 +29,17 @@ def fingerprint(product: Product) -> str:
     """The SHA-256 of the facts of the product, its series and the sources those facts cite."""
     series = product.series
     cited = cited_sources(product)
+    # False flags have the same meaning as a record without those fields.
+    omitted = tuple(name for name in ("end_bend", "omit_gussets") if not getattr(product, name))
     facts = _plain({
-        "product": _record(product, _NOT_PRODUCT_FACTS),
-        # A false brace_verticals says what a record without the field says, so it is left out like one.
+        "product": _record(product, (*_NOT_PRODUCT_FACTS, *omitted)),
         "series": _record(series, _NOT_SERIES_FACTS if series.brace_verticals
                           else (*_NOT_SERIES_FACTS, "brace_verticals")),
         "sources": {key: source for key, source in series.sources.items() if key in cited},
     })
+    # The empty list rules out cross tubes that the default pattern would add.
+    if product.cross_positions == ():
+        facts["product"]["cross_positions"] = []
     text = json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

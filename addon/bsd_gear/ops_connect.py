@@ -9,7 +9,7 @@ from collections.abc import Iterable
 import bpy
 from mathutils import Matrix, Vector
 
-from .core.compat import describe, matches, read_connections, shared_turns, unit
+from .core.compat import describe, ends_fit, matches, read_connections, shared_turns, unit
 from .core.props import is_gear
 from .core.summary import is_scaled
 from .library import changeable
@@ -102,6 +102,8 @@ def _connect_one(obj, own_points: list, where, allow_mismatch: bool) -> tuple[tu
     if nearest is None:
         refused = _nearest(own, open_points)
         if refused is None:
+            if _nearest(own, open_points, require_fit=False) is not None:
+                return ("WARNING", "A fork can only join a tongue."), False
             return ("WARNING", "No open end found."), False
         return ("WARNING", f"No matching open end. The nearest open end is {describe(refused[1])}. "
                            "Turn on Allow mismatch to snap to it anyway."), False
@@ -280,11 +282,14 @@ def _frame(matrix: Matrix, point: dict) -> Matrix | None:
     return frame
 
 
-def _nearest(own: list[tuple], targets: list) -> tuple | None:
+def _nearest(own: list[tuple], targets: list, *, require_fit: bool = True) -> tuple | None:
     """The nearest pair, as ((own frame, its point), target, its frame, its point); of equal pairs, the first."""
     best, distance = None, math.inf
     for start, point in own:
         for target, goal, target_point in targets:
+            # Allow mismatch relaxes the maker and system, never the shape of the ends.
+            if require_fit and not ends_fit(point, target_point):
+                continue
             apart = math.dist(start.translation, goal.translation)
             # Never true of a distance that is infinite or not a number.
             if apart < distance:

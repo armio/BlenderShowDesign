@@ -1,0 +1,320 @@
+schema = 1
+
+[series]
+id = "global-truss.dt34p"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT34P Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt34p"
+connection_system_published = "DT34P"
+joint_hardware = "One conical coupler, two tapered pins and two R-clips per chord (loads, S1.0)"
+cross_section_reference = "outside"
+width = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+height = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 3, published = "3 mm", source = "web", page = "Tubes" }
+brace_od = { mm = 20, published = "20 mm", source = "web", page = "Braces" }
+brace_wall = { mm = 2, published = "2 mm", source = "web", page = "Braces" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 80, estimated = true, source = "loads", basis = "The end tubes on S1.0 measure about 80 mm in from the face on a 240 mm chord grid. Both reference families place them there. The end view is open." }
+receiver_rings = 2
+receiver_length = { mm = 50, estimated = true, source = "socket", basis = "The socket shoulder meets the chord 50 mm from the face on the DT34P spacers. The side view on S1.0 scales to about 50.1 mm. The additional 30 mm inside the chord is hidden." }
+receiver_od = { mm = 50, estimated = true, source = "socket", basis = "Measured across the land at the pin. The mouth has a 47 mm outside lip with a 1.5 mm bevel up to the land." }
+receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "The mouth measures 18.5 mm in radius. After the entrance bevel the cone continues to a 3 mm radius fillet into the 15.15 mm throat." }
+pin_offset = { mm = 23.23, estimated = true, source = "socket", basis = "Measured 23.23 mm from the end face along each chord in the nine spacer drawings. The pin axes point towards the section centre. S1.0 scales to about 23.4 mm." }
+pin_hole = { mm = 12.119, estimated = true, source = "socket", basis = "The outer opening faces away from the section centre. The 1.5 degree half angle adds about 2.619 mm across the 50 mm diameter." }
+pin_exit = { mm = 9.5, estimated = true, source = "socket", basis = "Measured the small diameter on the inner surface along the pin axis." }
+# Axial distance and radius in mm, estimated from the socket sections.
+# Checked both grooves, the shoulder and the inner transition on all
+# 72 receivers of SQ-2917P to SQ-2925P. Their 45.8 mm buried shank
+# overlaps the nominal 44 mm chord bore. Use one continuous wall,
+# omitting the buried contact surface and the rear bevel.
+receiver_outer_profile = [
+    [0, 23.5], [1.5, 25.0], [2.5, 24.541], [3.5, 24.283],
+    [4.493, 24.2], [5.6, 24.303], [6.673, 24.61], [7.7, 24.903],
+    [8.747, 25.0], [9.8, 24.902], [10.82, 24.61], [11.9, 24.302],
+    [13, 24.2], [14, 24.284], [15, 24.543], [15.993, 25.0],
+    [46.363, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.924735, 17.3], [11.196303, 15.210226],
+    [11.493843, 15.165094], [11.794407, 15.15], [80, 15.15],
+]
+load_document = { source = "loads", page = "1, S1.0" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# The US DT34P sheet is titled F34P. Its 2.75 m side and plan views
+# show the near diagonals rising first. Use this phase on the other
+# lengths as an estimate. The reference DWGs for the US F34 and
+# German F34P agree on node positions and absolute runs. Their face
+# directions differ. No European pin positions were transferred.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt34p-square-truss/straight-segments-2"
+title = "DT34P Square Truss, Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt34p_load_tables.pdf"
+title = "F34P Truss Load Span Tables, Global Truss America, 20.104.03"
+edition = "22 January 2020, revision A"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.globaltruss.com/pub/media/globaltrdownloads/downloads/g/t/gta_catalog_feb_2019_online-compressed.pdf"
+title = "Global Truss America catalog, DT34P, p. 93"
+edition = "February 2019 (file name)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "reference"
+url = "https://www.globaltruss.com/pub/media/globaltrdownloads/downloads/f/3/f34_square_truss_cad_files_1_1.zip"
+title = "US F34 square straights, reference DWGs"
+edition = "May 2012 (archive dates)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "metric"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=482757afc2344b5c8f5529f23dd94cfd"
+title = "Global Truss Germany F34P straight DWGs, silver versions"
+edition = "9 September 2026 (download listing)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12997/SQ-2917P.dwg"
+title = "DT34P SQ-2917P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2918p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13029/SQ-2918P.dwg"
+title = "DT34P SQ-2918P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2919p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13030/SQ-2919P.dwg"
+title = "DT34P SQ-2919P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2920p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13031/SQ-2920P.dwg"
+title = "DT34P SQ-2920P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2921p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13034/SQ-2921P.dwg"
+title = "DT34P SQ-2921P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2922p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13035/SQ-2922P.dwg"
+title = "DT34P SQ-2922P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2923p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13036/SQ-2923P.dwg"
+title = "DT34P SQ-2923P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2924p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13037/SQ-2924P.dwg"
+title = "DT34P SQ-2924P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2925p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13038/SQ-2925P.dwg"
+title = "DT34P SQ-2925P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4109p"
+url = "https://www.globaltruss.com/dt-4109p"
+title = "DT-4109P, SKU DT34P0001"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4110p"
+url = "https://www.globaltruss.com/dt-4110p"
+title = "DT-4110P, SKU DT34P0014"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4111p"
+url = "https://www.globaltruss.com/dt-4111p"
+title = "DT-4111P, SKU DT34P0027"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4112p"
+url = "https://www.globaltruss.com/dt-4112p"
+title = "DT-4112P, SKU DT34P0053"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4113p"
+url = "https://www.globaltruss.com/dt-4113p"
+title = "DT-4113P, SKU DT34P0066"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4112-275p"
+url = "https://www.globaltruss.com/dt-4114p-1"
+title = "DT-4112-275P, SKU DT34P0040"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-4114p"
+url = "https://www.globaltruss.com/dt-4114p"
+title = "DT-4114P, SKU DT34P0079"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt34p.dt-4109p"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["DT-4109P", "DT34P0001"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web", page = "DT-4109P" }
+weight = { kg = 6.36, published = "6.36 kg", published_alt = "14 lbs", source = "web", page = "DT-4109P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_run = 138.5641
+panel_nodes = [98.7905, 250, 401.2095]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 2 panels per face from SQ-4109.dwg in reference and Global Truss F34P-050 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0. Centred the two measured runs at 174.395 and 325.605 mm. The axis extensions leave a gap at the middle bend. The item page gives 13.2 lb. The table and catalog p. 93 give 14 lb."
+
+[[product]]
+id = "global-truss.dt34p.dt-4110p"
+kind = "straight"
+name = "1 m straight"
+part_numbers = ["DT-4110P", "DT34P0014"]
+length = { mm = 1000, published = "1 m", published_alt = "3.28 ft", source = "web", page = "DT-4110P" }
+weight = { kg = 9.08, published = "9.08 kg", published_alt = "20 lbs", source = "web", page = "DT-4110P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 920]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 3 panels per face from SQ-4110.dwg in reference and Global Truss F34P-100 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4111p"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["DT-4111P", "DT34P0027"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web", page = "DT-4111P" }
+weight = { kg = 12.71, published = "12.71 kg", published_alt = "28 lbs", source = "web", page = "DT-4111P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 875, 1125, 1420]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 5 panels per face from SQ-4111.dwg in reference and Global Truss F34P-150 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4112p"
+kind = "straight"
+name = "2 m straight"
+part_numbers = ["DT-4112P", "DT34P0053"]
+length = { mm = 2000, published = "2 m", published_alt = "6.56 ft", source = "web", page = "DT-4112P" }
+weight = { kg = 15.44, published = "15.44 kg", published_alt = "34 lbs", source = "web", page = "DT-4112P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1920]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 7 panels per face from SQ-4112.dwg in reference and Global Truss F34P-200 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4113p"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["DT-4113P", "DT34P0066"]
+length = { mm = 2500, published = "2.5 m", published_alt = "8.20 ft", source = "web", page = "DT-4113P" }
+weight = { kg = 19.07, published = "19.07 kg", published_alt = "42 lbs", source = "web", page = "DT-4113P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2420]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 9 panels per face from SQ-4113.dwg in reference and Global Truss F34P-250 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0."
+
+[[product]]
+id = "global-truss.dt34p.dt-4112-275p"
+kind = "straight"
+name = "2.75 m straight"
+part_numbers = ["DT-4112-275P", "DT34P0040"]
+length = { mm = 2750, published = "2.75 m", published_alt = "9.02 ft", source = "web", page = "DT-4112-275P" }
+weight = { kg = 22.7, published = "22.7 kg", published_alt = "50 lbs", source = "web", page = "DT-4112-275P" }
+brace_panels = 10
+first_diagonal = "up"
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2670]
+status = "draft"
+status_reason = "Check the layout against the current 2.75 m part and confirm the receiver profile inferred from the spacers."
+rev = 1
+notes = "Counted ten panels per face in side and plan on S1.0. With 240 mm between chord axes, the 295 mm end runs and 250 mm inner runs match SQ-4112-275.dwg in reference. The first uninterrupted lines rise on both visible faces. The table lists both 2.75 m and 3 m at 22.7 kg."
+
+[[product]]
+id = "global-truss.dt34p.dt-4114p"
+kind = "straight"
+name = "3 m straight"
+part_numbers = ["DT-4114P", "DT34P0079"]
+length = { mm = 3000, published = "3 m", published_alt = "9.84 ft", source = "web", page = "DT-4114P" }
+weight = { kg = 22.7, published = "22.7 kg", published_alt = "50 lbs", source = "web", page = "DT-4114P" }
+not_published = ["brace_panels", "first_diagonal"]
+panel_nodes = [80, 375, 625, 875, 1125, 1375, 1625, 1875, 2125, 2375, 2625, 2920]
+status = "draft"
+status_reason = "No item drawing confirms the panel count, phase or brace positions. Check the receiver against a current straight."
+rev = 1
+notes = "No individual DT34P drawing. Estimated 11 panels per face from SQ-4114.dwg in reference and Global Truss F34P-300 Straight.dwg in metric. Their absolute runs agree. Assume the rising start on the top and near side from S1.0. The item page gives 44 lb. The table and catalog p. 93 give 50 lb. The table lists both 2.75 m and 3 m at 22.7 kg."

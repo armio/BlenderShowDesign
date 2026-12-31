@@ -1,0 +1,176 @@
+schema = 1
+
+[series]
+id = "tyler.md205-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x20.5 Medium Duty Bolt"
+category = "truss"
+profile = "box"
+connection_system = "md205-bolt"
+connection_system_published = "Bolt"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.500"', published_alt = "520.7 mm", source = "cut120", page = "1, end view" }
+height = { mm = 520.7, published = '20.500"', published_alt = "520.7 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2.00"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1.00"', source = "cut120", page = "1, items 4 to 6" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 4 to 6" }
+diagonal_faces = "sides"
+cross_tubes = "alternating-frames"
+cross_od = { mm = 50.8, published = '2.00"', source = "cut120", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2 and 3" }
+end_plate = { mm = 9.525, published = '.375"', source = "cut120", page = "1, item 7" }
+end_plate_bars = "clipped-corners"
+end_plate_bar = { mm = 127.0, estimated = true, source = "cad120", basis = "Measure normal to the two 45 degree edges. All eight plates in each DWG span 5 in between those edges. The long and short intercepts along the frame axes differ by 7.07107 in." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cut120", basis = "The isometric view shows a return behind the long diagonal edge, shaped around the frame tubes. Estimate that it runs to the frame axis 1.375 in from the end, less the .375 in plate. Assume the same thickness as the plate. The DWGs omit the return." }
+bolt_centres = { mm = 349.25, published = '13.750"', published_alt = "349.3 mm", source = "cut120", page = "1, end view" }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad60", basis = "All 24 bolt holes in the three DWGs have radius 0.34375 in. Their axes lie 2.375 in inward from each adjacent chord centreline in both directions. The cut sheets dimension the spacing only." }
+load_document = { source = "cut120", page = "1" }
+
+# The parts lists give diameters, walls and plate thickness in the
+# drawings' primary units. The inch marks on those figures are inferred
+# from the dimensions with metric equivalents on the same sheet.
+# Use the unsuffixed bolted part numbers on the drawing title blocks.
+# The catalog (cat p. 11) gives the finishes, MD Bolt connection and
+# weights. Page 26 lists separate P-suffixed powder-coated parts.
+# Web lists the same three standard lengths. Exclude the optional fifth
+# chord, the fork connections and the separate T-Max series.
+
+# The end frame axes are 1.375 in from each face. Divide the intervening
+# length equally by brace_panels. At even stations, including both ends,
+# the frame has two posts and two transverse tubes, all 2 in diameter.
+# At odd stations the plan and isometric views and all three DWGs show
+# a 1 in tube above a 2 in tube, without posts. The assumed shoulder
+# depth for hidden 2 in cross tubes matches the visible frame members.
+
+# Measure x from the left chord ends in the elevations. Use the CAD
+# axes X, Y, Z for cad60 and cad120. For cad96 use X, Z, -Y to put
+# the small tubes at the top. The section directions follow increasing
+# y from the near side to the far side. For the matching side faces,
+# extend each diagonal axis to the chord axes 18.5 in apart.
+# The measured coordinates preserve the fitted intersections. Their
+# decimal places do not indicate fabrication tolerances.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Medium Duty"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/20-5x20-5/"
+title = "20.5x20.5"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/830060-20.5X20.5X60-MEDIUM-DUTY-BOLTING-CUT-SHEET.pdf"
+title = "830060 20.5x20.5x60 Medium Duty bolting, cut sheet"
+edition = "23 April 2025, revision A"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/830096-20.5x20.5x96-MEDIUM-DUTY-BOLTING-CUT-SHEET.pdf"
+title = "830096 20.5x20.5x96 Medium Duty bolted truss, cut sheet"
+edition = "22 April 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/830120-20.5X20.5X120_MEDIUM_DUTY_BOLTING_Cut_Sheet.pdf"
+title = "830120 20.5x20.5x120 Medium Duty bolting, cut sheet"
+edition = "22 April 2025, revision A"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/20-5x20-5-60bolt-truss-cad/"
+title = "20.5x20.5 (60) Bolt Truss, CAD"
+edition = "14 June 2017 (solid header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/20-5x20-5-96standard-bolt-truss-cad/"
+title = "20.5x20.5 (96) Standard Bolt Truss, CAD"
+edition = "29 September 2012 (solid header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/20-5x20-5-120standard-bolt-truss-cad/"
+title = "20.5x20.5 (120) Standard Bolt Truss, CAD"
+edition = "19 June 2017 (solid header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "tyler.md205-bolt.830060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["830060"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1" }
+weight = { kg = 24.891, published = "54.875 lbmass", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[90.28007, 383.90618], [413.01882, 706.64493], [817.35507, 1110.98118], [1140.09382, 1433.71993]]
+first_diagonal = "up"
+section_braces = [988.06]
+first_section_brace = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The frame shoulders in plan and elevation extend about 0.35 to 0.40 in past the inner chord tangent. Estimate flats 5/8 in from each chord axis." }
+corner_plate_offset = { mm = 29.67, estimated = true, source = "cut60", basis = "At 3.6 points per inch, the short and long edges intercept the frame axes at about 1.65 and 8.725 in from each chord. Divide by the square root of two and fit a 5 in strip. Use this end view over the 1.0625 in offset in cad60." }
+status = "draft"
+status_reason = "Check the revised brace positions, corner plates and mass against the older DWG and catalog."
+rev = 1
+notes = "Cut60 shows four rising and falling panels per side at a 14.313 in pitch. Fit the 58 degree cad60 axes to the new side view at 3.6 points per inch. The axes move about 0.20 in towards each upper junction. The single internal diagonal projects at 38.90 in in plan, up across the section, versus 35.6907 in in cad60. Use the newer sheet. Items 2 and 3 label eight vertical and six horizontal tubes. The views and DWG show six posts and eight large cross tubes. Web and cat give 57 lb. Use the drawing weight. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
+
+[[product]]
+id = "tyler.md205-bolt.830096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["830096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 34.055, published = "75.078 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[79.35127, 420.7536], [438.55045, 779.95278], [868.91362, 1210.31595], [1228.1128, 1569.51513], [1658.41847, 1999.8208], [2017.61765, 2359.01998]]
+first_diagonal = "up"
+section_braces = [682.33193, 1756.06976]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "At 3.6 points per inch the frame shoulders reach about 0.40 in past the inner chord tangent. Estimate flats 5/8 in from each chord axis." }
+corner_plate_offset = { mm = 26.9875, estimated = true, source = "cad96", basis = "The short edge intersects both frame axes 1.502602 in from the chord axis, a normal offset of 1.0625 in. The outer profile on cut96 agrees." }
+corner_plate_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The end view shows parallel lines along both diagonal edges, about 0.18 to 0.21 in apart normal to the cuts. The plan shows arcs ending near half plate depth. Estimate a 3/16 in front radius on each." }
+status = "draft"
+status_reason = "Verify the radiused corner plates, tube counts and three published weights."
+rev = 1
+notes = "Cut96 gives a 15.542 in pitch. Measure six 54 degree diagonals on each side in cad96. The endpoint projections agree with the elevation within 0.027 in. The two internal braces at 26.8635 and 69.1366 in fall then rise across the section, matching the plan and isometric views. Items 2 and 3 label eleven vertical and eight horizontal tubes. The views and DWG show eight posts and eleven large cross tubes. Web gives 75 lb and cat p. 11 gives 76 lb. Use the drawing weight of 75.078 lbmass. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."
+
+[[product]]
+id = "tyler.md205-bolt.830120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["830120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1" }
+weight = { kg = 37.843, published = "83.430 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[83.06186, 521.2507], [541.32104, 979.50988], [1075.78361, 1513.97245], [1534.04279, 1972.23163], [2068.50536, 2506.6942], [2526.76454, 2964.95338]]
+first_diagonal = "up"
+section_braces = [874.96504, 2173.0502]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan and elevation the shoulders extend 1.08 points past the chord tangent at 2.88 points per inch. Estimate flats 5/8 in from the axis." }
+corner_plate_offset = { mm = 29.67, estimated = true, source = "cut120", basis = "At 2.88 points per inch the two edges intercept the frame axes at about 1.63 to 1.69 and 8.69 to 8.75 in. Fit a 5 in strip normal to the cuts. The result matches cut60 and differs from the 1.0625 in offset in cad120." }
+status = "draft"
+status_reason = "Check the corner return, large camlock label, duplicate DWG tubes and drawing weight."
+rev = 1
+notes = "Cut120 gives a 19.542 in pitch and calls the plates large camlocks in item 7. Measure six 47 degree diagonals per side in cad120. The endpoint projections agree with the elevation within 0.049 in. The two internal braces at 34.4474 and 85.5532 in fall then rise across the section. Cad120 has two coincident small upper tubes near 60 in and three near 99.083 in. Use one per station, matching the three upper tubes in the parts list and plan. Web and cat give 87 lb. Use the drawing weight. Use one estimated joining orientation to keep the smaller top tubes aligned. The bolt grid itself is square."

@@ -16,22 +16,74 @@ if TYPE_CHECKING:
 
 INDEX_FILENAME = "bsd_index.json"
 INDEX_SCHEMA = 1
+# Insert cap sizes shared by a series or given per straight.
+INSERT_CAP_SIZES = ("insert_cap_offset", "insert_cap_diameter")
+SOCKET_SIZES = ("leg_inset", "leg_radius", "leg_plate", "leg_hole", "leg_hole_pitch")
+CAPTURE_SIZES = ("leg_height", "capture_reach", "capture_clip", "capture_tab", "gusset_wall", "tie_hole")
+VIDEO_SIZES = ("gusset_inner", "gusset_outer", "tie_pitch")
+SQUARE_SIZES = ("fork_od", "chord_corner", "gusset_run", "bumper_width", "bumper_height",
+                "bumper_depth", "bumper_bevel", "bumper_neck", "bumper_notch", "bumper_outer",
+                "bumper_inner", "bumper_hole", "bumper_recess", "rail_hole", "rail_pitch",
+                "tie_offset", "tie_shift", "post_hole", "post_offset", "end_hole", "end_offset")
+SOCKET_LAYOUT = ("leg_bore", "leg_front", "leg_rear")
+SIDE_HOLE_SIZES = ("side_hole_diameter", "side_hole_inset", "side_hole_pitch",
+                   "side_hole_last_pitch", "side_hole_bore")
+INSERT_PIN_SIZES = ("insert_pin_hole", "insert_pin_shank")
+CORNER_PLATE_SIZES = ("corner_plate_offset", "corner_plate_radius", "corner_plate_gap")
+PLATE_EDGE_SIZES = ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius", "bolt_edge_bevel", "plate_return_radius")
+PLATE_FITTING_SIZES = ("end_plate_inset", "bolt_hole")
 # The product fields that only the other kind has.
 OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent", "through", "side_braces"),
-                     "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
-                                  "section_braces", "first_section_brace", "section_directions")}
+                     "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
+                                  "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
+                                  "bottom_spans", "internal_frames", "castors", "castor_diameter",
+                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "second_section_brace_od", "omit_gussets", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
+                                  *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
+                                  "diagonal_directions", "cross_positions", "rail_starts", "rail_counts",
+                                  "diagonal_cut", "first_diagonal", "first_top_diagonal",
+                                  "frame_centres", "section_braces", "first_section_brace",
+                                  "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
+                                  "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
+                                  *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "bend_radius", "end_bend")}
 # The series quantities that only one kind of product uses, and that kind.
 CHAMFERED_END_SIZES = ("end_plate_inset", "end_plate_height", "end_plate_chamfer", "end_plate_return",
                        "end_frame_depth", "end_frame_width")
 # What a series with chamfered plates says of its blocks alone, where they differ from its straights.
 BLOCK_SIZES = ("block_frame_depth", "block_frame_width", "block_end_chamfer")
+SLOPED_FRAME_SIZES = ("end_frame_wall", "end_frame_cut")
+FORK_SIZES = ("fork_slot", "tongue_thickness", "fork_reach", "fork_nose_radius", "fork_root",
+              "fork_root_radius", "fork_pin", "fork_spotface", "fork_fillet", "fork_outer_floor",
+              "fork_inner_floor", "fork_shank")
+CORNER_FOOT_SIZES = ("backbone_od", "backbone_wall", "stack_offset", "stack_counterbore",
+                     "stack_counterbore_depth")
+THROUGH_FOOT_SIZES = ("stack_block_hole", "stack_saddle_drop")
+FORK_FRAME_SIZES = ("tongue_root", "tongue_root_radius", "tongue_nose_radius", "gusset_setback",
+                    "gusset_width", "gusset_plate")
+STACK_SIZES = (*FORK_FRAME_SIZES, "stack_inset", "stack_width", "stack_depth", "stack_plate", "stack_bevel",
+               "stack_lip", "stack_foot", "stack_hole_pitch", "stack_hole", "stack_countersink",
+               "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES,
+               "backbone_rise", "backbone_inset")
+PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
+GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
+ROLLING_SIZES = ("castor_bar_height", "fork_crown_offset", "far_frame_inset", "lower_tie_drop")
+CABLE_SIZES = ("castor_bar_width", "support_width", "support_thickness", "support_run",
+               "locator_width", "locator_drop", "locator_radius")
+FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
+                     "frame_corner_radius")
+END_INSERT_SIZES = ("end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance")
 RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit")
 BAY_SIZES = ("bay_top_od", "bay_bottom_od", "diagonal_foot")
-ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES,
-                                     *CHAMFERED_END_SIZES, *RECEIVER_SIZES), "straight") | dict.fromkeys(
-                                         BLOCK_SIZES, "junction")
+RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
+END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
+ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, "frame_inset", "chord_pitch",
+                                     "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od",
+                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
+                                     *CHAMFERED_END_SIZES, "end_plate_return_height", "end_frame_setback", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
+                                     *RECEIVER_SIZES, *INSERT_CAP_SIZES,
+                                     *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight") | dict.fromkeys(BLOCK_SIZES, "junction")
 ONE_KIND_SERIES_FIELDS = {**ONE_KIND_QUANTITIES, "cross_tubes": "straight", "end_frame_alignment": "straight",
-                          "receiver_rings": "straight"}
+                          "receiver_rings": "straight", "pin_layout": "straight",
+                          **dict.fromkeys(RECEIVER_PROFILES, "straight")}
 # The properties a user may change on a placed object.
 USER_KEYS = ("bsd_finish", "bsd_detail")
 KEYS = (
@@ -73,6 +125,7 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
     A value the record lacks is left out; a list is always there.
     """
     series = product.series
+    finishes = (product.finish,) if product.finish is not None else series.finishes
     # Rounded to a micrometre, so that no floating-point noise is stored.
     length, width, height = (round((hi - lo) * 1000, 3) for lo, hi in zip(gen.expected_lo, gen.expected_hi))
     connections = [{"name": c.name, "pos": c.pos, "dir": c.dir, "up": c.up, "turns": c.turns}
@@ -104,8 +157,8 @@ def build_props(product: "Product", gen: "Generated", library_version: str) -> d
         "bsd_length_mm": length,
         "bsd_width_mm": width,
         "bsd_height_mm": height,
-        "bsd_finish": series.finishes[0] if series.finishes else None,
-        "bsd_finishes": json.dumps(series.finishes),
+        "bsd_finish": finishes[0] if finishes else None,
+        "bsd_finishes": json.dumps(finishes),
         "bsd_part_numbers": json.dumps(product.part_numbers),
         "bsd_estimated": json.dumps(sorted(estimated_quantities(product) | set(gen.estimated))),
         "bsd_not_published": json.dumps(not_published_names(product)),
@@ -162,14 +215,28 @@ def estimated_quantities(product: "Product") -> set[str]:
     """The names of the record's quantities that are estimates, of those that the product's kind uses."""
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
-             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *BLOCK_SIZES, "bolt_centres",
-             "bolt_centres_inner", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", *BAY_SIZES, *RECEIVER_SIZES)
-    quantities = [(name, getattr(series, name)) for name in names
+             "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, *BLOCK_SIZES, "end_plate_return_height", "end_frame_setback", *SLOPED_FRAME_SIZES,
+             "bolt_centres", "bolt_centres_vertical", "bolt_centres_inner", "bolt_hole",
+             "cross_od", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od",
+             "diagonal_run", "brace_inset", *BAY_SIZES, "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
+             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
+             *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
+    fitting = product.end_fitting or {}
+    quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
                   if _of_kind(ONE_KIND_QUANTITIES, name, product)]
-    quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power")]
+    quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
+                                                             *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
+                                                             *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "castor_diameter",
+                                                             "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height",
+                                                             "frame_cutback", "second_section_brace_od", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
-    return {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+    estimates = {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+    if product.omit_gussets:
+        estimates.difference_update(("gusset_plate", "gusset_width", "gusset_setback"))
+    if not product.section_braces:
+        estimates.discard("section_brace_od")
+    return estimates
 
 
 def cited_sources(product: "Product") -> set[str]:
@@ -178,7 +245,7 @@ def cited_sources(product: "Product") -> set[str]:
     for owner in (product.series, product):
         for field in fields(owner):
             value = getattr(owner, field.name)
-            # Only a quantity has a source; `size` and `extent` are tables of them.
+            # Quantities can also be in size, extent or end_fitting.
             for item in value.values() if isinstance(value, dict) else (value,):
                 cited.add(getattr(item, "source", None))
     return cited - {None}

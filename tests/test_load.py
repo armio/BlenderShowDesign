@@ -5,6 +5,55 @@ from bsd_library.validate import validate
 
 BOX = "truss/test/box.toml"
 
+
+def test_end_fitting_replaces_the_series_sizes_for_one_product_only(mutate, tmp_path):
+    from bsd_library.model import effective_series
+
+    sizes = dict(frame_inset=107, chord_wall=2.4, receiver_length=72, receiver_od=48, receiver_bore=35,
+                 pin_offset=39, pin_hole=11, pin_exit=8)
+    lines = [f'end_fitting.{name} = {{ mm = {value}, estimated = true, basis = "drawing", source = "ds" }}'
+             for name, value in sizes.items()]
+    lines += ["end_fitting.receiver_outer_profile = [[0, 24], [62, 24], [72, 21]]",
+              "end_fitting.receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]"]
+    cat = mutate(tmp_path, (BOX, "rev = 2", "\n".join(["rev = 2", *lines])))
+    assert not cat.problems and BOX not in cat.raw_keys
+    short, long = (next(p for p in cat.products if p.id == f"test.box.{length}") for length in (1000, 3000))
+    assert long.end_fitting is None and effective_series(long) is short.series is long.series
+    fitted = effective_series(short)
+    assert fitted.chord_wall != short.series.chord_wall
+    for name, value in sizes.items():
+        q = short.end_fitting[name]
+        assert getattr(fitted, name) == q
+        assert (q.value, q.unit, q.source, q.estimated, q.basis) == (value, "mm", "ds", True, "drawing")
+    assert fitted.receiver_outer_profile == ((0, 24), (62, 24), (72, 21))
+    assert fitted.receiver_inner_profile == ((0, 17.5), (14, 13), (92, 13))
+
+
+def test_bend_radius_and_end_bend_are_optional_product_facts(mutate, tmp_path):
+    edit = 'rev = 2\nbend_radius = { mm = 19.4, estimated = true, basis = "drawing" }\nend_bend = true'
+    cat = mutate(tmp_path, (BOX, "rev = 2", edit))
+    assert not cat.problems and BOX not in cat.raw_keys
+    radius = next(p.bend_radius for p in cat.products if p.id == "test.box.1000")
+    assert (radius.value, radius.unit, radius.basis, radius.estimated) == (19.4, "mm", "drawing", True)
+    assert all(p.bend_radius is None for p in cat.products if p.id != "test.box.1000")
+    assert [p.id for p in cat.products if p.end_bend] == ["test.box.1000"]
+
+
+def test_end_bend_needs_a_boolean(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, "rev = 2", "rev = 2\nend_bend = 1"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.1000", "end_bend has the wrong type")]
+
+
+def test_end_fitting_reports_bad_values_and_unknown_keys_with_their_paths(mutate, tmp_path):
+    edit = ('rev = 2\nend_fitting.pin_hole = { mm = "bad", extra = 4 }\n'
+            'end_fitting.receiver_inner_profile = [[0, 9], [45]]\nend_fitting.width = 12')
+    cat = mutate(tmp_path, (BOX, "rev = 2", edit))
+    assert {p.message for p in cat.problems} == {
+        "end_fitting.pin_hole.mm has the wrong type", "end_fitting.receiver_inner_profile has the wrong type"}
+    assert set(cat.raw_keys[BOX]) == {("test.box.1000", "end_fitting.pin_hole.extra"),
+                                      ("test.box.1000", "end_fitting.width")}
+
+
 def test_loads_fixture(fixture_catalog):
     ids = sorted(p.id for p in fixture_catalog.products)
     assert ids == ["other.box.2000", "test.box.1000", "test.box.3000", "test.box.c3", "test.boxb.2000"]
@@ -101,35 +150,46 @@ def test_a_series_without_the_facts_of_a_plate_has_none_for_each(fixture_catalog
                 series.bolt_hole, series.cross_od) == (None,) * 6
         assert (series.end_plate_inset, series.end_plate_height, series.end_plate_chamfer, series.end_plate_return,
                 series.end_frame_depth, series.end_frame_width, series.end_frame_alignment) == (None,) * 7
+        assert (series.end_insert_bore, series.end_insert_depth, series.end_insert_lip,
+                series.end_insert_clearance) == (None,) * 4
 
 
 def test_receiver_sizes_and_identification_rings_are_optional_series_facts(mutate, tmp_path):
     line = 'diagonal_faces = "all"'
     sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7)
     lines = [f'{name} = {{ mm = {mm}, estimated = true, basis = "scaled" }}' for name, mm in sizes.items()]
-    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", *lines]
+    series = ['diagonal_faces = "all-opposed"', "receiver_rings = 2", 'pin_layout = "top-vertical"', *lines,
+              "receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]",
+              "receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]"]
     cat = mutate(tmp_path, (BOX, line, "\n".join(series)))
     assert cat.problems == () and cat.raw_keys == {}
     for record in cat.series:
         if record.id == "test.box":
             assert record.receiver_rings == 2 and record.diagonal_faces == "all-opposed"
+            assert record.pin_layout == "top-vertical"
+            assert record.receiver_outer_profile == ((0.0, 23.0), (68.0, 23.0), (80.0, 21.5))
+            assert record.receiver_inner_profile == ((0.0, 18.0), (20.0, 14.0), (106.0, 14.0))
             for name, mm in sizes.items():
                 quantity = getattr(record, name)
                 assert (quantity.value, quantity.unit, quantity.basis) == (mm, "mm", "scaled")
         else:
             assert record.receiver_rings is None and all(getattr(record, name) is None for name in sizes)
+            assert record.pin_layout is None
+            assert record.receiver_outer_profile == record.receiver_inner_profile == ()
 
 
 def test_each_straight_can_give_a_panel_run_and_section_directions(mutate, tmp_path):
     line = 'name = "3 m straight"'
-    cat = mutate(tmp_path, (BOX, line, line + '\npanel_run = 450\nsection_directions = ["down", "down"]'))
+    extra = '\npanel_run = 450\nopposed_panel_offset = -8.5\nsection_directions = ["down", "down"]'
+    cat = mutate(tmp_path, (BOX, line, line + extra))
     assert cat.problems == () and cat.raw_keys == {}
     for p in cat.products:
         if p.id == "test.box.3000":
             assert p.panel_run == 450.0 and type(p.panel_run) is float
+            assert p.opposed_panel_offset == -8.5 and type(p.opposed_panel_offset) is float
             assert p.section_directions == ("down", "down")
         else:
-            assert p.panel_run is None and p.section_directions == ()
+            assert p.panel_run is None and p.opposed_panel_offset is None and p.section_directions == ()
 
 
 def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
@@ -142,6 +202,54 @@ def test_a_diagonal_run_is_read_with_its_value(mutate, tmp_path):
 
 
 NAME_3M = 'name = "3 m straight"'
+
+
+def test_rotated_diagonals_use_pairs_of_distances_and_a_series_frame_inset(mutate, tmp_path):
+    faces = 'diagonal_faces = "all-rotated"'
+    inset = 'frame_inset = { mm = 117, estimated = true, basis = "side view" }'
+    cat = mutate(tmp_path, (BOX, 'diagonal_faces = "all"', f"{faces}\n{inset}"),
+                 (BOX, NAME_3M, f"{NAME_3M}\ndiagonal_spans = [[123, 1234.5], [1350, 2840]]"))
+    assert cat.problems == () and cat.raw_keys == {}
+    product = next(p for p in cat.products if p.id == "test.box.3000")
+    assert product.series.diagonal_faces == "all-rotated"
+    assert (product.series.frame_inset.value, product.series.frame_inset.unit) == (117, "mm")
+    assert product.diagonal_spans == ((123.0, 1234.5), (1350.0, 2840.0))
+    assert all(type(value) is float for span in product.diagonal_spans for value in span)
+    assert all(p.diagonal_spans == () for p in cat.products if p.id != product.id)
+
+
+@pytest.mark.parametrize("field", ["opposite_spans", "top_spans", "bottom_spans", "plan_spans", "side_offsets"])
+def test_spans_are_optional_pairs_of_distances(mutate, tmp_path, field):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = [[103.5, 1410], [1400, 2900]]"))
+    assert cat.problems == () and cat.raw_keys == {}
+    spans = {p.id: getattr(p, field) for p in cat.products}
+    given = spans.pop("test.box.3000")
+    assert given == ((103.5, 1410.0), (1400.0, 2900.0))
+    assert all(type(x) is float for pair in given for x in pair)
+    assert set(spans.values()) == {()}
+
+
+@pytest.mark.parametrize("field", ["diagonal_spans", "opposite_spans", "top_spans", "bottom_spans", "plan_spans", "side_offsets"])
+@pytest.mark.parametrize("value", ["[]", "[2, 4]", "[[1]]", "[[1, 2, 3]]", "[[2, 4], [true, 7]]", '"2, 4"'])
+def test_spans_need_pairs_of_numbers(mutate, tmp_path, field, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{field} = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", f"{field} has the wrong type")]
+
+
+@pytest.mark.parametrize("value,expected", [("[]", ()), ("[312, 950.5]", (312.0, 950.5))])
+def test_empty_cross_positions_are_distinct_from_the_default_layout(mutate, tmp_path, value, expected):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncross_positions = {value}"))
+    assert cat.problems == () and cat.raw_keys == {}
+    positions = {p.id: p.cross_positions for p in cat.products}
+    given = positions.pop("test.box.3000")
+    assert given == expected and all(type(x) is float for x in given)
+    assert set(positions.values()) == {None}
+
+
+@pytest.mark.parametrize("value", ["0", "[false]", '["32"]', "[[12, 80]]"])
+def test_cross_positions_need_a_list_of_numbers(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncross_positions = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "cross_positions has the wrong type")]
 
 
 def test_cross_tubes_belong_to_the_series_and_first_diagonal_to_one_straight(mutate, tmp_path):
@@ -166,7 +274,7 @@ def test_the_panel_inset_and_first_internal_brace_are_optional(mutate, tmp_path)
     assert first.pop("test.box.3000") == "up" and set(first.values()) == {None}
 
 
-@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres", "internal_frames"])
 def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = [956, 2091.5]"))
     places = {p.id: getattr(p, name) for p in cat.products}
@@ -176,7 +284,7 @@ def test_brace_positions_are_read_as_numbers(mutate, tmp_path, name):
     assert cat.problems == () and cat.raw_keys == {}
 
 
-@pytest.mark.parametrize("name", ["section_braces", "panel_nodes"])
+@pytest.mark.parametrize("name", ["section_braces", "panel_nodes", "top_panel_nodes", "frame_centres", "internal_frames"])
 @pytest.mark.parametrize("value", ['"956"', "[]", "[true]", '["956"]', "956", "[956, false]"])
 def test_places_of_braces_that_are_no_list_of_numbers_are_a_problem(mutate, tmp_path, name, value):
     cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\n{name} = {value}"))
@@ -243,3 +351,23 @@ def test_the_through_axis_of_a_block_is_read(mutate, tmp_path):
 
 def test_a_product_without_a_through_axis_has_none(fixture_catalog):
     assert [product.through for product in fixture_catalog.products] == [None] * len(fixture_catalog.products)
+
+
+@pytest.mark.parametrize("value", ["[]", "[1, 2, 3]", "[[1, 2]]", "[[1, 2, 3, 4]]", "[[1, 2, true]]", '[[1, 2, "3"]]'])
+def test_castors_need_pivot_and_yaw_triples(mutate, tmp_path, value):
+    cat = mutate(tmp_path, (BOX, NAME_3M, f"{NAME_3M}\ncastors = {value}"))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.3000", "castors has the wrong type")]
+
+
+def test_fork_and_plan_brace_sizes_retain_the_measurement_and_source(mutate, tmp_path):
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES
+
+    lines = [f'{name} = {{ mm = {i}, estimated = true, basis = "drawing", source = "ds" }}'
+             for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1)]
+    faces = 'diagonal_faces = "all"'
+    catalog = mutate(tmp_path, (BOX, faces, "\n".join([faces, *lines])))
+    assert not catalog.problems and not catalog.raw_keys
+    series = next(s for s in catalog.series if s.id == "test.box")
+    for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1):
+        q = getattr(series, name)
+        assert (q.value, q.unit, q.source, q.estimated, q.basis) == (i, "mm", "ds", True, "drawing")

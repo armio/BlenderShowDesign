@@ -147,11 +147,22 @@ arrives with Pack:
   also fit around cross tubes of the same diameter as the chords. Plates
   may stand vertically or run across the top and bottom. Where present,
   rear flanges follow their inner edges. Small edge radii are omitted.
+  Where the record gives hollow inserts, the standard mesh shows their
+  exposed lips and the gap between each insert and the chord wall.
+  The bevels at the mouth and back of the insert are estimated at 1 mm
+  or smaller where space is limited.
 
   The standard mesh of a straight with welded receivers also has open
-  chords. Each receiver has a tapered bore, one or two recessed bands and
-  a pin hole running diagonally inwards. The bore taper, ring profiles and
-  shoulder are approximate. Loose connectors, pins and clips are omitted.
+  chords. Each receiver has a tapered bore, up to two recessed bands and
+  a pin hole. The pin usually runs diagonally inwards. Some receivers
+  take vertical pins at the top and horizontal pins at the bottom.
+  Where available, measured axial
+  distances and radii guide the shape of the bore, bands and shoulder.
+  These profiles are estimates. The model omits welds, hidden clearance
+  between insert and chord, loose connectors, pins and clips. A recorded
+  frame inset locates the end frames even without section braces.
+  A length with its own measured end fitting uses that wall thickness,
+  frame position and receiver shape in place of the series dimensions.
   The plan shows the top tube of each end frame. Snapping uses the nominal
   length and places the end faces together. It omits any assembly gap.
 
@@ -163,10 +174,12 @@ arrives with Pack:
   tubes end on their outside.
 
   All other tubes are solid with closed ends, also where the maker's part shows
-  an open one. The simple mesh of a straight always uses solid chords.
+  an open one. The simple mesh of a straight always uses solid chords. Where the
+  receivers stand proud of the chord, both detail levels and the plan show wider
+  ends on the same chord centres.
 
   Tubes and bolt holes are drawn with flat sides, not smooth. A tube of the full
-  model has from 8 to 48 sides. The thin tubes of some series have 8, as do many
+  model has from 8 to 128 sides. The thin tubes of some series have 8, as do many
   bolt holes. Blender's Line Art modifier draws every edge sharper than its
   **Crease Threshold**, so at the default of 140° it draws lines along these
   8-sided tubes and holes. Set the threshold to 130° to leave those lines out.
@@ -178,22 +191,32 @@ arrives with Pack:
   square, at a piece, whatever the threshold. Turn the camera a little, both
   sideways and up or down, and check the drawing.
 
-  The panel boundaries can start further in than the end frames when the record
-  gives a brace inset or individual panel boundaries. Otherwise they start at
-  the frame centres. Panels are evenly spaced unless the record gives individual
-  panel boundaries. With opposed diagonals the first brace rises on one side and
-  falls on the other. Otherwise both sides start by rising unless the record
-  gives a downward start. On a series with alternating cross tubes, each tube
-  joins the two peaks or the two valleys at that point. Other series that have
-  diagonals on the sides only and no bays have pairs of cross tubes at every
-  bend, every second bend from the start, or every third bend counting outwards
-  from a pair in the middle. The plan symbol shows only the top tubes. A
-  diagonal runs from corner to corner of its panel unless the record gives a run
-  centred in the panel, or the distance of a diagonal's foot from a full frame.
-  A measured run can extend into the next panel at the chord axis. Braces inside
-  the truss are drawn only where the record gives their places. Of the bracing
-  of a corner block, only braces in its sides are drawn, and only where the
-  record gives their places.
+  A measured bend radius gives one continuous rod on each face. The rod curves
+  around the recorded bend centres, touching the inner sides of the chords. A
+  final half bend can end parallel to the last chord. The plan follows the
+  centreline of the upper rod.
+
+  Panels normally divide the distance between the frame centres evenly. The
+  panel boundaries can start further in than the end frames when the series
+  gives a brace inset, and the record can give individual panel boundaries. When
+  opposite faces match, the first brace can rise or fall on both sides. With
+  opposed diagonals it rises on one side and falls on the other. With rotated
+  diagonals the zigzag repeats in quarter turns around the truss. Each diagonal
+  can have its own measured span, with gaps or overlaps along the chord. On
+  straights with diagonals on the sides only, both sides start by rising unless
+  the record gives a downward start. Alternating cross tubes join the two peaks
+  or the two valleys at each bend. Where a series has diagonals on the sides only
+  and no bays, pairs of cross tubes can stand at every bend, every second bend
+  from the start, or every third bend counting outwards from a pair in the
+  middle. A record can also place pairs independently of the bends or specify no
+  pairs between the end frames. The plan symbol shows only the top tubes.
+
+  Without individual spans a diagonal runs from corner to corner of its panel
+  unless the record gives a run centred in the panel, or the distance of a
+  diagonal's foot from a full frame. A measured run can extend into the next
+  panel at the chord axis. Braces inside the truss are drawn only where the
+  record gives their places. Of the bracing of a corner block, only braces in its
+  sides are drawn, and only where the record gives their places.
 
   Where the record divides a straight into bays, a full frame stands at every
   bay boundary, and the bays are all equally long. A full frame inside the
@@ -273,7 +296,9 @@ arrives with Pack:
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
 
-  Turn a piece roughly the way it should sit before you connect it. A joint has
+  Turn a piece roughly the way it should sit before you connect it. A joint
+  with vertical pins at the top and horizontal pins at the bottom has one
+  position to keep the axes aligned. Otherwise a joint has
   two positions for truss that is not square, and for truss whose connection
   plates have bars on two sides only, which meet bar on bar. Other square truss
   has four. Where each row of its plates has a second, inner pair of bolt holes,

@@ -11,6 +11,8 @@ from .mesh import MeshData, Vec3, bounds, corner_plate, recessed_bars, ring
 TWO_BARS = ("sides", "top-bottom")
 # The kind that makes a plate four parts, one in each corner of the section.
 CORNERS = "corners"
+# Four separate parts too, each cut off along two parallel diagonal edges.
+CLIPPED_CORNERS = "clipped-corners"
 
 SIZE_TOLERANCE_M = 0.001
 # One nanometre of floating-point noise, so that a deviation of exactly the tolerance passes.
@@ -60,7 +62,10 @@ def size_errors(gen: Generated) -> list[str]:
 
 
 def section_outside(series: Series) -> tuple[float, float]:
-    """The outside width and height of a truss section."""
+    """Outside width and height across the chords, excluding enlarged end fittings."""
+    if series.chord_pitch is not None:
+        outside = (series.chord_pitch.value + series.chord_od.value) / 1000
+        return outside, outside
     width, height = series.width.value / 1000, series.height.value / 1000
     if series.cross_section_reference == "centres":
         chord_od = series.chord_od.value / 1000
@@ -82,6 +87,8 @@ def panel_count(product: Product) -> int:
     """How many panels a straight is drawn with: the number of the record, else an estimate."""
     if product.brace_panels is not None:
         return product.brace_panels
+    if product.panel_nodes:
+        return len(product.panel_nodes) - 1
     series = product.series
     if series.brace_pitch is None:
         _, height = section_outside(series)
@@ -100,6 +107,20 @@ def joint_turns(series: Series) -> int:
     Plates with bars on two sides meet bar on bar: two. Else four if the section is square, and two if not.
     Four corner parts count as a square: their outer holes stand on a square, whatever the inner ones do.
     """
+    if series.stack_plate is not None:
+        return 1  # Leave the stacking blocks underneath, even for a square section.
+    if series.cross_tubes == "alternating-frames" and series.upper_tie_od is not None:
+        return 2  # Equal ties and horizontal bars line up after a half turn.
+    if series.vertical_fork_frames or series.alternating_forks or series.cross_tubes in ("ladder", "top-ladder", "alternating-frames", "leg-sockets", "square-sockets", "video-sockets"):
+        # The rung face must continue on the same side of the assembly.
+        return 1
+    if series.pin_layout in ("top-vertical", "upper-diagonal"):
+        # A half turn would change the pin axes at the mating face.
+        return 1
+    if series.fork_slot is not None or series.pin_layout == "horizontal":
+        # A quarter turn would put the tongue across the fork slot or
+        # turn all the horizontal pins upright.
+        return 2
     if series.end_plate_bars in TWO_BARS:
         return 2
     width, height = section_outside(series)

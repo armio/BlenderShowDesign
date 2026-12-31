@@ -1,0 +1,85 @@
+schema = 1
+
+[series]
+id = "applied.hd205x30-plated"
+brand = "Applied"
+brand_id = "applied"
+name = "20.5x30 HD Plated Box"
+category = "truss"
+profile = "box"
+connection_system = "hd-plated-205x30"
+connection_system_published = "HD Plated Box"
+joint_hardware = "94-800, four 5/8” Grade 8 bolts per set (web, Ordering Information)"
+finishes = ["polished aluminium", "powder coating"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = "20.5”", source = "web", page = "Ordering Information, 9-03-120" }
+height = { mm = 762.0, published = "30”", source = "web", page = "Ordering Information, 9-03-120" }
+chord_od = { mm = 48.26, published = "1.9”", source = "web", page = "Features" }
+chord_wall = { mm = 5.08, published = "0.200”", source = "web", page = "Features, Schedule 80" }
+brace_od = { mm = 34.925, published = "1.375”", source = "web", page = "Features" }
+diagonal_faces = "sides"
+cross_tubes = "alternating-frames"
+cross_od = { mm = 48.26, estimated = true, source = "drawing", basis = "The posts match the 1.9 in chords. Across the middle tie pair in plan the outer lines are 23.4 px apart and the inner ones 17.05 px apart. The perspective shows the thinner tube above. Use 1.9 in below and the 1.375 in brace size above between frames." }
+end_plate = { mm = 9.525, estimated = true, source = "drawing", basis = "The right plate runs from about x = 2016.25 to 2020.82 px. Estimate 3/8 in." }
+end_plate_bars = "top-bottom"
+end_plate_bar = { mm = 101.6, estimated = true, source = "drawing", basis = "Each horizontal bar spans about 50 px vertically in the end view, or 4 in." }
+end_plate_inset = { mm = 24.13, estimated = true, source = "drawing", basis = "The top edge at y = 177.81 lies about one chord radius below the outline at 165.94 px. The lower bar mirrors this." }
+end_plate_height = { mm = 472.44, estimated = true, source = "drawing", basis = "The bars span x = 165.33 to 397.79 px in the end view, matching 18.6 in between the chord axes." }
+end_plate_chamfer = { mm = 34.925, estimated = true, source = "drawing", basis = "Relative to the upper outside corners at (165.33, 177.81) and (397.79, 177.81), the 45 degree cuts measure about 17.4 and 17.0 px along the legs. Estimate 1 3/8 in." }
+end_plate_return = { mm = 24.13, estimated = true, source = "web", basis = "In the 1655 by 855 perspective the near lower and far upper bars have an inside lip. Fitting the eight chord ends puts the lip near the post axes, 1.325 in from the face. Estimate 0.95 in beyond the plate back." }
+bolt_centres = { mm = 350.774, published = "13.81 in", source = "drawing", page = "End view, outer horizontal pitch" }
+bolt_centres_inner = { mm = 249.174, published = "9.81 in", source = "drawing", page = "End view, inner horizontal pitch" }
+bolt_centres_vertical = { mm = 592.074, published = "23.31 in", source = "drawing", page = "End view, vertical pitch" }
+bolt_hole = { mm = 17.526, published = "0.69 in", source = "drawing", page = "End view, hole diameter" }
+load_document = { source = "catalog", page = "15" }
+not_published = ["brace_wall", "cross_wall"]
+
+# Read the 2184 by 992 drawing in pixels from its upper left corner.
+# The 120.00 dimension spans about 1500 pixels, or 12.5 px/in. The drawing
+# omits the inch suffix. The 20.50 and 30.00 outside sizes and 10 ft order
+# length give the units. Each plate has four holes. The order table
+# lists a set of four bolts without specifying which holes to use.
+# Only the 120 in length has this dimensioned three-view drawing.
+
+[[source]]
+key = "web"
+url = "https://www.appliednn.com/products/20-5-x-30-hd-plated-box/"
+title = "20.5″ x 30″ HD Plated Box » Applied Electronics"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "drawing"
+url = "https://www.appliednn.com/wp-content/uploads/2018/02/20.5x30-HD-Plated-Box-Drawing.png"
+title = "20.5x30 HD Plated Box, three views of the 120 in straight"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.appliednn.com/wp-content/uploads/2018/10/2018-AE-Catalog-11-20-19.pdf"
+title = "Applied Truss and Electronics catalog"
+edition = "2018 catalog, file dated November 20, 2019"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "applied.hd205x30-plated.9-03-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["9-03-120"]
+length = { mm = 3048.0, published = "10’", source = "web", page = "Ordering Information, 9-03-120" }
+weight = { kg = 53.524, published = "118 lbs", source = "web", page = "Ordering Information, 9-03-120" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [[89.217, 511.746], [549.212, 971.74], [1082.738, 1505.267], [1542.733, 1965.261], [2076.26, 2498.788], [2536.253, 2958.782]]
+section_braces = [812.8, 2235.2]
+first_section_brace = "up"
+second_section_brace_od = { mm = 26.67, estimated = true, source = "drawing", basis = "The end view widths normal to the two internal tubes are 16.98 and 12.99 px. The plan also shows the second tube thinner. Use 1.05 in at 88 in, despite the generic 1.375 in bracing specification. Confirm both gauges." }
+frame_cutback = { mm = 13.97, estimated = true, source = "drawing", basis = "The flat at the post shoulder is about 6.9 px from the chord axis in elevation. Use 0.55 in on the matching tie profiles in plan." }
+status = "draft"
+status_reason = "Verify the thinner second internal brace and upper ties, frame positions, saddle cuts, plate thickness, corners and hidden returns."
+rev = 1
+notes = "Side midlines shift about 0.592 px per row. Projecting to the 28.1 in chord pitch gives 16.635 in runs centred around 11.83, 29.94, 50.945, 69.055, 90.06 and 108.17 in. Full frames at 1.325, 40.44, 79.56 and 118.675 in alternate with tie pairs. In plan the internal braces lie at x = 921 and 1621 px, about 32 and 88 in from the left face at 521.23 px. The nearer, thicker brace rises with Y as seen in the perspective. Keep the light ties on top at joints. Welds and edge radii are omitted."

@@ -1,0 +1,186 @@
+schema = 1
+
+[series]
+id = "tyler.gtv-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "14x24 GT Video Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "gtv-fv"
+connection_system_published = "Vertical Fork"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 609.6, published = '24.000"', published_alt = "609.6 mm", source = "cut120", page = "1, end view" }
+height = { mm = 355.6, published = '14.000"', published_alt = "355.6 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '3/16"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 2, 3 and 6, posts, ties and backbone" }
+cross_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, items 2, 3 and 6, backbone row by name" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 5, diagonals" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, item 5" }
+diagonal_faces = "sides"
+cross_tubes = "video-sockets"
+pin_layout = "horizontal"
+gusset_plate = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 9, rectangular tube outside size along X" }
+gusset_width = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 9, outside size normal to the slope" }
+gusset_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, item 9" }
+gusset_inner = { mm = 245.1608, published = '9.652"', published_alt = "245.2 mm", source = "cut120", page = "1, end view, inside spacing between the upper gusset ends" }
+gusset_outer = { mm = 361.95, published = '14.250"', published_alt = "362.0 mm", source = "cut120", page = "1, end view, outside spacing across the upper gusset ends" }
+tie_pitch = { mm = 186.182, published = '7.330"', published_alt = "186.2 mm", source = "cut120", page = "1, Detail A" }
+tie_hole = { mm = 10.3124, published = '.406"', published_alt = "10.3 mm", source = "cut120", page = "1, Detail A, vertical bores in the intermediate ties" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut120", basis = "The two end posts and ties project about 3.18 in from the pins. Fit 3.1875 in to match the original GT end frames in cad120 and the printed spans." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad120", basis = "Use the GT pin bore radius of .375 in. The GT Video elevation projects .715 in diameter on a .055 in grid." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut120", basis = "The printed overall length exceeds the pin spacing by 1.875 in. Divide evenly for .9375 in per tip." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad120", basis = "The GT round chord ends 1.8125 in behind each pin. The GT Video outline has a similar shoulder." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad120", basis = "The GT cheeks lie .34375 in either side of the centre, giving a .6875 in opening. Check against the GT Video plan." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad120", basis = "The transverse cylinder closing the GT slot centres 1.21875 in behind the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad120", basis = "Fit the semicircular root of the GT fork, radius .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad120", basis = "The inside GT tip rounds measure .1875 in radius. Fit the same radius outside. The GT Video drawing shows small rounds without dimensions." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad120", basis = "Use the .5625 in radius recess on the outside GT cheek, giving 1.125 in diameter." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad120", basis = "Fit the GT counterbore floor .8125 in from the axis. The opposing cheek has a plain bore." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad120", basis = "The GT tongue flats are .3125 in either side of the axis, giving .625 in between them." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad120", basis = "The GT shoulder cylinders start 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad120", basis = "Use the .5 in radius at the transition from the GT tongue to the round shank." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad120", basis = "Use the original GT end round from .5625 to .9375 in beyond the pin, radius .375 in. The tip is undimensioned in GT Video." }
+leg_inset = { mm = 146.05, estimated = true, source = "cut120", basis = "The four concentric circles in plan give socket axes about 5.75 in from their respective pin planes." }
+leg_radius = { mm = 36.5125, estimated = true, source = "gts", basis = "The GTS outside radius measures 1.4375 in, consistent with the 2-1/2 Schedule 80 receiver in cut120 item 6." }
+leg_height = { mm = 354.0125, estimated = true, source = "gts", basis = "The GTS barrel spans 13.9375 in between its ends at Z = plus and minus 6.96875 in. The GT Video sockets also fit just inside the 14 in section." }
+leg_plate = { mm = 6.35, estimated = true, source = "gts", basis = "The GTS captures measure .25 in thick. Assume the same thickness for the lips shown in the GT Video isometric." }
+leg_hole = { mm = 10.31748, estimated = true, source = "cad120", basis = "Use the .4062 in cross drill from the .2031 in radius in the older GT receiver. The drawing shows the leg installed. The GTS bore is slightly larger at .413 in." }
+leg_hole_pitch = { mm = 203.2, estimated = true, source = "cad120", basis = "Use the GT receiver holes 8 in apart at 4 in above and below centre. The leg and pin obscure the bores on the GT Video drawing." }
+capture_reach = { mm = 37.3253, estimated = true, source = "gts", basis = "Fit the free edges at 1.4695 in from the socket centre as on the GTS capture. Check the shape at the round chords." }
+capture_clip = { mm = 12.7, estimated = true, source = "gts", basis = "Assume the GTS corner clip of .5 in on each contact edge. The GT Video plan shows the clip beside the frame and chord." }
+capture_tab = { mm = 6.604, estimated = true, source = "gts", basis = "The GTS radial seams lie .13 in to either side of the diagonal. Use .26 in for the flush tabs at the barrel." }
+load_document = { source = "web", page = "Cut Sheets and Load Tables, page 1 of the GT Video sheet matching the section length" }
+
+# Web names the standard vertical fork and optional indexable forks
+# and sliders. Intro identifies the shared GT Plus chassis with open
+# ends. Cat27 pp. 7 and 25 give finishes, weights with and without
+# legs, and the FVP codes for fixed vertical forks in semi-gloss
+# black powder. Page 4 gives INP for the indexable versions.
+#
+# Use the parts lists by name. Cut120 gives both the backbone and
+# the receiver as item 6. Cut60 gives these as items 5 and 7, with
+# the diagonals and gusset numbered 4 and 6. Both show 6005A-T651
+# tubes, 6061-T6 receivers and 2 in 12L14 ends. Put the four tongues
+# at X = 0 and four forks at the far pins. The 60 in drawing needs
+# a half turn about Z. The 120 in drawing already faces this way.
+#
+# The upper ties span between the chords. Pair a post on each side
+# with each tie. Fit four upper rectangular gussets from the end
+# view spacings. The projecting tubes in plan under the sockets
+# carry the casters. Omit those, the legs, loose retention hardware
+# and optional ULF track. Detail A applies to the intermediate ties.
+#
+# Use original GT CAD at the matching length for comparison where
+# the drawing leaves the pin, fork surfaces and drills unresolved.
+# Use the GTS solid for the Schedule 80 bore and capture estimates
+# only. Keep the GT Video socket positions. The older GT bores are
+# larger. Confirm the actual end plates, tabs and interior details.
+# Fit the braces to each GT Video elevation. Decimal places preserve
+# reflected centres and slopes through the unit conversion.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/tyler-gtv-14x24/"
+title = "Tyler GT-V, Tyler GT Plus for LED and Fixtures 14x24"
+edition = "product page, Features and Additional information"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "intro"
+url = "https://tylertruss.com/gtv-tyler-gt-plus-for-video/"
+title = "GTV, Tyler GT Plus for Video"
+edition = "28 August 2024"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, GT Video"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "gts"
+url = "https://tylertruss.com/wp-content/uploads/2026/02/804120-14x24x120-Square-GTV-.25-Wall_Simplify.dwg"
+title = "804120 14x24x120 Square GTV .25 Wall Simplify, receiver comparison"
+edition = "9 November 2026 solid header"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/801120-14x24x120-GT-Video-Truss-cut-sheet.pdf"
+title = "801120-F 14x24x120 GT Video Truss"
+edition = "Revision B, 24 July 2024, October 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-120-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 120 GT with vertical forks, fitting comparison"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gtv-fv.801120-fvp"
+kind = "straight"
+name = "10 ft straight without legs"
+part_numbers = ["801120-FVP"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 54.43108440, published = "120 lbs", source = "cut120", page = "1, title block without legs" }
+brace_panels = 8
+diagonal_spans = [[160.686871, 374.110129], [534.733621, 748.156879], [856.916746, 1070.340004], [1256.109496, 1469.532754], [1578.467246, 1791.890504], [1977.659996, 2191.083254], [2299.843121, 2513.266379], [2673.889871, 2887.313129]]
+first_diagonal = "down"
+cross_positions = [441.721875, 1163.240625, 1884.759375, 2606.278125]
+leg_bore = { mm = 59.0042, estimated = true, source = "gts", basis = "The GTS receiver measures 1.1615 in inside radius. Fit a 2.323 in bore for the same 2-1/2 Schedule 80 pipe in cut120 item 6. The older GT CAD gives 2.46 in." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cut120", basis = "The socket centres project about 8.55 in from the backbone. Fit 8.5625 in on the positive Y side, close to the GT position in cad120." }
+leg_front = { mm = 217.4875, estimated = true, source = "cut120", basis = "The plan shows the other pair at about 8.55 in towards negative Y. Mirror the 8.5625 in offset." }
+status = "draft"
+status_reason = "Verify the estimated fork and socket profiles, capture tabs and receiver drills against the 10 ft fixed vertical assembly."
+rev = 1
+notes = "Cut120 gives 121.875 in overall, 14.203 in end pitch and 26.406 in clear between intermediate ties. At 36/11 points per inch centre the plan on 231.12 points and the elevation on 229.95. Average both edges of each diagonal at the chord contacts. Mirror the midpoints and project the eight panels at 35 degrees from vertical to the chord axes. They fall first. Using the older GT web would move intersections up to 5.22 mm. The drawing title and table use 801120-F. Cat27 gives the vertical powder code. The title gives 188 lbs with legs."
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/801060-14X24X60-GT-VIDEO-TRUSS-CUT-SHEET.pdf"
+title = "801060 14x24x60 GT Video Truss"
+edition = "Revision A, 9 August 2024, October 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 60 GT with vertical forks, fitting comparison"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gtv-fv.801060-fvp"
+kind = "straight"
+name = "5 ft straight without legs"
+part_numbers = ["801060-FVP"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1, pin centres in elevation" }
+weight = { kg = 37.64816671, published = "83 lbs", source = "cut60", page = "1, title block without legs" }
+brace_panels = 4
+diagonal_spans = [[169.830871, 383.254129], [507.650871, 721.074129], [802.925871, 1016.349129], [1140.745871, 1354.169129]]
+first_diagonal = "down"
+cross_positions = [441.721875, 1082.278125]
+leg_bore = { mm = 59.0042, estimated = true, source = "gts", basis = "The GTS receiver measures 1.1615 in inside radius. Fit a 2.323 in bore for the same 2-1/2 Schedule 80 pipe in cut60 item 7. The older GT CAD gives 2.469 in." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cut60", basis = "The socket centres project about 8.55 in from the backbone. Fit 8.5625 in on the positive Y side, close to the GT position in cad60." }
+leg_front = { mm = 217.4875, estimated = true, source = "cut60", basis = "The plan shows the other pair at about 8.55 in towards negative Y. Mirror the 8.5625 in offset." }
+status = "draft"
+status_reason = "Verify the socket and fork estimates, the centre mark near the leg pin and the four fitted panels on the 5 ft truss."
+rev = 1
+notes = "Cut60 gives 61.875 in overall and clear gaps of 12.203 and 23.219 in. Scale the elevation at 3.6 points per inch. Average each pair of web edges and mirror the midpoints. Project the four panels to the chord axes at 35 degrees from vertical, falling first. The GT comparison uses 37.5625 degrees and differs by up to 16.94 mm at the axes. The title says 801060, the tables 801060-F and cat27 gives the vertical powder code. The title gives 139 lbs with legs. A mark near midheight on the fitted leg may conceal another receiver feature."

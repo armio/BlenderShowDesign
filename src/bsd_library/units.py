@@ -25,13 +25,14 @@ _UNITS = {
     "kgs": (1.0, "kg"),
     "W": (1.0, "W"),
 }
+_METRIC = ("m", "cm", "mm", "kg", "kgs", "W")
 
 # Digits, or digits in threes with a comma before each three ("1,219").
 _WHOLE = r"(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)"
 # A decimal, a fraction or a mixed number (with a space or hyphen).
 _NUMBER = rf"(?:(?:{_WHOLE}(?: +|-))?\d+/\d+|{_WHOLE}(?:\.\d+)?|\.\d+)"
 # Pounds are printed in any letter case, with or without a full stop.
-_UNIT = "|".join([r"(?i:lbs?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
+_UNIT = "|".join([r"(?i:lb(?:s|mass)?)\.?", *(re.escape(name) for name in _UNITS if name != "lb")])
 _SIMPLE = re.compile(rf"({_NUMBER}) *({_UNIT})", re.ASCII)
 _FEET_INCHES = re.compile(
     rf"""({_WHOLE}) *(?:['\u2032] *(?:- *)?|(?:ft|foot|feet) +)({_NUMBER}) *(?:["\u2033]|in|inch|inches)""",
@@ -59,6 +60,12 @@ def _parse(published: str) -> tuple[float, float, str]:
     """Return value, step and SI unit."""
     # Keep typographic foot and inch marks in the catalog alongside the SI value.
     published = published.replace("’", "'").replace("”", '"')
+    # Tube sizes can use a hyphen between whole inches and a proper fraction.
+    if mixed := re.fullmatch(r'(\d+)-(\d+)/(\d+) *(?:"|″|in|inch|inches)', published, re.ASCII):
+        whole, top, bottom = map(int, mixed.groups())
+        if not 0 < top < bottom:
+            raise UnitError(f"cannot read figure: {published!r}")
+        return (whole + top / bottom) * MM_PER_IN, MM_PER_IN / bottom, "mm"
     if match := _FEET_INCHES.fullmatch(published):
         feet, inches = match.groups()
         value, step = _number(inches, published)
@@ -71,6 +78,9 @@ def _parse(published: str) -> tuple[float, float, str]:
         published = published.replace(",", ".")
     if match := _SIMPLE.fullmatch(published):
         number, name = match.groups()
+        # Fractions are not printed with metric units, so a hyphen there is something else.
+        if "-" in number and name in _METRIC:
+            raise UnitError(f"cannot read figure: {published!r}")
         value, step = _number(number, published)
         if name[0] in "lL":
             name = "lb"

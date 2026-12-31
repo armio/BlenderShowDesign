@@ -101,3 +101,30 @@ def test_additional_invalid_forms(text):
         to_si(text)
     with pytest.raises(UnitError):
         resolution(text)
+
+
+def test_pound_mass_keeps_the_printed_resolution():
+    assert to_si("19.520 lbmass") == to_si("19.520 lb")
+    assert resolution("19.520 lbmass") == pytest.approx(.00045359237)
+    with pytest.raises(UnitError):
+        to_si("19.520 lbf")
+
+
+def test_inch_tube_wall_with_a_leading_decimal_point():
+    assert to_si('.135"') == to_si('0.135"')
+    assert resolution('.135"') == pytest.approx(.0254)
+    for text in ('.', '. in', '..7"', '-.125"', ' .125"'):
+        with pytest.raises(UnitError):
+            to_si(text)
+
+
+@pytest.mark.parametrize("printed", ['1-1/2"', '1-1/2”', '1-1/2″', '1-1/2 in', '1-1/2 inches'])
+def test_hyphenated_mixed_inches(printed):
+    assert to_si(printed) == to_si('1 1/2 in')
+    assert resolution(printed) == resolution('1 1/2 in')
+
+
+@pytest.mark.parametrize("printed", ['1-2"', '1-2/1"', '1-1/0"', '1-1/2 kg', '1-1/2 mm'])
+def test_hyphen_needs_a_proper_inch_fraction(printed):
+    with pytest.raises(UnitError):
+        to_si(printed)

@@ -1,0 +1,209 @@
+schema = 1
+
+[series]
+id = "tyler.centerline16-fh"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 Centerline Horizontal Fork"
+category = "truss"
+profile = "box"
+connection_system = "centerline16-fh"
+connection_system_published = "Horizontal, Asexual Fork"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut60", page = "1, end view" }
+height = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, items 2 and 3" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 5" }
+backbone_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 4" }
+backbone_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 4" }
+diagonal_faces = "sides"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut60", page = "1, item 7" }
+stack_plate = { mm = 6.35, published = '.250"', source = "cut60", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "The end rails and posts share an axis 3.1875 in from the pin plane in the DWG." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad60", basis = "Double the .375 in cylindrical bore radius in both 12L14 steel ends. The pins run vertically." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut60", basis = "Half the difference between 61.875 in (1571.625 mm) overall in elevation and the 60 in pin spacing in plan. Both tips agree in the DWG." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "From the pin axis to the round joint face, 1.8125 in in the solid." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "Opposed cheek flats at .34375 in each side of the chord centre in the solid." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "From pin axis to centre of the semicircular slot end, 1.21875 in in the solid." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "Radius of the slot end, half the measured .6875 in opening." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "Use the .1875 in outside round and matching mouth relief measured at the fork tip." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "Double the .5625 in radius at the upper entrance of each fork bore. The lower cheek has no step." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The recess floor is .8125 in above the chord centre in the DWG, including on the bottom chords." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad60", basis = "Parallel faces at .3125 in either side of centre in the DWG." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "Shoulder curve starts 1.0625 in inboard of the pin in the solid." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "The upper and lower shoulder cylinders both measure .5 in in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "The tongue nose rounds from the full diameter at .5625 in beyond the pin to the tip at .9375 in." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad60", basis = "A 45 degree edge crosses both rail axes about 1.41421 in from the corner in the solid. The perpendicular distance is 1 in." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The second edge meets both rail axes about 4.24264 in from the corner. The two edges are 2 in apart. The plate sits 1.9375 to 2.1875 in from the pin." }
+stack_offset = { mm = 48.5082, estimated = true, source = "cad60", basis = "The bore is about 5.09723 in from the pin and 5.09025 in from the centre rail. Use a common 1.90977 in offset from each adjoining tube axis." }
+stack_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The diagonal edges run at 45 degrees. Their intercepts on each tube differ by 2.82843 in, giving a 2 in strip." }
+stack_depth = { mm = 44.45, estimated = true, source = "cut60", basis = "Subtract the 16.000 in body from the 17.750 in (450.850 mm) overall height in the end view. The four feet are below the bottom face." }
+stack_lip = { mm = 1.5875, estimated = true, source = "cad60", basis = "The scallops extend about .0625 in past the axes of both tubes in the solid. Use a 1 in saddle radius above and below." }
+stack_foot = { mm = 15.875, estimated = true, source = "cad60", basis = "From the lower saddle centre to the flat underside, about .625 in. The two saddle centres are 2.125 in apart vertically." }
+stack_hole = { mm = 10.31875, estimated = true, source = "cad60", basis = "Double the .203125 in plate bore radius. Continue through the block and into the lower recess. The block bore measures .4063 in in the DWG, .00005 in wider." }
+stack_countersink = { mm = 19.05, estimated = true, source = "cad60", basis = "Double the .375 in radius at the plate face. The plate top sits .5 in below the lower chord axes." }
+stack_sink_depth = { mm = 5.02208, estimated = true, source = "cad60", basis = "Fit the taper from the top face to the cylindrical bore. The axial difference in the solid is .19772 in, about 82 degrees included." }
+stack_counterbore = { mm = 28.575, estimated = true, source = "cad60", basis = "Double the .5625 in radius on the underside of the black UHMW block." }
+stack_counterbore_depth = { mm = 38.1, estimated = true, source = "cad60", basis = "From the bottom flat to the shoulder of the recess in the solid, about 1.5 in." }
+
+# Cat pp. 10 and 25 give the finishes, masses and fixed horizontal fork
+# order codes. Use FHP for semi-gloss black. The cut sheets identify
+# the forks as AFH. Leave the indexable versions out. Web distinguishes
+# the bolting weight. Use individual title blocks for these fork ends.
+# Cut96 identifies the series table reference. Cut60 has no such table.
+load_document = { source = "cut96", page = "1" }
+
+# Dimensions from the CAD solids are estimates. Measure X from the left
+# pins in inches. Intersect each diagonal axis with the chord axes.
+# Retain four decimal places in mm for layout, not as a tolerance.
+# The DWG reader gave warning 68. Check the pin planes, handedness, ties,
+# side axes and lower rail against the sheets and separate product views.
+# End hardware is 12L14 steel per items 8 and 9. Each plate sits in the
+# corner of two transverse and longitudinal saddles. Keep the feet down.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Centerline 16x16"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/centerline-16x16/"
+title = "Centerline 16x16"
+edition = "product page, undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/841096-AFH-16x16x96-Centerline-Truss-Forkend-Cut-Sheet.pdf"
+title = "841096-AFH Centerline 16x16x96 fork end cut sheet"
+edition = "revision A, 5 September 2013"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/841060-AFH-16x16x60-Centerline-Truss-Forkend-Cut-Sheet.pdf"
+title = "841060-AFH Centerline 16x16x60 fork end cut sheet"
+edition = "revision A, 10 October 2017"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/centerline-16x16-60/"
+title = "Centerline 16x16 (60) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view60"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/16X16X60-SPIGOT-CL-TRUSS.jpg"
+title = "Centerline 16x16x60 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/centerline-16x16-96/"
+title = "Centerline 16x16 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view96"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/16X16X96-SPIGOT-CL-TRUSS.jpg"
+title = "Centerline 16x16x96 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/841120-AFH-16x16x120-Centerline-Truss-Forkend-Cut-Sheet.pdf"
+title = "841120-AFH Centerline 16x16x120 fork end cut sheet"
+edition = "revision A, 12 January 2009"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/centerline-16x16-120-cad/"
+title = "Centerline 16x16 (120) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/16X16X120-SPIGOT-CL-TRUSS.jpg"
+title = "Centerline 16x16x120 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "tyler.centerline16-fh.841060-fhp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["841060-FHP"]
+length = { mm = 1524.0, published = '60.000"', source = "cut60", page = "1, pin centres in plan" }
+weight = { kg = 39.009, published = "86 lbs", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[120.6355, 419.9094], [448.4544, 747.7283], [776.2717, 1075.5456], [1104.0906, 1403.3645]]
+first_diagonal = "down"
+cross_positions = [441.7162, 1082.2838]
+status = "draft"
+status_reason = "Confirm the fork code, weight and different brace stations in the drawing and CAD."
+rev = 1
+notes = "Cut60 equates 60.000 in to 1524.003 mm. Use the inch conversion. Overall 61.875 in (1571.625 mm). The 12.203 and 23.219 in gaps agree with cad60. The four side axes in cut60 cross mid-height at 10.87, 23.27, 36.69 and 49.08 in. Cad60 gives 10.64, 23.55, 36.45 and 49.36 in. Use cad60. A perspective fit to view60 using the chords, posts and ties puts the brace edges within about 0.2 pixel median against 3.4 for cut60. Neither view shows paired holes in the chords. Cat and web give 85 lb. Follow 841060-AFH for weight and cat p. 25 for 841060-FHP. Use cad60 for the measured side and tie axes. Keep the four feet below."
+
+[[product]]
+id = "tyler.centerline16-fh.841096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["841096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 48.988, published = "108 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[118.4273, 372.5085], [396.6352, 650.7165], [674.846, 928.9273], [953.054, 1207.1352], [1231.2648, 1485.346], [1509.4727, 1763.554], [1787.6835, 2041.7648], [2065.8915, 2319.9727]]
+first_diagonal = "down"
+cross_positions = [441.7179, 1219.1992, 1996.6729]
+side_hole_diameter = { mm = 9.525, estimated = true, source = "cut96", basis = "The circular marks in the side elevation are also visible in view96. The clearer 841120-AFH drawing scales to about .36 to .37 in across the rings. Fit 3/8 in openings along Y. The chord solids omit them. The full depth through the chord is an assumption." }
+side_hole_inset = { mm = 196.85, estimated = true, source = "cut96", basis = "Scale the nearer mark from both pins using the pin pitch. The two longer sheets give 7.74 to 7.78 in. Use 7.75 in." }
+side_hole_pitch = { mm = 25.4, estimated = true, source = "cut96", basis = "The second centres scale to 8.74 to 8.78 in from the pin planes. Use a 1 in pitch at both ends." }
+status = "draft"
+status_reason = "Confirm the fork code, weight, transverse openings and lower rail alignment."
+rev = 1
+notes = "Overall 97.875 in (2486.025 mm). The 12.203 and 28.609 in gaps and eight side diagonals agree with cad96. Use the paired marks in cut96 and view96. Cat gives 106 lb. Web gives 108 lb for bolting. Centre the lower rail. Its DWG axis lies .00115 in towards negative Y. Fit each span separately between the ties to avoid crossing solids. Follow 841096-AFH for weight and cat p. 25 for 841096-FHP. Use cad96 for the measured side and tie axes. Keep the four feet below."
+
+[[product]]
+id = "tyler.centerline16-fh.841120-fhp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["841120-FHP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 58.06, published = "128 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[118.3657, 449.9681], [471.5829, 803.1853], [827.1863, 1158.7887], [1180.4023, 1512.0047], [1536.0032, 1867.6056], [1889.2204, 2220.8228], [2244.8238, 2576.4262], [2598.0398, 2929.6422]]
+first_diagonal = "down"
+cross_positions = [441.7179, 1163.2404, 1884.763, 2606.2856]
+side_hole_diameter = { mm = 9.525, estimated = true, source = "cut120", basis = "The circular marks in the side elevation are also visible in view120. The clearer 841120-AFH drawing scales to about .36 to .37 in across the rings. Fit 3/8 in openings along Y. The chord solids omit them. The full depth through the chord is an assumption." }
+side_hole_inset = { mm = 196.85, estimated = true, source = "cut120", basis = "Scale the nearer mark from both pins using the pin pitch. The two longer sheets give 7.74 to 7.78 in. Use 7.75 in." }
+side_hole_pitch = { mm = 25.4, estimated = true, source = "cut120", basis = "The second centres scale to 8.74 to 8.78 in from the pin planes. Use a 1 in pitch at both ends." }
+status = "draft"
+status_reason = "Check the fork code, weight, assumed through holes and the four brace cuts at the lower ties."
+rev = 1
+notes = "Overall 121.875 in (3095.625 mm). The 12.203 and 26.406 in gaps and eight side diagonals agree with cad120. Saddle both outer diagonals on each side to clear the lower ties as well as the chords. Use the paired marks in cut120 and view120. Cat gives 121 lb. Web gives 128 lb for bolting. Centre the lower rail. Its DWG axis lies .00115 in towards negative Y. Fit each span separately between the ties to avoid crossing solids. Follow 841120-AFH for weight and cat p. 25 for 841120-FHP. Use cad120 for the measured side and tie axes. Keep the four feet below."

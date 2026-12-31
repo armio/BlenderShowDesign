@@ -1,0 +1,151 @@
+schema = 1
+
+[series]
+id = "tyler.av12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 AV Bolt Plate"
+category = "truss"
+profile = "box"
+connection_system = "av12-bolt"
+connection_system_published = "AV Bolt Plate"
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut60", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 2" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 3" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 3" }
+diagonal_faces = "sides"
+end_plate = { mm = 9.525, published = '.375"', source = "cut60", page = "1, item 5" }
+end_plate_bars = "sides"
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 4" }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.450 mm", source = "cut60", page = "1, end view" }
+load_document = { source = "cut60", page = "1" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+end_plate_bar = { mm = 85.725, estimated = true, source = "cad60", basis = "Both side bars span 3.375 in across in the solid. The front view in cut60 spans about 71 pixels at 21 pixels per inch." }
+end_plate_inset = { mm = 18.542, estimated = true, source = "cad60", basis = "The outer edges sit 5.270 in from centre. Subtract from half the 12 in width. Cad96 gives the same 3.790 in gap between the bars." }
+end_plate_height = { mm = 273.05, estimated = true, source = "cut60", basis = "The front outlines span 226.5 pixels out of 253 across the section. Fit 10.75 in, also consistent with cut96 and cut120. The CAD bars stop at 10 in." }
+end_plate_chamfer = { mm = 58.7375, estimated = true, source = "cut120", basis = "The 45 degree edge crosses the plate about 35 pixels from its corner at 15 pixels per inch. Fit 2.3125 in. The two shorter sheets show larger cuts with a front round." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cad96", basis = "The inner flange extends to 1.375 in behind the face, including .375 in plate. Use the 10 in clear height of the frame as in both solids." }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut60", basis = "In the end view the tips reach about 82 and 92 pixels from centre at 21 pixels per inch. Fit .5 in of rise across the 1 in face tangent to the chord. CAD members overlap." }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad60", basis = "Eight bores per section in cad60 and cad96 have radius .34375 in. Assume this diameter for the 120 in plate as well." }
+
+# Follow the AV Bolt Plate title and bolt grid. Item 5 names small
+# camlocks. Keep this older paired-tie assembly separate from the AV+
+# single alternating tubes and the .1875 wall AV-HD with stacking blocks.
+# No order codes, current availability or finishes appear on these sheets.
+#
+# Compare 3297 by 2533 raster pages. For each elevation fit the midpoints
+# of the two outlines of every diagonal. Extend to the chord axes 10 in
+# apart. Centre the 10 in runs in equal bays between the inner frame
+# faces, each 2.375 in from an end. The fitted slopes have magnitude
+# .997 to 1.003. Decimal places keep the layout symmetric.
+#
+# Check the 2015 solids with drawing X from the left plate and drawing
+# Y decreasing upwards. The .375 in bars have square corners in these
+# files. Follow the cut sheets for their visible shapes and the paired
+# tie shoulders. Fit the side tubes to the chords. Confirm joint cuts,
+# rear returns, edge treatment and the small bore lips.
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-60-AV-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 60" AV Truss'
+edition = "Revision A, 9 January 2014"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-96-AV-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 96" AV Truss'
+edition = "Revision A, 9 January 2014"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-AV-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 120" AV Truss'
+edition = "Revision A, 9 January 2012"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/12x12-60av-cad/"
+title = "12x12 (60) AV, CAD"
+edition = "19 September 2015 solid header, archived measurements"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x12-96av-cad/"
+title = "12x12 (96) AV, CAD"
+edition = "19 September 2015 solid header, archived measurements"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.av12-bolt.60in"
+kind = "straight"
+name = "5 ft straight"
+not_published = ["part_numbers"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1, elevation" }
+weight = { kg = 14.969, published = "33 lbs", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[108.74375, 362.74375], [459.58125, 713.58125], [810.41875, 1064.41875], [1161.25625, 1415.25625]]
+first_diagonal = "up"
+cross_positions = [762.0]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "The tie shoulders span 184 pixels in plan against 253 for the section. Fit 8.75 in between flats or .625 in from each chord axis. Assume the lower ties match." }
+plate_corner_cut = { mm = 60.96, estimated = true, source = "cut60", basis = "At 21 pixels per inch the outer cut projects to a line whose two absolute offsets from centre sum to about 8.25 in. Subtract from 5.270 plus 5.375 in and fit 2.4 in legs." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut60", basis = "The plan shows a rounded front at the inner edge of each bar. Fit half the .375 in thickness. Confirm the same relief on the diagonal and outer edges." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut60", basis = "The heavy bore outline centres span about 16 pixels at 21 pixels per inch. Assume a .0625 in round from the .6875 in hole to an .8125 in mouth. Verify against a bevel." }
+status = "draft"
+status_reason = "Confirm the legacy 60 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
+rev = 1
+notes = "The 26.625 in plan clearance gives a single pair at 30 in. Four bays on each face rise first with 13.8125 in pitch. The projected endpoints agree within .30 mm on cut60 at 21.03 pixels per inch and .002 mm on cad60. Check the rounded plate edges against this drawing."
+
+[[product]]
+id = "tyler.av12-bolt.96in"
+kind = "straight"
+name = "8 ft straight"
+not_published = ["part_numbers"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, elevation" }
+weight = { kg = 23.587, published = "52 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[78.184375, 332.184375], [367.903125, 621.903125], [657.621875, 911.621875], [947.340625, 1201.340625], [1237.059375, 1491.059375], [1526.778125, 1780.778125], [1816.496875, 2070.496875], [2106.215625, 2360.215625]]
+first_diagonal = "up"
+cross_positions = [639.7625, 1219.2, 1798.6375]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "The tie shoulders span 154.5 pixels in plan against 211.5 for the section. Fit 8.75 in between flats or .625 in from each chord axis. Assume the lower ties match." }
+plate_corner_cut = { mm = 61.595, estimated = true, source = "cut96", basis = "At 16.67 pixels per inch the outer cut projects to a line whose two absolute offsets from centre sum to about 8.22 in. Subtract from 5.270 plus 5.375 in and fit 2.425 in legs." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The plan shows a rounded front at the inner edge of each bar. Fit half the .375 in thickness. Confirm the same relief on the diagonal and outer edges." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut96", basis = "The heavy bore outline centres span about 12.5 pixels at 16.67 pixels per inch. Assume a .0625 in round from the .6875 in hole to an .8125 in mouth. Verify against a bevel." }
+status = "draft"
+status_reason = "Confirm the legacy 96 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
+rev = 1
+notes = "The printed 20.813 and 21.813 in gaps round from 20.8125 and 21.8125 in. Fit three pairs at 25.1875, 48 and 70.8125 in. Eight bays on each face rise first with 11.40625 in pitch. The projected endpoints agree within .45 mm on cut96 at 17.65 pixels per inch and .006 mm on cad96. Check the rounded plate edges."
+
+[[product]]
+id = "tyler.av12-bolt.120in"
+kind = "straight"
+name = "10 ft straight"
+not_published = ["part_numbers"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 25.401, published = "56 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[79.6925, 333.6925], [372.4275, 626.4275], [665.1625, 919.1625], [957.8975, 1211.8975], [1250.6325, 1504.6325], [1543.3675, 1797.3675], [1836.1025, 2090.1025], [2128.8375, 2382.8375], [2421.5725, 2675.5725], [2714.3075, 2968.3075]]
+first_diagonal = "up"
+cross_positions = [645.795, 1524.0, 2402.205]
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The tie shoulders span 125 pixels in plan against 171 for the section. Fit 8.75 in between flats or .625 in from each chord axis. Assume the lower ties match." }
+status = "draft"
+status_reason = "Confirm the legacy 120 in AV ordering code, availability, plate profiles, bore lips and tube cuts."
+rev = 1
+notes = "Use the 22.050 and 32.575 in plan gaps for three pairs at 25.425, 60 and 94.575 in. Ten bays on each face rise first with 11.525 in pitch. The projected endpoints agree within 1.25 mm at 14.28 pixels per inch. Both bolt pitches read 6.750 in. Use 171.450 mm although the vertical dimension says 171.452 mm. The plan shows square front edges. Confirm the bore mouths and hidden returns."

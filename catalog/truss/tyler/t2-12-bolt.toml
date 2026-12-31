@@ -1,0 +1,103 @@
+schema = 1
+
+[series]
+id = "tyler.t2-12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 T2 Bolt Plate"
+category = "truss"
+profile = "box"
+connection_system = "t2-12-bolt"
+connection_system_published = "Bolt"
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 3" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, items 2, 4 and 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2, 4 and 5" }
+brace_verticals = true
+diagonal_faces = "sides"
+diagonal_run = { mm = 254.0, estimated = true, source = "cut120", basis = "Project the six elevation diagonals to the chord axes. The fitted runs range from 9.936 to 10.018 in. Assume 45 degrees and a 10 in run on both sides." }
+brace_inset = { mm = 47.625, estimated = true, source = "cut120", basis = "The 17.375 in clear plan gap plus a 2 in tie gives 19.375 in pitch. Centre six bays on 120 in for 1.875 in inset. First tie axis at 21.25 in leaves the printed 17.875 in to the frame." }
+end_plate = { mm = 9.525, published = '.375"', source = "cut120", page = "1, item 7" }
+end_plate_bars = "sides"
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 6" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 6" }
+end_frame_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 6" }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.450 mm", source = "cut120", page = "1, end view" }
+load_document = { source = "cut120", page = "1" }
+not_published = ["finishes"]
+end_plate_bar = { mm = 85.725, estimated = true, source = "cut120", basis = "The end view spans about 50.5 pixels per bar at 15 pixels per inch. Fit 3.375 in as on the AV Small Camlock in avcad." }
+end_plate_inset = { mm = 18.542, estimated = true, source = "cut120", basis = "The plate edges sit about 11 pixels inside each chord at 15 pixels per inch. Assume the .730 in inset from avcad. The resulting 3.790 in gap agrees with about 57 pixels." }
+end_plate_height = { mm = 273.05, estimated = true, source = "cut120", basis = "The front outline measures about 161 pixels out of 180 across the section. Fit 10.75 in." }
+end_plate_chamfer = { mm = 58.7375, estimated = true, source = "cut120", basis = "The outer cuts run at 45 degrees for about 35 pixels in each direction at 15 pixels per inch. Fit 2.3125 in legs." }
+end_plate_return = { mm = 25.4, estimated = true, source = "avcad", basis = "The isometric shows a rear flange behind each inner edge. Assume the AV flange depth to 1.375 in from the face including .375 in plate. Verify on T2." }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut120", basis = "The exposed rail tips reach roughly 58 and 66 pixels from centre at 15 pixels per inch. Fit .5 in rise across the 1 in face tangent to each chord." }
+bolt_hole = { mm = 17.4625, estimated = true, source = "avcad", basis = "Assume the .34375 in through radius in the AV solids. The T2 hole centres match the AV grid. Verify diameter and edge relief." }
+
+# Tyler lists T2 Truss under Bolt and T2 Tower under Spigot on the
+# accessories page. The T2 truss sheet calls item 7 Small Camlock.
+# Keep T2 separate pending confirmation of mating hardware.
+# Use only the exact T2 sheet for member sizes, web and tie layout.
+# The AV reference helps estimate hidden plate details. Its thinner
+# chords and different web layout do not carry over.
+#
+# On the 3297 by 2533 raster the elevation runs from x 84 to 1798.
+# Fit each brace midline over 102 scan lines and project to the chord
+# axes. The fitted left and right offsets in inches are
+# 6.567 to 16.551, 25.929 to 35.946, 45.363 to 55.298,
+# 64.706 to 74.687, 84.082 to 94.063 and 103.440 to 113.421.
+# End view scale is 15 pixels per inch. The two internal diagonals
+# cross in projection. The right-hand one rises toward the far side
+# in the isometric. Check the less visible left-hand one.
+#
+# The title block reads "77 6lbs". Leave weight unrecorded pending
+# clarification. The drawing does not establish current availability.
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-T2-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 120" T2 Truss'
+edition = "Revision A, 1 September 2008"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "avcad"
+url = "https://tylertruss.com/download/12x12-60av-cad/"
+title = "12x12 (60) AV, CAD"
+edition = "19 September 2015 solid header, archived measurements"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "accessories"
+url = "https://tylertruss.com/accessories/12-x-12/"
+title = "12 x 12, T2 Truss (Bolt)"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.t2-12-bolt.120in"
+kind = "straight"
+name = "10 ft straight"
+not_published = ["part_numbers"]
+not_recorded = ["weight"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+brace_panels = 6
+first_diagonal = "up"
+section_braces = [955.675, 2092.325]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan the inner shoulders span about 125.5 pixels against 171.5 across the section. Fit 8.75 in between flats, .625 in from each chord axis. Check the outer weld outlines." }
+plate_corner_cut = { mm = 58.7375, estimated = true, source = "cut120", basis = "The diagonal edge projects to a line whose two absolute offsets from centre sum to about 8.32 in. Subtract from 5.270 plus 5.375 in. Fit 2.3125 in." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The inner plate edge rounds over about three pixels in plan at 14.28 pixels per inch. Fit half the .375 in thickness and check the other edges." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut120", basis = "The heavy concentric lips span about 11 pixels between stroke centres at 15 pixels per inch. Assume a .0625 in round to an .8125 in mouth. Verify the profile and diameter." }
+status = "draft"
+status_reason = "Confirm the T2 order code, availability, ambiguous weight, plate details, tube cuts and internal brace directions."
+rev = 1
+notes = "The weight reads 77 6lbs. Six bays rise first on each side. The projected ends agree within 1.28 mm at 14.28 pixels per inch. Fit upright and tie pairs at 21.25, 40.625, 60, 79.375 and 98.75 in. The internal braces project to 37.614 and 82.386 in. Fit them 3 in outside the second and fourth pairs. Check the inferred left brace and hidden plate returns."

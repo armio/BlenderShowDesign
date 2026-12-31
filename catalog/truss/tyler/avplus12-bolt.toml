@@ -1,0 +1,174 @@
+schema = 1
+
+[series]
+id = "tyler.avplus12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 AV+ Bolt"
+category = "truss"
+profile = "box"
+connection_system = "avplus-bolt-12"
+connection_system_published = "Bolt"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1" }
+chord_wall = { mm = 3.175, published = '0.125"', source = "cut60", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1" }
+brace_wall = { mm = 3.175, published = '0.125"', source = "cut60", page = "1, item 3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '0.125"', source = "cut60", page = "1, item 2" }
+end_plate = { mm = 9.525, published = '0.375"', source = "cut60", page = "1, item 5" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 85.725, estimated = true, source = "cad96", basis = "Each of the two bars spans 3.375 in across the face in cad60 and cad96. The current AV+ drawings show the same width." }
+end_plate_inset = { mm = 18.542, estimated = true, source = "cad60", basis = "At each end the bars leave a 3.790 in opening. With two 3.375 in bars the outer edges sit 0.730 in from the outside of the section." }
+end_plate_height = { mm = 273.05, estimated = true, source = "cut60", basis = "The 55.26 point bar spans about 10.75 in at 5.148 points per inch on the end view. Use the current cut-sheet outlines over the square ends in the older AV CAD." }
+end_plate_chamfer = { mm = 58.801, estimated = true, source = "cut60", basis = "On the end view the 45 degree cut spans 11.88 points at 5.148 points per inch. Cut120 gives 11.16 at 4.806. Estimate 2.315 in for the main outline. Cut96 shows two outlines, including an outer chamfer near 2.43 in." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cad96", basis = "The return behind the inner edge ends 1.375 in from the face in both CAD files. Subtract the 0.375 in plate." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, published = '0.125"', source = "cut60", page = "1, item 4" }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut96", basis = "At 6 points per inch the rectangular ends reach 23.22 and 26.28 points either side of the centre. Estimate a half-inch rise across the inch width, tangent to the chord. The older AV solids run straight through the chords." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.5 mm", source = "cut120", page = "1, end view" }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad60", basis = "Eight hole cylinders per section in both older AV drawings have a radius of 0.34375 in. The 96 and 120 in sheets dimension the spacing. The 60 in sheet shows the same centres and labels item 5 as a small camlock." }
+load_document = { source = "cut120", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+
+# Each cut sheet lists a 0.125 in wall for horizontal tubes in item 2.
+# These members and the side diagonals have closed, fitted ends in
+# the layout model. The sloped rectangular ends have open bores.
+# Use Bolt and the three standard lengths from web, Additional
+# information. The finish options are on cat p. 9. The bolt centres
+# agree with Standard 12. Keep the AV+ connection separate until the
+# maker confirms interchangeability.
+
+# The 2015 CAD files refer to AV. Use them to check the end hardware.
+# Their paired transverse tubes differ from the AV+ cut sheets.
+# Estimate a regular panel grid from the inner edges of the two frames,
+# 0.375 + 2 in from either end. Each diagonal spans 10 in along the
+# chord axes at about 45 degrees. The perspective drawings show one
+# alternating tube at each interior node. The two sides match.
+# The notes retain the separate nominal weights in the web and cat
+# tables. The item-specific drawing weights are printed in lbmass.
+# The P-suffixed 817 codes on cat p. 26 are powder-coated variants.
+# Use the unsuffixed title-block numbers for the drawn models only.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, AV Plus"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12x12-av/"
+title = "12x12 AV+"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/817060-12x12x60-AVPlus-Truss-Cut-Sheet.pdf"
+title = "817060 12x12x60 AV+ bolting truss, cut sheet"
+edition = "2 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/817096-12x12x96-AVPlus-Truss-Cut-Sheet.pdf"
+title = "817096 12x12x96 AV+ bolting truss, cut sheet"
+edition = "30 September 2024"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/08/817120-12x12x120_AVPlus_Truss_Cut_Sheet.pdf"
+title = "817120 12x12x120 AV+ bolting truss, cut sheet"
+edition = "2 July 2018"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/12x12-60av-cad/"
+title = "12x12 (60) AV, CAD"
+edition = "19 September 2015 (solid header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x12-96av-cad/"
+title = "12x12 (96) AV, CAD"
+edition = "19 September 2015 (solid header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "tyler.avplus12-bolt.817060"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["817060"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1" }
+weight = { kg = 15.472, published = "34.109 lbmass", source = "cut60", page = "1, title block" }
+brace_panels = 4
+panel_nodes = [60.325, 411.1625, 762.0, 1112.8375, 1463.675]
+panel_run = 254
+first_diagonal = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut60", basis = "In plan the cross tube flattens about 4.385 in from centre. Estimate a 5/8 in shoulder from each chord axis on all alternating tubes. The bottom shoulders are hidden and assumed to match the top ones." }
+plate_corner_cut = { mm = 58.801, estimated = true, source = "cut60", basis = "The outside chamfer legs measure about 11.88 points at 5.148 points per inch in the end view. Estimate 2.315 in along both edges." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut60", basis = "The end view shows about 0.90 points of edge relief. Estimate a 3/16 in round on the mating face from the plan transition near half plate depth. The section profile is unconfirmed." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut60", basis = "The apparent bolt circles span 3.42 and 4.14 points on the end view. Estimate a 1/16 in round at the mouth of the 11/16 in bore. The larger circle is clearest on cut96. Confirm round versus bevel." }
+status = "draft"
+status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
+rev = 1
+notes = "Cut60 gives a top tube at 30.000 in and bottom tubes 16.187 and 43.813 in from one end. Cad60 has a single pair at 30 in. Use the three alternating AV+ stations, beginning on the bottom. Estimate 4 equal side panels of 13.8125 in, with the 10 in diagonal runs centred in each panel. Web and cat give 37 lbs. Use 34.109 lbmass as printed for this drawing. Confirm the small camlock label on item 5 against the bolted AV+ listing."
+
+[[product]]
+id = "tyler.avplus12-bolt.817096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["817096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1" }
+weight = { kg = 21.752, published = "47.954 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 350.04375, 639.7625, 929.48125, 1219.2, 1508.91875, 1798.6375, 2088.35625, 2378.075]
+panel_run = 254
+first_diagonal = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "In plan the cross tube flattens about 4.36 in from centre. Estimate a 5/8 in shoulder from each chord axis on all alternating tubes. The bottom shoulders are hidden and assumed to match the top ones." }
+plate_corner_cut = { mm = 61.722, estimated = true, source = "cut96", basis = "The outside chamfer legs measure about 14.58 points at 6 points per inch in the end view. Estimate 2.43 in along both edges." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut96", basis = "The end view shows about 1.08 to 1.26 points of edge relief. Estimate a 3/16 in round on the mating face from the plan transition near half plate depth. The section profile is unconfirmed." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut96", basis = "The apparent bolt circles span 4.14 and 4.86 points on the end view. Estimate a 1/16 in round at the mouth of the 11/16 in bore. The larger circle is clearest on cut96. Confirm round versus bevel." }
+status = "draft"
+status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
+rev = 1
+notes = "Cut96 gives 13.781 and 25.188 in from the end with 22.813 in between tubes on one face. Use seven alternating stations starting on the bottom. Cad96 only shows three paired stations. The load table names 819096 T-Max, while the AV+ link and title block give 817096. The plate rim and bore mouth have separate outlines. Treat the radii as estimates. Estimate 8 equal side panels of 11.40625 in, with the 10 in diagonal runs centred in each panel. Web and cat give 53 lbs. Use 47.954 lbmass as printed for this drawing."
+
+[[product]]
+id = "tyler.avplus12-bolt.817120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["817120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1" }
+weight = { kg = 26.399, published = "58.200 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 10
+panel_nodes = [60.325, 353.06, 645.795, 938.53, 1231.265, 1524.0, 1816.735, 2109.47, 2402.205, 2694.94, 2987.675]
+panel_run = 254
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "In plan the cross tube flattens about 4.376 in from centre. Estimate a 5/8 in shoulder from each chord axis on all alternating tubes. The bottom shoulders are hidden and assumed to match the top ones." }
+plate_corner_cut = { mm = 58.801, estimated = true, source = "cut120", basis = "The outside chamfer legs measure about 11.16 points at 4.806 points per inch in the end view. Estimate 2.315 in along both edges." }
+plate_edge_radius = { mm = 4.7625, estimated = true, source = "cut120", basis = "The end view shows about 0.90 points of edge relief. Estimate a 3/16 in round on the mating face from the plan transition near half plate depth. The section profile is unconfirmed." }
+bolt_edge_radius = { mm = 1.5875, estimated = true, source = "cut120", basis = "The apparent bolt circles span 3.42 and 3.78 points on the end view. Estimate a 1/16 in round at the mouth of the 11/16 in bore. The larger circle is clearest on cut96. Confirm round versus bevel." }
+status = "draft"
+status_reason = "Check the AV+ plate profile, bolt hole detail and the title-block weight against the catalogue."
+rev = 1
+notes = "Cut120 gives 13.900 in to the first top tube and 25.425 in to the first bottom tube. Bottom tubes are 23.050 in apart. The side web rises first. There is no matching CAD link on the AV+ page. Estimate 10 equal side panels of 11.525 in, with the 10 in diagonal runs centred in each panel. Web and cat give 58 lbs. Use 58.200 lbmass as printed for this drawing."

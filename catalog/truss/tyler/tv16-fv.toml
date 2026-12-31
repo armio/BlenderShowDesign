@@ -1,0 +1,110 @@
+schema = 1
+
+[series]
+id = "tyler.tv16-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 TV Truss"
+category = "truss"
+profile = "box"
+connection_system = "tv16-fv"
+connection_system_published = "Vertical Asexual Fork Ended"
+finishes = ["semi-gloss black"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut", page = "1, end view" }
+height = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, items 2 and 3" }
+backbone_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 4" }
+backbone_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 4" }
+backbone_rise = { mm = 101.6, estimated = true, source = "cut", basis = "The end view shows the backbone and raised tie on the same axis, 106 pixels above the lower chords on a 369 pixel chord pitch. Fit 4 in above their axes." }
+backbone_inset = { mm = 2.54, estimated = true, source = "cut", basis = "The rail ends lie about two pixels inside the pins in plan and elevation at 19.75 pixels per inch. Fit .1 in at both ends." }
+brace_od = { mm = 25.4, published = '1"', source = "cut", page = "1, item 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 5" }
+diagonal_faces = "sides"
+cross_tubes = "raised-backbone"
+pin_layout = "horizontal-mixed"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut", basis = "Outer post axes project about 63 pixels from the pin planes in elevation. Fit 3.1875 in at each end as in ref." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut", basis = "The right upper tongue bore spans about 15 pixels in elevation. Fit .75 in as in ref." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut", basis = "Split the difference between the 100.300 in overall length and the 98.425 in pin pitch equally between the ends." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut", basis = "Chord joints lie about 36 pixels inside the pins in elevation. Use 1.8125 in as in ref." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cut", basis = "The near left fork slot spans about 13 to 14 pixels in plan. Fit .6875 in as in ref." }
+fork_root = { mm = 30.95625, estimated = true, source = "cut", basis = "The near left fork slot closes about 31 pixels behind the pin in plan. Subtract the .34375 in radius to fit 1.21875 in as in ref." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "ref", basis = "Use the semicircular end of the Standard Spigot slot, radius .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "ref", basis = "The small cheek rounds in plan are hard to resolve. Assume the .1875 in radius of the Standard Spigot solid." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut", basis = "The near left fork shows a larger ring about 22 pixels across in elevation. Fit 1.125 in as in ref. Only the outer cheek has this recess." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "ref", basis = "Use the .8125 in floor from the Standard Spigot solid. The recess on cut appears 3 to 4 pixels deep in plan." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut", basis = "The near right tongue spans about 12 pixels in plan. Fit .625 in as in ref." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cut", basis = "The far left tongue flats stop about 21 pixels behind the pin in plan. Fit 1.0625 in as in ref." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "ref", basis = "Assume the .5 in shoulder radius from the Standard Spigot solid. The transition projects about 10 pixels in plan." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cut", basis = "The upper right tongue rounds project about 7 pixels in elevation. Fit .375 in as in ref." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cut", basis = "Each short diagonal cuts the end frame axes about 38 pixels from their intersection at 26.4 pixels per inch. Fit a 1 in perpendicular setback." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut", basis = "The long edges cut the same axes about 112 pixels from their intersection. The difference divided by the square root of two gives about 2 in." }
+load_document = { source = "cut", page = "1" }
+
+# Cat pp. 25 and 26 list 861098-FVP. Match this catalog item
+# to the 2017 drawing by size, pin spacing and mixed vertical fittings.
+# Items 7 and 8 are 12L14 steel. Use the Standard Spigot solid only
+# for estimates of individual end profiles. Its arrangement differs.
+# At X = 0 the near upper and far lower fittings are forks. Reverse
+# at X = 2500 mm. The four upper plates face outwards.
+#
+# Sample the raster in PDF points from the top left. Render the end
+# view (177,438 to 241,500) at 8 pixels per point. Use 6 for plan
+# (39,319 to 383,382) and elevation (39,531 to 383,587). Pins in
+# elevation project to X = 73.15 and 2017.4 pixels. Regress the
+# midpoints of paired diagonal outlines against row, then project
+# to the chord axes at rows 30.65 and 307.35. Reflect the end bays
+# and repeat the inner pairs at 500 mm. The fitted endpoints differ
+# from the projections by less than .3 mm. One pixel spans 1.29 mm.
+#
+# The inner posts of the end pairs lie about 122 pixels from the
+# pins. Fit 6.1875 in. The other stations measure about 19.685,
+# 39.378, 59.070 and 78.750 in. The first clear opening then rounds
+# to 11.498 in against 11.497 in on the sheet. The interior clear
+# opening differs by .125 in. Follow the symmetric post locations.
+# The end view shows a strut above the rail. Assume the same strut
+# at each raised tie where obscured in the isometric.
+
+[[source]]
+key = "cut"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-2.5M-TV-Truss-Cut-Sheet.pdf"
+title = "16x16x2.5 meter TV truss cut sheet"
+edition = "02/24/2017, revision B"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Tyler Video Truss"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-120-spigot-truss.dwg"
+title = "16x16 (120)(Standard Spigot) CAD, fork comparison"
+edition = "18 October 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.tv16-fv.861098-fvp"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["861098-FVP"]
+length = { mm = 2500.0, published = "2500.000 mm", published_alt = '98.425"', source = "cut", page = "1, elevation between pin axes" }
+weight = { kg = 54.431, published = "120 lbs", source = "cut", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[193.6, 463.2], [551.8, 736.1], [763.9, 948.2], [1051.8, 1236.1], [1263.9, 1448.2], [1551.8, 1736.1], [1763.9, 1948.2], [2036.8, 2306.4]]
+first_diagonal = "down"
+cross_positions = [157.1625, 500.0, 1000.0, 1500.0, 2000.0, 2342.8375]
+status = "draft"
+status_reason = "Confirm the order code, clear openings, steel fork profiles, centre supports, gussets and saddle cuts on the 2.5 m TV."
+rev = 1
+notes = "The 2017 drawing gives no code or finish. Confirm the 861098-FVP match and weight for the coated part. Overall length is 100.300 in (2547.620 mm). The plan labels an interior opening 17.810 in (452.374 mm). The measured 500 mm pitch leaves 17.685 in (449.2 mm) clear. Count eight side bays falling first, eight upper ties and paired posts at each station. Fit six raised ties with centre struts. The two outer frames each have two upper gussets and an open bottom."

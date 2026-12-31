@@ -1,0 +1,356 @@
+schema = 1
+
+[series]
+id = "prolyte.c52t"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "C52T Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-c52t"
+connection_system_published = "CCS7"
+joint_hardware = "CCS7-700 conical couplers with CCS7-704 threaded pins and BM-M12-SN nuts or shortened CCS7-703-C52T pins with retaining clips (CT tower sheet p. 1, brochure p. 88, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 530, published = "530 mm", source = "sheet", page = "3, mast end view, lower left" }
+height = { mm = 530, published = "530 mm", source = "sheet", page = "3, mast end view, lower left" }
+chord_od = { mm = 60, published = "60 mm", source = "web", page = "C52 Series, main chords" }
+chord_wall = { mm = 5, published = "5 mm", source = "web", page = "C52 Series, main chords" }
+brace_od = { mm = 30, published = "30 mm", source = "web", page = "C52 Series, diagonal members" }
+brace_wall = { mm = 3, published = "3 mm", source = "web", page = "C52 Series, diagonal members" }
+diagonal_faces = "all"
+cross_tubes = "top-ladder"
+cross_od = { mm = 48, published = "48 mm", source = "sheet", page = "2, C52T braces" }
+cross_wall = { mm = 3, published = "3 mm", source = "sheet", page = "2, C52T braces" }
+frame_inset = { mm = 95, estimated = true, source = "drawings", basis = "Each C52T DWG places the two 30 mm posts and lower tie 95 mm from each end. The first and last 48 mm rungs sit 104.15 mm from the ends." }
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "All eight insert axes per DWG sit 92 mm behind the nearest end face, parallel to the corresponding coupler pins." }
+insert_cap_diameter = { mm = 8.92820323, estimated = true, source = "drawings", basis = "The split ends in each DWG have a 4.464101615 mm face radius. Model the outward faces only. The inward ends lie under the two posts and lower tie at 95 mm." }
+pin_layout = "top-vertical"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "Each C52T DWG shows the bevel from a 29.4 mm radius at 64.76446 mm to a 26 mm radius at the tube joint 70 mm from the face." }
+receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "Each C52T DWG gives a 29.4 mm collar radius. The L050, L250, L300 and L500 rims have no entrance chamfer. The web photo shows a single band." }
+receiver_bore = { mm = 46, estimated = true, source = "s66r", basis = "The C52T solids omit the bore. In the S66R CCS7 end view on p. 1 the mouth spans 3.982 points at 36.407 points per 420 mm. Estimate a similar entrance to clear the roughly 45 mm waist of the CCS7-700 on brochure p. 88." }
+pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "Each C52T DWG puts all eight axes 29.3 mm from the end faces. With the ladder on top, the upper axes are vertical and the lower ones horizontal." }
+pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703-C52T pin on p. 88 to estimate the entrance facing outwards as in manual p. 17, figure 9." }
+pin_exit = { mm = 14.2, estimated = true, source = "brochure", basis = "The CCS7-703-C52T taper on p. 88 narrows from 14.852 to 12.405 points, about 14.2 mm at a 17 mm entrance. Assume this at the inner opening. The reduced 12.3 mm tip carries the retaining hole." }
+
+# The CT sheet p. 3 band edges lie 0.403 and 1.209 points from the
+# face over 6.449 points for the 70 mm collar. Use 4.4 to 13.1 mm,
+# with an estimated 0.5 mm relief and 0.1 mm breaks. The 33 degree
+# rear bevel and the 0.5 mm entrance chamfers where shown follow the
+# individual solids. Their pin cylinders are simplified and untapered.
+#
+# The inner circle on p. 3 spans 3.572 points across a 5.537 point
+# chord, about 38.7 mm. Interpret it as the seat. The separate CCS7-751
+# on brochure p. 88 scales to 39.3 mm about 13 mm inside its lip. Use
+# this seat with a 0.5 mm entry bevel and place a shoulder at 60 mm
+# to clear half the 105 mm coupler. Estimate a 20 mm passage from the
+# 1.706 point inner circle in the S66R end view. The CCS7 insert in
+# ccs7_example, 111110061.stp, extends to 135 mm. No C52T cutaway
+# confirms this internal profile or the clearance around the pin.
+receiver_outer_profile = [[0, 29.4], [4.4, 29.4], [4.5, 28.9], [13.0, 28.9], [13.1, 29.4], [64.76446, 29.4], [70, 26]]
+receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+load_document = { source = "loading", page = "1" }
+not_published = ["finishes"]
+
+# Rotate the DWGs 90 degrees around +X and centre the 470 mm grid.
+# The item drawings and product photo show diagonals on all four
+# faces despite the web description of three braced faces. Project
+# each face separately to the chord axes. The bottom and sides agree
+# within 0.000001 mm. The ladder face has its own spans. There are
+# no section diagonals. The 24.15 mm rung radius in the drawings gives
+# 48.3 mm against the nominal 48 mm on sheet p. 2. Keep the nominal
+# tube and the measured centres. The STEP files vary in completeness.
+# Use the web item masses rather than the mean mass per metre.
+# The tower sheet includes 3.5 m, absent from the current web rows,
+# the 2023 brochure p. 125 and both drawing archives. L040, L080 and
+# L125 have symbols without matching current product rows.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/c52t-l100-c-tower-mast-section-100-cm"
+title = "C52T Square Truss Length, product photo, specifications and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/944a469f-60b0-491d-9125-28247f13d2bf/ct-tower-productsheet.pdf.aspx"
+title = "CT Tower, product sheet and mast drawings"
+edition = "April 2015 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "loading"
+url = "https://www.prolyte.com/getmedia/f46db808-7951-422d-ba14-ab5ec3680077/LOADING-TABLE-TRUSS-TYPE-C52T-LENGTHS-EN-20153.pdf.aspx?ext=.pdf"
+title = "C52T allowable loading"
+edition = "March 2015 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/C52T.zip.aspx?lang=en-US"
+title = "C52T drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/C52T-(1).zip.aspx?lang=en-US"
+title = "C52T drawing symbols, STEP files by code and item number"
+edition = "15 December 2017 (file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, CCS7 fittings p. 88 and CT Tower pp. 125 to 127 (printed pages)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "s66r"
+url = "https://www.prolyte.com/getmedia/b86bd1c5-b080-4300-858d-83490bc710bc/Product-Data-Sheet-S66R.pdf.aspx"
+title = "S66R Rectangular Serie Truss, comparison of CCS7 bore dimensions"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "ccs7_example"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, 111110061.stp, comparison of CCS7 insert depths"
+edition = "7 September 2015 (file header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.c52t.l050"
+kind = "straight"
+name = "50 cm mast section"
+part_numbers = ["C52T-L050", "111810001"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "C52T-L050, item 111810001" }
+weight = { kg = 11.87, published = "11,87 kg", published_alt = "26.17 lbs", source = "web", page = "C52T-L050, item 111810001" }
+brace_panels = 1
+diagonal_spans = [[140.4177, 359.5823]]
+top_spans = [[140.4177, 359.5823]]
+cross_positions = [104.15, 395.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L050.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 1 diagonal per face and 2 ladder rungs in C52T-L050.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. All four faces share the same single span. The STEP includes only two chords."
+
+[[product]]
+id = "prolyte.c52t.l100"
+kind = "straight"
+name = "100 cm mast section"
+part_numbers = ["C52T-L100", "111810002"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "C52T-L100, item 111810002" }
+weight = { kg = 22.90, published = "22,90 kg", published_alt = "50.49 lbs", source = "web", page = "C52T-L100, item 111810002" }
+brace_panels = 2
+diagonal_spans = [[158.243813, 475.262816], [524.737185, 841.756187]]
+top_spans = [[143.565499, 460.584501], [539.415499, 856.434501]]
+cross_positions = [104.15, 500.0, 895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+end_fitting.frame_inset = { mm = 95, estimated = true, source = "drawings", basis = "C52T-L100.dwg places the two 30 mm posts and lower tie 95 mm from each end. The first and last 48 mm rungs sit 104.15 mm from the ends." }
+end_fitting.chord_wall = { mm = 5, published = "5 mm", source = "web", page = "C52 Series, main chords" }
+end_fitting.receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "C52T-L100.dwg shows the bevel from a 29.4 mm radius at 64.76446 mm to a 26 mm radius at the tube joint 70 mm from the face." }
+end_fitting.receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "C52T-L100.dwg gives a 29.4 mm collar radius. The face radius increases from 28.9 to 29.4 mm in the first 0.5 mm. The web photo shows a single band." }
+end_fitting.receiver_bore = { mm = 46, estimated = true, source = "s66r", basis = "The C52T solids omit the bore. In the S66R CCS7 end view on p. 1 the mouth spans 3.982 points at 36.407 points per 420 mm. Estimate a similar entrance to clear the roughly 45 mm waist of the CCS7-700 on brochure p. 88." }
+end_fitting.pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "C52T-L100.dwg puts all eight axes 29.3 mm from the end faces. With the ladder on top, the upper axes are vertical and the lower ones horizontal." }
+end_fitting.pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703-C52T pin on p. 88 to estimate the entrance facing outwards as in manual p. 17, figure 9." }
+end_fitting.pin_exit = { mm = 14.2, estimated = true, source = "brochure", basis = "The CCS7-703-C52T taper on p. 88 narrows from 14.852 to 12.405 points, about 14.2 mm at a 17 mm entrance. Assume this at the inner opening. The reduced 12.3 mm tip carries the retaining hole." }
+end_fitting.receiver_outer_profile = [[0, 28.9], [0.5, 29.4], [4.4, 29.4], [4.5, 28.9], [13.0, 28.9], [13.1, 29.4], [64.76446, 29.4], [70, 26]]
+end_fitting.receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L100.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 2 diagonals per face and 3 ladder rungs in C52T-L100.dwg. It shows a 0.5 mm rim chamfer and straight 15.4186 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The STEP confirms the separate ladder spans and the middle rung. The lower projection differs from the sides by 0.000001 mm after rounding."
+
+[[product]]
+id = "prolyte.c52t.l150"
+kind = "straight"
+name = "150 cm mast section"
+part_numbers = ["C52T-L150", "111810004"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "C52T-L150, item 111810004" }
+weight = { kg = 26.63, published = "26,63 kg", published_alt = "58.71 lbs", source = "web", page = "C52T-L150, item 111810004" }
+brace_panels = 4
+diagonal_spans = [[148.916299, 420.270925], [459.187224, 730.541851], [769.458149, 1040.812776], [1079.729075, 1351.083701]]
+top_spans = [[149.60628, 394.272794], [472.531281, 717.197794], [782.802206, 1027.468719], [1105.727206, 1350.39372]]
+cross_positions = [104.15, 439.729075, 750.0, 1060.270925, 1395.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+end_fitting.frame_inset = { mm = 95, estimated = true, source = "drawings", basis = "C52T-L150.dwg places the two 30 mm posts and lower tie 95 mm from each end. The first and last 48 mm rungs sit 104.15 mm from the ends." }
+end_fitting.chord_wall = { mm = 5, published = "5 mm", source = "web", page = "C52 Series, main chords" }
+end_fitting.receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "C52T-L150.dwg shows the bevel from a 29.4 mm radius at 64.76446 mm to a 26 mm radius at the tube joint 70 mm from the face." }
+end_fitting.receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "C52T-L150.dwg gives a 29.4 mm collar radius. The face radius increases from 28.9 to 29.4 mm in the first 0.5 mm. The web photo shows a single band." }
+end_fitting.receiver_bore = { mm = 46, estimated = true, source = "s66r", basis = "The C52T solids omit the bore. In the S66R CCS7 end view on p. 1 the mouth spans 3.982 points at 36.407 points per 420 mm. Estimate a similar entrance to clear the roughly 45 mm waist of the CCS7-700 on brochure p. 88." }
+end_fitting.pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "C52T-L150.dwg puts all eight axes 29.3 mm from the end faces. With the ladder on top, the upper axes are vertical and the lower ones horizontal." }
+end_fitting.pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703-C52T pin on p. 88 to estimate the entrance facing outwards as in manual p. 17, figure 9." }
+end_fitting.pin_exit = { mm = 14.2, estimated = true, source = "brochure", basis = "The CCS7-703-C52T taper on p. 88 narrows from 14.852 to 12.405 points, about 14.2 mm at a 17 mm entrance. Assume this at the inner opening. The reduced 12.3 mm tip carries the retaining hole." }
+end_fitting.receiver_outer_profile = [[0, 28.9], [0.5, 29.4], [4.4, 29.4], [4.5, 28.9], [13.0, 28.9], [13.1, 29.4], [64.76446, 29.4], [70, 26]]
+end_fitting.receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "The split pin in C52T-L150.dwg has a 3 mm bore radius through the full shank. The upper pins run vertically and the lower ones horizontally." }
+insert_pin_hole = { mm = 10.2, estimated = true, source = "symbols", basis = "C52T-L150_111810004.stp has eight 5.1 mm radius cylinders through the chords at the insert axes. For example, face #2161 on surface #403 joins loops #645 and #646 on opposite sides of the chord." }
+insert_pin_shank = { mm = 10, estimated = true, source = "drawings", basis = "C52T-L150.dwg shows a 5 mm shank radius between stations 28 mm either side of the chord axis. Each 2 mm end bevel narrows to a 4.464101615 mm face radius at the 30 mm tangent plane." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 4 diagonals per face and 5 ladder rungs in C52T-L150.dwg. It shows a 0.5 mm rim chamfer and straight 15.4186 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The partial STEP includes all five rungs and the eight transverse holes. L150 uses split pins through the chord in place of the usual outward caps. The 0.1 mm radial clearance is visible at the outer openings. The DWG puts both ends on the tangent planes. Estimate a 0.57 mm setback for the hidden inward end to clear the post or lower tie saddle, leaving 29.43 mm from the chord axis. Keep both 2 mm bevels."
+
+[[product]]
+id = "prolyte.c52t.l200"
+kind = "straight"
+name = "200 cm mast section"
+part_numbers = ["C52T-L200", "111810005"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "C52T-L200, item 111810005" }
+weight = { kg = 34.70, published = "34,70 kg", published_alt = "76.50 lbs", source = "web", page = "C52T-L200, item 111810005" }
+brace_panels = 6
+diagonal_spans = [[149.341866, 399.245299], [439.624433, 689.527866], [729.907, 979.810433], [1020.189567, 1270.093], [1310.472134, 1560.375567], [1600.754701, 1850.658134]]
+top_spans = [[152.210133, 371.374733], [464.824568, 664.327731], [755.107135, 954.610298], [1045.389702, 1244.892865], [1335.672269, 1535.175432], [1628.625267, 1847.789867]]
+cross_positions = [104.15, 419.434866, 709.717433, 1000.0, 1290.282567, 1580.565134, 1895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+end_fitting.frame_inset = { mm = 95, estimated = true, source = "drawings", basis = "C52T-L200.dwg places the two 30 mm posts and lower tie 95 mm from each end. The first and last 48 mm rungs sit 104.15 mm from the ends." }
+end_fitting.chord_wall = { mm = 5, published = "5 mm", source = "web", page = "C52 Series, main chords" }
+end_fitting.receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "C52T-L200.dwg shows the bevel from a 29.4 mm radius at 64.76446 mm to a 26 mm radius at the tube joint 70 mm from the face." }
+end_fitting.receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "C52T-L200.dwg gives a 29.4 mm collar radius. The face radius increases from 28.9 to 29.4 mm in the first 0.5 mm. The web photo shows a single band." }
+end_fitting.receiver_bore = { mm = 46, estimated = true, source = "s66r", basis = "The C52T solids omit the bore. In the S66R CCS7 end view on p. 1 the mouth spans 3.982 points at 36.407 points per 420 mm. Estimate a similar entrance to clear the roughly 45 mm waist of the CCS7-700 on brochure p. 88." }
+end_fitting.pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "C52T-L200.dwg puts all eight axes 29.3 mm from the end faces. With the ladder on top, the upper axes are vertical and the lower ones horizontal." }
+end_fitting.pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703-C52T pin on p. 88 to estimate the entrance facing outwards as in manual p. 17, figure 9." }
+end_fitting.pin_exit = { mm = 14.2, estimated = true, source = "brochure", basis = "The CCS7-703-C52T taper on p. 88 narrows from 14.852 to 12.405 points, about 14.2 mm at a 17 mm entrance. Assume this at the inner opening. The reduced 12.3 mm tip carries the retaining hole." }
+end_fitting.receiver_outer_profile = [[0, 28.9], [0.5, 29.4], [4.4, 29.4], [4.5, 28.9], [13.0, 28.9], [13.1, 29.4], [64.76446, 29.4], [70, 26]]
+end_fitting.receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L200.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 6 diagonals per face and 7 ladder rungs in C52T-L200.dwg. It shows a 0.5 mm rim chamfer and straight 15.4186 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. Sheet p. 3 marks 104, 418, 709 and 1000 mm to midspan. Use the DWG rung centres at 104.15, 419.434866, 709.717433 and 1000 mm. The STEP shows a single diagonal."
+
+[[product]]
+id = "prolyte.c52t.l250"
+kind = "straight"
+name = "250 cm mast section"
+part_numbers = ["C52T-L250", "111810006"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "C52T-L250, item 111810006" }
+weight = { kg = 39.87, published = "39,87 kg", published_alt = "87.90 lbs", source = "web", page = "C52T-L250, item 111810006" }
+brace_panels = 6
+diagonal_spans = [[165.513702, 482.532705], [535.904421, 852.923423], [906.295139, 1223.314142], [1276.685858, 1593.704861], [1647.076577, 1964.095579], [2017.467295, 2334.486298]]
+top_spans = [[171.006968, 442.361595], [558.736609, 830.091235], [929.127327, 1200.481954], [1299.518046, 1570.872673], [1669.908765, 1941.263391], [2057.638405, 2328.993032]]
+cross_positions = [104.15, 509.218563, 879.609281, 1250.0, 1620.390719, 1990.781437, 2395.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L250.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 6 diagonals per face and 7 ladder rungs in C52T-L250.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The six bays are longer than L200. The partial STEP shows a ladder face diagonal near the far end."
+
+[[product]]
+id = "prolyte.c52t.l300"
+kind = "straight"
+name = "300 cm mast section"
+part_numbers = ["C52T-L300", "111810007"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "C52T-L300, item 111810007" }
+weight = { kg = 48.22, published = "48,22 kg", published_alt = "106.31 lbs", source = "web", page = "C52T-L300, item 111810007" }
+brace_panels = 8
+diagonal_spans = [[138.760209, 455.779212], [482.397435, 799.416437], [826.03466, 1143.053663], [1169.671886, 1486.690888], [1513.309112, 1830.328114], [1856.946337, 2173.96534], [2200.583563, 2517.602565], [2544.220788, 2861.239791]]
+top_spans = [[150.941848, 422.296475], [505.229623, 776.584249], [848.866848, 1120.221475], [1192.504074, 1463.8587], [1536.1413, 1807.495926], [1879.778525, 2151.133152], [2223.415751, 2494.770377], [2577.703525, 2849.058152]]
+cross_positions = [104.15, 469.088323, 812.725549, 1156.362774, 1500.0, 1843.637226, 2187.274451, 2530.911677, 2895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L300.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 8 diagonals per face and 9 ladder rungs in C52T-L300.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The middle rung sits at 1500 mm. The STEP shows one diagonal on the ladder face."
+
+[[product]]
+id = "prolyte.c52t.l400"
+kind = "straight"
+name = "400 cm mast section"
+part_numbers = ["C52T-L400", "111810008"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "C52T-L400, item 111810008" }
+weight = { kg = 59.33, published = "59,33 kg", published_alt = "130.80 lbs", source = "web", page = "C52T-L400, item 111810008" }
+brace_panels = 8
+diagonal_spans = [[119.056397, 589.056397], [589.325998, 1059.325998], [1059.595599, 1529.595599], [1529.8652, 1999.8652], [2000.1348, 2470.1348], [2470.404401, 2940.404401], [2940.674002, 3410.674002], [3410.943603, 3880.943603]]
+top_spans = [[149.482186, 543.859012], [627.137585, 1021.514411], [1097.407185, 1491.784012], [1567.676786, 1962.053613], [2037.946387, 2432.323214], [2508.215988, 2902.592814], [2978.485588, 3372.862415], [3456.140988, 3850.517814]]
+cross_positions = [104.15, 589.191198, 1059.460798, 1529.730399, 2000.0, 2470.269601, 2940.539202, 3410.808802, 3895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+end_fitting.frame_inset = { mm = 95, estimated = true, source = "drawings", basis = "C52T-L400.dwg places the two 30 mm posts and lower tie 95 mm from each end. The first and last 48 mm rungs sit 104.15 mm from the ends." }
+end_fitting.chord_wall = { mm = 5, published = "5 mm", source = "web", page = "C52 Series, main chords" }
+end_fitting.receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "C52T-L400.dwg shows the bevel from a 29.4 mm radius at 64.76446 mm to a 26 mm radius at the tube joint 70 mm from the face." }
+end_fitting.receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "C52T-L400.dwg gives a 29.4 mm collar radius. The face radius increases from 28.9 to 29.4 mm in the first 0.5 mm. The web photo shows a single band." }
+end_fitting.receiver_bore = { mm = 46, estimated = true, source = "s66r", basis = "The C52T solids omit the bore. In the S66R CCS7 end view on p. 1 the mouth spans 3.982 points at 36.407 points per 420 mm. Estimate a similar entrance to clear the roughly 45 mm waist of the CCS7-700 on brochure p. 88." }
+end_fitting.pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "C52T-L400.dwg puts all eight axes 29.3 mm from the end faces. With the ladder on top, the upper axes are vertical and the lower ones horizontal." }
+end_fitting.pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703-C52T pin on p. 88 to estimate the entrance facing outwards as in manual p. 17, figure 9." }
+end_fitting.pin_exit = { mm = 14.2, estimated = true, source = "brochure", basis = "The CCS7-703-C52T taper on p. 88 narrows from 14.852 to 12.405 points, about 14.2 mm at a 17 mm entrance. Assume this at the inner opening. The reduced 12.3 mm tip carries the retaining hole." }
+end_fitting.receiver_outer_profile = [[0, 28.9], [0.5, 29.4], [4.4, 29.4], [4.5, 28.9], [13.0, 28.9], [13.1, 29.4], [64.76446, 29.4], [70, 26]]
+end_fitting.receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 10], [135, 10]]
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L400.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 8 diagonals per face and 9 ladder rungs in C52T-L400.dwg. It shows a 0.5 mm rim chamfer and straight 15.4186 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The bottom and side spans run 470 mm along the length. The STEP shows only two chords but includes all nine rungs."
+
+[[product]]
+id = "prolyte.c52t.l500"
+kind = "straight"
+name = "500 cm mast section"
+part_numbers = ["C52T-L500", "111810009"]
+length = { mm = 5000, published = "5,00 m", published_alt = "16,40 ft", source = "web", page = "C52T-L500, item 111810009" }
+weight = { kg = 75.00, published = "75,00 kg", published_alt = "165.35 lbs", source = "web", page = "C52T-L500, item 111810009" }
+brace_panels = 12
+diagonal_spans = [[142.460409, 509.664653], [537.721767, 904.926011], [932.983125, 1300.187369], [1328.244483, 1695.448727], [1723.505841, 2090.710085], [2118.767199, 2485.971443], [2514.028557, 2881.232801], [2909.289915, 3276.494159], [3304.551273, 3671.755517], [3699.812631, 4067.016875], [4095.073989, 4462.278233], [4490.335347, 4857.539591]]
+top_spans = [[167.077307, 460.765903], [574.479592, 868.168187], [969.74095, 1263.429545], [1365.002307, 1658.690903], [1760.263665, 2053.952261], [2155.525023, 2449.213619], [2550.786381, 2844.474977], [2946.047739, 3239.736335], [3341.309097, 3634.997693], [3736.570455, 4030.25905], [4131.831813, 4425.520408], [4539.234097, 4832.922693]]
+cross_positions = [104.15, 523.69321, 918.954568, 1314.215926, 1709.477284, 2104.738642, 2500.0, 2895.261358, 3290.522716, 3685.784074, 4081.045432, 4476.30679, 4895.85]
+first_diagonal = "down"
+first_top_diagonal = "down"
+insert_cap_layout = "top-vertical"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "C52T-L500.dwg gives a 3 mm inner radius at the split ends. The upper faces point up and the lower ones out to the sides." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Confirm the CCS7 seat, insert depth, band relief and tapered pin openings against a dimensioned C52T cutaway. Check the nominal 48 mm rungs against 48.3 mm in the drawings."
+rev = 1
+notes = "Measured 12 diagonals per face and 13 ladder rungs in C52T-L500.dwg. It shows a square rim and straight 10 mm pin holes. Use the CCS7-703-C52T taper for the openings. Each split end has edges 7.2 degrees either side of the direction towards midspan and a 15 degree outer bevel. The STEP shows one lower face diagonal. The centre rung sits at 2500 mm."

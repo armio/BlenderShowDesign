@@ -3,7 +3,8 @@
 import math
 from collections.abc import Iterator
 
-from ..model import Series
+from ..model import Product, Series, effective_series
+from . import CLIPPED_CORNERS
 from .mesh import MeshData, Span, Vec3, box, clip_outline, plate_part, sleeve
 
 # The flat sides of an open chord.
@@ -12,52 +13,202 @@ OPEN_SIDES = 40
 BRACE_SIDES = 24
 
 
+SLOPED_CHORD_SIDES = 120
+SETBACK_CHORD_SIDES = 64
+
+
 def open_chord(
-    u: float, v: float, end: float, radius: float, wall: float, *, start: float = 0.0, axis: int = 0
+    u: float, v: float, end: float, radius: float, wall: float, setback: float = 0.0,
+    sides: int = OPEN_SIDES, *, start: float = 0.0, axis: int = 0
 ) -> MeshData:
     """A chord along `axis` from `start` to `end`, its centre line at `u` and `v` on the other two axes.
 
-    The wall runs all the way through the chord, including the two exposed rims.
+    The wall runs all the way through the chord, including the two exposed rims. Each end stops `setback` short
+    where an insert is fitted.
     """
     def circle(r):
-        return [(u + r * math.cos(i * math.tau / OPEN_SIDES), v + r * math.sin(i * math.tau / OPEN_SIDES))
-                for i in range(OPEN_SIDES)]
+        return [(u + r * math.cos(i * math.tau / sides), v + r * math.sin(i * math.tau / sides)) for i in range(sides)]
 
-    return sleeve(axis, (start, end), circle(radius), circle(radius - wall))
+    return sleeve(axis, (start + setback, end - setback), circle(radius), circle(radius - wall))
 
 
-def fitted_tube(
-    p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float, cut: tuple[bool, bool] = (True, True)
-) -> MeshData:
-    """A brace between two chord axes. Cut both ends to the chords so the bore stays open.
+def end_insert(series: Series, y: float, z: float, length: float, far: bool) -> MeshData:
+    """Revolve a hollow insert with a stepped shank, leaving the clearance inside the chord."""
+    outer = series.chord_od.value / 2000
+    bore = series.end_insert_bore.value / 2000
+    lip = series.end_insert_lip.value / 1000
+    depth = series.end_insert_depth.value / 1000
+    shank = outer - (series.chord_wall.value + series.end_insert_clearance.value) / 1000
+    # A nominal 1 mm bevel at the two mouth edges and the back of the shank.
+    bevel = min(0.001, (shank - bore) / 2, lip / 2, (depth - lip) / 2)
+    profile = ((0, bore + bevel), (0, outer - bevel), (bevel, outer), (lip, outer),
+               (lip, shank), (depth - bevel, shank), (depth, shank - bevel), (depth, bore), (bevel, bore))
+    sides = 40
+    vertices, faces = [], []
+    for j, (x, r) in enumerate(profile):
+        a, b = j * sides, (j + 1) % len(profile) * sides
+        for i in range(sides):
+            ang = math.tau * i / sides
+            vertices.append((length - x if far else x, y + r * math.cos(ang), z + r * math.sin(ang)))
+            k = (i + 1) % sides
+            face = (a + i, a + k, b + k, b + i)
+            faces.append(face[::-1] if far else face)
+    return MeshData(tuple(vertices), tuple(faces))
 
-    The chords run along x. An end that `cut` leaves out is flat, at its point.
+
+def _facet_angles(sides, chord_sides, ratio, shoulder, phase):
+    """Include every chord vertex crossed by the rim, on both halves of the brace."""
+    half = [i * math.tau / sides for i in range(sides // 2 + 1)]
+    if phase:
+        # A section diagonal can be oblique to the polygon. Include the
+        # projections for both rims, which see opposite halves of the chord.
+        offsets = [math.cos(i * math.tau / chord_sides + phase) * ratio for i in range(chord_sides)]
+    else:
+        offsets = [math.cos(i * math.tau / chord_sides) * ratio for i in range(1, chord_sides // 2)]
+    if shoulder:
+        # Where the flat intersects the two chord facets, in chord radii.
+        step = math.tau / chord_sides
+        mid = (int(math.asin(shoulder) / step) + .5) * step
+        edge = (math.cos(step / 2) - shoulder * math.sin(mid)) / math.cos(mid)
+        offsets.extend((-edge * ratio, edge * ratio))
+    for offset in offsets:
+        if abs(offset) < 1 - 1e-12:
+            angle = math.acos(offset)
+            if all(abs(angle - cut) > 1e-8 for cut in half):
+                half.append(angle)
+    half.sort()
+    return half + [math.tau - a for a in reversed(half[1:-1])]
+
+
+def fitted_tube(p0: Vec3, p1: Vec3, diameter: float, sides: int, radius: float,
+                cross_radii: tuple[float, float] = (0.0, 0.0),
+                frames: Span | None = None, frame_radius: float = 0.0,
+                cross_offsets: tuple[float, float] = (0.0, 0.0), chord_sides: int = 0,
+                cutback: float = 0., *, cut: tuple[bool, bool] = (True, True)) -> MeshData:
+    """Saddle a brace on chords, cross tubes or both. Use radius zero for cross tubes alone.
+
+    An end that `cut` leaves out is flat, at its point.
     """
     dx, dy, dz = (b - a for a, b in zip(p0, p1))
     span = math.hypot(dy, dz)
     # In the end view (u, v) points along the brace and (v, -u) across it.
     u, v = dy / span, dz / span
     slope, scale = dx / span, math.dist(p0, p1) / span
+    frame_cut = False
     vertices = []
-    for (x, y, z), sign, fitted in ((p0, 1, cut[0]), (p1, -1, cut[1])):
+    if chord_sides:
+        step = math.tau / chord_sides
+        # Angle of the first chord vertex in the (across, along) basis.
+        phase = math.remainder(math.atan2(u, v), step)
+        if abs(phase) < 1e-12:
+            phase = 0.
+        angles = _facet_angles(sides, chord_sides, 2 * radius / diameter, cutback / radius, phase)
+        sides = len(angles)
+    for (x, y, z), sign, cross_radius, fitted in ((p0, 1, cross_radii[0], cut[0]), (p1, -1, cross_radii[1], cut[1])):
         for i in range(sides):
-            angle = math.tau * i / sides
+            angle = angles[i] if chord_sides else math.tau * i / sides
             across = diameter / 2 * math.cos(angle)
-            along = sign * math.sqrt(max(0.0, radius**2 - across**2)) if fitted else 0.0
+            if not fitted:
+                along = 0.0
+            elif chord_sides:
+                # Intersect the generator with a flat chord facet.
+                normal = math.acos(max(-1., min(1., across / radius)))
+                shift = sign * phase
+                mid = (math.floor((normal - shift) / step) + .5) * step + shift
+                reach = (radius * math.cos(step / 2) - across * math.cos(mid)) / math.sin(mid)
+                along = sign * max(cutback, reach)
+            else:
+                along = sign * math.sqrt(max(0.0, radius**2 - across**2))
+            if frames and slope > 0 and abs(across) <= frame_radius:
+                # The outer diagonal can meet the end frame before reaching
+                # the chord. Move each rim point along its generator until it
+                # also clears the frame cylinder at this transverse offset.
+                frame = frames[0] if sign > 0 else frames[1]
+                offset = diameter / 2 * math.sin(angle)
+                gap = math.sqrt(frame_radius**2 - across**2)
+                limit = (gap + sign * (frame - x + scale * offset)) / slope
+                along = sign * max(sign * along, limit)
+            if cross_radius:
+                original = along
+                # Either end of a section diagonal may meet a cross tube.
+                # Follow the brace until it clears both the chord and the
+                # tube running along Y. Here dx = 0 and v is negative.
+                offset = diameter / 2 * math.sin(angle)
+                # The rail can be inset along X while the post stays in
+                # the section plane. The sampled generator is at x - offset.
+                gap = offset + cross_offsets[0 if sign > 0 else 1]
+                if abs(gap) <= cross_radius:
+                    rim = math.sqrt(cross_radius**2 - gap**2)
+                    along = sign * max(sign * along, (rim - sign * across * u) / -v)
+                if frame_radius and abs(offset) <= frame_radius:
+                    # At a complete end frame the vertical tube also cuts
+                    # the saddle. Its axis is parallel to Z, so solve in Y.
+                    rim = math.sqrt(frame_radius**2 - offset**2)
+                    limit = (rim - sign * across * v * math.copysign(1, u)) / abs(u)
+                    along = sign * max(sign * along, limit)
+                if frame_radius and along != original:
+                    frame_cut = True
             vertices.append((x + slope * along - scale * diameter / 2 * math.sin(angle),
                              y + along * u + across * v, z + along * v - across * u))
 
+    if cross_radii[0] != cross_radii[1] or frame_cut:
+        # A strip spanning a cut across multiple cylinders can pass
+        # back through a frame tube. Close each rim towards a
+        # point inside the brace, leaving the outside cylinder unchanged.
+        inset = min(radius + diameter / 2, span / 3)
+        centres = ((p0[0], p0[1] + inset * u, p0[2] + inset * v),
+                   (p1[0], p1[1] - inset * u, p1[2] - inset * v))
+        return _close_brace(vertices, sides, centres=centres)
+
+    # When the cross tube sets the centre of the saddle, turn the strips from X to Y.
+    cross_radius = cross_radii[0]
+    rotate = sides // 4 if cross_radius >= radius * abs(v) and cross_radius else 0
+    return _close_brace(vertices, sides, rotate=rotate)
+
+
+def _close_brace(vertices: list[Vec3], sides: int, *, rotate: int = 0,
+                 centres: tuple[Vec3, Vec3] | None = None) -> MeshData:
+    """Join two saddle rims and cap the ends along their supports or towards inset points."""
     faces = []
     for i in range(sides):
         j = (i + 1) % sides
         faces.append((i, j, j + sides, i + sides))
-    # Opposite samples with the same 'across' lie on one line parallel to X.
-    # Close the saddle with strips along those lines, not a flat cap across the bore.
+    if centres is not None:
+        for point, start in zip(centres, (0, sides)):
+            centre = len(vertices)
+            vertices.append(point)
+            for i in range(sides):
+                a, b = start + i, start + (i + 1) % sides
+                faces.append((b, a, centre) if start == 0 else (a, b, centre))
+        return MeshData(tuple(vertices), tuple(faces))
+
+    # Close the saddle with strips parallel to the cylinder it rests on.
+    # Opposite samples share the same transverse coordinate.
     for i in range(sides // 2):
         indices = (i, i + 1, sides - i - 1, -i % sides)
-        strip = tuple(dict.fromkeys(indices))
+        strip = tuple((k + rotate) % sides for k in dict.fromkeys(indices))
         faces.extend((strip[::-1], tuple(k + sides for k in strip)))
     return MeshData(tuple(vertices), tuple(faces))
+
+
+def offset_post(x: float, y: float, z: float, radius: float, chord_radius: float,
+                cross_x: float, cross_radius: float) -> MeshData:
+    """A vertical end post set just outside the plane of the horizontal frame tubes."""
+    sides = 48
+    vertices = []
+    for sign in (-1, 1):
+        for i in range(sides):
+            angle = i * math.tau / sides
+            dx, dy = radius * math.cos(angle), radius * math.sin(angle)
+            cut = math.sqrt(max(0.0, chord_radius**2 - dy**2))
+            if y * dy < 0:
+                # Only the inner half of the post can meet a cross tube.
+                rim = math.sqrt(max(0.0, cross_radius**2 - (x + dx - cross_x)**2))
+                cut = max(cut, rim)
+            vertices.append((x + dx, y + dy, sign * (z - cut)))
+    # A straight strip across this asymmetric saddle would run inside the joint.
+    inset = min(chord_radius + radius, 2 * z / 3)
+    return _close_brace(vertices, sides, centres=((x, y, inset - z), (x, y, z - inset)))
 
 
 def fitted_upright(x: float, y: float, z: float, radius: float, tube_radius: float) -> MeshData:
@@ -95,8 +246,15 @@ def fitted_upright(x: float, y: float, z: float, radius: float, tube_radius: flo
     return MeshData(tuple(vertices), tuple(faces))
 
 
+def bar_hole_centre(series: Series) -> tuple[float, float]:
+    """Upper right bore in mm, across and along the bar before rotating a horizontal pair."""
+    y = series.bolt_centres.value / 2
+    z = (series.bolt_centres_vertical or series.bolt_centres).value / 2
+    return (z, y) if series.end_plate_bars == "top-bottom" else (y, z)
+
+
 def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
-              centre: float, radius: float, sy: int, sz: int, axis: int = 0) -> MeshData:
+              centre: tuple[float, float], radius: float, sy: int, sz: int, axis: int = 0) -> MeshData:
     """One half of a vertical plate, from the midline to the chamfer, with one bolt hole.
 
     The plate is across `axis`. `inner`, `outer` and `sy` are along the first of the other two axes, `height` and `sz`
@@ -105,10 +263,11 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
     outline = ((inner, 0), (outer, 0), (outer, height - cut), (outer - cut, height), (inner, height))
     # Join each corner to the bore along a radius. Split the intervening arcs so
     # no edge of the hole spans more than 15 degrees, even on narrow plates.
+    cy, cz = centre
     edge, bore = [], []
     for a, b in zip(outline, outline[1:] + outline[:1]):
-        start = math.atan2(a[1] - centre, a[0] - centre)
-        stop = math.atan2(b[1] - centre, b[0] - centre)
+        start = math.atan2(a[1] - cz, a[0] - cy)
+        stop = math.atan2(b[1] - cz, b[0] - cy)
         sweep = (stop - start) % math.tau
         count = math.ceil(sweep / (math.tau / 24))
         for i in range(count):
@@ -116,24 +275,125 @@ def _bar_half(span: Span, inner: float, outer: float, height: float, cut: float,
             du, dv = math.cos(angle), math.sin(angle)
             # Intersection of the ray with this straight edge.
             dy, dz = b[0] - a[0], b[1] - a[1]
-            scale = ((a[0] - centre) * dz - (a[1] - centre) * dy) / (du * dz - dv * dy)
-            edge.append((sy * (centre + scale * du), sz * (centre + scale * dv)))
-            bore.append((sy * (centre + radius * du), sz * (centre + radius * dv)))
+            scale = ((a[0] - cy) * dz - (a[1] - cz) * dy) / (du * dz - dv * dy)
+            edge.append((sy * (cy + scale * du), sz * (cz + scale * dv)))
+            bore.append((sy * (cy + radius * du), sz * (cz + radius * dv)))
     if sy != sz:
         edge.reverse()
         bore.reverse()
     return sleeve(axis, span, edge, bore)
 
 
+def _four_hole_bar(span, inner, outer, height, cut, centre, offset, radius, side, *, reach=0., opening=0.):
+    """One continuous four-hole bar, optionally turned back along its inside edge."""
+    cy, cz = centre
+    split = (cz + offset) / 2
+    vertices, faces = {}, []
+
+    def face(*points):
+        indices = tuple(vertices.setdefault((x, side * u, v), len(vertices)) for x, (u, v) in points)
+        faces.append(indices if side > 0 else indices[::-1])
+
+    start, end = span
+    if reach:
+        # Leave a strip one plate thickness wide for the bent lip. The
+        # return stops at the inner tangents of the two vertical posts.
+        edge = inner
+        inner += end - start
+        root = end if reach > 0 else start
+        for depth, length, v in ((start, end, height), (*sorted((root, root + reach)), opening)):
+            for sign in (-1, 1):
+                corners = [(x, (u, sign * v)) for x, u in
+                           ((depth, edge), (length, edge), (length, inner), (depth, inner))]
+                face(*corners[::sign])
+
+    for sign in (-1, 1):
+        for lo, hi, axis in ((0., split, offset), (split, height, cz)):
+            # In the bar plane, each hole sees all corners of its convex cell.
+            shoulder = height - cut
+            corners = [(inner, lo), (outer - max(0., lo - shoulder), lo)]
+            if lo < shoulder < hi:
+                corners.append((outer, shoulder))
+            corners.extend(((outer - max(0., hi - shoulder), hi), (inner, hi)))
+            if reach and lo < opening < hi:
+                corners.append((inner, opening))
+            corners = [(u, sign * v) for u, v in corners][::sign]
+            axis *= sign
+            arcs = []
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                # Omit the common edges at the midline and between the two pitches.
+                if reach and a[0] == b[0] == inner:
+                    # Follow the section around the lip instead of closing
+                    # the bar and adding a second solid against its back.
+                    path = [(start, inner), (start, edge), (end, edge), (end, inner)]
+                    if max(abs(a[1]), abs(b[1])) <= opening:
+                        tip = [(root + reach, edge), (root + reach, inner)]
+                        if reach > 0:
+                            path[-1:-1] = tip
+                        else:
+                            path[1:1] = tip[::-1]
+                    for (x, u), (y, v) in zip(path, path[1:]):
+                        face((x, (u, a[1])), (x, (u, b[1])), (y, (v, b[1])), (y, (v, a[1])))
+                elif a[1] != b[1] or abs(a[1]) == height:
+                    face((start, a), (start, b), (end, b), (end, a))
+                angle = math.atan2(a[1] - axis, a[0] - cy)
+                sweep = (math.atan2(b[1] - axis, b[0] - cy) - angle) % math.tau
+                steps = math.ceil(sweep / (math.tau / 64))
+                for i in range(steps):
+                    t = angle + sweep * i / steps
+                    u, v = math.cos(t), math.sin(t)
+                    # Fan each arc to the corner farther along its radius. A fan
+                    # spanning the entire edge can fold back across the opening.
+                    toward_b = (b[0] - a[0]) * u + (b[1] - a[1]) * v > 0
+                    corner = b if i and toward_b else a
+                    arcs.append((corner, (cy + radius * u, axis + radius * v)))
+            for (a, p), (b, q) in zip(arcs, arcs[1:] + arcs[:1]):
+                face((start, p), (end, p), (end, q), (start, q))
+                cap = (a, b, q, p) if a != b else (a, q, p)
+                face(*((end, pt) for pt in cap))
+                face(*((start, pt) for pt in reversed(cap)))
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def horizontal_bars(series: Series, length: float, half_width: float, rise: float) -> Iterator[MeshData]:
+    """Two four-hole bars per end on a fully round frame."""
+    thick = series.end_plate.value / 1000
+    outer = rise + series.chord_od.value / 2000 - series.end_plate_inset.value / 1000
+    inner = outer - series.end_plate_bar.value / 1000
+    half = series.end_plate_height.value / 2000
+    cut = series.end_plate_chamfer.value / 1000
+    centre = tuple(mm / 1000 for mm in bar_hole_centre(series))
+    offset = series.bolt_centres_inner.value / 2000
+    radius = series.bolt_hole.value / 2000
+    opening = half_width - series.cross_od.value / 2000
+    reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.
+    for span, depth in (((0., thick), reach), ((length - thick, length), -reach)):
+        for side in (-1, 1):
+            part = _four_hole_bar(span, inner, outer, half, cut, centre, offset, radius, side,
+                                  reach=depth, opening=opening)
+            yield MeshData(tuple((x, -v, u) for x, u, v in part.vertices), part.faces)
+
+
 def _member(span: Span, half: float, axis: float, radius: float, width: float,
-            outside: bool, side: int, vertical: bool) -> MeshData:
+            outside: bool, side: int, vertical: bool, setback: float = 0.) -> MeshData:
     """A rectangular frame member across a pair of chords, trimmed around each chord."""
-    high = radius if outside else width / 2
+    high = radius - setback if outside else width / 2
     profile = []
-    for i in range(9):
-        d = high - width * i / 8
-        along = half - math.sqrt(max(0.0, radius**2 - d**2))
-        profile.append((along, side * (axis + d)))
+    if setback:
+        # The two lips can meet the chord partway along different flats.
+        # Split at every intervening vertex to keep the entire seat on
+        # the polygon, including the steep cuts near the outer lip.
+        step = math.tau / SETBACK_CHORD_SIDES
+        stops = [radius * math.cos(i * step) for i in range(1, SETBACK_CHORD_SIDES // 2)]
+        for d in [high, *(t for t in stops if high - width + 1e-12 < t < high - 1e-12), high - width]:
+            angle = (math.floor(math.acos(d / radius) / step) + .5) * step
+            reach = (radius * math.cos(step / 2) - d * math.cos(angle)) / math.sin(angle)
+            profile.append((half - reach, side * (axis + d)))
+    else:
+        for i in range(9):
+            d = high - width * i / 8
+            along = half - math.sqrt(max(0.0, radius**2 - d**2))
+            profile.append((along, side * (axis + d)))
     profile += [(-a, b) for a, b in reversed(profile)]
     if vertical:
         profile = [(b, a) for a, b in profile]
@@ -148,40 +408,193 @@ def _member(span: Span, half: float, axis: float, radius: float, width: float,
     return MeshData(vertices, tuple(faces))
 
 
-def inset_ends(series: Series, length: float, y: float, z: float) -> Iterator[MeshData]:
+def _sloped_member(span, half, axis, width, wall, cut, side, vertical, *, cutback=0.):
+    """Keep both sloped ends clear of the chords and respect the measured outside cut."""
+    slope = cut / width
+    # The support line along - slope * across touches a vertex of the
+    # open chord. Use that same plane for both the rim and the bore.
+    reach = max(width * (math.cos(a) + slope * math.sin(a))
+                for a in (i * math.tau / SLOPED_CHORD_SIDES for i in range(SLOPED_CHORD_SIDES // 4 + 1)))
+
+    reach = max(reach, cut + cutback)
+
+    def rectangle(inset):
+        a, b = span[0] + inset, span[1] - inset
+        return ((a, inset), (b, inset), (b, width - inset), (a, width - inset))
+
+    tube = sleeve(1, (-half, half), rectangle(0.), rectangle(wall))
+    vertices = []
+    for x, end, offset in tube.vertices:
+        along = math.copysign(half - reach + slope * offset, end)
+        across = side * (axis + offset)
+        vertices.append((x, across, along) if vertical else (x, along, across))
+    faces = tube.faces
+    if (side < 0) != vertical:
+        faces = tuple(face[::-1] for face in faces)
+    return MeshData(tuple(vertices), faces)
+
+
+def _rolled_bar(span, inner, outer, height, cut, centre, radius, side, edge, mouth, *, bevel=False):
+    """One bar with two bolt holes. Only the mating face has rounded edges."""
+    vertices, faces, indices = [], [], {}
+    front, back = span if span[0] == 0 else span[::-1]
+    direction = 1 if front == 0 else -1
+    sides = 64
+    eighth = sides // 8
+
+    def point(depth, y, z):
+        pos = front + direction * depth, side * y, sign * z
+        # Join the halves at z = 0 without an internal face.
+        if pos not in indices:
+            indices[pos] = len(vertices)
+            vertices.append(pos)
+        return indices[pos]
+
+    def face(*loop, reverse=False):
+        faces.append(loop[::-1] if (direction * side * sign < 0) != reverse else loop)
+
+    def outline(x, d):
+        # Parallel offsets of the four straight edges and the 45 degree cut.
+        offset = (math.sqrt(2) - 1) * d
+        return (point(x, inner + d, 0), point(x, outer - d, 0),
+                point(x, outer - d, height - cut - offset),
+                point(x, outer - cut - offset, height - d), point(x, inner + d, height - d))
+
+    def bore(x, d):
+        return tuple(point(x, centre[0] + (radius + d) * math.cos(a), centre[1] + (radius + d) * math.sin(a))
+                     for a in (i * math.tau / sides for i in range(sides)))
+
+    def cap(border, hole, front_face):
+        # At each edge's outward normal the matching point on the bore
+        # makes one triangle. Fan each remaining arc to the common corner.
+        previous = -4 * eighth
+        for i, normal in enumerate((-2, 0, 1, 2, 4)):
+            end = normal * eighth
+            face(border[i], border[(i + 1) % 5], hole[end], reverse=front_face)
+            for j in range(previous, end):
+                face(border[i], hole[j + 1], hole[j], reverse=front_face)
+            previous = end
+
+    def skin(profile, r, inward):
+        last = profile(abs(back - front), 0.)
+        base = last
+        # A 45 degree countersink runs straight between the two tangent rings.
+        steps = 1 if inward and bevel else 12
+        for i in range(steps + 1):
+            a = i * math.pi / (2 * steps)
+            ring = profile(r * (1 - math.sin(a)), r * (1 - math.cos(a)))
+            # The edge at z = 0 lies inside the complete bar.
+            for j in range(0 if inward else 1, len(last)):
+                k = (j + 1) % len(last)
+                face(last[j], ring[j], ring[k], last[k], reverse=inward)
+            last = ring
+        return base, last
+
+    for sign in (-1, 1):
+        rear, rim = skin(outline, edge, False)
+        through, lip = skin(bore, mouth, True)
+        cap(rear, through, False)
+        cap(rim, lip, True)
+    return MeshData(tuple(vertices), tuple(faces))
+
+
+def _rounded_return(root, tip, lo, hi, rise, radius):
+    """Extrude the return with two quarter rounds meeting at a flat or a half circle."""
+    sign = 1 if tip > root else -1
+    centre = tip - sign * radius
+    profile = [(root, lo)]
+    for side, y in ((-1, lo + radius), (1, hi - radius)):
+        start = 1 if side > 0 and math.isclose(hi - lo, 2 * radius) else 0
+        for i in range(start, 13):
+            angle = (i - 12 if side < 0 else i) * math.pi / 24
+            profile.append((centre + sign * radius * math.cos(angle), y + radius * math.sin(angle)))
+    profile.append((root, hi))
+    if sign < 0:
+        profile.reverse()
+    n = len(profile)
+    vertices = tuple((x, y, z) for z in (-rise, rise) for x, y in profile)
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, j + n, i + n))
+    return MeshData(vertices, tuple(faces))
+
+
+def inset_ends(product: Product, length: float, y: float, z: float) -> Iterator[MeshData]:
     """Build the end in bar-local coordinates, then orient it about the truss axis."""
-    if series.end_plate_bars == "top-bottom":
-        for part in _vertical_ends(series, length, z, y):
+    series = effective_series(product)
+    if series.end_plate_bars == CLIPPED_CORNERS:
+        from .corner_box import corner_plates
+
+        thick = series.end_plate.value / 1000
+        depth = series.end_frame_depth.value / 1000
+        width = series.end_frame_width.value / 1000
+        wall = series.end_frame_wall.value / 1000
+        cut = series.end_frame_cut.value / 1000
+        overhang = width - series.end_plate_inset.value / 1000
+        seat = ((0., 0.), (series.end_plate_return.value / 1000, 0.))
+        for x, direction in ((0., 1), (length, -1)):
+            frame = (thick, thick + depth) if x == 0 else (x - thick - depth, x - thick)
+            for side in (-1, 1):
+                for vertical in (False, True):
+                    yield _sloped_member(frame, y, z, width, wall, cut, side, vertical)
+            yield from corner_plates(product, x, direction, y, seat, overhang)
+    elif series.end_plate_bars == "top-bottom":
+        for part in _vertical_ends(product, length, z, y):
             yield MeshData(tuple((x, -v, u) for x, u, v in part.vertices), part.faces)
     else:
-        yield from _vertical_ends(series, length, y, z)
+        yield from _vertical_ends(product, length, y, z)
 
 
-def _vertical_ends(series: Series, length: float, y: float, z: float) -> Iterator[MeshData]:
+def _vertical_ends(product: Product, length: float, y: float, z: float) -> Iterator[MeshData]:
     """Two inset bars, optional rear flanges and four frame members at each end."""
+    series = effective_series(product)
     radius = series.chord_od.value / 2000
     depth = series.end_frame_depth.value / 1000
     width = series.end_frame_width.value / 1000
     outside = series.end_frame_alignment == "outside"
+    setback = series.end_frame_setback.value / 1000 if series.end_frame_setback else 0.
     thick = series.end_plate.value / 1000
     outer = y + radius - series.end_plate_inset.value / 1000
     inner = outer - series.end_plate_bar.value / 1000
     height = series.end_plate_height.value / 2000
-    cut = series.end_plate_chamfer.value / 1000
+    cut = (product.plate_corner_cut or series.end_plate_chamfer).value / 1000
+    cy, cz = bar_hole_centre(series)
+    centre = cy / 1000, cz / 1000
+    hole = series.bolt_hole.value / 2000
     reach = series.end_plate_return.value / 1000 if series.end_plate_return else 0.0
     rise = min(height, z + radius - width if outside else z - width / 2)
+    if series.end_plate_return_height is not None:
+        rise = series.end_plate_return_height.value / 2000
     for start, end in ((0.0, thick), (length - thick, length)):
         frame = (end, end + depth) if start == 0 else (start - depth, start)
         x0, x1 = (end, end + reach) if start == 0 else (start - reach, start)
         for side in (-1, 1):
-            yield _member(frame, y, z, radius, width, outside, side, False)
-            yield _member(frame, z, y, radius, width, outside, side, True)
+            for half, axis, vertical in ((y, z, False), (z, y, True)):
+                if series.end_frame_wall:
+                    yield _sloped_member(frame, half, axis, width, series.end_frame_wall.value / 1000,
+                                         series.end_frame_cut.value / 1000, side, vertical,
+                                         cutback=product.frame_cutback.value / 1000 if series.stack_plate else 0.)
+                else:
+                    yield _member(frame, half, axis, radius, width, outside, side, vertical, setback)
             if reach:
                 lo, hi = sorted((side * inner, side * (inner + thick)))
-                yield box((x0, lo, -rise), (x1, hi, rise))
-            for sign in (-1, 1):
-                yield _bar_half((start, end), inner, outer, height, cut,
-                                series.bolt_centres.value / 2000, series.bolt_hole.value / 2000, side, sign)
+                if product.plate_return_radius:
+                    root, tip = (x0, x1) if start == 0 else (x1, x0)
+                    yield _rounded_return(root, tip, lo, hi, rise, product.plate_return_radius.value / 1000)
+                else:
+                    yield box((x0, lo, -rise), (x1, hi, rise))
+            if series.bolt_centres_inner:
+                yield _four_hole_bar((start, end), inner, outer, height, cut, centre,
+                                     series.bolt_centres_inner.value / 2000, hole, side)
+            elif product.plate_edge_radius:
+                mouth = product.bolt_edge_bevel or product.bolt_edge_radius
+                yield _rolled_bar((start, end), inner, outer, height, cut, centre, hole, side,
+                                  product.plate_edge_radius.value / 1000, mouth.value / 1000,
+                                  bevel=product.bolt_edge_bevel is not None)
+            else:
+                for sign in (-1, 1):
+                    yield _bar_half((start, end), inner, outer, height, cut, centre, hole, side, sign)
 
 
 def framed_block(series: Series, reach: list[Span], ways: set[tuple[int, int]]) -> Iterator[MeshData]:
@@ -205,7 +618,8 @@ def framed_block(series: Series, reach: list[Span], ways: set[tuple[int, int]]) 
     end_cut = (series.block_end_chamfer or series.end_plate_chamfer).value / 1000
     side_cut = series.end_plate_chamfer.value / 1000
     back = series.end_plate_return.value / 1000
-    holes = series.bolt_centres.value / 2000, series.bolt_hole.value / 2000
+    centre = series.bolt_centres.value / 2000
+    holes = (centre, centre), series.bolt_hole.value / 2000
 
     # The boxes of the tubes on y and z: behind the plate of a way, and at the face of a side without one.
     stand = {a: (reach[a][0] + thick * ((a, -1) in ways), reach[a][1] - thick * ((a, 1) in ways)) for a in (1, 2)}

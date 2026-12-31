@@ -1,0 +1,241 @@
+schema = 1
+
+[series]
+id = "tyler.avhd12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 AV-HD Bolt with Stacking Blocks"
+category = "truss"
+profile = "box"
+connection_system = "avhd12-bolt"
+connection_system_published = "Bolt"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut60", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 3" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 3" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 2" }
+diagonal_faces = "sides"
+end_plate = { mm = 9.525, published = '.375"', source = "cut60", page = "1, item 5" }
+end_plate_bars = "sides"
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 4" }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.450 mm", source = "cut96", page = "1, end view" }
+load_document = { source = "cut60", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+end_plate_bar = { mm = 85.725, estimated = true, source = "cad60", basis = "Subtract the two distances from the centre plane, 5.270 and 1.895 in, on each vertical plate." }
+end_plate_inset = { mm = 18.542, estimated = true, source = "cad60", basis = "The plate edge is 5.270 in from the centre in a 12 in section. The clear gap between plates is 3.790 in." }
+end_plate_height = { mm = 273.05, estimated = true, source = "cad60", basis = "Both ends of each bar are 5.375 in from centre in the plate insert." }
+end_plate_chamfer = { mm = 58.7375, estimated = true, source = "cad60", basis = "The 45 degree cut connects 2.9575 in across at the top to 3.0625 in up at the outside edge." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cad60", basis = "The rear flange reaches 1.375 in in from the face including the .375 in plate." }
+end_plate_return_height = { mm = 248.666, estimated = true, source = "cad60", basis = "Double the 4.895 in reach either side of centre in the solid. This leaves .105 in at each end." }
+end_frame_cut = { mm = 13.2224, estimated = true, source = "cad60", basis = "The frame tubes reach about 3.85443 and 4.375 in from the centre at opposite edges of the 1 in face. Both sloped ends stop at the measured 4.375 in reach." }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad60", basis = "The plain holes on the four plates have radius .34375 in. Use the square pitch dimensioned on cut96." }
+stack_plate = { mm = 6.35, estimated = true, source = "cad60", basis = "The plate lies about .502 to .752 in below the chord axis, a difference of .25 in." }
+stack_offset = { mm = 48.50765, estimated = true, source = "cad60", basis = "The bore axis lies 3.2847 in from the end, 1.9097 beyond the frame axis. Use the common offset from the rectangular frame and the chord." }
+stack_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The plate edges run at 45 degrees. Their intercepts on the frame are about 2.82843 in apart." }
+stack_depth = { mm = 44.45, estimated = true, source = "cad96", basis = "Use the 2.75 in base offset below the chord axis in cad96 less the 1 in radius. Cad60 and cad120 place the foot about .00195 in lower." }
+stack_lip = { mm = 1.5875, estimated = true, source = "cad60", basis = "The lip extends .0625 in past the adjacent rail axis, to 1.3125 in from the end. Clip the upper part to the frame face at 2.375 in." }
+stack_foot = { mm = 15.875, estimated = true, source = "cad60", basis = "The base is .625 in below the lower 1 in saddle centre on the chord side." }
+stack_hole = { mm = 10.31875, estimated = true, source = "cad60", basis = "Double the .203125 in bore radius in the stacking plate. Continue this bore into the foot." }
+stack_countersink = { mm = 19.05, estimated = true, source = "cad60", basis = "At the top face the countersink has a .375 in radius." }
+stack_sink_depth = { mm = 5.02208, estimated = true, source = "cad60", basis = "The measured taper is about 82 degrees included, narrowing from .75 to .40625 in in .19772 in." }
+stack_counterbore = { mm = 28.575, estimated = true, source = "cad60", basis = "The underside of the UHMW pad opens to a radius of .5625 in." }
+stack_counterbore_depth = { mm = 38.1, estimated = true, source = "cad60", basis = "Measure 1.5 in between the bottom flat and the shoulder of the recess." }
+
+# Use the 2027 catalogue page 25 for the bolted AV-HD ordering codes.
+# The 2021 sheet numbers start with 815. The website links these exact
+# sheets for the 3/16 in wall with stacking blocks and agrees on weights.
+# Bolt is the standard connection in the product details. Item 5 on
+# each drawing calls the end fitting a small camlock. Confirm the code.
+# Keep the flat side cuts, paired ties and clipped frame side of the
+# feet. The CAD reader reported 68 for the 60 in file and 4 for the
+# 120 in file. Treat all CAD measurements as estimates.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Heavy Duty AV"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12-x-12-av-hd/"
+title = "12 x 12 AV-HD"
+edition = "product page, undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-96-AV-Truss-.1875-chords-and-stacking-blocks.pdf"
+title = "815096 AV with stacking blocks"
+edition = "revision A, 10 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x12-96avwith-stackers-and-1875-chords-cad/"
+title = "AV 12x12x96 with stacking blocks"
+edition = "February 2023 DWG"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-60-AV-truss-.1875-chords-and-stacking-blocks-cut-sheet.pdf"
+title = "815060 AV with stacking blocks"
+edition = "revision A, 10 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/12x12-60avwith-stackers-and-1875-chords-cad/"
+title = "AV 12x12x60 with stacking blocks"
+edition = "February 2023 DWG"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-120-AV-.1875-chords-stacking-blocks-cut-sheet.pdf"
+title = "815120 AV with stacking blocks"
+edition = "revision A, 9 December 2021"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/12x12-120avwith-stackers-and-1875-chords-cad/"
+title = "AV 12x12x120 with stacking blocks"
+edition = "February 2023 DWG"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/816120-AV-12X12X120-scaled.jpg"
+title = "816120 AV 12x12x120 product view"
+edition = "February 2023 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+# Tyler's February 2023 downloads identify the length, .1875 in chords
+# and stacking blocks. The four placed inserts are standard bolt plates.
+# Their profiles, the end frames and the stacking blocks agree with cad60
+# after aligning the feet. The short lengths have no listing on p. 25 of
+# cat. Do not infer an order code, finish or weight from the longer sizes.
+[[source]]
+key = "cad24"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-24-AV-with-stackers-and-.1875-chords.dwg"
+title = "12 x 12 x 24 AV with stackers and .1875 chords"
+edition = "February 2023 DWG"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad36"
+url = "https://tylertruss.com/wp-content/uploads/2023/02/12-x-12-x-36-AV-with-stackers-and-.1875-chords_recover.dwg"
+title = "12 x 12 x 36 AV with stackers and .1875 chords"
+edition = "February 2023 DWG recovery file"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.avhd12-bolt.816060-sbp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["816060-SBP"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1, elevation" }
+weight = { kg = 14.969, published = "33 lbs", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[108.7429, 362.7429], [459.5807, 713.5807], [810.4185, 1064.4185], [1161.2564, 1415.2564]]
+first_diagonal = "up"
+cross_positions = [762.0]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad60", basis = "Subtract 4.375 in to the shoulder of each tie from the 5 in lateral chord offset. Use .625 in at both ends and the same stop on the outer edges of the rectangular end frames." }
+status = "draft"
+status_reason = "Confirm 816060-SBP against the 815060 drawing, end plate details, stacking lip and brace orientation."
+rev = 1
+notes = "One pair at 30 in leaves the 26.625 in plan gap. Four panels rise first on the sheet with feet down. The DWG falls first. Follow the sheet for orientation and cad60 for the measured X stations. Use 816060-SBP from cat p. 25. Cut60 identifies 815060. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
+
+[[product]]
+id = "tyler.avhd12-bolt.816120-sbp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["816120-SBP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 32.205, published = "71 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 10
+diagonal_spans = [[79.6927, 333.6927], [372.428, 626.428], [665.1634, 919.1634], [957.8987, 1211.8987], [1250.6341, 1504.6341], [1543.3694, 1797.3694], [1836.1047, 2090.1047], [2128.8401, 2382.8401], [2421.5754, 2675.5754], [2714.3108, 2968.3108]]
+first_diagonal = "up"
+cross_positions = [645.795, 1524.0, 2402.205]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad120", basis = "Subtract 4.375 in to the shoulder of each tie from the 5 in lateral chord offset. Use .625 in at both ends and the same stop on the outer edges of the rectangular end frames." }
+status = "draft"
+status_reason = "Confirm 816120-SBP against the 815120 drawing, end plate details, stacking lip and brace orientation."
+rev = 1
+notes = "Three pairs give the 22.050 and 32.575 in plan gaps. The first of ten diagonals rises in cut120 and view120. Cad120 falls first with feet down. Use its X stations and the sheet orientation. Use 816120-SBP from cat p. 25. Cut120 identifies 815120. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
+
+[[product]]
+id = "tyler.avhd12-bolt.816096-sbp"
+plate_corner_cut = { mm = 61.4369, estimated = true, source = "cad96", basis = "Along the back of the plate the upper edge runs out at 2.8712243 in from centre. Subtract this from the outer 5.290 in reach." }
+plate_edge_radius = { mm = 4.7752, estimated = true, source = "cad96", basis = "The front rolls .188 in back on the sides, top, bottom and both diagonal cuts of each bar." }
+bolt_edge_bevel = { mm = 1.5875, estimated = true, source = "cad96", basis = "The conical mouth narrows from .4065 to .344 in radius in .0625 in of depth." }
+plate_return_radius = { mm = 4.7625, estimated = true, source = "cad96", basis = "Use half the .375 in return thickness for a tangent half round. The two .188 in radii in the file overlap by .001 in." }
+end_fitting.end_plate_inset = { mm = 18.034, estimated = true, source = "cad96", basis = "The back of each bar spans 1.915 to 5.290 in from the middle. Subtract 5.290 in from half the outside width." }
+end_fitting.bolt_hole = { mm = 17.4752, estimated = true, source = "cad96", basis = "Double the .344 in through radius. Use the dimensioned square bolt pitch. Some CAD centres differ from nominal by about .028 mm." }
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["816096-SBP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, elevation" }
+weight = { kg = 23.587, published = "52 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[78.1704, 332.1835], [367.904, 621.9171], [657.6079, 911.621], [947.3415, 1201.3546], [1237.0454, 1491.0585], [1526.779, 1780.7921], [1816.4829, 2070.496], [2106.2165, 2360.2296]]
+first_diagonal = "up"
+cross_positions = [639.7625, 1219.2, 1798.6375]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad96", basis = "Subtract 4.375 in to the shoulder of each tie from the 5 in lateral chord offset. Use .625 in at both ends and the same stop on the outer edges of the rectangular end frames." }
+status = "draft"
+status_reason = "Confirm 816096-SBP against the 815096 drawing, rounded plate returns, bore centres and stacking lip."
+rev = 1
+notes = "The 20.813 and 21.813 in gaps round from 20.8125 and 21.8125 in. The eight panels rise first with feet down in cut96 and cad96. Use cad96 for the brace stations, three pairs of ties and the rolled plate variant. Use 816096-SBP from cat p. 25. Cut96 identifies 815096. Web confirms the length, connection and mass. The sloped frame ends leave about .41 mm to the chords as in the DWG. No welds are modelled. Fit the feet to the frame underside with a nominal .125 in lip below it. The section view in the end drawing puts the feet down."
+
+[[product]]
+id = "tyler.avhd12-bolt.24in"
+kind = "straight"
+name = "2 ft straight"
+not_published = ["part_numbers", "weight"]
+length = { mm = 609.6, published = '24"', source = "cad24", page = "drawing name in inches, confirmed between the chord ends" }
+brace_panels = 2
+diagonal_spans = [[80.778, 297.0469], [312.5531, 528.822]]
+first_diagonal = "up"
+cross_positions = [304.8]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad24", basis = "The centre ties stop 4.375 in from the midplane at each end. Use the .625 in offset from the outside chord axes at the frame shoulders too." }
+status = "draft"
+status_reason = "Confirm availability, weight, brace orientation, end plates and stacking blocks against cad24."
+rev = 1
+notes = "Turn cad24 about its length to put the four feet down. Extend the two side cylinders on each side to the chord axes. The first rises about 40.4128 degrees from vertical. Read the pair of transverse ties at 12 in. The DWG reader reported code 4. The clipped plates match cad60. Use the 6.75 in square bolt pitch for the .6875 in bores. The vertical pitch in CAD is about .00006 in greater. Fit the pads about .002 in shallower as on the longer models. Page 25 of cat lists no 24 in AV-HD item. The series load reference does not establish ratings for this short assembly."
+
+[[product]]
+id = "tyler.avhd12-bolt.36in"
+kind = "straight"
+name = "3 ft straight"
+not_published = ["part_numbers", "weight"]
+length = { mm = 914.4, published = '36"', source = "cad36", page = "drawing name in inches, confirmed between the chord ends" }
+brace_panels = 2
+diagonal_spans = [[131.7629, 385.7629], [528.6371, 782.6371]]
+first_diagonal = "up"
+cross_positions = [457.2]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad36", basis = "The centre ties stop 4.375 in from the midplane at each end. Use the .625 in offset from the outside chord axes at the frame shoulders too." }
+status = "draft"
+status_reason = "Confirm availability, weight, brace orientation, end plates and stacking blocks against cad36."
+rev = 1
+notes = "Turn cad36 about its length to put the four feet down. Extend the two side cylinders on each side to the chord axes. The first rises about 45 degrees from vertical. Read the pair of transverse ties at 18 in. The DWG reader reported code 68. The clipped plates match cad60. Use the 6.75 in square bolt pitch for the .6875 in bores. The vertical pitch in CAD is about .00006 in greater. Fit the pads about .002 in shallower as on the longer models. Page 25 of cat lists no 36 in AV-HD item. The series load reference does not establish ratings for this short assembly."

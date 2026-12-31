@@ -1,0 +1,932 @@
+schema = 1
+
+[series]
+id = "global-truss.f34pl"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F34PL"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f34pl"
+connection_system_published = "DMS-12-1 / DMS-12-3"
+joint_hardware = "Four DMS-12-3 connectors, eight DMS-12-4A pins and eight DMS-01-1 clips (report p. 25 and 5002PL kit)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "centres"
+width = { mm = 240, published = "240 mm", source = "certificate", page = "3, connecting cross section" }
+height = { mm = 240, published = "240 mm", source = "certificate", page = "3, connecting cross section" }
+chord_od = { mm = 48, published = "48 mm", source = "f34019pl", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 3, published = "3 mm", source = "f34019pl", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 16, published = "16 mm", source = "f34019pl", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 2, published = "2 mm", source = "f34019pl", page = "1, Wandstärke Brace" }
+diagonal_faces = "all-opposed"
+frame_inset = { mm = 60, estimated = true, source = "cad", basis = "Measured the centres of the two frames in the drawings. Report p. 25 gives 52 mm from face to tube edge plus an 8 mm radius." }
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "report", basis = "The chord cuts on pp. 25–26 are 80 mm shorter than the assembly. Each exposed DMS-12-1 sleeve is about 40 mm with another 30 mm inside the chord." }
+receiver_od = { mm = 48, estimated = true, source = "cad", basis = "The sleeve lies flush with the 48 mm chord. The 240 mm grid gives 288 mm overall as in the DWGs. The product sheets round this to 290 mm." }
+receiver_bore = { mm = 35, estimated = true, source = "report", basis = "On p. 25 scaled the DMS-12-1 entry and throat against the 40 mm shoulder. Estimate 35 mm tapering to 29 mm over 15 mm. The separate 5009PL connector has an 11.97 degree taper and 34.9 mm maximum diameter. The related F31PL calculation on PDF p. 10 gives 35 and 29 mm but its assembly on p. 16 uses DMS-12-1R." }
+pin_offset = { mm = 24.9, estimated = true, source = "cad", basis = "Measured from the face to the transverse hole axes. Centred each 45 degree axis on the chord, omitting a tangential shift of about 0.022 mm. The male 5009PL half pitch is 24.75 mm." }
+pin_hole = { mm = 11.68083, estimated = true, source = "cad", basis = "Intersected the tapered holes with the outer 24 mm radius on the side facing away from the centre of the truss." }
+pin_exit = { mm = 9.13683, estimated = true, source = "cad", basis = "Measured the small opening in the opposite wall of each sleeve. The 5009PL drawing gives 10.45 and 11.8 mm through the separate male connector." }
+# Estimate the chamfer, narrow grip grooves and shoulder from the F34019PL
+# product view and section on report p. 25. The DWG seals the mouth.
+# Omit knurl texture, welds, lettering and loose pins, clips and cones.
+receiver_outer_profile = [
+    [0, 23], [1, 24], [2, 24], [2.5, 23.6], [3, 23.5],
+    [3.5, 23.6], [4, 24], [10, 24], [10.5, 23.6], [11, 23.5],
+    [11.5, 23.6], [12, 24], [38, 24], [40, 22.5],
+]
+receiver_inner_profile = [[0, 17.5], [15, 14.5], [70, 14.5]]
+load_document = { source = "report", page = "4–5, F34PL system" }
+
+# Report and certificate give the section of the full straights. The
+# lengths below 500 mm lie outside the certificate's stated range.
+# Check each separately against the corresponding drawing and product.
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=55ea8306158f4f72822d2cf7ce900f80"
+title = "Abstract of the Structural Report F34PL"
+edition = "19 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=1bd72ad68f14454ba8d956d7a8295fe5"
+title = "F34PL TÜV certificate"
+edition = "5 November 2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=962c00465ddd41ea946f2e15d5042802"
+title = "F34PL DWG, silver and black straight sections by part number"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "related"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=2a684217fdd44fa5badf6a2f790a969b"
+title = "F31PL structural report, related sleeve calculation"
+edition = "19 November 2018"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=d63e55f7ffe5440c9cfd89e3e6dc5164"
+title = "5009PL, DMS-12-3 connector"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "kit"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=23ce906125544703a62d0e682e2ff336"
+title = "5002PL, connector kit"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8f60e5ec1b954b499ba50ed28d6d531e"
+title = "5004PL, DMS-12-4A pin and DMS-01-1 clip"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F34-PL-19cm/F34019PL"
+title = "F34019PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34019pl"
+url = "https://globaltruss.de/detail/17bdfe5f24804309b977f359089fa1ed/datasheet"
+title = "F34019PL · F34 PL 19cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34021pl"
+url = "https://globaltruss.de/detail/6f838d7c42b34e489ff6a11307106a2c/datasheet"
+title = "F34021PL · F34 PL 21cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34021pl-b"
+url = "https://globaltruss.de/detail/a7cca599e1504008bd9e6ed38d98df8e/datasheet"
+title = "F34021PL-B · F34 PL 21cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34022pl"
+url = "https://globaltruss.de/detail/f310b7a2588548b692b93b1a2c2cbf00/datasheet"
+title = "F34022PL · F34 PL 22cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34023pl"
+url = "https://globaltruss.de/detail/f82b59e672394617b9e250ba767d987a/datasheet"
+title = "F34023PL · F34 PL 23cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34025pl"
+url = "https://globaltruss.de/detail/634acbbee3dd4ce5a0dacd8d37d50726/datasheet"
+title = "F34025PL · F34 PL 25cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34025pl-b"
+url = "https://globaltruss.de/detail/a9730714135a4e47904449a88746915d/datasheet"
+title = "F34025PL-B · F34 PL 25cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34029pl"
+url = "https://globaltruss.de/detail/bfeb4b2be13b4214b7574e08f9b5514c/datasheet"
+title = "F34029PL · F34 29cm PL"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34029pl-b"
+url = "https://globaltruss.de/detail/e607c2bef3d2456cb6a82cd783e337d2/datasheet"
+title = "F34029PL-B · F34 PL 29cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34050pl"
+url = "https://globaltruss.de/detail/75f9122b1d494211a356008b4ccc6479/datasheet"
+title = "F34050PL · F34 PL 50cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34050pl-b"
+url = "https://globaltruss.de/detail/d6e87f2260ef421ebd0f243d386239c1/datasheet"
+title = "F34050PL-B · F34 PL 50cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34055pl"
+url = "https://globaltruss.de/detail/611e3985b5194742a84b32f54fbf667d/datasheet"
+title = "F34055PL · F34 PL 55cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view055"
+url = "https://globaltruss.de/F34-PL-55cm/F34055PL"
+title = "F34055PL product view"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34071pl"
+url = "https://globaltruss.de/detail/601e726253474345ba273325d858e87e/datasheet"
+title = "F34071PL · F34 PL 71cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34071pl-b"
+url = "https://globaltruss.de/detail/93f93ee08e72405ca8a3a0f96613235d/datasheet"
+title = "F34071PL-B · F34 PL 71cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34075pl"
+url = "https://globaltruss.de/detail/f646c69fa9e34bcdbd4bbbf5f253882e/datasheet"
+title = "F34075PL · F34 PL 75cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34075pl-b"
+url = "https://globaltruss.de/detail/b22cb262cd94454886beba881be11e1d/datasheet"
+title = "F34075PL-B · F34 PL 75cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34100pl"
+url = "https://globaltruss.de/detail/5d61cde6fa0646c5aa3173904bf2b04b/datasheet"
+title = "F34100PL · F34 PL 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34100pl-b"
+url = "https://globaltruss.de/detail/41ea424553f049db8085f46fe8d5bcd8/datasheet"
+title = "F34100PL-B · F34 PL 100cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150pl"
+url = "https://globaltruss.de/detail/7b1f00de00a04b3e9f58a6a19995fce1/datasheet"
+title = "F34150PL · F34 PL 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34150pl-b"
+url = "https://globaltruss.de/detail/e10ae020763748388f564327c08ea9a8/datasheet"
+title = "F34150PL-B · F34 PL 150cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34200pl"
+url = "https://globaltruss.de/detail/c60cb2fa807b4d389d1c523a2f99b2f0/datasheet"
+title = "F34200PL · F34 PL 200cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34200pl-b"
+url = "https://globaltruss.de/detail/c993ee19f9d04d069d2594339076c346/datasheet"
+title = "F34200PL-B · F34 PL 200cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250pl"
+url = "https://globaltruss.de/detail/5a9c691f385c455a8bed657dcbfcc838/datasheet"
+title = "F34250PL · F34 PL 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34250pl-b"
+url = "https://globaltruss.de/detail/6c4e356054cd40578d18f0e6e6b5c0c8/datasheet"
+title = "F34250PL-B · F34 PL 250cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34300pl"
+url = "https://globaltruss.de/detail/23548ba65d894b6fa3593b26c4269616/datasheet"
+title = "F34300PL · F34 PL 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34300pl-b"
+url = "https://globaltruss.de/detail/1d9fc83b13524341b1ce4d5d8894639f/datasheet"
+title = "F34300PL-B · F34 PL 300cm stage black"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34400pl"
+url = "https://globaltruss.de/detail/edf0fb5a3cb64c32ab5901f870526bb2/datasheet"
+title = "F34400PL · F34 PL 400cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34450pl"
+url = "https://globaltruss.de/detail/ab6b80317f034747b22a67c27c0e2099/datasheet"
+title = "F34450PL · F34 PL 450cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34500pl"
+url = "https://globaltruss.de/detail/819b962e3ad74188a301ee2885a6932b/datasheet"
+title = "F34500PL · F34 PL 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34350pl"
+url = "https://globaltruss.de/detail/9de3eebbc07d4eb5a268b1a51e02fbd9/datasheet"
+title = "F34350PL · F34 PL 350cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view350"
+url = "https://globaltruss.de/F34-PL-350cm/F34350PL"
+title = "F34350PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34017pl"
+url = "https://globaltruss.de/detail/af368426c77e4b08bd26b4a56105a808/datasheet"
+title = "F34017PL · F34 PL 17cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view017"
+url = "https://globaltruss.de/F34-PL-17cm/F34017PL"
+title = "F34017PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34018pl"
+url = "https://globaltruss.de/detail/ac4cd79aafa34f82a923416404a5c238/datasheet"
+title = "F34018PL · F34 PL 18cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view018"
+url = "https://globaltruss.de/F34-PL-18cm/F34018PL"
+title = "F34018PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34020pl"
+url = "https://globaltruss.de/detail/b2569d8479e94a62a14456f59385a545/datasheet"
+title = "F34020PL · F34 PL 20cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view020"
+url = "https://globaltruss.de/F34-PL-20cm/F34020PL"
+title = "F34020PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34024pl"
+url = "https://globaltruss.de/detail/23391251588640a190128b51e31c51bd/datasheet"
+title = "F34024PL · F34 PL 24cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view024"
+url = "https://globaltruss.de/F34-PL-24cm/F34024PL"
+title = "F34024PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34060pl"
+url = "https://globaltruss.de/detail/ae3ee794d751413587ab81f7fb55090c/datasheet"
+title = "F34060PL · F34 PL 60cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view060"
+url = "https://globaltruss.de/F34-PL-60cm/F34060PL"
+title = "F34060PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34065pl"
+url = "https://globaltruss.de/detail/0e4801d30dd84ad09a2ccc1387c97174/datasheet"
+title = "F34065PL · F34 PL 65cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view065"
+url = "https://globaltruss.de/F34-PL-65cm/F34065PL"
+title = "F34065PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f34070pl"
+url = "https://globaltruss.de/detail/cd831e93d4d14a7f9625899e739ece91/datasheet"
+title = "F34070PL · F34 PL 70cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view070"
+url = "https://globaltruss.de/F34-PL-70cm/F34070PL"
+title = "F34070PL product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f34pl.f34019pl"
+kind = "straight"
+name = "19 cm straight"
+part_numbers = ["F34019PL"]
+finish = "Aluminium"
+length = { mm = 190, published = "190 mm", published_alt = "19 cm", source = "f34019pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.3, published = "2,30 kg", source = "f34019pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 130]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-019 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34021pl"
+kind = "straight"
+name = "21 cm straight"
+part_numbers = ["F34021PL", "F34021PL-B"]
+length = { mm = 210, published = "210 mm", published_alt = "21 cm", source = "f34021pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.5, published = "2,50 kg", source = "f34021pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 150]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-021 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel. F34021PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34022pl"
+kind = "straight"
+name = "22 cm straight"
+part_numbers = ["F34022PL"]
+finish = "Aluminium"
+length = { mm = 220, published = "220 mm", published_alt = "22 cm", source = "f34022pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.6, published = "2,60 kg", source = "f34022pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 160]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-022 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34023pl"
+kind = "straight"
+name = "23 cm straight"
+part_numbers = ["F34023PL"]
+finish = "Aluminium"
+length = { mm = 230, published = "230 mm", published_alt = "23 cm", source = "f34023pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.7, published = "2,70 kg", source = "f34023pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 170]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-023 Straight.dwg. The section has no lengthwise diagonals. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34025pl"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F34025PL", "F34025PL-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f34025pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34025pl", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+   first_top_diagonal = "up"
+   panel_nodes = [76.7, 173.3]
+   section_braces = [60, 190]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-025 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and up on top. Opposite faces reverse. The two end diagonals are parallel. F34025PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34029pl"
+kind = "straight"
+name = "29 cm straight"
+part_numbers = ["F34029PL", "F34029PL-B"]
+length = { mm = 290, published = "290 mm", published_alt = "29 cm", source = "f34029pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.9, published = "2,90 kg", source = "f34029pl", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [78, 212]
+   section_braces = [60, 230]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-029 Straight.dwg. Counted 1 diagonal per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34029PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34050pl"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F34050PL", "F34050PL-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f34050pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.5, published = "5,50 kg", source = "f34050pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 440]
+   section_braces = [60, 440]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the conflicting weights and the estimated socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-050 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34050PL-B matches the silver geometry and hardware weight. The DWG gives 4.90 kg. Used the Hardware table value of 5.50 kg."
+
+[[product]]
+id = "global-truss.f34pl.f34055pl"
+kind = "straight"
+name = "55 cm straight"
+part_numbers = ["F34055PL"]
+finish = "Aluminium"
+length = { mm = 550, published = "550 mm", published_alt = "55 cm", source = "f34055pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.5, published = "5,50 kg", source = "f34055pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+   first_top_diagonal = "up"
+   panel_nodes = [75, 275, 475]
+   status = "draft"
+status_reason = "Confirm whether each end frame has a diagonal and check the socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-055 Straight.dwg. Counted 2 diagonals per face. The first runs down on the near side and up on top. Opposite faces reverse. The DWG shows both end frames open. The web render shows internal braces. Followed the part drawing."
+
+[[product]]
+id = "global-truss.f34pl.f34071pl"
+kind = "straight"
+name = "71 cm straight"
+part_numbers = ["F34071PL", "F34071PL-B"]
+length = { mm = 710, published = "710 mm", published_alt = "71 cm", source = "f34071pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.9, published = "6,90 kg", source = "f34071pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [73, 355, 637]
+   section_braces = [60, 650]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-071 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. Centred the 0.031 mm shifts in the chord and web grids. Both sides then meet at 355 mm like the horizontal pair. The two end diagonals are parallel. F34071PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34075pl"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["F34075PL", "F34075PL-B"]
+length = { mm = 750, published = "750 mm", published_alt = "75 cm", source = "f34075pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.0, published = "7 kg", source = "f34075pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [75, 375, 675]
+   section_braces = [60, 690]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-075 Straight.dwg. Counted 2 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34075PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34100pl"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F34100PL", "F34100PL-B"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f34100pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.5, published = "7,50 kg", source = "f34100pl", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 940]
+   section_braces = [60, 940]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-100 Straight.dwg. Counted 4 diagonals per face. The first runs down on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34100PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34150pl"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F34150PL", "F34150PL-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f34150pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 9.7, published = "9,70 kg", source = "f34150pl", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1440]
+   section_braces = [60, 1440]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-150 Straight.dwg. Counted 6 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. The F34150PL-B product sheet matches the silver size and weight. Its layout is inferred from the silver drawing."
+
+[[product]]
+id = "global-truss.f34pl.f34200pl"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F34200PL", "F34200PL-B"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f34200pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.0, published = "12 kg", source = "f34200pl", page = "1, Hardware" }
+brace_panels = 8
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 1940]
+   section_braces = [60, 1940]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-200 Straight.dwg. Counted 8 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34200PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34250pl"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F34250PL", "F34250PL-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f34250pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.2, published = "12,20 kg", source = "f34250pl", page = "1, Hardware" }
+brace_panels = 10
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2440]
+   section_braces = [60, 2440]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the conflicting weights and the estimated socket profile."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-250 Straight.dwg. Counted 10 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. The F34250PL-B product sheet matches the silver size and weight. Its layout is inferred from the silver drawing. The DWG gives 14.00 kg. Used the Hardware table value of 12.20 kg."
+
+[[product]]
+id = "global-truss.f34pl.f34300pl"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F34300PL", "F34300PL-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f34300pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 16.0, published = "16 kg", source = "f34300pl", page = "1, Hardware" }
+brace_panels = 12
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 2940]
+   section_braces = [60, 2940]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-300 Straight.dwg. Counted 12 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel. F34300PL-B matches the silver geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f34pl.f34400pl"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F34400PL"]
+finish = "Aluminium"
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f34400pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 21.0, published = "21 kg", source = "f34400pl", page = "1, Hardware" }
+brace_panels = 16
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 3940]
+   section_braces = [60, 3940]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-400 Straight.dwg. Counted 16 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34450pl"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F34450PL"]
+finish = "Aluminium"
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f34450pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 23.6, published = "23,60 kg", source = "f34450pl", page = "1, Hardware" }
+brace_panels = 18
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000, 4250, 4440]
+   section_braces = [60, 4440]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-450 Straight.dwg. Counted 18 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34500pl"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F34500PL"]
+finish = "Aluminium"
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f34500pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 25.9, published = "25,90 kg", source = "f34500pl", page = "1, Hardware" }
+brace_panels = 20
+first_diagonal = "up"
+   first_top_diagonal = "down"
+   panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000, 4250, 4500, 4750, 4940]
+   section_braces = [60, 4940]
+   section_directions = ["down", "down"]
+   status = "draft"
+status_reason = "Check the estimated DMS-12-1 bore, pin centre and grip grooves on a physical part."
+rev = 1
+notes = "Measured both frames and all four faces in Global Truss F34PL-500 Straight.dwg. Counted 20 diagonals per face. The first runs up on the near side and down on top. Opposite faces reverse. The two end diagonals are parallel."
+
+[[product]]
+id = "global-truss.f34pl.f34350pl"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F34350PL"]
+finish = "Aluminium"
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f34350pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 19.0, published = "19 kg", source = "f34350pl", page = "1, Hardware" }
+brace_panels = 14
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [60, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3440]
+section_braces = [60, 3440]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Confirm the horizontal direction, fitted socket and groove profile against the finished part."
+rev = 1
+notes = "Counted 14 diagonals per face on report p. 30. The parts list gives eight end cuts and 48 intermediate cuts. On the 240 mm grid the 190 and 250 mm runs give the printed 51.6 and 43.8 degrees. The two frame diagonals are parallel. Used the side elevation for the rising start and the 3 and 4 m DWGs for the reverse top start. No individual DWG was found."
+
+[[product]]
+id = "global-truss.f34pl.f34017pl"
+kind = "straight"
+name = "17 cm straight"
+part_numbers = ["F34017PL"]
+finish = "Aluminium"
+length = { mm = 170, published = "170 mm", published_alt = "17 cm", source = "f34017pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.8, published = "3,80 kg", source = "f34017pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 110]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Confirm the unusual listed weight and the inferred frame positions."
+rev = 1
+notes = "The F34017PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in. The listed weight exceeds that of the 24 cm piece. Kept the Hardware figure."
+
+[[product]]
+id = "global-truss.f34pl.f34018pl"
+kind = "straight"
+name = "18 cm straight"
+part_numbers = ["F34018PL"]
+finish = "Aluminium"
+length = { mm = 180, published = "180 mm", published_alt = "18 cm", source = "f34018pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.2, published = "2,20 kg", source = "f34018pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 120]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify both frame positions and socket details on this short length."
+rev = 1
+notes = "The F34018PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in."
+
+[[product]]
+id = "global-truss.f34pl.f34020pl"
+kind = "straight"
+name = "20 cm straight"
+part_numbers = ["F34020PL"]
+finish = "Aluminium"
+length = { mm = 200, published = "200 mm", published_alt = "20 cm", source = "f34020pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.9, published = "3,90 kg", source = "f34020pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 140]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Confirm the unusual listed weight and the inferred frame positions."
+rev = 1
+notes = "The F34020PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in. The listed weight exceeds that of the 24 cm piece. Kept the Hardware figure."
+
+[[product]]
+id = "global-truss.f34pl.f34024pl"
+kind = "straight"
+name = "24 cm straight"
+part_numbers = ["F34024PL"]
+finish = "Aluminium"
+length = { mm = 240, published = "240 mm", published_alt = "24 cm", source = "f34024pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.8, published = "2,80 kg", source = "f34024pl", page = "1, Hardware" }
+brace_panels = 0
+section_braces = [60, 180]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify both frame positions and socket details on this short length."
+rev = 1
+notes = "The F34024PL product view shows two frames, parallel end diagonals and no lengthwise webs. No individual DWG was found. Used the 60 mm frame stations and section directions measured on F34019PL and F34023PL. The perspective renders of those parts place the posts further in."
+
+[[product]]
+id = "global-truss.f34pl.f34060pl"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["F34060PL"]
+finish = "Aluminium"
+length = { mm = 600, published = "600 mm", published_alt = "60 cm", source = "f34060pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.5, published = "5,50 kg", source = "f34060pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [75, 300, 525]
+section_braces = [60, 540]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
+rev = 1
+notes = "Counted two panels on the F34060PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. Centred the two runs and used the 75 mm end offsets shared by the 550 and 750 mm drawings. The web images of those reference parts place the braces further in."
+
+[[product]]
+id = "global-truss.f34pl.f34065pl"
+kind = "straight"
+name = "65 cm straight"
+part_numbers = ["F34065PL"]
+finish = "Aluminium"
+length = { mm = 650, published = "650 mm", published_alt = "65 cm", source = "f34065pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.6, published = "5,60 kg", source = "f34065pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [75, 325, 575]
+section_braces = [60, 590]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
+rev = 1
+notes = "Counted two panels on the F34065PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. Centred the two runs and used the 75 mm end offsets shared by the 550 and 750 mm drawings. The web images of those reference parts place the braces further in."
+
+[[product]]
+id = "global-truss.f34pl.f34070pl"
+kind = "straight"
+name = "70 cm straight"
+part_numbers = ["F34070PL"]
+finish = "Aluminium"
+length = { mm = 700, published = "700 mm", published_alt = "70 cm", source = "f34070pl", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.1, published = "6,10 kg", source = "f34070pl", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+first_top_diagonal = "down"
+panel_nodes = [73, 350, 627]
+section_braces = [60, 640]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Verify the web stations, starting directions, section diagonals and socket detail on this length."
+rev = 1
+notes = "Counted two panels on the F34070PL product view. No matching DWG was found. Estimated 60 mm frames, parallel section braces and the four starting directions from F34071PL and F34075PL. The 700 and 710 mm illustrations are identical. Retained the 73 mm end offsets from the 710 mm drawing and moved the centre node to 350 mm."

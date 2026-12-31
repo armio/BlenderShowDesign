@@ -1,0 +1,110 @@
+schema = 1
+
+[series]
+id = "tyler.tmax12-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 T-Max Bolt without Stacking Blocks"
+category = "truss"
+profile = "box"
+connection_system = "tmax-bolt-12"
+connection_system_published = "Bolt"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut96", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.8 mm", source = "cut96", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut96", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut96", page = "1, item 3" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut96", page = "1, item 3" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 2" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut96", page = "1, item 2" }
+end_plate = { mm = 9.525, published = '.375"', source = "cut96", page = "1, item 5" }
+end_plate_bars = "clipped-corners"
+end_plate_bar = { mm = 57.15, published = '2.25"', source = "cut96", page = "1, item 5" }
+end_plate_inset = { mm = 15.875, estimated = true, source = "cut96", basis = "The end view spans 51.66 points across the plates at 4.8 points per inch. Fit 10.75 in across the plates inside the 12 in box. This leaves .625 in each side." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cut96", basis = "The isometric shows a flange behind each long diagonal edge. Interpret the 1.375 in leg in item 5 as the total depth including the .375 in plate. That leaves 1 in behind the face." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut96", page = "1, item 4" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut96", page = "1, item 4" }
+end_frame_wall = { mm = 3.175, estimated = true, source = "av60", basis = "Cut96 gives the rectangular section only. Estimate the wall from the .125 in wall of the 2 by 1 in rectangular ends in AV+ item 4. Confirm for T-Max." }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut120", basis = "The rounded frame edges on cut96 obscure the cut. The 12 in T-Max frame on cut120 shows about 3.6 points of slope over the 7.2 point width. Fit .5 in across 1 in and seat the cuts tangent to the chords." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 171.45, published = '6.750"', published_alt = "171.5 mm", source = "cut96", page = "1, end view" }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cut96", basis = "The four circles span 3.42 points at 4.8 points per inch on cut96 and 4.86 at 7.2 on cut120. These give .713 and .675 in. Estimate an 11/16 in bore within the resolution of both views." }
+load_document = { source = "cut96", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+
+# Cat p. 9 gives the connection, finishes and both stacking options.
+# The web link calls the 96 in section a version with stacking blocks.
+# Its own sheet shows none in the parts list, end, elevation or isometric.
+# Use the sheet's unsuffixed code and weight. Keep 819096-SBP on cat
+# p. 27 separate. Use cut120 only for the common end frame and bore
+# estimates. The model omits small return reliefs and rolled tube edges.
+#
+# In the plan and elevation 96 in spans 276.48 points. The inside frame
+# edges are 6.84 points from each end. Fit eight equal panels between
+# them and put one tie at each interior node. In the elevation all
+# sixteen diagonal edges span 23.04 points horizontally and vertically.
+# Extend the 8 in visible run to 10 in between chord axes. Both sides
+# rise first and the isometric puts the first transverse tube on top.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, T-Max 12x12 Bolt Plate"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/t-max-12x12/"
+title = "T-Max 12x12"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/819096-12x12x96-T-MAX-TRUSS-BOLTED-CUT-SHEET.pdf"
+title = "819096 12x12x96 T-Max Truss Bolted"
+edition = "18 June 2025, revision field blank"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/819120-SB-12x12x120_T-MAX_w_stk_lks_Cut_Sheet.pdf"
+title = "819120-SB 12x12x120 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision A, 22 April 2024"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "av60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/817060-12x12x60-AVPlus-Truss-Cut-Sheet.pdf"
+title = "817060 12x12x60 AV+ Bolting Truss, rectangular end wall reference"
+edition = "Revision A, 2 December 2021"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.tmax12-bolt.819096"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["819096"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "cut96", page = "1, elevation" }
+weight = { kg = 23.222, published = "51.195 lbmass", source = "cut96", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 350.04375, 639.7625, 929.48125, 1219.2, 1508.91875, 1798.6375, 2088.35625, 2378.075]
+panel_run = 254.0
+first_diagonal = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut96", basis = "Each top tie shoulder extends 1.08 points past the inside chord tangent at 2.88 points per inch. Subtract .375 in from the 1 in radius. Assume the same .625 in cutback underneath." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "cut96", basis = "The long diagonal ends at the frame axis .125 in from the midline. Take (5 - .125) divided by the square root of two less the 2.25 in strip width, about 1.197 in. The short edge gives about 1.220 in, .6 mm more. Divide its 11.88 point leg by 4.8 points per inch, subtract two .375 in overhangs and divide by the square root of two." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "cut96", basis = "The short flats on adjacent corner plates leave 1.08 to 1.26 points at 4.8 points per inch. Fit a .25 in total gap on each axis, also seen as 1.8 points at 7.2 points per inch on cut120." }
+status = "draft"
+status_reason = "Confirm the 819096 version without stacking blocks, mass, clipped plate ends, hole size and frame cuts."
+rev = 1
+notes = "Eight panels on each side rise first. A pitch of 11.40625 in from the 2.375 in frame edge gives seven alternating ties starting on top. The plan marks 13.781 and 25.188 in from the end and 22.813 in between lower ties. Both bolt pitches read 6.750 in, printed as 171.5 mm across and 171.4 mm vertically. Web and cat p. 9 give 66 lb for 8 ft. Cut96 gives 51.195 lbmass and shows no stacking blocks despite the link label. Confirm the difference."
