@@ -184,3 +184,39 @@ status = "draft"
 status_reason = "Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits."
 rev = 1
 notes = "Cut96 gives 97.875 in (2486.025 mm) overall and 28.610 and 12.203 in clear gaps. The DWG gives 28.6092 to 28.6093 and 12.2029 to 12.2036 in. Average the two outlines of each web and extend to chord level. Eight panels per side fall first at 34.9683 degrees from vertical. Keep the middle tie at 48.0003 in and fit four backbone lengths. Old96 gives 128 lbs. Rev B distinguishes 115 lbs for fixed forks made from 2025 and 128 lbs for earlier truss without legs."
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2026/01/800120-14-x-24-x-120-GT-Truss-Cut-Sheet.pdf"
+title = "800120-F GT Plus 14x24x120 Truss"
+edition = "Revision B, 14 March 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-120-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 120 GT with vertical forks"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fv.800120-fvp"
+kind = "straight"
+name = "10 ft straight without legs"
+part_numbers = ["800120-FVP"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 65.317, published = "144 lbs", source = "cut120", page = "1, notes for previously manufactured truss and title block without legs" }
+brace_panels = 8
+diagonal_spans = [[155.60554, 374.50559], [534.33428, 753.23433], [851.72556, 1070.62561], [1255.8543, 1474.75435], [1573.24304, 1792.14309], [1977.37178, 2196.27183], [2294.76306, 2513.66311], [2673.4918, 2892.39185]]
+first_diagonal = "down"
+cross_positions = [441.72378, 1163.2438, 1884.75366, 2606.28384]
+leg_bore = { mm = 62.484, estimated = true, source = "cad120", basis = "The four bores have radius 1.23 in, .0045 in less than the radii in the shorter drawings." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cad120", basis = "The earlier low Y bore centres at 3.25004 in give a positive 8.5625 in offset from 11.8125 in after rotation." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad120", basis = "The opposing bore centres at 20.37496 in give a negative 8.5625 in offset after rotation." }
+status = "draft"
+status_reason = "Confirm the older bore size, receiver flanges and small fastener details against the 10 ft fixed assembly."
+rev = 1
+notes = "Cut120 gives 121.875 in (3095.625 mm) overall and 26.406 and 12.203 in clear gaps. The DWG gives 26.4059 to 26.4067 and 12.2029 to 12.2032 in. Each side has eight panels falling first at 35.685 degrees from vertical. The 61 solids show all eight strips 1.9375 to 2.1875 in from the pins and a continuous backbone. Fit five lengths between ties per item 4. Rev B gives 134 lbs for fixed forks made from 2025 and 144 lbs for earlier truss without legs."
