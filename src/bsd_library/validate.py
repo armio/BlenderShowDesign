@@ -21,7 +21,7 @@ from bsd_library.geometry.receiver import CHORD_SIDES, INSERT_MARGIN_MM, INSERT_
 from bsd_library.load import APPROVED_FILENAME
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, effective_series
 from bsd_library.props import (CHAMFERED_END_SIZES, CORNER_FOOT_SIZES, CORNER_PLATE_SIZES, END_FITTING_SIZES, END_INSERT_SIZES, FORK_SIZES,
-                               FORK_FRAME_SIZES, CABLE_SIZES, ROLLING_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
+                               FORK_FRAME_SIZES, CABLE_SIZES, ROLLING_SIZES, SPIGOT_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
                                PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
                                SIDE_HOLE_SIZES, STACK_SIZES, THROUGH_FOOT_SIZES, not_published_names)
 from bsd_library.units import resolution, to_si
@@ -64,7 +64,7 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "frame_post_inset", "section_brace_span",
-                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
+                 "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SPIGOT_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
@@ -242,7 +242,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "end_plate_recess", series.end_plate_recess)
     _check_quantity(subject, series, "end_plate_return_height", series.end_plate_return_height)
     for name in (*CHAMFERED_END_SIZES, *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SPIGOT_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES):
         _check_quantity(subject, series, name, getattr(series, name))
     _check_quantity(subject, series, "bolt_centres", series.bolt_centres)
     _check_quantity(subject, series, "bolt_centres_vertical", series.bolt_centres_vertical)
@@ -395,6 +395,8 @@ def _check_cross(subject: _Subject, series: Series) -> None:
             subject.error("cable-ladder needs mixed vertical forks")
     if series.cross_tubes == "rolling-frames" and series.pin_layout != "horizontal":
         subject.error("rolling-frames needs horizontal pins and vertical forks")
+    if series.cross_tubes != "full-frames" and any(getattr(series, name) is not None for name in SPIGOT_SIZES):
+        subject.error("tongue_reach and fork_outer_radius need full-frames")
     if series.cross_tubes != "rolling-frames" and any(getattr(series, name) is not None for name in ROLLING_SIZES):
         subject.error("castor_bar_height, fork_crown_offset, far_frame_inset and lower_tie_drop need rolling-frames")
     if series.cross_tubes not in ("cable-ladder", "rolling-frames") and series.castor_bar_width is not None:
@@ -498,6 +500,34 @@ def _check_plan_braces(subject: _Subject, series: Series) -> None:
         subject.error("plan_brace_od and brace_od must let perpendicular diagonals clear each other at the chords")
 
 
+def _check_spigot_sizes(subject, s, radius, reach, shank, pin, spot, slot, tab, floor):
+    """Round-ended tab and tangent cheek arcs. All distances are from pin or shaft axes."""
+    outer, lip = s.fork_outer_radius.value, s.fork_nose_radius.value
+    root, bend = s.fork_root.value, s.fork_root_radius.value
+    tip, roll = s.tongue_reach.value, s.tongue_nose_radius.value
+    shoulder, fillet = s.tongue_root.value, s.tongue_root_radius.value
+    if s.frame_inset.value <= shank + radius:
+        subject.error("frame_inset must clear the spigot shank and end post")
+    if not (pin < spot < reach - lip and slot < floor and math.hypot(pin, floor) < radius):
+        subject.error("fork_spotface and fork_outer_floor must clear the pin, lip and slot")
+    if not (slot + lip < radius and lip < outer < radius and
+            0 <= slot + lip - (radius - outer) < outer - lip):
+        subject.error("fork_outer_radius must meet the inner lip tangentially")
+    elif spot >= radius - slot or outer >= reach:
+        subject.error("fork_spotface and fork_outer_radius must clear the tip")
+    if not (pin < min(shoulder, tip - roll) and reach < tip and tab < roll < radius - tab and
+            reach < shoulder + fillet < shank and tab + fillet < radius):
+        subject.error("tongue_reach, shoulder and nose must fit between the bore and shank")
+    if not (spot < root and bend == slot and root + bend < shank and
+            abs(tip - tab - root) + tab < bend):
+        subject.error("the rounded tongue tip must fit inside the semicircular fork_slot")
+    # The concave shoulder cut and convex lip need clearance at every
+    # section, including where their tangent is oblique to the shaft.
+    if (slot + lip < tab + fillet or shoulder < reach - lip) and (
+            math.hypot(max(0., reach - lip - shoulder), max(0., tab + fillet - slot - lip)) >= fillet - lip):
+        subject.error("tongue_root must leave clearance around the fork lip")
+
+
 def _check_stacked_series(subject: _Subject, series: Series) -> None:
     """Gusseted forks or bolted end bars, with or without stacking blocks."""
     square = series.cross_tubes == "square-sockets"
@@ -510,7 +540,10 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     through = any(getattr(series, name) is not None for name in THROUGH_FOOT_SIZES)
     raised = series.cross_tubes == "raised-backbone"
     corner = not raised and (through or any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES))
+    spigot = any(getattr(series, name) is not None for name in SPIGOT_SIZES)
     omit = ("fork_fillet", "fork_inner_floor")
+    if spigot:
+        omit += ("gusset_plate", "gusset_setback", "gusset_width")
     cable = series.cross_tubes == "cable-ladder"
     if cable:
         omit += ("gusset_setback", "gusset_width")
@@ -534,6 +567,11 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
         omit += ("backbone_rise", "backbone_inset")
     required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
+    if spigot:
+        required += (*SPIGOT_SIZES, "intermediate_post_od")
+        if series.pin_layout != "horizontal" or series.cross_tubes != "full-frames":
+            subject.error("rounded spigots need full-frames and horizontal pins")
+            return
     if cable:
         required += CABLE_SIZES
     if sockets:
@@ -594,6 +632,9 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     stock = series.fork_od.value / 2 if square else radius
     if tab >= slot:
         subject.error("tongue_thickness must be less than fork_slot")
+    if spigot:
+        _check_spigot_sizes(subject, series, radius, reach, shank, pin, spot, slot, tab, floor)
+        return
     if square:
         if not pin < spot < reach:
             subject.error("fork_spotface must be larger than fork_pin and fit inside fork_reach")
@@ -952,12 +993,21 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     for field in ("side_offsets", "plan_spans", "diagonal_directions", "section_directions"):
         if getattr(product, field):
             subject.error(f"{kind} cannot be used with {field}")
-    if ties is None or len(ties) != len(spans) - 1 or any(
+    spigot = full and series.tongue_reach is not None
+    if spigot:
+        if not product.omit_gussets:
+            subject.error("rounded spigots require omit_gussets on the open end frames")
+        if ties is None or 2 * (len(ties) + 1) != len(spans):
+            subject.error("cross_positions must place a frame after every two diagonal_spans")
+            return None
+    elif ties is None or len(ties) != len(spans) - 1 or any(
             not left[1] < x < right[0] for x, left, right in zip(ties, spans, spans[1:])):
         subject.error("cross_positions must place a tie between every pair of diagonal_spans")
     short = series.stack_block_hole is not None
     position = series.stack_offset if short else series.stack_inset
     extra = (series.gusset_plate,) if vertical or bare else (position, series.stack_width)
+    if spigot:
+        extra = (series.intermediate_post_od,)
     if not all(_usable(q) for q in (product.length, series.frame_inset, series.chord_od, series.brace_od,
                                     series.width, series.height, *extra)):
         return None
@@ -967,7 +1017,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     width, rise = series.width.value - chord, series.height.value - chord
     inboard = vertical and series.pin_layout != "horizontal-mixed"
     if vertical or bare:
-        edge = start + chord / 2 + (series.gusset_plate.value if inboard and not product.omit_gussets else 0.)
+        edge = start + chord / 2 + (series.gusset_plate.value if inboard and not (spigot or product.omit_gussets) else 0.)
     elif short:
         edge = start + 2 * position.value + series.stack_width.value / math.sqrt(2)
     else:
@@ -993,6 +1043,18 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
         for lo, hi in bounds:
             if lo <= previous + _SLACK or hi >= end - chord / 2 - _SLACK:
                 subject.error("diagonal_spans must clear the end posts and adjacent saddles")
+                break
+            previous = hi
+    elif spigot:
+        post = series.intermediate_post_od.value / 2
+        previous = edge
+        for i, (lo, hi) in enumerate(bounds):
+            bay = i // 2
+            left, right = stations[bay:bay + 2]
+            low = edge if bay == 0 else left + post
+            high = length - edge if bay + 2 == len(stations) else right - post
+            if lo <= max(previous, low) + _SLACK or hi >= high - _SLACK:
+                subject.error("diagonal_spans must clear posts and the adjacent saddle in each two-panel bay")
                 break
             previous = hi
     elif full:

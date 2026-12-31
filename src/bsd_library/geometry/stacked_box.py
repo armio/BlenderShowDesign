@@ -319,14 +319,15 @@ def generate_stacked_box(product: Product) -> Generated:
     reach = 0. if bolted else series.fork_reach.value / 1000
     up, turns = (0., 0., 1.), joint_turns(series)
     start, end = ("tongue", "fork") if uniform_ends else ("end_a", "end_b")
+    tongue = series.tongue_reach.value / 1000 if series.tongue_reach is not None else reach
     depth = 0. if vertical or series.alternating_forks else series.stack_depth.value / 1000
     return Generated(
         standard=merge(parts), simple=merge(simple),
         symbol=(tuple(_bolted_plan(product, half, radius, length, frames, ties)) if bolted else
-                tuple(_plan(series, half, radius, length, frames, ties, blocks))),
+                tuple(_plan(series, half, radius, length, frames, ties, blocks, tongue_reach=tongue))),
         connections=(Connection(start, (0., 0., 0.), (-1., 0., 0.), up, turns),
                      Connection(end, (length, 0., 0.), (1., 0., 0.), up, turns)),
-        expected_lo=(-reach, -width / 2, -height / 2 - depth),
+        expected_lo=(-tongue, -width / 2, -height / 2 - depth),
         expected_hi=(length + reach, width / 2, height / 2),
         estimated=(("diagonal_spans", "cross_positions")
                    + (() if backbone or series.alternating_forks else ("section_braces",))
