@@ -263,7 +263,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         _check_quantity(subject, series, name, getattr(series, name))
     if (series.centre_frame_setback is not None or series.section_brace_rise is not None or
             (series.cross_wall is not None and series.stack_plate is None and not series.vertical_fork_frames
-             and not _paired_posts(series)
+             and not _paired_ties(series)
              and series.cross_tubes not in
              ("ladder", "top-ladder", "alternating", "alternating-frames", "leg-sockets", "square-sockets", "video-sockets"))):
         _check_centre_frame(subject, series)
@@ -377,10 +377,10 @@ def _usable(quantity: Quantity | None) -> bool:
     return quantity is not None and _is_size(quantity.value)
 
 
-def _paired_posts(series: Series) -> bool:
-    """Side posts under paired ties on sloped rectangular frames."""
+def _paired_ties(series: Series) -> bool:
+    """Paired transverse tubes on sloped rectangular frames, with or without posts."""
     return (series.end_frame_wall is not None and series.end_plate_bars == "sides"
-            and series.diagonal_faces == "sides" and series.brace_verticals and series.cross_tubes is None)
+            and series.diagonal_faces == "sides" and series.cross_tubes is None)
 
 
 def _check_cross(subject: _Subject, series: Series) -> None:
@@ -426,9 +426,9 @@ def _check_cross(subject: _Subject, series: Series) -> None:
                 subject.error("cross_wall must be less than half intermediate_post_od")
     if series.section_brace_od is not None and series.cross_tubes not in ("paired-frames", "full-frames", "rolling-frames"):
         subject.error("section_brace_od needs paired-frames, full-frames or rolling-frames")
-    if (series.cross_tubes == "alternating" or _paired_posts(series)) and series.cross_wall is not None:
+    if (series.cross_tubes == "alternating" or _paired_ties(series)) and series.cross_wall is not None:
         if cross is None:
-            subject.error("cross_wall needs cross_od on alternating tubes" if not _paired_posts(series) else
+            subject.error("cross_wall needs cross_od on alternating tubes" if not _paired_ties(series) else
                           "cross_wall needs cross_od on paired tubes")
         elif _usable(cross) and _usable(series.cross_wall) and 2 * series.cross_wall.value >= cross.value:
             subject.error("cross_wall must be less than half of cross_od")
@@ -1802,9 +1802,9 @@ def _check_product(subject: _Subject, product: Product) -> None:
                            and series.backbone_od is None)
         if product.diagonal_cut is not None:
             _check_choice(subject, "diagonal_cut", product.diagonal_cut, ("flat",))
-            if not stacked_corners and not _paired_posts(series):
+            if not stacked_corners and not (_paired_ties(series) and series.brace_verticals):
                 subject.error("diagonal_cut needs stacked corner plates or sloped frames with side posts")
-            if _paired_posts(series):
+            if _paired_ties(series) and series.brace_verticals:
                 if series.brace_wall is None or series.diagonal_run is None:
                     subject.error("diagonal_cut on a frame with side posts needs brace_wall and diagonal_run")
                 elif _usable(series.brace_od) and 2 * series.brace_wall.value >= series.brace_od.value:
@@ -1853,10 +1853,10 @@ def _check_product(subject: _Subject, product: Product) -> None:
                 subject.error("frame_cutback cannot be used with intermediate_post_od")
             if series.end_frame_wall is not None:
                 paired_feet = series.stack_plate is not None and series.end_plate is not None
-                paired = paired_feet or _paired_posts(series)
+                paired = paired_feet or _paired_ties(series)
                 if ((series.cross_tubes != "alternating" and not paired) or not _usable(series.cross_od) or
                         not _usable(series.chord_od) or series.chord_od.value != series.cross_od.value):
-                    subject.error("frame_cutback needs alternating cross tubes of chord diameter on sloped frames")
+                    subject.error("frame_cutback needs alternating or paired cross tubes of chord diameter on sloped frames")
             elif series.corner_gusset_leg is None and series.cross_tubes not in (
                     "alternating-frames", "paired-frames", "full-frames", "cable-ladder"):
                 subject.error("frame_cutback needs corner gussets, sloped end frames, alternating frames or paired frames")

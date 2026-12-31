@@ -279,7 +279,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder` or `rolling-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `raised-backbone`, `cable-ladder` or `rolling-frames`, optional with `alternating` or paired ties on sloped side-bar frames | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -794,10 +794,14 @@ and `bolt_centres_vertical` up the section. Both are full centre distances
 measured on the end view. The directions stay the same with horizontal
 bars. Omit the second pitch for a square pattern.
 
-On sloped end frames with side bars, paired ties and `brace_verticals`,
-record the tie wall with `cross_wall`. Use `frame_cutback` for the tie
-shoulders when the tie diameter equals the chord diameter. If the side
-webs stop flat at the inside chord tangents, give `diagonal_cut = "flat"`
+On sloped end frames with side bars and paired ties, give `cross_wall`
+for the tie wall. Use `frame_cutback` for the tie shoulders when the tie
+diameter equals the chord diameter. Leave out `cross_tubes`. Where
+there are no side posts, omit `brace_verticals` and give `cross_positions`
+for the paired upper and lower tie centres measured from the first plate.
+
+With `brace_verticals`, if the side webs stop flat at the inside
+chord tangents, give `diagonal_cut = "flat"`
 with `brace_wall` and `diagonal_run`. Internal diagonals still run from
 one side of the section to the other.
 
