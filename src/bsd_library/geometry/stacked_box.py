@@ -1,4 +1,4 @@
-"""Box truss with horizontal forks and full-width or individual stacking blocks."""
+"""Gusseted fork frames with paired ties or stacking blocks."""
 
 import math
 from itertools import product as pairs
@@ -25,6 +25,13 @@ def _chords(product: Product, length: float, half: float, rise: float, simple: b
     else:
         chord = horizontal_chord(series, length, simple)
     for y, z in pairs((-half, half), (-rise, rise)):
+        if series.vertical_fork_frames:
+            # Put every tongue at zero. Swapping Y and Z while reversing X
+            # preserves the winding. Both outer cheeks face away from centre.
+            side = 1 if y > 0 else -1
+            yield MeshData(tuple((length - u, y + side * w, z + side * v) for u, v, w in chord.vertices),
+                           chord.faces)
+            continue
         # Forks at the start are opposite across the section. Rotate the
         # other two chords about Z so every spotface still points upwards.
         sign = 1 if y * z < 0 else -1
@@ -90,7 +97,7 @@ def _tie_cuts(edge, other, planes, dx, dz):
         yield point, tuple(a + (b - a) * t for a, b in zip(*other))
 
 
-def _side_brace(start, end, diameter, radius, ties):
+def _side_brace(start, end, diameter, radius, ties, *, thin_lower=False):
     """Cut a side saddle back where a transverse tie projects past the chord."""
     mesh = fitted_tube(start, end, diameter, _SIDES, radius, chord_sides=_SIDES)
     if not ties:
@@ -101,6 +108,10 @@ def _side_brace(start, end, diameter, radius, ties):
     for i, (p, q) in enumerate(((start, end), (end, start))):
         dx, dz = q[0] - p[0], q[2] - p[2]
         centres.append((p[0] + dx / 3, p[1], p[2] + dz / 3))
+        if thin_lower and p[2] < 0:
+            # The smaller lower ties end on the chord before reaching
+            # the web. The full frames are already clear of the saddles.
+            continue
         for tie in ties:
             if abs(tie - p[0]) > radius * (1 + abs(dx / dz)) + diameter * math.hypot(1, dx / dz) / 2:
                 continue
@@ -127,6 +138,19 @@ def _side_brace(start, end, diameter, radius, ties):
 
 def _plan(series, half, radius, length, frames, ties, blocks):
     reach = series.fork_reach.value / 1000
+    if series.vertical_fork_frames:
+        # Horizontal pins are hidden in plan. Show the two prongs and tab.
+        tab, gap = series.tongue_thickness.value / 2000, series.fork_slot.value / 2000
+        shoulder = series.tongue_root.value / 1000
+        root = length - series.fork_root.value / 1000
+        tip = length + reach
+        for y in (-half, half):
+            yield ((-reach, y - tab), (shoulder, y - tab), (shoulder, y - radius), (tip, y - radius),
+                   (tip, y - gap), (root, y - gap), (root, y + gap), (tip, y + gap), (tip, y + radius),
+                   (shoulder, y + radius), (shoulder, y + tab), (-reach, y + tab), (-reach, y - tab))
+        for x in (*frames, *ties):
+            yield ((x, -half), (x, half))
+        return
     pin, spot = series.fork_pin.value / 2000, series.fork_spotface.value / 2000
     circle = [(math.cos(i * math.pi / 12), math.sin(i * math.pi / 12)) for i in range(24)]
     for y in (-half, half):
@@ -151,7 +175,7 @@ def _plan(series, half, radius, length, frames, ties, blocks):
 
 
 def generate_stacked_box(product: Product) -> Generated:
-    """Both ends accept either end of another upright section at the pin plane."""
+    """Join at the pin planes, with both tips projecting beyond them."""
     series = product.series
     length = product.length.value / 1000
     width, height = section_outside(series)
@@ -164,13 +188,14 @@ def generate_stacked_box(product: Product) -> Generated:
     simple = list(_chords(product, length, half, rise, True))
     backbone = series.backbone_od is not None
     framed = series.cross_tubes == "paired-frames"
+    vertical = series.vertical_fork_frames
     blocks = ()
     if series.stack_offset is not None:
         for x, direction in zip(frames, (1, -1)):
             for sy in (-1, 1):
                 parts.append(corner_foot(series, x, direction, sy, False))
                 simple.append(corner_foot(series, x, direction, sy, True))
-    else:
+    elif not vertical:
         setback = series.stack_inset.value / 1000
         blocks = setback, length - setback
         for x in blocks:
@@ -182,8 +207,9 @@ def generate_stacked_box(product: Product) -> Generated:
         # and ties form one mitred frame without the end gussets.
         for i, x in enumerate(ties, 1):
             if i % 2:
-                for z in (-rise, rise):
-                    parts.append(fitted_tube((x, -half, z), (x, half, z), 2 * radius, _SIDES,
+                lower = series.lower_tie_od.value / 1000 if vertical else 2 * radius
+                for z, diameter in ((-rise, lower), (rise, 2 * radius)):
+                    parts.append(fitted_tube((x, -half, z), (x, half, z), diameter, _SIDES,
                                              radius, chord_sides=_SIDES, cutback=cutback))
             else:
                 frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
@@ -199,7 +225,8 @@ def generate_stacked_box(product: Product) -> Generated:
     for x, sign in zip(frames, (-1, 1)):
         frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
         parts.append(frame)
-        centre = x + sign * (radius + series.gusset_plate.value / 2000)
+        # The vertical fork frames carry the strips on the inboard face.
+        centre = x + (-sign if vertical else sign) * (radius + series.gusset_plate.value / 2000)
         parts.extend(_gussets(series, centre, half, rise))
 
     # Single ties follow the peaks and troughs of the side webs.
@@ -209,22 +236,25 @@ def generate_stacked_box(product: Product) -> Generated:
             parts.append(cross_tube(ties[i - 1], half, z, radius, radius, chord_sides=_SIDES))
         for y in (-half, half):
             parts.append(_side_brace((a / 1000, y, z), (b / 1000, y, -z), brace, radius,
-                                     ties if framed or series.stack_offset is not None else ()))
+                                     ties if framed or series.stack_offset is not None else (), thin_lower=vertical))
         z = -z
     z = -rise if product.first_section_brace == "up" else rise
+    internal = series.section_brace_od.value / 1000 if series.section_brace_od is not None else brace
     for place in product.section_braces:
         x = place / 1000
-        parts.append(fitted_tube((x, -half, z), (x, half, -z), brace, _SIDES, radius, chord_sides=_SIDES))
+        parts.append(fitted_tube((x, -half, z), (x, half, -z), internal, _SIDES, radius, chord_sides=_SIDES))
         z = -z
 
     reach = series.fork_reach.value / 1000
     up, turns = (0., 0., 1.), joint_turns(series)
+    start, end = ("tongue", "fork") if vertical else ("end_a", "end_b")
+    depth = 0. if vertical else series.stack_depth.value / 1000
     return Generated(
         standard=merge(parts), simple=merge(simple),
         symbol=tuple(_plan(series, half, radius, length, frames, ties, blocks)),
-        connections=(Connection("end_a", (0., 0., 0.), (-1., 0., 0.), up, turns),
-                     Connection("end_b", (length, 0., 0.), (1., 0., 0.), up, turns)),
-        expected_lo=(-reach, -width / 2, -height / 2 - series.stack_depth.value / 1000),
+        connections=(Connection(start, (0., 0., 0.), (-1., 0., 0.), up, turns),
+                     Connection(end, (length, 0., 0.), (1., 0., 0.), up, turns)),
+        expected_lo=(-reach, -width / 2, -height / 2 - depth),
         expected_hi=(length + reach, width / 2, height / 2),
         estimated=("diagonal_spans", "cross_positions") + (() if backbone else ("section_braces",)),
     )

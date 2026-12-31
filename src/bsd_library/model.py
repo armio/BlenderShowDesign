@@ -65,6 +65,8 @@ class Series:
     bolt_centres_vertical: Quantity | None = field(default=None, kw_only=True)
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
+    lower_tie_od: Quantity | None = field(default=None, kw_only=True)
+    section_brace_od: Quantity | None = field(default=None, kw_only=True)
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
     frame_inset: Quantity | None = field(default=None, kw_only=True)
@@ -149,6 +151,11 @@ class Series:
     # Pairs of (distance from the end, radius), both in mm.
     receiver_outer_profile: tuple[tuple[float, float], ...] = ()
     receiver_inner_profile: tuple[tuple[float, float], ...] = ()
+
+    @property
+    def vertical_fork_frames(self) -> bool:
+        """Paired ties with horizontal pins and one fitting type per end."""
+        return self.cross_tubes == "paired-frames" and self.pin_layout == "horizontal"
 
 
 @dataclass(frozen=True)

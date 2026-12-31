@@ -440,3 +440,84 @@ def test_paired_frames_retain_tube_limits_and_exclude_other_patterns(stacked, fr
                         ("cross_tubes", "alternating-frames")):
         part = replace(framed_fork, series=replace(s, **{name: value}))
         assert any(name in e for e in _errors(stacked, part))
+
+
+@pytest.fixture
+def vertical_fork(framed_fork):
+    from bsd_library.props import FORK_FRAME_SIZES, STACK_SIZES
+
+    s = framed_fork.series
+    remove = {k: None for k in STACK_SIZES if k not in FORK_FRAME_SIZES}
+    series = replace(s, pin_layout="horizontal", lower_tie_od=replace(s.cross_od, value=30),
+                     section_brace_od=replace(s.cross_od, value=20), **remove)
+    return replace(framed_fork, series=series, first_diagonal="down")
+
+
+def test_vertical_forks_keep_the_small_ties_below(stacked, vertical_fork, assert_closed_and_outwards):
+    assert _errors(stacked, vertical_fork) == []
+    gen = generate(vertical_fork)
+    assert not size_errors(gen)
+    assert [(c.name, c.pos[0], c.turns) for c in gen.connections] == [("tongue", 0., 1), ("fork", 2., 1)]
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+        lo, hi = bounds(mesh)
+        assert lo == pytest.approx((-.028, -.15, -.26))
+        assert hi == pytest.approx((2.028, .15, .26))
+        # The 18 mm tab enters a 20 mm slot with a 5.5 mm mouth round on each side.
+        for x, extent, expected in ((-.028, max, .009), (2.0225, min, .010), (2.028, min, .0155)):
+            offsets = [abs(abs(v) - .12) for u, v, w in mesh.vertices if abs(u - x) < 1e-8]
+            assert extent(offsets) == pytest.approx(expected)
+    pts = {tuple(round(c, 7) for c in p) for p in gen.standard.vertices}
+    for sign in (-1, 1):
+        for z in (-.23, .23):
+            # A single 33 mm counterbore, on the outside of each fork.
+            assert (2.0165, sign * .144, z) in pts
+            assert (2.0165, sign * .096, z) not in pts
+        for x in (.126, .133, 1.867, 1.874):
+            assert (x, sign * .12, round(.23 - .03 * math.sqrt(2), 7)) in pts
+    for x in (.55, 1.45):
+        assert (round(x + .03, 7), -.09, .23) in pts
+        assert (round(x + .015, 7), -.09, -.23) in pts
+        assert (round(x + .03, 7), -.09, -.23) not in pts
+    assert any(math.isclose(x, .73) for x, y, z in pts)
+    for line in gen.symbol[:2]:
+        assert min(x for x, _ in line) == pytest.approx(-.028)
+        assert max(x for x, _ in line) == pytest.approx(2.028)
+        assert line[0] == line[-1]
+    props = build_props(vertical_fork, gen, "test")
+    assert props["bsd_height_mm"] == 520
+    assert {"section_brace_od", "lower_tie_od"} <= set(json.loads(props["bsd_estimated"]))
+
+
+def test_vertical_fork_sheet_marks_internal_diameter_and_end_order(vertical_fork):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    gen = generate(vertical_fork)
+    svg = render_contact_sheet(vertical_fork.series, [vertical_fork], {vertical_fork.id: gen}, {})
+    text = " ".join(" ".join(fromstring(svg).itertext()).split())
+    assert "four tongues at the start" in text and "horizontal pin axes" in text
+    assert "stacking blocks" not in text
+    assert "diameter of the internal diagonals" in text
+    assert "lower_tie_od: 30 mm" in text
+
+
+@pytest.mark.parametrize("field,value", [
+    ("lower_tie_od", None), ("lower_tie_od", 8), ("lower_tie_od", 55),
+    ("section_brace_od", 61), ("stack_inset", 222), ("fork_shank", 67),
+])
+def test_vertical_fork_sizes(stacked, vertical_fork, field, value):
+    s = vertical_fork.series
+    q = None if value is None else replace(s.cross_od, value=value)
+    part = replace(vertical_fork, series=replace(s, **{field: q}))
+    assert any(field in e for e in _errors(stacked, part))
+
+
+def test_inboard_gussets_and_distinct_internal_diameters(stacked, vertical_fork):
+    part = replace(vertical_fork, diagonal_spans=((125, 530), *vertical_fork.diagonal_spans[1:]))
+    assert any("frame posts" in e for e in _errors(stacked, part))
+    part = replace(vertical_fork, section_braces=(1107.,))
+    assert _errors(stacked, part) == []
+    larger = replace(part.series, section_brace_od=None)
+    assert any("side diagonals" in e for e in _errors(stacked, replace(part, series=larger)))
