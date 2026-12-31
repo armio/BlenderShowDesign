@@ -1,0 +1,129 @@
+schema = 1
+
+[series]
+id = "tyler.sd24x36-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "24x36 Super Duty Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "sd24x36-fv"
+connection_system_published = "Vertical Fixed Fork"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 609.6, published = '24"', source = "cat", page = "15, 24W x 36H heading and 8C3120-FV table title" }
+height = { mm = 914.4, published = '36"', source = "cat", page = "15, 24W x 36H heading and 8C3120-FV table title" }
+chord_od = { mm = 76.2, published = '3"', source = "web", page = "Features, chords" }
+chord_wall = { mm = 6.35, published = '.25"', source = "web", page = "Features, chords" }
+cross_od = { mm = 48.26, estimated = true, source = "cad120", basis = "The posts and horizontal ties in all four frames have .95 in outer radius. Fit 1.90 in diameter." }
+cross_wall = { mm = 3.683, estimated = true, source = "cad120", basis = "The frame tube radii are .95 and .805 in. Their difference gives .145 in walls." }
+brace_od = { mm = 42.164, estimated = true, source = "cad120", basis = "Each of the twelve side tubes has a measured outer radius of .83 in." }
+section_brace_od = { mm = 42.164, estimated = true, source = "cad120", basis = "The two transverse diagonals also measure .83 in from axis to outside surface." }
+brace_wall = { mm = 3.556, estimated = true, source = "cad120", basis = "The side and transverse diagonals have .83 and .69 in radii, giving .14 in walls." }
+diagonal_faces = "sides"
+cross_tubes = "rolling-frames"
+pin_layout = "horizontal"
+castor_bar_width = { mm = 76.2, estimated = true, source = "cad120", basis = "The two mounting bars span 10.25 to 13.25 and 106.75 to 109.75 in along X. Each is 3 in wide." }
+castor_bar_height = { mm = 50.8, estimated = true, source = "cad120", basis = "Both bars extend from Z = -18 to -16 in. Their outside corners have .125 in radii." }
+gusset_plate = { mm = 6.35, estimated = true, source = "cad120", basis = "The eight outboard gussets run from 2.44324 to 2.69324 in from each pin plane. Retain the .25 in thickness." }
+gusset_setback = { mm = 38.1, estimated = true, source = "cad120", basis = "The perpendicular distances from the chord axes to the near edges range from 1.45581 to 1.58037 in. Set the edge tangent to the 1.5 in radius chord." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad120", basis = "The parallel 45 degree edges differ by 2.828427 in along each frame axis. Fit a 2 in strip perpendicular to those edges." }
+frame_inset = { mm = 90.7796, estimated = true, source = "cad120", basis = "The near posts and rails share an axis 3.574 in from the tongue pins." }
+far_frame_inset = { mm = 90.805, estimated = true, source = "cad120", basis = "The far posts and rails lie at X = 116.425 in. Keep the 3.575 in inset at the fork end." }
+lower_tie_drop = { mm = 1.5875, estimated = true, source = "cad120", basis = "The axes of all four lower rails at Z = -16.5625 in sit .0625 in below the lower chord axes." }
+fork_pin = { mm = 25.4, estimated = true, source = "cad120", basis = "All eight fitting bores have .5 in radius and axes parallel to Y." }
+fork_reach = { mm = 31.75, estimated = true, source = "cad120", basis = "The cheeks end at X = 121.25 in. Use a 1.25 in projection beyond the fork pin." }
+fork_shank = { mm = 57.15, estimated = true, source = "cad120", basis = "The chord tubes end at 2.25 and 117.75 in, each 2.25 in behind its pin." }
+fork_slot = { mm = 28.575, estimated = true, source = "cad120", basis = "The two flats are .561609 and .563391 in to either side of the shaft axis. Centre the 1.125 in opening, removing the .000891 in offset." }
+fork_root = { mm = 36.5125, estimated = true, source = "cad120", basis = "The slot end cylinder is centred at X = 118.5625 in, 1.4375 in behind the pin plane." }
+fork_root_radius = { mm = 14.2875, estimated = true, source = "cad120", basis = "The half round closing each slot measures .5625 in radius." }
+fork_nose_radius = { mm = 12.7, estimated = true, source = "cad120", basis = "The cheek rounds have .5 in radius about vertical axes .75 in beyond the pin and 1.0625 in either side of the slot centre." }
+fork_crown_offset = { mm = 6.223, estimated = true, source = "cad120", basis = "The 1.5 in radius cylinder limiting the cheek profile runs parallel to Y at X = 119.755 in, .245 in behind the pin." }
+fork_spotface = { mm = 38.1, estimated = true, source = "cad120", basis = "The recesses around the bore on both cheeks have .75 in radii. The stock surface clips the edges of the recesses." }
+fork_outer_floor = { mm = 34.036, estimated = true, source = "cad120", basis = "The outside step lies 1.34 in from the chord axis, .16 in below the outermost surface." }
+fork_inner_floor = { mm = 34.036, estimated = true, source = "cad120", basis = "The opposite cheek also steps down to a plane 1.34 in from the axis." }
+tongue_thickness = { mm = 25.4, estimated = true, source = "cad120", basis = "The tongue flats are .5 in on either side of the shaft axis." }
+tongue_root = { mm = 31.623, estimated = true, source = "cad120", basis = "The straight tongue flats end at X = 1.245 in measured from the pin plane." }
+tongue_root_radius = { mm = 6.477, estimated = true, source = "cad120", basis = "The shoulder cylinders have .255 in radius. The cuts widen to .755 in either side at X = 1.5 in." }
+tongue_nose_radius = { mm = 38.1, estimated = true, source = "cad120", basis = "The rounded end follows a transverse cylinder concentric with the pin. Its 1.5 in radius gives a 1.5 in tongue projection." }
+load_document = { source = "cat", page = "15, 8C3120-FV table" }
+
+# Web identifies 8C3120-FV in the CAD link, with a 10 ft weight and
+# blue castors. Cat p. 15 gives the mill finish and color options.
+# Its table caption lists height before width. Follow the heading,
+# web dimensions and the measured 21 by 33 in chord pitches. The
+# 8C3120-FVP on p. 26 is the powder variant per the key on p. 27.
+# The web image shows the same frames, wheels and web directions.
+# No length-specific drawing was found for the listed 5 or 8 ft sizes.
+#
+# Use the 124 model-space solids in the simplified DWG. In inches,
+# map (x, y, z) to (z + 60, x, y - .03125). The four tongues are at
+# X = 0 and four forks at X = 120. Their projections differ, giving
+# 122.75 in overall. Centre each slot and omit hidden inserts. The
+# chord tubes measure 1.5 in outside and 1.25 in inside radius.
+#
+# Fit posts to Y = +/-10.5 in and upper rails at Z = 16.5 in. The
+# lower rails sit .0625 in below the chord axes. Some saddle centres
+# also differ by .0625 in. Recut to the actual chord surfaces and omit
+# small vents of radius .03 to .03125 in. The outboard plates overlap
+# the frame radius by about .069 in in CAD. Move them towards the pins
+# to sit against the posts, spanning 2.374 to 2.624 in at the tongue
+# end and 2.375 to 2.625 in at the fork end. Extend the bottom plates
+# to the dropped rail axes, keeping the original 45 degree slope.
+# Fit both edges from the common corner offsets given above.
+#
+# The mounting bars are solid in the simplified file. The eight holes
+# per bar have .17 in radii on a 2.375 by 3.125 in pattern per wheel.
+# The plate and bolt pattern centres differ slightly. Use the swivel
+# axes at X = 11.7435 and 108.2435 in and Y = -6.82025 and 6.88275 in.
+# All four wheels trail towards negative X. Treat the joints, trimmed
+# ends, mounting hardware, tyres and swivel housings as estimates.
+# Fit the stepped hub between the inner cheek faces. Omit screw
+# threads. The brake, race, yoke profile and hub recesses are fitted.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/tyler-super-duty-24w-x-36h-chords-3x-25-casters/"
+title = "Tyler Super Duty 24W x 36H"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Super Duty 24W x 36H"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2026/11/8C3120-FV-24X36X120-SUPER-DUTY-FORKEND-TRUSS_Simplify.dwg"
+title = "8C3120-FV 24x36x120 Super Duty Forkend Truss"
+edition = "AC1032 simplified DWG, server last modified 25 November 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd24x36-fv.8c3120-fv"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["8C3120-FV"]
+finish = "mill"
+length = { mm = 3048.0, published = "10'", source = "web", page = "Weight, 10 ft and 8C3120-FV CAD link" }
+weight = { kg = 111.811, published = "246.5 lbs.", source = "web", page = "Weight, 10 ft" }
+brace_panels = 6
+diagonal_spans = [[139.381558, 555.148603], [581.882397, 997.649442], [1094.853358, 1510.620403], [1537.354197, 1953.121242], [2050.325158, 2466.092203], [2492.825997, 2908.593042]]
+first_diagonal = "up"
+cross_positions = [1046.2514, 2001.7232]
+section_braces = [869.95, 2178.05]
+first_section_brace = "up"
+castor_diameter = { mm = 101.6, estimated = true, source = "cad120", basis = "Each tyre has a 2 in outer radius around an axle parallel to Y." }
+rolling_height = { mm = 1045.5371012, estimated = true, source = "cad120", basis = "The wheel centres lie at Z = -21.162878 in. Subtract the 2 in tyre radius and measure to the chord tops at Z = 18 in for a 41.162878 in height." }
+castor_trail = { mm = 40.2800058, estimated = true, source = "cad120", basis = "Wheel centres at X = 10.157673 and 106.657673 in lie 1.585827 in behind the two pivot stations." }
+castors = [[298.2849, -173.23435, 180], [298.2849, 174.82185, 180], [2749.3849, -173.23435, 180], [2749.3849, 174.82185, 180]]
+status = "draft"
+status_reason = "Confirm the fork profiles, fitted saddle and gusset positions, castor mounting details and wheel offsets against the built assembly."
+rev = 1
+notes = "Both sides have six alternating diagonals rising first at 26.3825 degrees from vertical. Extend the DWG axes to the chord levels, keeping each 16.36878 in run. Full frames at X = 3.574, 41.191, 78.808 and 116.425 in give every second node a post. The two internal diagonals rise at 34.25 in and fall at 85.75 in from negative to positive Y. The castor bars centre on 11.75 and 108.25 in, .0065 in beyond the corresponding swivel axes. Cat p. 15 gives 246.5 without a unit. Web specifies pounds."
