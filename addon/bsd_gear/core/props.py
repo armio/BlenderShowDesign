@@ -37,7 +37,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
+                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "omit_gussets", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "rail_starts", "rail_counts",
                                   "diagonal_cut", "first_diagonal", "first_top_diagonal",
@@ -72,7 +72,7 @@ RECEIVER_SIZES = ("receiver_length", "receiver_od", "receiver_bore", "pin_offset
 RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                                     "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "section_brace_od",
+                                     "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od",
                                      "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
@@ -191,7 +191,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     series = product.series
     names = ("width", "height", "chord_od", "chord_wall", "brace_od", "brace_wall", "brace_pitch", "end_plate",
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES,
-             "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od",
+             "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
              "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
@@ -206,6 +206,8 @@ def estimated_quantities(product: "Product") -> set[str]:
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]
     estimates = {name for name, quantity in quantities if quantity is not None and quantity.estimated}
+    if product.omit_gussets:
+        estimates.difference_update(("gusset_plate", "gusset_width", "gusset_setback"))
     if not product.section_braces:
         estimates.discard("section_brace_od")
     return estimates

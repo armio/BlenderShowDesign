@@ -113,6 +113,7 @@ class Series:
     locator_width: Quantity | None = field(default=None, kw_only=True)
     locator_drop: Quantity | None = field(default=None, kw_only=True)
     locator_radius: Quantity | None = field(default=None, kw_only=True)
+    intermediate_post_od: Quantity | None = field(default=None, kw_only=True)
     section_brace_od: Quantity | None = field(default=None, kw_only=True)
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)
@@ -263,6 +264,7 @@ class Product:
     # The bottom follows the top unless it has its own axial spans.
     bottom_spans: tuple[tuple[float, float], ...] = field(default=(), kw_only=True)
     # Distance from a chord axis to the flat tube cut in the frame, in mm.
+    omit_gussets: bool = field(default=False, kw_only=True)
     frame_cutback: Quantity | None = field(default=None, kw_only=True)
     plate_corner_cut: Quantity | None = field(default=None, kw_only=True)
     plate_edge_radius: Quantity | None = field(default=None, kw_only=True)
