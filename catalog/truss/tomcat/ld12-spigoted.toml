@@ -110,7 +110,7 @@ omit_gussets = true
 status = "draft"
 status_reason = "Confirm the end profiles, fasteners, cross tube walls, saddle cuts and the orientation of both transverse braces."
 rev = 1
-notes = "Use the spigot layout on ds page 1. Six pairs of side braces rise then fall between seven frames. Extend the plotted axes to the chords. Read the two internal braces in plan, falling then rising across the width from negative Y. The product picture is inverted. Confirm the orientation and the concealed cuts. Use 92 lb from ds and cat. The web page gives 9.567 lb/ft and rounds the 3/16 in chord wall to .188 in."
+notes = "Use the spigot layout on ds page 1. Six pairs of side braces rise then fall between seven frames. Extend the plotted axes to the chords. Read the two internal braces in plan, falling then rising across the width from negative Y. The product picture is inverted. Its internal braces project near 25.31 and 94.71 in, about 2 in nearer the ends than the drawing stations at 27.29 and 92.71 in on ds. Keep the drawing stations. Confirm the revision, orientation and concealed cuts. Use 92 lb from ds and cat. The web page gives 9.567 lb/ft and rounds the 3/16 in chord wall to .188 in."
 
 [[source]]
 key = "web060"
