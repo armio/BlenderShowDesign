@@ -185,3 +185,38 @@ status = "draft"
 status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against an 8 ft drawing."
 rev = 1
 notes = "Four pairs of side braces rise then fall on web096. Two transverse braces fall then rise from negative Y at 28.72 and 67.28 in. The side axes cross inside the upper chords. The tubes clear one another below the chords. The inner ties scale to about 1.97 in. Retain the estimated 2 in from ds and check the diameter. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. Use the 80 lb total in ds and cat. The page gives 9.966 lb/ft."
+
+[[source]]
+key = "web024"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-2ft-w-spigots-1212-024s"
+title = "12x12 Light Duty Truss 2ft w/Spigots, TC 1212-024S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+# For TC 1212-024S use the 3840 x 2160 main image on web024.
+# Calibrate perspective on the chords and end frames, taking the
+# published length between pins. Check the visible outlines against
+# the projected cylinder tangents, sampling the centre 72% of each
+# span and matching alpha transitions within 4 px. Across 3621
+# samples the median absolute residual is under 0.06 px and the
+# 95th percentile under 0.16 px. Fitting each side tube independently
+# puts the extrapolated axes within 0.12 mm of the equal-gap layout.
+# The four left tongue and two outermost right fork tips project to
+# within 0.8 px of the silhouette. Clips obscure the near forks.
+[[product]]
+id = "tomcat.ld12-spigoted.1212-024s"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["TC 1212-024S"]
+length = { mm = 609.6, published = "2 ft", published_alt = "609.6 mm", source = "web024", page = "Dimensions, length" }
+not_published = ["weight"]
+brace_panels = 2
+first_diagonal = "up"
+diagonal_spans = [[109.4085, 301.754], [307.846, 500.1915]]
+cross_positions = []
+omit_gussets = true
+status = "draft"
+status_reason = "Confirm the projected layout, transverse tubes, joint profiles, fasteners and saddle cuts against a 2 ft drawing. Confirm the unpublished total mass."
+rev = 1
+notes = "One pair of side braces rises then falls on web024. No intermediate frame or transverse diagonal is visible. The end ties project at about 2 in. Horizontal pins match the image. Use the end profiles from ds where hardware hides the cuts. The page gives only 19.18 lb/ft. No total inferred."
