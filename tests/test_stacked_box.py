@@ -581,3 +581,38 @@ def test_full_frames_exclude_lower_tie_overrides_and_vertical_pins(stacked, full
     for name, value in (("lower_tie_od", full_frames.series.cross_od), ("pin_layout", "top-vertical")):
         part = replace(full_frames, series=replace(full_frames.series, **{name: value}))
         assert any(name in e for e in _errors(stacked, part))
+
+
+def test_vertical_forks_with_small_upper_ties(stacked, vertical_fork, assert_closed_and_outwards):
+    from xml.etree.ElementTree import fromstring
+
+    from bsd_library.contact_sheet import render_contact_sheet
+
+    s = vertical_fork.series
+    series = replace(s, upper_tie_od=s.lower_tie_od, lower_tie_od=None)
+    part = replace(vertical_fork, series=series, first_diagonal="up")
+    assert _errors(stacked, part) == []
+    gen = generate(part)
+    assert not size_errors(gen)
+    assert_closed_and_outwards(gen.standard)
+    assert [(c.name, c.turns) for c in gen.connections] == [("tongue", 1), ("fork", 1)]
+    pts = {tuple(round(c, 7) for c in p) for p in gen.standard.vertices}
+    for x in (.55, 1.45):
+        assert (round(x + .03, 7), -.09, -.23) in pts
+        assert (round(x + .015, 7), -.09, .23) in pts
+        assert (round(x + .03, 7), -.09, .23) not in pts
+    props = build_props(part, gen, "test")
+    assert "upper_tie_od" in json.loads(props["bsd_estimated"])
+    svg = render_contact_sheet(series, [part], {part.id: gen}, {})
+    text = " ".join(" ".join(fromstring(svg).itertext()).split())
+    assert "upper ties are smaller" in text and "keeps the smaller ties above" in text
+    assert "upper_tie_od: 30 mm" in text and "lower_tie_od" not in text
+
+
+def test_upper_tie_needs_a_single_clear_side(stacked, vertical_fork, full_frames):
+    s = vertical_fork.series
+    for series in (replace(s, upper_tie_od=s.lower_tie_od),
+                   replace(full_frames.series, upper_tie_od=s.lower_tie_od),
+                   replace(s, lower_tie_od=None, upper_tie_od=replace(s.cross_od, value=8)),
+                   replace(s, lower_tie_od=None, upper_tie_od=replace(s.cross_od, value=55))):
+        assert any("upper_tie_od" in e for e in _errors(stacked, replace(vertical_fork, series=series)))

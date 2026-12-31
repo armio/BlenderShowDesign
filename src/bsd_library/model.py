@@ -66,6 +66,7 @@ class Series:
     bolt_hole: Quantity | None = None
     cross_od: Quantity | None = None
     lower_tie_od: Quantity | None = field(default=None, kw_only=True)
+    upper_tie_od: Quantity | None = field(default=None, kw_only=True)
     section_brace_od: Quantity | None = field(default=None, kw_only=True)
     diagonal_run: Quantity | None = None
     brace_inset: Quantity | None = field(default=None, kw_only=True)

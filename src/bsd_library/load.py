@@ -341,6 +341,7 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
         lower_tie_od=table.quantity("lower_tie_od", "mm"),
+        upper_tie_od=table.quantity("upper_tie_od", "mm"),
         section_brace_od=table.quantity("section_brace_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),

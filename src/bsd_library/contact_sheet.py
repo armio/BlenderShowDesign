@@ -171,6 +171,7 @@ _WORDS = {
     "bolt_hole": "bolt hole diameter",
     "cross_od": "diameter of cross tubes and end frames",
     "lower_tie_od": "diameter of the lower ties between frames",
+    "upper_tie_od": "diameter of the upper ties between frames",
     "section_brace_od": "diameter of the internal diagonals",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
@@ -280,9 +281,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
                "Each line across the plan marks two posts and two rails. The end gussets face inwards. "
                "Internal diagonals are listed separately for each length.")
     elif series.vertical_fork_frames:
+        upper = series.upper_tie_od is not None
+        small, large, where = ("upper", "lower", "above") if upper else ("lower", "upper", "below")
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
-               "Every second tie pair has posts. Between frames the lower ties are smaller than the upper ones. "
-               "The gussets face inwards. Connect keeps the smaller ties below.")
+               f"Every second tie pair has posts. Between frames the {small} ties are smaller than the {large} ones. "
+               f"The gussets face inwards. Connect keeps the smaller ties {where}.")
     elif series.cross_tubes == "paired-frames":
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired upper and lower ties. "
@@ -340,7 +343,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, "frame_edge_radius",
-                 "cross_od", "lower_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                 "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
         if quantity is not None:
