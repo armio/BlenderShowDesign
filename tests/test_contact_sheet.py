@@ -484,7 +484,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
                 stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
                 stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5,
                 backbone_od=55, backbone_wall=4, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38,
-                stack_saddle_drop=7, stack_block_hole=9)
+                stack_saddle_drop=7, stack_block_hole=9, stack_hole_shift=2)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -544,7 +544,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'frame_inset = { mm = 119, estimated = true, basis = "walk" }'
          + ''.join(f'\n{name} = {{ mm = {mm}, estimated = true, basis = "walk" }}' for name, mm in fork.items())),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\ndiagonal_cut = "flat"\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
          'top_panel_nodes = [31, 411, 834, 1280, 1720, 2166, 2589, 2969]\n'
          'first_top_diagonal = "up"\n'
@@ -667,6 +667,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
+        "Product.diagonal_cut": "diagonal_cut: flat",
         "Product.first_top_diagonal": "first_top_diagonal: up",
         "Product.top_panel_nodes": "top_panel_nodes: 31 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                    "2969 mm from the start end",
@@ -817,7 +818,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "stack_sink_depth": "depth of the stacking plate countersink",
         "backbone_od": "outside diameter of the lower centre rail",
         "backbone_wall": "wall thickness of the lower centre rail",
-        "stack_offset": "inward distance to the foot bore from each corner tube axis",
+        "stack_offset": "inward distance to the foot centre from each corner tube axis",
+        "stack_hole_shift": "bore shift towards the end and the centre plane on each axis",
         "stack_counterbore": "diameter of the lower recess in each foot",
         "stack_counterbore_depth": "depth of the recess from the underside of each foot",
         "stack_block_hole": "diameter of the through bore in each foot",
@@ -863,6 +865,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
         "first_diagonal": "direction of the first diagonal",
+        "diagonal_cut": "cut at the ends of the side diagonals",
         "first_top_diagonal": "direction of the first diagonal on top and underneath",
         "cross_tubes": "arrangement of cross tubes",
         "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
@@ -1394,4 +1397,6 @@ def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
                                  end_plate=box.chord_wall, end_plate_bars="sides")
     legend = key(render_contact_sheet(series, [], {}, {}))
     assert "four feet" in legend and "paired ties" in legend and "plate faces" in legend
+    corners = dataclasses.replace(series, cross_tubes="alternating", end_plate_bars="corners")
+    assert "upper ties of the alternating layout and four feet" in key(render_contact_sheet(corners, [], {}, {}))
     assert "fork" not in legend and "centre rail" not in legend

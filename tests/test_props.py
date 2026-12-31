@@ -385,7 +385,7 @@ def test_the_fields_of_one_kind():
                                               "bolt_edge_bevel", "plate_return_radius",
                                               "corner_plate_offset", "corner_plate_radius", "corner_plate_gap",
                                               "plan_spans", "side_offsets",
-                                              "diagonal_directions", "cross_positions", "first_diagonal", "first_top_diagonal",
+                                              "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
                                               "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",

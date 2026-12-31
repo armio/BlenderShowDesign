@@ -433,6 +433,7 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         plan_spans=table.take("plan_spans", _spans) or (),
         side_offsets=table.take("side_offsets", _spans) or (),
         cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),
+        diagonal_cut=table.take("diagonal_cut", _text),
         first_diagonal=table.take("first_diagonal", _text),
         first_top_diagonal=table.take("first_top_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),

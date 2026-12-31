@@ -216,7 +216,8 @@ round both.
 | `stack_sink_depth` | depth from the top face to the bottom of the taper | with stacked forks | quantity in `mm` |
 | `backbone_od` | outside diameter of the lower centre rail | with individual corner feet | quantity in `mm` |
 | `backbone_wall` | wall thickness of the lower centre rail | with individual corner feet | quantity in `mm` |
-| `stack_offset` | inward distance to the foot bore from each corner tube axis | with individual corner feet | quantity in `mm` |
+| `stack_offset` | inward distance to the foot centre from each corner tube axis | with individual corner feet | quantity in `mm` |
+| `stack_hole_shift` | shift of the bore on each axis towards the end and the centre plane | optional on bolted stacking feet | quantity in `mm` |
 | `stack_counterbore` | diameter of the lower recess in each foot | with a lower centre rail | quantity in `mm` |
 | `stack_counterbore_depth` | depth of the recess from the underside of each foot | with a lower centre rail | quantity in `mm` |
 | `stack_block_hole` | diameter through the entire block below the plate | with short corner feet | quantity in `mm` |
@@ -315,6 +316,22 @@ sloped frame member. The cut must still clear the chord. The side
 diagonals have hollow ends cut at the inside chord tangents. Measure
 `diagonal_spans` on their axes extended to the chord centres.
 Both details keep the feet under the bottom chords.
+
+Use the same four feet with corner plates on rectangular tubes and
+alternating ties. Specify `panel_nodes`, `panel_run` and `first_diagonal`.
+Leave out `diagonal_spans` and `cross_positions`. Each internal node has
+one tie where the two diagonals meet. The first tie is on top if the
+first diagonal rises. The plan shows the upper ties and feet. Keep the
+bottom ties clear of the feet. Diagonals
+normally follow the chord surface. Set `diagonal_cut = "flat"` for hollow
+webs cut parallel to the inner chord tangents. Record the evidence for
+each length in `notes`.
+
+For either bolted layout, a centred bore is the default. To move the
+bore along the diagonal strip, subtract `stack_hole_shift` from
+`stack_offset` at the frame and add it at the chord. This is the
+distance along each axis. Keep the counterbore and countersink clear
+of the frame.
 
 **Short corner feet with alternating ties.** Keep the fork sizes,
 alternating ties and internal braces. Replace `stack_inset`, `stack_bevel`,
@@ -584,6 +601,7 @@ All of these are needed.
 | `side_hole_inset` | distance from the pin plane to the first transverse hole | optional with individual corner feet | estimated quantity in `mm` |
 | `side_hole_pitch` | spacing between the two transverse holes | optional with individual corner feet | estimated quantity in `mm` |
 | `insert_pin_shank` | outside diameter of the slotted pin behind the bevel | through pin only | estimated quantity in `mm` |
+| `diagonal_cut` | how side diagonals meet the chords | optional on corner plates with stacking feet | `flat` for a tangent cut |
 | `panel_run` | measured run along x between the chord axes for each diagonal, centred in its panel | optional with `panel_nodes`, incompatible with `diagonal_run` | positive number in mm, estimated |
 | `opposed_panel_offset` | shift along x of the diagonals on the bottom and +y faces | optional with `panel_run` and `diagonal_faces = "all-opposed"` | finite signed number in mm, estimated |
 | `opposite_spans` | estimated diagonal positions along x on the bottom and +y faces | optional with matching or rotated faces, `panel_nodes`, `frame_inset` and `notes` | one `[start, end]` pair in mm per panel |
@@ -626,7 +644,7 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
+`cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
 
 **Corner plates.** On a square box straight with outside dimensions,
@@ -1071,7 +1089,7 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
 `internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
-`cross_positions`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
+`cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
 
 A series may list in `not_published` any of those that none of its products
@@ -1098,7 +1116,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `stack_bevel`, `stack_lip`, `stack_foot`,
 `stack_hole_pitch`, `stack_hole`, `stack_countersink`, `stack_sink_depth`,
 `backbone_od`, `backbone_wall`, `stack_offset`, `stack_counterbore`, `stack_counterbore_depth`,
-`stack_block_hole`, `stack_saddle_drop`,
+`stack_hole_shift`, `stack_block_hole`, `stack_saddle_drop`,
 `plan_brace_od`, `plan_brace_wall` and `load_document`.
 
 A listed name ends a warning. It excuses a fact marked "yes" only when the

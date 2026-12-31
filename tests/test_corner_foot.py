@@ -193,3 +193,67 @@ def test_bolted_sloped_members_observe_the_flat_shoulder(bolted):
     first = next(inset_ends(part, 2., .125, .125))
     outer = [abs(y) for x, y, z in first.vertices if abs(abs(z) - .150) < 1e-9]
     assert max(outer) == pytest.approx(.125 - .018)
+
+
+@pytest.fixture
+def alternating_feet(bolted):
+    def corners(s):
+        return replace(s, end_plate_bars="corners", cross_tubes="alternating", end_plate_height=None,
+                       end_plate_chamfer=None, end_plate_bar=replace(s.end_plate_bar, value=50))
+
+    series = tuple(corners(s) if s.id == "test.boxb" else s for s in bolted.series)
+    box = next(s for s in series if s.id == "test.boxb")
+    parts = tuple(replace(p, series=box, diagonal_spans=(), cross_positions=None,
+                          panel_nodes=(60, 530, 1000, 1470, 1940), panel_run=250,
+                          corner_plate_offset=replace(box.end_plate, value=28))
+                  if p.id == "test.boxb.2000" else p for p in bolted.products)
+    return replace(bolted, series=series, products=parts)
+
+
+@pytest.mark.parametrize("flat", [False, True])
+def test_alternating_feet_use_measured_panels(alternating_feet, flat, assert_closed_and_outwards):
+    cat = alternating_feet
+    assert [e.message for e in validate(cat) if e.level == "error"] == []
+    part = next(p for p in cat.products if p.id == "test.boxb.2000")
+    if flat:
+        part = replace(part, diagonal_cut="flat")
+    gen = generate(part)
+    assert not size_errors(gen)
+    assert all(c.turns == 1 for c in gen.connections)
+    for mesh in (gen.standard, gen.simple):
+        assert_closed_and_outwards(mesh)
+    # Only the middle tie sits on the foot side.
+    for station, sign in ((.53, 1), (1., -1), (1.47, 1)):
+        assert {1 if z > 0 else -1 for x, y, z in gen.standard.vertices
+                if abs(x - station) < .026 and abs(y) < .1111} == {sign}
+    # First axis rises from x = 170. A flat web has a hollow elliptical
+    # opening at z = -100. A saddle wraps farther around the chord.
+    rim = [(x, y, z) for x, y, z in gen.standard.vertices
+           if abs(x - .195) < .021 and abs(y - .125) < .013 and -.11 < z < -.09]
+    assert rim and (min(z for x, y, z in rim) < -.1001) != flat
+    if flat:
+        assert {round(math.hypot((x - .195) / math.sqrt(2), y - .125), 7)
+                for x, y, z in rim} == {.0125, .0095}
+
+
+@pytest.mark.parametrize("fields,error", [
+    (dict(panel_run=None), "panel_run"),
+    (dict(panel_nodes=(60, 100, 175, 1470, 1940)), "feet"),
+    (dict(panel_nodes=(60, 530, 620, 690, 1940)), "diagonals"),
+    (dict(diagonal_cut="blunt"), "diagonal_cut"),
+    (dict(cross_positions=(500,)), "cross_positions"),
+])
+def test_alternating_feet_reject_invalid_layout(alternating_feet, fields, error):
+    cat = alternating_feet
+    parts = tuple(replace(p, **fields) if p.id == "test.boxb.2000" else p for p in cat.products)
+    assert any(error in e.message for e in validate(replace(cat, products=parts)) if e.level == "error")
+
+
+def test_shifted_hole_keeps_the_lower_recess_clear_of_the_frame(bolted):
+    def errors(shift):
+        series = tuple(replace(s, stack_hole_shift=replace(s.stack_offset, value=shift))
+                       if s.id == "test.boxb" else s for s in bolted.series)
+        return [e.message for e in validate(replace(bolted, series=series)) if e.level == "error"]
+
+    assert errors(7) == []
+    assert any("stack_hole_shift" in error for error in errors(8))
