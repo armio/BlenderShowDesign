@@ -51,10 +51,10 @@ stack_counterbore_depth = { mm = 38.1, estimated = true, source = "cadav", basis
 
 # Cat p. 9 lists the finishes, connection and optional stacking blocks.
 # Use the bolted stacking codes on p. 27. The suffixes in the title
-# blocks vary. Keep the masses from the sheets linked by the product page.
+# blocks vary. Use the sheet for each bolted stacker variant.
 # The 2025 uploads carry drawing dates in 2024.
 #
-# Both sheets show the feet above the chords. Roll 180 degrees about
+# All three sheets show the feet above the chords. Roll 180 degrees about
 # the length to place the feet underneath. The side panels then rise
 # first and the first cross tube is on top, opposite the feet. Use the
 # inner frame edges at 2.375 in from each end as outer panel nodes.
@@ -139,6 +139,14 @@ edition = "Revision A, 22 April 2024, March 2025 upload"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "stack96"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/819096-SB-12x12x96_T_MAX_Truss_Bolted_w_Stacking_Blocks_cut_sheet.pdf"
+title = "819096-SB 12x12x96 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision B, 22 April 2024, March 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "tyler.tmax12-sb-bolt.819060-sbp"
 kind = "straight"
@@ -177,3 +185,23 @@ status = "draft"
 status_reason = "Confirm 819120-SBP, title-block mass, corner plate cuts, pad drilling and web ends."
 rev = 1
 notes = "Cut120 gives 819120-SB. Use 819120-SBP from cat p. 27. Both 2025 uploads read Rev A. The July sheet gives 78.174 lbmass, early120 gives 78.869 lbmass, cat p. 9 gives 77 lb and web gives 79 lb. Ten panels on an 11.525 in pitch give nine ties alternating from the top. The first two sit 13.900 and 25.425 in from either end and the foot side repeats every 23.050 in. Side edges run 26.10 to 26.28 points across the clear 8 in gap at about 3.273 points per inch. The elevation shows straight cuts at the chord tangents."
+
+[[product]]
+id = "tyler.tmax12-sb-bolt.819096-sbp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["819096-SBP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.4 mm", source = "stack96", page = "1, elevation" }
+weight = { kg = 29.937, published = "66 lbs", source = "stack96", page = "1, title block" }
+brace_panels = 8
+panel_nodes = [60.325, 350.04375, 639.7625, 929.48125, 1219.2, 1508.91875, 1798.6375, 2088.35625, 2378.075]
+panel_run = 254.0
+first_diagonal = "up"
+diagonal_cut = "flat"
+frame_cutback = { mm = 15.875, estimated = true, source = "stack96", basis = "The three ties on the foot side span 31.5 points at 3.6 points per inch, or 8.75 in. Take half the difference from the 10 in chord pitch. Assume the same cut on the opposite ties." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "stack96", basis = "The inner diagonal reaches the frame axis .125 in from centre. Divide 4.875 in by the square root of two and subtract the 2.25 in plate width. The short diagonal spans 17.82 points along each axis at 7.2 points per inch. Subtract two .375 in overhangs and divide by the square root of two for 1.220 in, about .6 mm more." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "stack96", basis = "The end view shows a 1.8 point gap between adjacent flats at 7.2 points per inch. Fit .25 in across each midline." }
+status = "draft"
+status_reason = "Confirm 819096-SBP, the 11.750 in width leader, foot projection, plate cuts and drilling."
+rev = 1
+notes = "Stack96 gives 819096-SB with four blocks and 66 lbs, consistent with cat p. 9 and web. Use 819096-SBP from cat p. 27. The current link opens cut96, the 51.195 lbmass variant without feet. On stack96 the 11.750 in (298.5 mm) witness stops .25 in inside the right outer tangent. The chord centres are 72 points apart each way at 7.2 points per inch. Add 2 in OD to this 10 in pitch to get 12 in. The plan confirms 43.2 points at 3.6 points per inch. Overall height reads 13.750 in (349.3 mm), .002 in below cut60. Eight panels at 11.40625 in give seven ties alternating from the top. Plan dimensions read 13.781 and 25.188 in from the end and 22.813 in between foot-side ties. All sixteen side edges run 28.8 points horizontally and vertically at 3.6 points per inch. They stop flat at the chord tangents."
