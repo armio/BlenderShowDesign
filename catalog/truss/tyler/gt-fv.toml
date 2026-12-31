@@ -140,3 +140,47 @@ status = "draft"
 status_reason = "Confirm the older fixed assembly, the eight strips absent from the 41 DWG solids and the fitted receiver backs."
 rev = 1
 notes = "Cut60 gives 23.219 in (589.768 mm) and 12.203 in (309.954 mm) clear between ties. Cad60 gives 23.2192 and 12.2029 in. Both sides have four panels falling first at 37.5625 degrees from vertical. Three backbone lengths meet the four top ties. Rev B gives 91 lbs for fixed forks made from 2025, 104 lbs for earlier truss without legs and 160 lbs with legs in the title block."
+
+[[source]]
+key = "old96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-96-GT-Truss-Cut-Sheet.pdf"
+title = '14" x 24" x 96" GT Truss'
+edition = "Revision A, 12 January 2009"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2026/01/800096-14-x-24-x-96-GT-Truss-Cut-Sheet.pdf"
+title = "800096-F 14x24x96 GT Truss"
+edition = "Revision B, 14 March 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-96-GT-with-vertical-forks-1.dwg"
+title = "14 x 24 x 96 GT with vertical forks"
+edition = "April 2022 upload, end, side and top views"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fv.800096-fvp"
+kind = "straight"
+name = "8 ft straight without legs"
+part_numbers = ["800096-FVP"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in elevation" }
+weight = { kg = 58.060, published = "128 lbs", source = "cut96", page = "1, notes for previously manufactured truss and title block without legs" }
+brace_panels = 8
+diagonal_spans = [[154.80578, 367.97782], [490.05082, 703.22285], [724.67622, 937.84826], [957.94564, 1171.11768], [1267.27864, 1480.45068], [1500.54806, 1713.7201], [1735.17346, 1948.3455], [2070.4185, 2283.59053]]
+first_diagonal = "down"
+cross_positions = [441.73394, 1219.20762, 1996.68384]
+leg_bore = { mm = 62.7126, estimated = true, source = "cad96", basis = "Four top view circles measure 1.2345 in radius. Old96 item 7 gives the 2.875 in outside diameter." }
+leg_rear = { mm = 220.6625, estimated = true, source = "cad96", basis = "In plan the bore lies 3.3125 in from the lower edge. After rotation this is 8.6875 in towards positive Y, .125 in beyond the outside round centre. Retain the offset." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad96", basis = "The opposite bore sits 20.5625 in above the lower edge in plan, giving 8.5625 in towards negative Y after rotation." }
+status = "draft"
+status_reason = "Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits."
+rev = 1
+notes = "Cut96 gives 97.875 in (2486.025 mm) overall and 28.610 and 12.203 in clear gaps. The DWG gives 28.6092 to 28.6093 and 12.2029 to 12.2036 in. Average the two outlines of each web and extend to chord level. Eight panels per side fall first at 34.9683 degrees from vertical. Keep the middle tie at 48.0003 in and fit four backbone lengths. Old96 gives 128 lbs. Rev B distinguishes 115 lbs for fixed forks made from 2025 and 128 lbs for earlier truss without legs."
