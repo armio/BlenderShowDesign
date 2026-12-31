@@ -341,7 +341,7 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 @pytest.mark.parametrize(("ident", "names"), [
     ("test.box.3000", ["brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "top_spans",
-                       "plan_spans", "side_offsets", "cross_positions",
+                       "plan_spans", "side_offsets", "cross_positions", "cross_faces",
                        "opposed_panel_offset", "opposite_spans", "section_directions", "receiver_outer_profile",
                        "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
                        "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal", "first_top_diagonal"]),
@@ -350,7 +350,7 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
     listed = ("brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "top_spans",
-              "plan_spans", "side_offsets", "cross_positions",
+              "plan_spans", "side_offsets", "cross_positions", "cross_faces",
               "section_directions", "opposed_panel_offset", "opposite_spans", "receiver_outer_profile",
               "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
               "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal",
@@ -386,7 +386,7 @@ def test_the_fields_of_one_kind():
                                               "bolt_edge_bevel", "plate_return_radius",
                                               "corner_plate_offset", "corner_plate_radius", "corner_plate_gap",
                                               "plan_spans", "side_offsets",
-                                              "diagonal_directions", "cross_positions", "rail_starts", "rail_counts",
+                                              "diagonal_directions", "cross_positions", "cross_faces", "rail_starts", "rail_counts",
                                               "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                               "frame_centres", "section_braces", "first_section_brace", "section_directions",
                                               "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",

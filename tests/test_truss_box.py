@@ -2341,6 +2341,27 @@ def test_individual_corner_plates_clear_the_chords_and_bolts(fixture_catalog, as
             assert exists(0, .205, .205 - .025)
 
 
+def test_independent_upper_and_lower_ties_on_round_frames(fixture_catalog, assert_closed_and_outwards):
+    p = _series(_corner_product(fixture_catalog), cross_tubes=None)
+    p = dataclasses.replace(p, cross_positions=(635, 1025, 2280))
+    paired = generate_straight(p)
+    explicit = generate_straight(dataclasses.replace(p, cross_faces=("both",) * 3))
+    assert explicit.standard == paired.standard and explicit.symbol == paired.symbol
+    assert "cross_faces" not in paired.estimated
+    g = generate_straight(dataclasses.replace(p, cross_faces=("bottom", "both", "top")))
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == paired.simple and g.connections == paired.connections
+    assert "cross_faces" in g.estimated
+    parts = _parts(g.standard)
+    assert len(parts) == len(_parts(paired.standard)) - 2
+    for x, levels in ((.635, [-.205]), (1.025, [-.205, .205]), (2.28, [.205])):
+        ties = [part for part in parts if all(abs(i - x) < .026 for i, _, _ in part)]
+        assert sorted(min(z for _, _, z in part) + .025 for part in ties) == pytest.approx(levels)
+    # An upper tie appears in plan once, even where it shares a station.
+    assert [a[0] for a, b in (line for line in g.symbol if len(line) == 2) if a[0] == b[0]] == pytest.approx(
+        [.035, 1.025, 2.28, 2.965])
+
+
 @pytest.mark.parametrize("width,height", [(460, 630), (630, 460)])
 def test_corner_frames_keep_both_chord_pitches(fixture_catalog, assert_closed_and_outwards, width, height):
     p = _sized(_corner_product(fixture_catalog), width, height)

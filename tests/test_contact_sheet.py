@@ -620,6 +620,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'side_offsets = [[2.5, 0], [0, -2.5]]\n'
          'plan_spans = [[173.5, 633], [715, 1082]]\n'
          'cross_positions = [313, 2050.5]\n'
+         'cross_faces = ["top", "bottom"]\n'
          'end_fitting.pin_offset = { mm = 39, estimated = true, basis = "detail", source = "ds" }\n'
          'bend_radius = { mm = 19.4, estimated = true, basis = "detail" }\n'
          'end_bend = true\n'
@@ -761,6 +762,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.castor_stud_height": "castor_stud_height: 6 mm, estimated, basis: walk",
         "Product.rolling_height": "rolling_height: 388 mm",
         "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
+        "Product.cross_faces": "cross_faces: top, bottom",
         "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
         "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
         "Product.insert_cap_offset": "insert_cap_offset: 164 mm, estimated, basis: walk",
@@ -917,6 +919,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "side_offsets": "lateral offsets of the side diagonals",
         "plan_spans": "start and end positions of the top and bottom diagonals",
         "cross_positions": "positions of the cross tube pairs",
+        "cross_faces": "faces carrying the cross tubes at each position",
         "corner_gusset_leg": "length of each equal leg of the triangular corner gussets",
         "corner_gusset_thickness": "thickness of the corner gussets along the truss",
         "frame_plate_thickness": "thickness of each end frame plate",
@@ -1535,6 +1538,14 @@ def test_corner_plate_sheet_with_independent_ties(fixture_catalog, tmp_path):
     assert "diagonal_spans: 100–610 mm" in marked(svg)
     assert "cross_positions: 1000.5 mm" in marked(svg)
     assert "single joining orientation" not in cell_marks(series, record, {record.id: model})
+    staggered = dataclasses.replace(record, cross_positions=(410, 1000.5, 1730),
+                                   cross_faces=("top", "both", "bottom"))
+    model = dataclasses.replace(model, estimated=(*model.estimated, "cross_faces"))
+    svg = render_contact_sheet(series, [staggered], {record.id: model}, {})
+    assert "end frames and upper ties" in key(svg)
+    assert "cross_faces: top, both, bottom" in marked(svg)
+    words = cell_marks(series, staggered, {record.id: model})
+    assert "faces carrying the cross tubes" in words and "cross tube pairs" not in words
 
 
 def test_bolted_feet_get_their_own_plan_key(fixture_catalog):

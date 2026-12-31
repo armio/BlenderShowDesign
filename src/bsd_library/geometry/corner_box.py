@@ -143,7 +143,7 @@ def corner_plates(product, x, direction, half, seat, overhang=0., *, rise=None):
 
 
 def generate_corner_box(product):
-    """Round frames with alternating posts or independent pairs of full-size ties."""
+    """Round frames with alternating posts or independently placed full-size ties."""
     series = product.series
     width, height = section_outside(series)
     length = product.length.value / 1000
@@ -167,23 +167,26 @@ def generate_corner_box(product):
     def web(start, end, diameter=brace, cut=0.):
         parts.append(fitted_tube(start, end, diameter, _SIDES, radius, chord_sides=_SIDES, cutback=cut))
 
-    if series.paired_corner_ties:
+    if series.independent_corner_ties:
         stations = (inset, *(x / 1000 for x in product.cross_positions), length - inset)
     else:
         pitch = (length - 2 * inset) / product.brace_panels
         stations = tuple(inset + i * pitch for i in range(product.brace_panels + 1))
     for i, x in enumerate(stations):
-        plan.append(((x, -half), (x, half)))
-        framed = i in (0, len(stations) - 1) if series.paired_corner_ties else i % 2 == 0
+        framed = i in (0, len(stations) - 1) if series.independent_corner_ties else i % 2 == 0
+        face = product.cross_faces[i - 1] if product.cross_faces and not framed else "both"
+        if face != "bottom":
+            plan.append(((x, -half), (x, half)))
         if framed:
             frame, seat = corner_frame(x, half, radius, flat, _SIDES, rise=rise)
             parts.append(frame)
         else:
-            if series.paired_corner_ties:
-                web((x, -half, rise), (x, half, rise), 2 * radius, flat)
-            else:
+            if not series.independent_corner_ties:
                 web((x, -half, rise), (x, half, rise))
-            web((x, -half, -rise), (x, half, -rise), 2 * radius, flat)
+            elif face != "bottom":
+                web((x, -half, rise), (x, half, rise), 2 * radius, flat)
+            if face != "top":
+                web((x, -half, -rise), (x, half, -rise), 2 * radius, flat)
 
     if series.end_plate_return is None:
         seat = None
@@ -207,11 +210,14 @@ def generate_corner_box(product):
 
     turns = joint_turns(series)
     up = (0., 0., 1.)
+    estimated = ("diagonal_spans", "section_braces",
+                 "cross_positions" if series.independent_corner_ties else "frame_centres")
+    if product.cross_faces:
+        estimated += ("cross_faces",)
     return Generated(
         standard=merge(parts), simple=merge(simple), symbol=tuple(plan),
         connections=(Connection("end_a", (0., 0., 0.), (-1., 0., 0.), up, turns),
                      Connection("end_b", (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(0., -width / 2, -height / 2), expected_hi=(length, width / 2, height / 2),
-        estimated=("diagonal_spans", "section_braces",
-                   "cross_positions" if series.paired_corner_ties else "frame_centres"),
+        estimated=estimated,
     )

@@ -157,6 +157,7 @@ _WORDS = {
     "side_offsets": "lateral offsets of the side diagonals",
     "plan_spans": "start and end positions of the top and bottom diagonals",
     "cross_positions": "positions of the cross tube pairs",
+    "cross_faces": "faces carrying the cross tubes at each position",
     "section_directions": "directions of the braces inside the truss",
     "brace_pitch": "brace panel spacing",
     "brace_wall": "brace wall",
@@ -399,7 +400,11 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
     elif series.end_plate_bars == "corners" and series.cross_tubes == "alternating":
         key = ("Key: each rectangular end frame carries four separate corner plates. "
                "The cross tubes alternate between the top and bottom at successive side bends.")
-    elif series.paired_corner_ties:
+    elif series.independent_corner_ties and any(p.cross_faces for p in products):
+        key = ("Key: the plan shows the corner plates, end frames and upper ties. "
+               "Read cross_faces in order of cross_positions. Each position has both ties unless specified. "
+               "Only the standard model shows lower ties and the side and section diagonals.")
+    elif series.independent_corner_ties:
         key = ("Key: the plan shows four corner plates on each round end frame. "
                "Each interior line across the chords marks a pair of upper and lower ties. "
                "Only the standard model shows the side and section diagonals.")
@@ -612,7 +617,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     paired_faces = product.series.plan_brace_od is not None and product.series.receiver_rings is not None
     fork_frames = (product.series.stack_plate is not None or product.series.vertical_fork_frames
                    or product.series.alternating_forks or product.series.cross_tubes in ("leg-sockets", "square-sockets", "video-sockets"))
-    round_frames = product.series.cross_tubes == "alternating-frames" or product.series.paired_corner_ties
+    round_frames = product.series.cross_tubes == "alternating-frames" or product.series.independent_corner_ties
     for name, pairs in (("diagonal_spans", product.diagonal_spans), ("top_spans", product.top_spans),
                         ("bottom_spans", product.bottom_spans),
                         ("opposite_spans", product.opposite_spans), ("plan_spans", product.plan_spans)):
@@ -627,7 +632,9 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
     if product.cross_positions is not None:
         places = ", ".join(f"{_number(x)} mm" for x in product.cross_positions)
         lines.append((f"cross_positions: {places} from the start end" if places else "cross_positions: none",
-                      rails or fork_frames or product.series.paired_corner_ties))
+                      rails or fork_frames or product.series.independent_corner_ties))
+    if product.cross_faces:
+        lines.append((f"cross_faces: {', '.join(product.cross_faces)}", True))
     if product.diagonal_directions:
         lines.append((f"diagonal_directions: {', '.join(product.diagonal_directions)}", False))
     if product.diagonal_cut:
@@ -708,6 +715,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
             "diagonal_spans": "start and end positions of the side diagonals",
         }
+        if product.cross_faces:
+            estimated_words["cross_positions"] = "positions of the cross tubes"
     if product.series.receiver_rings == 0:
         estimated_words = _WORDS | {"receiver_profile": "shape of the receiver"}
     if product.series.frame_plate_thickness is not None:
