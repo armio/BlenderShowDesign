@@ -156,6 +156,22 @@ edition = "undated"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "im-4000"
+url = "https://globaltruss.de/detail/96b1110bd92d4395ad37fca9c5b41217/datasheet"
+title = "Global Truss iM 400cm, IM-4000 Produktdatenblatt"
+edition = "Stand 31.12.2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "im-4000-view"
+url = "https://globaltruss.de/iM-400cm/IM-4000"
+title = "Global Truss iM 400cm, IM-4000 product view"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "global-truss.im-type.im-1820"
 kind = "straight"
@@ -245,3 +261,19 @@ status = "draft"
 status_reason = "No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece."
 rev = 1
 notes = "Global Truss iM-2500 Straight.dwg, fork spline 72. EAN 4251665075957. 2500 mm between pins gives 2550 mm over tips. Shipping dimensions are 2550 × 350 × 350 mm. The matching DWG gives Weight_Metric 26,90 and Weight_Imperial 59,30 without units. The sheet lists 26,90 kg under shipping only. Omitted the weight pending confirmation. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Eight spans per face. End spans project 298.568 and 298.504 mm. The six middle spans project about 302.5 mm. Retained the slight asymmetry and gaps or overlaps at the axes. Projected the plan edge midlines to the chord axes. The plan edge pairs agree with the published 25 mm webs. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.8 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
+
+[[product]]
+id = "global-truss.im-type.im-4000"
+kind = "straight"
+name = "iM 400cm"
+part_numbers = ["IM-4000"]
+length = { mm = 4000, published = "400 cm", source = "im-4000", page = "1, Traversenlänge" }
+not_recorded = ["weight"]
+brace_panels = 14
+internal_frames = [2000]
+first_diagonal = "up"
+diagonal_spans = [[45.201, 320], [320, 600], [600, 880], [880, 1160], [1160, 1440], [1440, 1720], [1720, 2000], [2000, 2280], [2280, 2560], [2560, 2840], [2840, 3120], [3120, 3400], [3400, 3680], [3680, 3954.799]]
+status = "draft"
+status_reason = "No product weight appears under Hardware. Confirm the web dimensions, end crossings and iL-derived fork details on an iM piece."
+rev = 1
+notes = "Global Truss iM-4000 Straight.dwg, fork spline 9B. EAN 4251665075933. 4000 mm between pins gives 4050 mm over tips. Shipping dimensions are 4050 × 350 × 350 mm. The matching DWG gives Weight_Metric 42,34 and Weight_Imperial 93,34 without units. The sheet lists 42,34 kg under shipping only. Omitted the weight pending confirmation. The 299.2 mm pitch gives 347.2 mm outside, rounded to 299 mm and 35 cm in the system sheet. Fourteen spans per face. Both end spans project 274.799 mm. The twelve middle spans project 280 mm. Projected the plan edge midlines to the chord axes. The plan edge pairs agree with the published 25 mm webs. The product view supports matching zigzags on the other three faces, rising first on both sides and toward +Y on both plans from the fork. Each end has an X without perimeter rails. The product view also shows an X at midspan absent from the plan. Its projected station is about 2000.5 mm. Estimated the centre at the 2000 mm node and the tube diameter from the end X. The side stations and the cut at each X crossing are inferred. Projecting the view onto the tongue flats gives roughly 15.9 mm bores. The upper near chord shows two circular fixings about 65 and 125 mm from each pin, the lower near chord one at 95 mm. Their hidden construction is unknown."
