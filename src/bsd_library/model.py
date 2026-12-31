@@ -168,6 +168,8 @@ class Series:
     stack_width: Quantity | None = field(default=None, kw_only=True)
     stack_depth: Quantity | None = field(default=None, kw_only=True)
     backbone_od: Quantity | None = field(default=None, kw_only=True)
+    backbone_rise: Quantity | None = field(default=None, kw_only=True)
+    backbone_inset: Quantity | None = field(default=None, kw_only=True)
     backbone_wall: Quantity | None = field(default=None, kw_only=True)
     stack_hole_shift: Quantity | None = field(default=None, kw_only=True)
     stack_offset: Quantity | None = field(default=None, kw_only=True)
@@ -209,7 +211,7 @@ class Series:
     def vertical_fork_frames(self) -> bool:
         """Gusseted frames with horizontal pin axes."""
         if self.pin_layout == "horizontal-mixed":
-            return self.cross_tubes in ("paired-frames", "cable-ladder")
+            return self.cross_tubes in ("paired-frames", "cable-ladder", "raised-backbone")
         return self.cross_tubes in ("paired-frames", "full-frames", "rolling-frames") and self.pin_layout == "horizontal"
 
 

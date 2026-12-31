@@ -307,7 +307,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
         if any(getattr(series, name) is not None for name in SOCKET_SIZES):
             subject.error("leg socket sizes need leg-sockets")
     if series.pin_layout == "horizontal-mixed" and not series.vertical_fork_frames:
-        subject.error("horizontal-mixed needs paired-frames or cable-ladder")
+        subject.error("horizontal-mixed needs paired-frames or cable-ladder or a raised-backbone")
     if (series.pin_layout is not None and series.receiver_rings is None and not series.vertical_fork_frames
             and series.cross_tubes not in ("leg-sockets", "square-sockets", "video-sockets")):
         subject.error("pin_layout needs receivers")
@@ -389,7 +389,7 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if _usable(cross) and _usable(chord) and cross.value > chord.value + _SLACK:
         subject.error("cross_od is larger than chord_od")
     layouts = ("alternating", "alternating-frames", "paired-every-second", "paired-every-third",
-               "paired-frames", "full-frames", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets")
+               "paired-frames", "full-frames", "raised-backbone", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets")
     if series.cross_tubes == "cable-ladder":
         if series.pin_layout != "horizontal-mixed":
             subject.error("cable-ladder needs mixed vertical forks")
@@ -402,6 +402,11 @@ def _check_cross(subject: _Subject, series: Series) -> None:
     if series.cross_tubes != "cable-ladder" and any(getattr(series, name) is not None for name in CABLE_SIZES
                                                    if name != "castor_bar_width"):
         subject.error("inclined support and locator sizes need cable-ladder")
+    if series.cross_tubes == "raised-backbone":
+        if series.pin_layout != "horizontal-mixed":
+            subject.error("raised-backbone needs horizontal-mixed pins")
+    elif series.backbone_rise is not None or series.backbone_inset is not None:
+        subject.error("backbone_rise and backbone_inset need raised-backbone")
     if series.cross_tubes == "full-frames" and not series.vertical_fork_frames:
         subject.error('full-frames needs vertical forks with pin_layout = "horizontal"')
     if series.cross_tubes == "paired-frames" and series.stack_inset is None and not series.vertical_fork_frames:
@@ -503,7 +508,8 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
         _check_bolted_feet(subject, series)
         return
     through = any(getattr(series, name) is not None for name in THROUGH_FOOT_SIZES)
-    corner = through or any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES)
+    raised = series.cross_tubes == "raised-backbone"
+    corner = not raised and (through or any(getattr(series, name) is not None for name in CORNER_FOOT_SIZES))
     omit = ("fork_fillet", "fork_inner_floor")
     cable = series.cross_tubes == "cable-ladder"
     if cable:
@@ -521,6 +527,11 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             omit += ("stack_foot", "stack_lip", *(k for k in CORNER_FOOT_SIZES if k != "stack_offset"))
         else:
             omit += THROUGH_FOOT_SIZES
+    if raised:
+        omit = tuple(name for name in omit if name not in (
+            "backbone_od", "backbone_wall", "backbone_rise", "backbone_inset"))
+    else:
+        omit += ("backbone_rise", "backbone_inset")
     required = (*(field for field in (*FORK_SIZES, *STACK_SIZES) if field not in omit),
                 "frame_inset", "cross_od", "cross_wall", "chord_od", "brace_od", "width", "height")
     if cable:
@@ -545,7 +556,7 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
     for field in required:
         if getattr(series, field) is None:
             subject.error(f"{kind} need {field}")
-    framed = not corner and (sockets or series.cross_tubes in ("paired-frames", "full-frames", "cable-ladder"))
+    framed = not corner and (raised or sockets or series.cross_tubes in ("paired-frames", "full-frames", "cable-ladder"))
     if not framed and not series.alternating_forks and series.cross_tubes is not None:
         subject.error("stacking blocks cannot be used with cross_tubes")
     for field in (*omit, *PLAN_BRACE_SIZES, "end_plate", "receiver_rings", "brace_pitch",
@@ -633,6 +644,14 @@ def _check_stacked_series(subject: _Subject, series: Series) -> None:
             subject.error("leg_hole_pitch must separate the leg_hole bores and keep them clear of the chords")
         if series.leg_inset.value - outer <= inset + radius or 2 * outer >= half - 2 * radius:
             subject.error("leg_radius and leg_inset must keep sockets clear of the frames and centre rail")
+        return
+    if raised:
+        if series.backbone_od.value != 2 * radius or series.backbone_wall.value >= radius:
+            subject.error("backbone_od must match chord_od and exceed twice backbone_wall")
+        if not 2 * radius < series.backbone_rise.value < 2 * rise - 2 * radius:
+            subject.error("backbone_rise must clear the upper and lower chords")
+        if series.backbone_inset.value >= inset:
+            subject.error("backbone_inset must leave both ends outside the inner frames")
         return
     if series.alternating_forks or (vertical and series.cross_tubes == "full-frames"):
         return
@@ -831,6 +850,34 @@ def _check_alternating_feet(subject: _Subject, product: Product) -> tuple[float,
             subject.error("panel_run must keep the side diagonals apart and clear of the end posts")
             break
         previous = hi
+    return start, end
+
+
+def _check_raised_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
+    """The side webs run between complete posts at every station."""
+    s = product.series
+    ties = product.cross_positions or ()
+    if not ties or not product.diagonal_spans or not product.first_diagonal:
+        subject.error("raised-backbone needs cross_positions, diagonal_spans and first_diagonal")
+    for field in ("section_braces", "plan_spans", "side_offsets", "diagonal_directions"):
+        if getattr(product, field):
+            subject.error(f"raised-backbone cannot be used with {field}")
+    if not all(_usable(q) for q in (product.length, s.frame_inset, s.chord_od, s.brace_od, s.height)):
+        return None
+    start = s.frame_inset.value
+    end = product.length.value - start
+    chord = s.chord_od.value
+    stations = (start, *ties, end)
+    if any(b - a <= chord for a, b in pairwise(stations)):
+        subject.error("cross_positions must separate the posts and end frames")
+    bounds = _saddle_bounds(product.diagonal_spans, s.height.value - chord, s.brace_od.value / 2, chord, sides=64)
+    previous = start
+    for low, high in bounds:
+        if (low <= previous + _SLACK or low <= start + chord / 2 or high >= end - chord / 2
+                or any(low - chord / 2 <= x <= high + chord / 2 for x in ties)):
+            subject.error("diagonal_spans must clear the frame posts and adjacent saddles")
+            break
+        previous = high
     return start, end
 
 
@@ -1768,6 +1815,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
             frames = _check_rolling_layout(subject, product)
         elif series.cross_tubes == "cable-ladder":
             frames = _check_cable_layout(subject, product)
+        elif series.cross_tubes == "raised-backbone":
+            frames = _check_raised_layout(subject, product)
         elif stacked_corners:
             frames = _check_alternating_feet(subject, product)
         elif series.backbone_od is not None or (series.end_plate is not None and series.stack_plate is not None):
@@ -2217,7 +2266,7 @@ def _check_cross_positions(subject: _Subject, product: Product) -> None:
     if series.diagonal_faces not in ("sides", "sides-and-top") and series.cross_tubes != "top-ladder":
         subject.error('cross_positions needs diagonal_faces = "sides" or "sides-and-top", or cross_tubes = "top-ladder"')
     if not series.alternating_forks and series.cross_tubes not in (
-            None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets"):
+            None, "bottom", "ladder", "top-ladder", "paired-frames", "full-frames", "raised-backbone", "cable-ladder", "rolling-frames", "leg-sockets", "square-sockets", "video-sockets"):
         subject.error("cross_positions cannot be used with cross_tubes")
     if series.brace_verticals:
         subject.error("cross_positions cannot be used with brace_verticals")

@@ -126,6 +126,8 @@ _WORDS = {
     "stack_countersink": "outside diameter of the stacking plate countersink",
     "stack_sink_depth": "depth of the stacking plate countersink",
     "backbone_od": "outside diameter of the lower centre rail",
+    "backbone_rise": "height of the centre rail axis above the lower chord axes",
+    "backbone_inset": "distance from the pin plane to each open rail end",
     "backbone_wall": "wall thickness of the lower centre rail",
     "stack_offset": "inward distance to the foot centre from each corner tube axis",
     "stack_hole_shift": "bore shift towards the end and the centre plane on each axis",
@@ -335,6 +337,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "raised-backbone":
+        key = ("Key: two vertical forks and two tongues at opposite corners of each end. "
+               "Length runs between the horizontal pin axes. The first and last frames have only an upper tie. "
+               "Each interior station has a raised cross tube and a centre post. Keep the centre rail below.")
     elif series.cross_tubes == "video-sockets":
         key = (f"Measure between the {series.pin_layout} pin axes, starting at the tongues. "
                "The upper ties between the two end frames each have two vertical bores. "
@@ -748,6 +754,8 @@ def _marked(product: Product, gen: Generated | None) -> str:
         }
     if product.series.pin_layout == "horizontal-mixed":
         estimated_words["side_hole_pitch"] = "spacing from the first to the second retaining pin"
+    if product.series.cross_tubes == "raised-backbone":
+        estimated_words["cross_positions"] = "positions of the frames supporting the raised centre rail"
     if product.series.cross_tubes == "full-frames":
         estimated_words["cross_positions"] = "positions of the complete intermediate frames"
         if not product.section_braces:
