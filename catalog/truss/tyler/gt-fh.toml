@@ -150,3 +150,21 @@ status = "draft"
 status_reason = "Confirm the missing weight and code, upper chord offset, estimated walls and strips absent from the 96 in solids."
 rev = 1
 notes = "Map the 50 solids to (94.1875 + z, 11 + x, y - 6) in inches. One upper chord and its ends sit about .018 in outward and .018 in high. Align them to the 22 by 12 in pitches of the frames. Fit the backbone as four lengths between ties. Eight panels per side fall first at 34.9683 degrees from vertical. Keep the central station at 48.0003 in."
+
+[[product]]
+id = "tyler.gt-fh.l120"
+kind = "straight"
+name = "10 ft straight without legs"
+not_published = ["part_numbers", "weight"]
+length = { mm = 3048.0, published = '120"', source = "cad120", page = "14 x 24 x 120 block name and pin spacing in inches" }
+brace_panels = 8
+diagonal_spans = [[155.60554, 374.50559], [534.33428, 753.23433], [851.72556, 1070.62561], [1255.8543, 1474.75435], [1573.24304, 1792.14309], [1977.37178, 2196.27183], [2294.76306, 2513.66311], [2673.4918, 2892.39185]]
+first_diagonal = "down"
+cross_positions = [441.72378, 1163.2438, 1884.75366, 2606.28384]
+leg_bore = { mm = 62.484, estimated = true, source = "cad120", basis = "Both pairs of bore circles have 1.23 in radii in plan. Keep the smaller bore on this length." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cad120", basis = "The centres at 3.4375 in above the lower plan edge lie about 8.5625 in towards positive Y after rotation." }
+leg_front = { mm = 220.6625, estimated = true, source = "cad120", basis = "The centres at 20.6875 in above the same edge lie 8.6875 in towards negative Y after rotation. This time the .125 in offset is on the front pair." }
+status = "draft"
+status_reason = "Confirm the missing weight and code, estimated walls, offset front bores and hidden flange details on the 120 in assembly."
+rev = 1
+notes = "Cad120 gives 120 in between pins and 121.875 in over the tips. Six top ties meet five fitted backbone lengths. The side and end views show the outboard plates. Average both web outlines in elevation and extend to chord level. Eight panels per side fall first at 35.685 degrees from vertical."
