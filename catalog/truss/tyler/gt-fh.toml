@@ -1,0 +1,134 @@
+schema = 1
+
+[series]
+id = "tyler.gt-fh"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "14x24 GT Horizontal Fork"
+category = "truss"
+profile = "box"
+connection_system = "gt-fh"
+connection_system_published = "Horizontal Forks"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 609.6, published = '24"', source = "web", page = "Additional information, width and 14x24 horizontal fork CAD link" }
+height = { mm = 355.6, published = '14"', source = "web", page = "Additional information, height and 14x24 horizontal fork CAD link" }
+chord_od = { mm = 50.8, estimated = true, source = "cad60", basis = "The four chord outlines span 2 in normal to their axes in plan and elevation." }
+chord_wall = { mm = 4.7625, estimated = true, source = "ref60", basis = "The horizontal CAD gives outside dimensions only. Use the .1875 in wall on the 2 in chord in item 1 of the comparable vertical fork assembly." }
+cross_od = { mm = 50.8, estimated = true, source = "cad60", basis = "The end circles of the posts and transverse members have 1 in radii. The backbone also measures 2 in across in plan." }
+cross_wall = { mm = 3.175, estimated = true, source = "ref60", basis = "Assume the .125 in wall in items 2 to 4 of the matching length vertical fork drawing for the posts, ties and backbone." }
+brace_od = { mm = 25.4, estimated = true, source = "cad60", basis = "The parallel web edges are 1 in apart measured normal to the side axis." }
+brace_wall = { mm = 3.175, estimated = true, source = "ref60", basis = "Assume the .125 in wall from item 5 on the 60 in vertical fork drawing. The side axes and outside sizes match." }
+diagonal_faces = "sides"
+cross_tubes = "leg-sockets"
+pin_layout = "vertical"
+gusset_plate = { mm = 6.35, estimated = true, source = "cad120", basis = "The side and top views put the strips 1.9375 to 2.1875 in from each pin. Estimate the same .25 in thickness on shorter trusses from item 6 of ref60." }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "In the side view the first post and ties centre 4.125 in from the tip. Subtract .9375 in for the pin offset." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad60", basis = "The pin circles in the plan each measure .375 in radius. Fit a .75 in vertical pin." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad60", basis = "The tips extend .9375 in beyond the pins at either end in plan." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "Each fitting terminates 1.8125 in behind the pin plane." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "The cheeks lie .34375 in above and below the axis in elevation. The opening is .6875 in." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "Both flats finish at the slot end round 1.21875 in behind the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad96", basis = "The radius of the cylinder closing each slot measures .34375 in in the 96 in solids." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad96", basis = "Use the .1875 in radius of the inside tip cylinders on both sides of the nose." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "The upper recess has a half width of .5625 in in elevation. Fit a 1.125 in opening on the upper cheek of each fork." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The floor is .8125 in above the chord axis in side view. The lower cheek has no recess." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad96", basis = "The flats on the 96 in solid lie .3125 in above and below the chord axis." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad96", basis = "The shoulder cylinders start 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad96", basis = "Use the .5 in radius of each shoulder cylinder on the 96 in solid." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad96", basis = "The end rounds between .5625 and .9375 in beyond the pin. Fit a .375 in radius." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad120", basis = "A 45 degree edge meets the end rails 1.41421 in from the corner, or 1 in measured normal to the edge." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad120", basis = "The other 45 degree edge meets the rails 4.24264 in from the corner. Fit a 2 in strip." }
+leg_inset = { mm = 146.05, estimated = true, source = "cad60", basis = "The receiver centres are about 6.6875 in from the tips and 5.75 in from the pins." }
+leg_radius = { mm = 36.5125, estimated = true, source = "cad60", basis = "The outer corner arcs in plan have a radius of 1.4375 in, matching the 2.875 in receiver diameter in ref60." }
+leg_plate = { mm = 6.35, estimated = true, source = "ref60", basis = "The isometric shows a lip above the round receiver. Assume top and bottom plates of .25 in as for the adjacent strips. Verify against the horizontal assembly." }
+leg_hole = { mm = 10.31748, estimated = true, source = "cad60", basis = "The side view gives circles of radius .2031 in across the sockets. Fit .4062 in diameter holes along Y." }
+leg_hole_pitch = { mm = 203.2, estimated = true, source = "cad60", basis = "The two holes at each station are 3 and 11 in above the underside, 8 in apart." }
+not_published = ["load_document"]
+
+# Web labels the two 120 in CAD links by fork orientation. Its standard
+# connection and the FVP codes in cat24 p. 20 are vertical. The three
+# files cited here name horizontal forks. Leave weights and item codes
+# unspecified for this version. Use the GT family finishes from cat24
+# p. 3. Ref60 shows the vertical version with the same outside section,
+# frame positions, receiver diameter and side web pattern. Use it to
+# estimate walls and unresolved details only.
+#
+# Put the four tongues at X = 0 and the four forks at the far pins.
+# Rotate the plans half a turn around Z. Pin axes are vertical and the
+# spotfaces are above the bores. Measure side axes at chord levels 12 in
+# apart. Only the two end frames have lower ties. Break the centre rail
+# at the top ties. The DWG reader reported code 68.
+#
+# Fit all eight outboard strips as drawn in cad120. Their presence is
+# inferred on the shorter lengths, where the horizontal CAD omits them.
+# Interpret the solid socket backs as simplified. Use a round barrel
+# with flanges trimmed to the posts and chords, retaining the outside
+# corner radius towards midspan and centre. Omit separate legs, caster
+# plates and unverified fasteners.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/tyler-gt-plus-14x24-compact-leg/"
+title = "Tyler GT Plus 14x24 Compact Leg"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, GT Plus"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-Truss-Cut-Sheet-1.pdf"
+title = '14" x 24" x 60" GT Truss, vertical fork comparison'
+edition = "Revision A, 12 January 2009"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-with-horizontal-forks.dwg"
+title = "14 x 24 x 60 GT with horizontal forks"
+edition = "April 2022 upload, end, side and top views"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-96-GT-with-horizontal-forks.dwg"
+title = "14 x 24 x 96 GT with horizontal forks"
+edition = "5 November 2015 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-120-GT-with-horizontal-forks.dwg"
+title = "14 x 24 x 120 GT with horizontal forks"
+edition = "April 2022 upload, end, side and top views"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fh.l060"
+kind = "straight"
+name = "5 ft straight without legs"
+not_published = ["part_numbers", "weight"]
+length = { mm = 1524.0, published = '60"', source = "cad60", page = "14 x 24 x 60 block name and pin spacing in inches" }
+brace_panels = 4
+diagonal_spans = [[158.11639, 392.52635], [503.60809, 738.01805], [785.98407, 1020.39403], [1131.47577, 1365.88573]]
+first_diagonal = "down"
+cross_positions = [441.71616, 1082.28384]
+leg_bore = { mm = 62.7126, estimated = true, source = "cad60", basis = "The plan shows four 1.2345 in radius circles." }
+leg_rear = { mm = 220.6625, estimated = true, source = "cad60", basis = "A bore 3.3125 in from the bottom of the plan lies 8.6875 in towards positive Y after rotation. Retain the .125 in offset from the outside corner centre." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad60", basis = "The opposite bore sits 20.5625 in from that edge, giving 8.5625 in towards negative Y after rotation." }
+status = "draft"
+status_reason = "Confirm the missing weight and code, estimated walls, offset rear bores and inferred strips on the 60 in horizontal fork assembly."
+rev = 1
+notes = "Cad60 gives 60 in between pins and 61.875 in over the tips. The two intermediate frames meet three backbone sections. Average both web outlines in elevation and extend to chord level. Four panels per side fall first at 37.5625 degrees from vertical. The end view omits the strips. Their position follows the longer cad120 and the vertical 60 in comparison."
