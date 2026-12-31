@@ -131,6 +131,14 @@ edition = "17 February 2023 DWG"
 retrieved = "2026-12-31"
 access = "open"
 
+[[source]]
+key = "early120"
+url = "https://tylertruss.com/wp-content/uploads/2025/03/819120-SB-12x12x120_T-MAX_Truss_Bolted_w_Stacking_Blocks_cut_sheet.pdf"
+title = "819120-SB 12x12x120 T-Max Truss Bolted with Stacking Blocks"
+edition = "Revision A, 22 April 2024, March 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
 [[product]]
 id = "tyler.tmax12-sb-bolt.819060-sbp"
 kind = "straight"
@@ -149,3 +157,23 @@ status = "draft"
 status_reason = "Confirm 819060-SBP, title-block mass, corner plate cuts, pad drilling and web ends."
 rev = 1
 notes = "Cut60 gives 819060 and shows four feet. Early60 gives 819060-SB at 44.931 lbmass. Use 819060-SBP from cat p. 27 and the Rev C mass. Cat p. 9 and web list 45 lb. Four panels give three ties at 16.1875, 30 and 43.8125 in, with the middle tie on the foot side. Cut60 labels 13.813 and 27.626 in. The 30.188 in witness misses the centre mark by .188 in. Early60 dimensions the centre at 30.000 in. The side edges run 38.34 to 38.52 points across the 8 in clear gap at 4.8 points per inch. The web tips curve over the chord."
+
+[[product]]
+id = "tyler.tmax12-sb-bolt.819120-sbp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["819120-SBP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 35.459, published = "78.174 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 10
+panel_nodes = [60.325, 353.06, 645.795, 938.53, 1231.265, 1524.0, 1816.735, 2109.47, 2402.205, 2694.94, 2987.675]
+panel_run = 254.0
+first_diagonal = "up"
+diagonal_cut = "flat"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The four ties on the foot side span 28.62 points at about 3.273 points per inch, about 8.75 in. Subtract this from the 10 in chord pitch and halve the difference. Assume the same cut on the opposite ties." }
+corner_plate_offset = { mm = 30.40749718, estimated = true, source = "cut120", basis = "The inner diagonal reaches the frame axis .125 in from centre. Divide 4.875 in by the square root of two and subtract the 2.25 in plate width. The short diagonal spans 17.82 points along each axis at 7.2 points per inch. Subtract two .375 in overhangs and divide by the square root of two for 1.220 in, about .6 mm more." }
+corner_plate_gap = { mm = 6.35, estimated = true, source = "cut120", basis = "The end view shows a 1.8 point gap between adjacent flats at 7.2 points per inch. Fit .25 in across each midline." }
+status = "draft"
+status_reason = "Confirm 819120-SBP, title-block mass, corner plate cuts, pad drilling and web ends."
+rev = 1
+notes = "Cut120 gives 819120-SB. Use 819120-SBP from cat p. 27. Both 2025 uploads read Rev A. The July sheet gives 78.174 lbmass, early120 gives 78.869 lbmass, cat p. 9 gives 77 lb and web gives 79 lb. Ten panels on an 11.525 in pitch give nine ties alternating from the top. The first two sit 13.900 and 25.425 in from either end and the foot side repeats every 23.050 in. Side edges run 26.10 to 26.28 points across the clear 8 in gap at about 3.273 points per inch. The elevation shows straight cuts at the chord tangents."
