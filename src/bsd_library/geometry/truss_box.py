@@ -62,6 +62,10 @@ def _flat_web(a, b, radius, wall, chord_radius):
 
 
 def generate_straight(product: Product) -> Generated:
+    if product.series.cross_tubes == "square-sockets":
+        from .square_frame import generate_square_frame
+
+        return generate_square_frame(product)
     if product.series.cross_tubes == "leg-sockets":
         from .socket_frame import generate_socket_frame
 

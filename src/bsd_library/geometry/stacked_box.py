@@ -156,7 +156,7 @@ def _side_brace(start, end, diameter, radius, ties, *, small_tie_z=None):
 
 def _plan(series, half, radius, length, frames, ties, blocks, *, tongue_reach=None):
     reach = series.fork_reach.value / 1000
-    if series.vertical_fork_frames or (series.cross_tubes == "leg-sockets" and series.pin_layout == "horizontal"):
+    if series.vertical_fork_frames or (series.cross_tubes in ("leg-sockets", "square-sockets") and series.pin_layout == "horizontal"):
         # Horizontal pins are hidden in plan. Show the two prongs and tab.
         tab, gap = series.tongue_thickness.value / 2000, series.fork_slot.value / 2000
         shoulder = series.tongue_root.value / 1000
