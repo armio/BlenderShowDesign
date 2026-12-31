@@ -148,3 +148,39 @@ status = "draft"
 status_reason = "Verify the estimated fork and socket profiles, capture tabs and receiver drills against the 10 ft fixed vertical assembly."
 rev = 1
 notes = "Cut120 gives 121.875 in overall, 14.203 in end pitch and 26.406 in clear between intermediate ties. At 36/11 points per inch centre the plan on 231.12 points and the elevation on 229.95. Average both edges of each diagonal at the chord contacts. Mirror the midpoints and project the eight panels at 35 degrees from vertical to the chord axes. They fall first. Using the older GT web would move intersections up to 5.22 mm. The drawing title and table use 801120-F. Cat27 gives the vertical powder code. The title gives 188 lbs with legs."
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2025/10/801060-14X24X60-GT-VIDEO-TRUSS-CUT-SHEET.pdf"
+title = "801060 14x24x60 GT Video Truss"
+edition = "Revision A, 9 August 2024, October 2025 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 60 GT with vertical forks, fitting comparison"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gtv-fv.801060-fvp"
+kind = "straight"
+name = "5 ft straight without legs"
+part_numbers = ["801060-FVP"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.0 mm", source = "cut60", page = "1, pin centres in elevation" }
+weight = { kg = 37.64816671, published = "83 lbs", source = "cut60", page = "1, title block without legs" }
+brace_panels = 4
+diagonal_spans = [[169.830871, 383.254129], [507.650871, 721.074129], [802.925871, 1016.349129], [1140.745871, 1354.169129]]
+first_diagonal = "down"
+cross_positions = [441.721875, 1082.278125]
+leg_bore = { mm = 59.0042, estimated = true, source = "gts", basis = "The GTS receiver measures 1.1615 in inside radius. Fit a 2.323 in bore for the same 2-1/2 Schedule 80 pipe in cut60 item 7. The older GT CAD gives 2.469 in." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cut60", basis = "The socket centres project about 8.55 in from the backbone. Fit 8.5625 in on the positive Y side, close to the GT position in cad60." }
+leg_front = { mm = 217.4875, estimated = true, source = "cut60", basis = "The plan shows the other pair at about 8.55 in towards negative Y. Mirror the 8.5625 in offset." }
+status = "draft"
+status_reason = "Verify the socket and fork estimates, the centre mark near the leg pin and the four fitted panels on the 5 ft truss."
+rev = 1
+notes = "Cut60 gives 61.875 in overall and clear gaps of 12.203 and 23.219 in. Scale the elevation at 3.6 points per inch. Average each pair of web edges and mirror the midpoints. Project the four panels to the chord axes at 35 degrees from vertical, falling first. The GT comparison uses 37.5625 degrees and differs by up to 16.94 mm at the axes. The title says 801060, the tables 801060-F and cat27 gives the vertical powder code. The title gives 139 lbs with legs. A mark near midheight on the fitted leg may conceal another receiver feature."
