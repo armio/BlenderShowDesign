@@ -280,7 +280,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     elif (series.vertical_fork_frames or series.alternating_forks or series.cross_tubes in ("leg-sockets", "square-sockets", "video-sockets")
           or any(getattr(series, name) is not None for name in STACK_SIZES)):
         _check_stacked_series(subject, series)
-    elif any(getattr(series, name) is not None for name in FORK_SIZES):
+    elif series.cross_tubes == "crossed-ends" or any(getattr(series, name) is not None for name in FORK_SIZES):
         _check_fork(subject, series)
         if series.plan_brace_wall is not None:
             subject.error("plan_brace_wall needs receivers")
@@ -434,7 +434,7 @@ def _check_cross(subject: _Subject, series: Series) -> None:
                           "cross_wall needs cross_od on paired tubes")
         elif _usable(cross) and _usable(series.cross_wall) and 2 * series.cross_wall.value >= cross.value:
             subject.error("cross_wall must be less than half of cross_od")
-    _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom", "ladder", "top-ladder"))
+    _check_choice(subject, "cross_tubes", series.cross_tubes, (*layouts, "bottom", "ladder", "top-ladder", "crossed-ends"))
     rails = series.cross_tubes in ("bottom", "ladder")
     top = series.cross_tubes == "top-ladder"
     if rails or top or series.diagonal_faces == "sides-and-top":
@@ -1088,12 +1088,19 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
 
 def _check_fork(subject: _Subject, series: Series) -> None:
     """The pin, root, slot and two different spotfaces all fit the round stock."""
-    if series.profile != "box" or series.diagonal_faces != "sides":
-        subject.error('fork_slot needs a box with diagonal_faces = "sides"')
-    for field in ("end_plate", "receiver_rings", "brace_pitch", "cross_tubes", "brace_inset", "diagonal_run"):
+    crossed = series.cross_tubes == "crossed-ends"
+    faces = "all" if crossed else "sides"
+    if series.profile != "box" or series.diagonal_faces != faces:
+        subject.error(f'fork_slot needs a box with diagonal_faces = "{faces}"')
+    if crossed and series.plan_brace_od is not None:
+        subject.error("crossed-ends uses brace_od on all four faces, omit plan_brace_od")
+    if not crossed and series.cross_tubes is not None:
+        subject.error("fork_slot cannot be used with cross_tubes")
+    for field in ("end_plate", "receiver_rings", "brace_pitch", "brace_inset", "diagonal_run"):
         if getattr(series, field) is not None:
             subject.error(f"fork_slot cannot be used with {field}")
-    names = (*FORK_SIZES, "plan_brace_od", "chord_od", "brace_od", "cross_od", "frame_inset", "width", "height")
+    diameters = ("brace_od", "cross_od") if crossed else ("brace_od", "plan_brace_od", "cross_od")
+    names = (*FORK_SIZES, "chord_od", *diameters, "frame_inset", "width", "height")
     for field in names:
         if getattr(series, field) is None:
             subject.error(f"fork and tongue ends need {field}")
@@ -1129,18 +1136,37 @@ def _check_fork(subject: _Subject, series: Series) -> None:
         subject.error("frame_inset must clear fork_shank by more than half cross_od")
     if series.width.value != series.height.value:
         subject.error("crossed fork frames need a square section")
-    for field in ("brace_od", "plan_brace_od", "cross_od"):
+    if crossed and math.sqrt(2) * series.brace_od.value >= series.chord_od.value - _SLACK:
+        subject.error("brace_od must let perpendicular diagonals clear each other at the chords")
+    for field in diameters:
         if getattr(series, field).value >= 2 * radius:
             subject.error(f"{field} must be smaller than chord_od on a fork frame")
 
 
 def _check_fork_layout(subject: _Subject, product: Product) -> tuple[float, float] | None:
-    """Each pair of side panels shares one bay in plan."""
+    """A fork straight uses matching zigzags or a separate plan with paired ties."""
     if not product.diagonal_spans or not product.first_diagonal:
         subject.error("a fork straight needs diagonal_spans and first_diagonal")
     if product.section_braces or product.diagonal_directions:
         subject.error("a fork straight cannot have section_braces or diagonal_directions")
     series = product.series
+    if not all(_usable(q) for q in (product.length, series.frame_inset, series.cross_od)):
+        return None
+    start = series.frame_inset.value
+    end = product.length.value - start
+    if end - start <= series.cross_od.value:
+        subject.error("frame_inset and cross_od leave no space between fork frames")
+    if series.cross_tubes == "crossed-ends":
+        for field in ("plan_spans", "side_offsets"):
+            if getattr(product, field):
+                subject.error(f"crossed-ends cannot be used with {field}")
+        # With no perimeter rails, the web axes can pass the end X.
+        # The saddles are cut at the chords between the two shank seams.
+        if product.diagonal_spans and _usable(series.fork_shank):
+            spans = product.diagonal_spans
+            if min(spans[0][0], product.length.value - spans[-1][1]) < series.fork_shank.value - _SLACK:
+                subject.error("diagonal_spans must stay between the two fork_shank seams")
+        return None
     if product.side_offsets:
         if len(product.side_offsets) != len(product.diagonal_spans):
             subject.error("side_offsets needs one pair per entry in diagonal_spans")
@@ -1153,12 +1179,6 @@ def _check_fork_layout(subject: _Subject, product: Product) -> tuple[float, floa
         subject.error("plan_spans needs one span per bay separated by cross_positions")
     if len(product.diagonal_spans) != 2 * len(product.plan_spans):
         subject.error("fork straights need two diagonal_spans per entry in plan_spans")
-    if not all(_usable(q) for q in (product.length, series.frame_inset, series.cross_od)):
-        return None
-    start = series.frame_inset.value
-    end = product.length.value - start
-    if end - start <= series.cross_od.value:
-        subject.error("frame_inset and cross_od leave no space between fork frames")
     if product.plan_spans:
         _check_span_positions(subject, "plan_spans", product.plan_spans, (start, end), product.length)
     for x, left, right in zip(ties or (), product.plan_spans, product.plan_spans[1:]):
@@ -3099,9 +3119,9 @@ def _check_diagonal_spans(subject: _Subject, product: Product, frames: tuple[flo
     paired = series.diagonal_faces == "sides" and product.cross_positions is not None
     measured = series.plan_brace_od is not None and series.receiver_rings is not None
     if (series.diagonal_faces not in ("all-rotated", "sides-and-top") and not paired and
-            series.cross_tubes not in ("top-ladder", "alternating-frames") and not measured):
+            series.cross_tubes not in ("top-ladder", "alternating-frames", "crossed-ends") and not measured):
         subject.error('diagonal_spans needs "all-rotated", "sides-and-top", "sides" with cross_positions, '
-                      '"top-ladder", "alternating-frames" or plan_brace_od with receivers')
+                      '"top-ladder", "alternating-frames", "crossed-ends" or plan_brace_od with receivers')
     if product.brace_panels is None:
         subject.error("diagonal_spans needs brace_panels")
     elif len(spans) != product.brace_panels:

@@ -809,7 +809,7 @@ def test_all_faces_can_start_down(mutate, tmp_path):
     (_added("cross_tubes = true"), "test.boxb", "cross_tubes has the wrong type"),
     (_added('cross_tubes = "paired"'), "test.boxb", "cross_tubes 'paired' is not one of: alternating, "
                                                      "alternating-frames, paired-every-second, paired-every-third, "
-                                                     "paired-frames, full-frames, raised-backbone, cable-ladder, rolling-frames, leg-sockets, square-sockets, video-sockets, bottom, ladder, top-ladder"),
+                                                     "paired-frames, full-frames, raised-backbone, cable-ladder, rolling-frames, leg-sockets, square-sockets, video-sockets, bottom, ladder, top-ladder, crossed-ends"),
     (_first_diagonal("1"), "test.boxb.2000", "first_diagonal has the wrong type"),
     (_first_diagonal('"left"'), "test.boxb.2000", "first_diagonal 'left' is not one of: up, down"),
     (_added(EVERY_THIRD, "brace_verticals = true"), "test.boxb", "cross_tubes cannot be used with brace_verticals"),
@@ -2558,6 +2558,49 @@ def test_diagonal_spans_reject_conflicting_layouts_and_sides_without_cross_posit
     edits = [edit] if edit == SIDES else [ROTATED, edit]
     catalog = mutate(tmp_path, *edits, (BOXB, PANELS, ""), (BOXB, NAME_2M, SPAN_FIELDS))
     assert any(message.startswith("diagonal_spans ") for _, message in _said(catalog))
+
+
+def _crossed_ends(mutate, folder, *edits):
+    sizes = _figures(fork_slot=18, tongue_thickness=16, fork_reach=25, fork_nose_radius=12,
+                     fork_root=27, fork_root_radius=6, fork_pin=16, fork_spotface=28, fork_fillet=1.5,
+                     fork_outer_floor=17, fork_inner_floor=21, fork_shank=40, frame_inset=70, cross_od=26)
+    line = (f'{NAME_2M}\nbrace_panels = 4\nfirst_diagonal = "up"\n{NODE_NOTES}\n'
+            'diagonal_spans = [[46, 523], [523, 1000], [999, 1477], [1477, 1954]]')
+    return mutate(folder, _added('cross_tubes = "crossed-ends"', *sizes),
+                  (BOXB, PANELS, ""), (BOXB, NAME_2M, line), *edits)
+
+
+@pytest.mark.parametrize("first", ["up", "down"])
+def test_matching_fork_webs_extend_past_the_end_crossings(mutate, tmp_path, first):
+    # Both projected ends lie outside the X centres at 70 and 1930 mm.
+    cat = _crossed_ends(mutate, tmp_path, (BOXB, 'first_diagonal = "up"', f'first_diagonal = "{first}"'))
+    assert _said(cat) == []
+
+
+@pytest.mark.parametrize("old,new,reason", [
+    ('diagonal_faces = "all"', 'diagonal_faces = "sides"', "diagonal_faces"),
+    ('fork_slot =', '#fork_slot =', "fork_slot"),
+    ('25.0, published = "25 mm"', '36.0, published = "36 mm"', "perpendicular diagonals"),
+    ('frame_inset = { mm = 70', 'frame_inset = { mm = 53', "frame_inset"),
+    ('frame_inset = { mm = 70', 'frame_inset = { mm = 987', "between fork frames"),
+    ('cross_od =', '#cross_od =', "cross_od"),
+    ('cross_od =', _figures(plan_brace_od=25)[0] + '\ncross_od =', "plan_brace_od"),
+    ('first_diagonal = "up"', '', "first_diagonal"),
+    ('diagonal_spans =', '#diagonal_spans =', "diagonal_spans"),
+    ('[46, 523]', '[39, 523]', "fork_shank"),
+    ('[1477, 1954]', '[1477, 1961]', "fork_shank"),
+    (NODE_NOTES, NODE_NOTES + '\nside_offsets = [[0, 1], [0, 0], [0, 0], [1, 0]]', "side_offsets"),
+    (NODE_NOTES, NODE_NOTES + '\nplan_spans = [[100, 1900]]', "plan_spans"),
+    (NODE_NOTES, NODE_NOTES + '\ncross_positions = []', "cross_positions"),
+    (NODE_NOTES, NODE_NOTES + '\nsection_braces = [1000]', "section_braces"),
+])
+def test_crossed_ends_require_clear_forks_and_one_shared_schedule(mutate, tmp_path, old, new, reason):
+    cat = _crossed_ends(mutate, tmp_path, (BOXB, old, new))
+    assert any(reason in message for _, message in _said(cat))
+
+
+def test_crossed_ends_need_fork_dimensions_even_if_all_are_missing(mutate, tmp_path):
+    assert any("fork_slot" in message for _, message in _plate_said(mutate, tmp_path, 'cross_tubes = "crossed-ends"'))
 
 
 OPPOSITE = "opposite_spans = [[131, 721], [712, 1200], [1203, 1869]]"

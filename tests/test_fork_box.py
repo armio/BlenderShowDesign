@@ -1,5 +1,6 @@
 """A fictional straight with unequal end profiles and independent plan spans."""
 
+import math
 from dataclasses import replace
 
 import pytest
@@ -74,6 +75,47 @@ def test_plan_spans_are_parallel_and_independent_of_side_spacing(fork_catalog):
     other = generate(replace(part, diagonal_spans=((140, 490), *part.diagonal_spans[1:])))
     assert other.symbol == gen.symbol
     assert other.standard != gen.standard
+
+
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_open_crossings_share_one_zigzag_on_all_faces(fork_catalog, assert_closed_and_outwards, direction):
+    p = _part(fork_catalog)
+    series = replace(p.series, cross_tubes="crossed-ends", diagonal_faces="all", plan_brace_od=None)
+    spans = ((60, 530), (530, 1000), (1000, 1470), (1470, 1940))
+    p = replace(p, series=series, first_diagonal=direction, diagonal_spans=spans,
+                plan_spans=(), cross_positions=None)
+    g = generate(p)
+    assert not size_errors(g)
+    assert_closed_and_outwards(g.standard)
+    assert g.simple == generate(_part(fork_catalog)).simple
+    assert [end.turns for end in g.connections] == [2, 2]
+    assert set(g.estimated) >= {"frame_layout", "diagonal_spans"}
+    assert not {"cross_positions", "plan_spans"}.intersection(g.estimated)
+    y = -.12 if direction == "up" else .12
+    for (a, b), line in zip(spans, g.symbol[2:], strict=True):
+        assert line == ((a / 1000, y), (b / 1000, -y))
+        y = -y
+    # Each transverse plane has an X, with no perimeter tube halfway along a face.
+    for x in (.08, 1.92):
+        points = [(y, z) for u, y, z in g.standard.vertices if abs(u - x) <= .015001]
+        assert any(abs(y) < .02 and abs(z) < .02 for y, z in points)
+        assert not any(min(abs(y), abs(z)) < .02 and .09 < max(abs(y), abs(z)) for y, z in points)
+
+
+def test_web_copes_to_the_crossing_along_the_full_edge(assert_closed_and_outwards):
+    from bsd_library.geometry.fork_box import _crossed_web
+
+    web = _crossed_web((.055, -.16, -.16), (.36, -.16, .16), .026, .025, (.075, 1.925), .013)
+    assert_closed_and_outwards(web)
+    # An edge can pass through the crossing even if both its vertices clear it.
+    rim = web.vertices[:len(web.vertices) // 2 - 1]
+    edges = zip(rim, rim[1:] + rim[:1])
+    gaps = []
+    for a, b in edges:
+        for t in (0, .25, .5, .75):
+            x, y, z = (u + t * (v - u) for u, v in zip(a, b))
+            gaps.append(math.hypot(x - .075, (y - z) / math.sqrt(2)) - .013)
+    assert 0 <= min(gaps) < .00001
 
 
 @pytest.mark.parametrize("name,value", [
