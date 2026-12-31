@@ -2431,6 +2431,23 @@ def test_rectangular_hole_pattern_on_chamfered_bars(fixture_catalog, assert_clos
             assert not _hole_vertices(g.standard, x0, x1, sy * z / 1000, sz * y / 1000)
 
 
+@pytest.mark.parametrize("cut", [None, "flat"])
+def test_recessed_tie_leaves_the_post_saddle_on_the_chord_alone(fixture_catalog, cut):
+    p = _inset_product(fixture_catalog)
+    p = _series(p, brace_verticals=True, cross_od=_mm(p, 50), cross_wall=_mm(p, 3),
+                end_frame_depth=_mm(p, 50), end_frame_width=_mm(p, 25), end_frame_wall=_mm(p, 3),
+                end_frame_cut=_mm(p, 11), brace_wall=_mm(p, 3), diagonal_run=_mm(p, 250), brace_inset=_mm(p, 50))
+    p = dataclasses.replace(p, brace_panels=4, frame_cutback=_mm(p, 16), diagonal_cut=cut)
+    # The middle post has a 12.5 mm radius. The ties stop 16 mm from its centre.
+    post, = [part for part in _parts(generate_straight(p).standard)
+             if all(abs(x - 1.5) < .013 and abs(y - .125) < .013 for x, y, z in part)]
+    step = math.tau / 120
+    for x, y, z in post:
+        dy, dz = y - .125, abs(z) - .125
+        support = max(dy * math.cos(t) + dz * math.sin(t) for t in ((i + .5) * step for i in range(120)))
+        assert support == pytest.approx(.025 * math.cos(step / 2), abs=1e-10)
+
+
 def test_flat_side_web_keeps_the_internal_brace_between_opposite_chords(fixture_catalog, assert_closed_and_outwards):
     p = _inset_product(fixture_catalog)
     p = _series(p, brace_verticals=True, cross_od=_mm(p, 50), cross_wall=_mm(p, 3),
