@@ -29,7 +29,7 @@ OTHER_KIND_FIELDS = {"straight": ("ways", "size", "extent"),
                      "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                   "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                  "castor_tie_wall", "castor_stud_height", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
+                                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", *PLATE_EDGE_SIZES,
                                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                                   "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal",
                                   "frame_centres", "section_braces", "first_section_brace",
@@ -53,6 +53,7 @@ STACK_SIZES = (*FORK_FRAME_SIZES, "stack_inset", "stack_width", "stack_depth", "
                "stack_sink_depth", "stack_hole_shift", *CORNER_FOOT_SIZES, *THROUGH_FOOT_SIZES)
 PLAN_BRACE_SIZES = ("plan_brace_od", "plan_brace_wall")
 GUSSET_SIZES = ("corner_gusset_leg", "corner_gusset_thickness")
+ROLLING_SIZES = ("castor_bar_height", "fork_crown_offset", "far_frame_inset", "lower_tie_drop")
 CABLE_SIZES = ("castor_bar_width", "support_width", "support_thickness", "support_run",
                "locator_width", "locator_drop", "locator_radius")
 FRAME_PLATE_SIZES = ("frame_plate_thickness", "frame_plate_size", "frame_opening_width", "frame_opening_height",
@@ -63,7 +64,7 @@ RECEIVER_PROFILES = ("receiver_outer_profile", "receiver_inner_profile")
 END_FITTING_SIZES = ("frame_inset", "chord_wall", *RECEIVER_SIZES)
 ONE_KIND_QUANTITIES = dict.fromkeys(("brace_pitch", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                                      "frame_post_inset", "section_brace_span", "cross_wall", "lower_tie_od", "upper_tie_od", "section_brace_od",
-                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES,
+                                     "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES,
                                      *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES,
                                      *RECEIVER_SIZES, *INSERT_CAP_SIZES,
                                      *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES), "straight")
@@ -183,7 +184,7 @@ def estimated_quantities(product: "Product") -> set[str]:
              "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height", *SLOPED_FRAME_SIZES,
              "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od",
              "diagonal_run", "brace_inset", "frame_inset", "chord_pitch", "frame_post_inset", "section_brace_span", "cross_wall",
-             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES,
+             "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES,
              *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
     fitting = product.end_fitting or {}
     quantities = [(name, fitting.get(name, getattr(series, name))) for name in names
@@ -191,7 +192,7 @@ def estimated_quantities(product: "Product") -> set[str]:
     quantities += [(name, getattr(product, name)) for name in ("length", "weight", "power", "bend_radius",
                                                              *INSERT_CAP_SIZES, "insert_cap_inner_diameter",
                                                              *INSERT_PIN_SIZES, *SIDE_HOLE_SIZES, "castor_diameter",
-                                                             "castor_tie_wall", "castor_stud_height", "rolling_height",
+                                                             "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height",
                                                              "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES)]
     quantities += [("size", quantity) for quantity in product.size.values()]
     quantities += [("extent", quantity) for quantity in product.extent.values()]

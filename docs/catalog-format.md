@@ -162,11 +162,15 @@ round both.
 | `brace_pitch` | length of one brace panel along the truss, that is, of one diagonal | no | quantity in `mm` |
 | `brace_verticals` | straight members across the faces that have diagonals | no | `true` or `false` |
 | `diagonal_faces` | which faces have diagonals | warns, for a box | `all`, `all-opposed`, `all-rotated`, `sides`, `sides-and-top` or `top-bottom` |
-| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `cable-ladder`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
+| `cross_tubes` | arrangement of cross tubes on a straight | optional with `sides` or `all`, required with `sides-and-top` | `alternating`, `alternating-frames`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `paired-every-second` or `paired-every-third` for `sides`, `bottom` or `ladder` for `sides-and-top`, `top-ladder` for `all` |
 | `diagonal_run` | how far a diagonal runs along the truss | no | quantity in `mm` |
 | `brace_inset` | distance along x from each end to the nearest panel boundary | no, straights only | quantity in `mm`, above zero and below half the length of every straight |
-| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `cable-ladder`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
-| `castor_bar_width` | width of each castor bar along x | with `cable-ladder` | quantity in `mm` |
+| `cross_od` | diameter of cross tubes and end frames, or of the lower rails or ladder rungs alone | required with `sides-and-top`, `paired-frames`, `full-frames`, `cable-ladder`, `rolling-frames`, `alternating-frames` or `top-ladder` | quantity in `mm`, up to `chord_od` |
+| `castor_bar_width` | width of each castor bar along x | with `cable-ladder` or `rolling-frames` | quantity in `mm` |
+| `castor_bar_height` | depth of the rectangular castor bar along z | with `rolling-frames` | quantity in `mm` |
+| `far_frame_inset` | distance from fork pin plane to far frame axis | with `rolling-frames` | quantity in `mm` |
+| `lower_tie_drop` | distance from the lower chord axes down to the lower rail axes | with `rolling-frames` | quantity in `mm` |
+| `fork_crown_offset` | distance inwards from pin to centre of the transverse cylinder forming the fork tip | with `rolling-frames` | quantity in `mm` |
 | `support_width` | width of the inclined support along x | with `cable-ladder` | quantity in `mm` |
 | `support_thickness` | outside depth perpendicular to the incline | with `cable-ladder` | quantity in `mm` |
 | `support_run` | horizontal distance inward from upper chord axis to centre of support foot | with `cable-ladder` | quantity in `mm` |
@@ -175,7 +179,7 @@ round both.
 | `locator_radius` | inside radius of each recessed shoulder | with `cable-ladder` | quantity in `mm` |
 | `lower_tie_od` | diameter of the lower ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
 | `upper_tie_od` | diameter of the upper ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
-| `section_brace_od` | diameter of the internal diagonals | optional with `paired-frames` or `full-frames` | quantity in `mm`, defaults to `brace_od` |
+| `section_brace_od` | diameter of the internal diagonals | required with `rolling-frames`, optional with `paired-frames` or `full-frames` | quantity in `mm`, defaults to `brace_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
 | `receiver_od` | outside diameter over the lands | with receivers | quantity in `mm`, up to `chord_od` unless the section is measured between centres |
@@ -199,13 +203,13 @@ round both.
 | `frame_edge_radius` | semicircular radius of the outer edge between the flat faces | optional with all five frame plate dimensions | quantity in `mm` |
 | `fork_slot` | clear distance between cheeks | with fork and tongue ends | quantity in `mm` |
 | `tongue_thickness` | thickness between tongue flats | with fork and tongue ends | quantity in `mm` |
-| `fork_reach` | projection of either tip from the pin centre | with fork and tongue ends | quantity in `mm` |
+| `fork_reach` | projection from the pin centre, fork only with `rolling-frames` | with fork and tongue ends | quantity in `mm` |
 | `fork_nose_radius` | round on the end of the cylindrical stock | with fork and tongue ends | quantity in `mm` |
 | `fork_root` | inward distance from the pin to the start of the root curve | with fork and tongue ends | quantity in `mm` |
 | `fork_root_radius` | radius joining a flat to the root | with fork and tongue ends | quantity in `mm` |
 | `fork_pin` | bore diameter through the cheeks and tongue | with fork and tongue ends | quantity in `mm` |
 | `fork_spotface` | outside diameter of each recess around a fork pin hole | with fork and tongue ends | quantity in `mm` |
-| `fork_fillet` | radius between the recess floor and wall | with two recesses per fork | quantity in `mm` |
+| `fork_fillet` | radius between the recess floor and wall | with two recesses per fork except on `rolling-frames` | quantity in `mm` |
 | `fork_outer_floor` | distance from chord axis to the outboard recess floor | with fork and tongue ends | quantity in `mm` |
 | `fork_inner_floor` | distance from chord axis to the inboard recess floor | with two recesses per fork | quantity in `mm` |
 | `fork_shank` | distance inwards from pin axis to the chord seam | with fork and tongue ends | quantity in `mm` |
@@ -237,7 +241,7 @@ round both.
 | `plan_brace_od` | diameter of the top and bottom diagonals | required with forks at one end only, optional with receivers and `all` | quantity in `mm` |
 | `plan_brace_wall` | wall thickness of the top and bottom diagonals | optional with `plan_brace_od` and receivers | quantity in `mm` |
 | `frame_inset` | distance along x from the end face or fork joint pin to the frame centre | required with `sides-and-top`, `top-ladder` or `plan_brace_od`, optional on other receivers | quantity in `mm` |
-| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames` or `cable-ladder`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
+| `cross_wall` | wall thickness of the frame tubes, alternating cross tubes or ladder rungs | required on a single mitred centre frame or with `ladder`, `top-ladder`, `alternating-frames`, `paired-frames`, `full-frames`, `cable-ladder` or `rolling-frames`, optional with `alternating` | quantity in `mm` below half of `cross_od` |
 | `centre_frame_setback` | distance from a chord axis to the flat cut on each frame member | on a single mitred centre frame | quantity in `mm` |
 | `section_brace_rise` | vertical distance between the section brace intersections with the post axes | on a single mitred centre frame | quantity in `mm` |
 | `frame_post_inset` | distance along x from each end face to the vertical post axes | with `section_brace_span` | quantity in `mm` |
@@ -319,6 +323,31 @@ Give the two successive pitches separately. The first pin can be
 hidden behind a tie on the inside. Standard models each pin as a
 continuous bore with flat annular ends just inside the chord surface.
 Simple omits the retaining pins. Explain the fit in the record.
+
+**Rolling frames with round tongue tips.** Set `cross_tubes = "rolling-frames"`
+and `pin_layout = "horizontal"`. The tongue pins are at x = 0 and the
+fork pins at x = `length`. For this profile `tongue_nose_radius` equals
+the chord radius and gives the full projection of the tongue. Use
+`fork_reach` for the shorter fork projection. Give `fork_nose_radius`
+for the cheek rounds in plan. The side profile follows a chord-radius
+arc centred `fork_crown_offset` behind the pin. Give both recess floors.
+Each spotface breaks through the curved skin above and below the pin.
+Use a semicircular slot root and omit `fork_fillet`.
+
+Measure `frame_inset` from the tongues and `far_frame_inset` from the
+forks. List the intermediate frames in `cross_positions`. Each frame
+has two round posts and two rails of diameter `cross_od`. The lower
+rail sits `lower_tie_drop` below the lower chord axes. Omit `frame_cutback`.
+The outboard plates extend to the rail centres. Give two side panels
+per bay in `diagonal_spans` and the crossing diagonals separately in
+`section_braces`. Give both initial directions.
+
+This layout fits 3 inch chords, 3 by 2 inch mounting bars and 4 inch
+wheels. Give the four pivot positions in `castors` with yaw 180.
+The bars are centred 0.0065 inches beyond each pivot along x. The axle
+lies `castor_trail` towards the tongue end. Give `rolling_height` from
+the floor to the top of the chords. Explain the hole pattern, mount
+and swivel estimates in the record.
 
 **Open cable ladders.** Set `cross_tubes = "cable-ladder"` and
 `pin_layout = "horizontal-mixed"`. Each end has two forks at opposite
@@ -719,12 +748,13 @@ All of these are needed.
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
-| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with `castors`, `alternating-frames`, `paired-frames`, `full-frames` or `cable-ladder` | estimated quantity in `mm` |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, `alternating-frames`, `paired-frames`, `full-frames` or `cable-ladder` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames or pairs of ladder supports | required with `cable-ladder`, optional on other castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | quantity in `mm`, estimated on receiver boxes |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | required with `cable-ladder`, optional on other paired castors at the same x | quantity in `mm`, estimated on receiver boxes |
 | `castor_stud_height` | exposed height including nut and washer above each bar | with `cable-ladder` | quantity in `mm` |
-| `rolling_height` | overall height from the floor to the top of the chords or enlarged collars | with `castors` | published quantity in `mm` |
+| `castor_trail` | distance from swivel axis to axle along the truss | with `rolling-frames` | quantity in `mm` |
+| `rolling_height` | overall height from the floor to the top of the chords or enlarged collars | with `castors` | published quantity in `mm`, may be estimated with `rolling-frames` |
 | `castors` | swivel pivot positions and wheel directions | with `castor_diameter` and `rolling_height` | one estimated `[x, y, yaw]` triple per wheel, in mm, mm and degrees |
 | `side_offsets` | estimated offsets along y of the side brace axes at the two chord levels | optional with fork and tongue ends | one signed pair in mm per side span, same direction on both faces |
 | `plan_spans` | estimated ends of each top and bottom diagonal along x from the fork pin | with fork and tongue ends | one `[start, end]` pair in mm per bay between ties or end frames |
@@ -754,7 +784,7 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -1107,6 +1137,8 @@ normally has a pair of cross tubes, one on top and one underneath.
 To change this pattern, use `diagonal_faces = "sides"`, leave out
 `brace_verticals` and choose one of these settings.
 
+- With `cross_tubes = "rolling-frames"`, use vertical forks with horizontal
+  pins. Two side panels span each bay. The lower ties sit below the chord axes.
 - With `cross_tubes = "cable-ladder"`, use mixed vertical forks, round
   end posts, square lower rails and two castor bars. The top stays open.
 - With `cross_tubes = "full-frames"`, use vertical forks with horizontal
@@ -1214,7 +1246,7 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
@@ -1227,6 +1259,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `end_plate_chamfer`, `end_plate_return`, `end_plate_return_height`, `end_frame_depth`, `end_frame_width`,
 `end_frame_alignment`, `end_frame_wall`, `end_frame_cut`, `end_insert_bore`, `end_insert_depth`, `end_insert_lip`,
 `end_insert_clearance`, `bolt_centres`, `bolt_centres_vertical`, `bolt_hole`, `cross_od`,
+`castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
 `castor_bar_width`, `support_width`, `support_thickness`, `support_run`,
 `locator_width`, `locator_drop`, `locator_radius`,
 `lower_tie_od`, `upper_tie_od`, `section_brace_od`, `diagonal_run`,

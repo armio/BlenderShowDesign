@@ -62,6 +62,10 @@ def _flat_web(a, b, radius, wall, chord_radius):
 
 
 def generate_straight(product: Product) -> Generated:
+    if product.series.cross_tubes == "rolling-frames":
+        from .rolling_frame import generate_rolling_frame
+
+        return generate_rolling_frame(product)
     if product.series.cross_tubes == "cable-ladder":
         from .cable_ladder import generate_cable_ladder
 

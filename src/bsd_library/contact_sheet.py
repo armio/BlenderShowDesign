@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape, quoteattr
 from .geometry import TWO_BARS, Generated
 from .model import Product, Quantity, Series
 # The one rule for which of a record's figures are estimates.
-from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
+from .props import (CHAMFERED_END_SIZES, CORNER_PLATE_SIZES, END_INSERT_SIZES, FORK_SIZES, CABLE_SIZES, ROLLING_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES,
                     INSERT_CAP_SIZES, INSERT_PIN_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, RECEIVER_PROFILES,
                     RECEIVER_SIZES, SIDE_HOLE_SIZES, SLOPED_FRAME_SIZES, STACK_SIZES, estimated_quantities, not_published_names,
                     not_recorded_names)
@@ -64,6 +64,7 @@ _WORDS = {
     "frame_cutback": "distance from each chord axis to the frame tube cut",
     "castor_diameter": "wheel diameter",
     "castor_tie_wall": "wall thickness of the full-width castor tie",
+    "castor_trail": "distance along the truss from swivel axis to wheel axle",
     "castor_stud_height": "fastener height above the castor bar",
     "rolling_height": "overall height including castors",
     "tongue_root": "distance from the pin to the start of the tongue shoulder",
@@ -175,6 +176,10 @@ _WORDS = {
     "cross_od": "diameter of cross tubes and end frames",
     "lower_tie_od": "diameter of the lower ties between frames",
     "upper_tie_od": "diameter of the upper ties between frames",
+    "castor_bar_height": "height of the rectangular castor bars",
+    "far_frame_inset": "distance from the fork pins to the far frame",
+    "lower_tie_drop": "distance below the lower chord axes to the lower rails",
+    "fork_crown_offset": "distance from the pin to the centre of the fork tip arc",
     "castor_bar_width": "width along x of the castor bars",
     "support_width": "width along x of each inclined support",
     "support_thickness": "outside depth across each inclined support",
@@ -286,6 +291,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Key: each end has two forks and two tongues. Length runs between the vertical pin axes. "
                "Measure positions from the start pin plane. The plan shows paired ties, the lower centre rail "
                "and four feet. Both tips project beyond the pins.")
+    elif series.cross_tubes == "rolling-frames":
+        key = ("Length runs from the four tongue pins to the four fork pins. The tongues project farther. "
+               "Single lines mark complete frames. Rectangles show the two castor bars. "
+               "All wheels trail towards the tongues. Rolling height includes the wheels.")
     elif series.cross_tubes == "full-frames":
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
                "Each line across the plan marks two posts and two rails. The end gussets face inwards. "
@@ -362,7 +371,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  "end_plate_bar", "end_plate_recess", *CHAMFERED_END_SIZES, "end_plate_return_height",
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
-                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, "frame_edge_radius",
+                 *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, "frame_edge_radius",
                  "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
@@ -477,7 +486,7 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
 
     lines = [(line, False) for line in lines]
     lines += _dimensions(product)
-    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "castor_stud_height",
+    for name in ("rolling_height", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail",
                  "frame_cutback", *PLATE_EDGE_SIZES, *CORNER_PLATE_SIZES):
         quantity = getattr(product, name)
         if quantity is not None:
@@ -650,6 +659,12 @@ def _marked(product: Product, gen: Generated | None) -> str:
             "fork_root_radius": "radius at the root of the slot",
             "cross_positions": "positions of the paired upper and lower ties",
             "frame_cutback": "distance from the chord axis to the flat on the frame and tie tubes",
+        }
+    if product.series.cross_tubes == "rolling-frames":
+        estimated_words = estimated_words | {
+            "fork_reach": "projection of the forks beyond their pin plane",
+            "fork_root_radius": "radius at the root of the slot",
+            "cross_positions": "positions of the complete intermediate frames",
         }
     if product.series.cross_tubes == "cable-ladder":
         estimated_words = estimated_words | {
