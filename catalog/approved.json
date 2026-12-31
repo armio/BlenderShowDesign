@@ -43,6 +43,18 @@
     "fingerprint": "3d8f558e9251f4c3c2c82db60cd91ceabee7fc8105fa036d0d2e47d4921366bb",
     "rev": 2
   },
+  "tomcat.ld12-spigoted.1212-060s": {
+    "fingerprint": "343e6d0c3c36f45cac2b39ce6196d007d7bc077dd157ec047817b4a121a1c63f",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-096s": {
+    "fingerprint": "4fcbc12e2dc275a30690fbc78fbb135f54beed6a767a201bcc732c45e58651cc",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-120s": {
+    "fingerprint": "f4cc2cc38445d58fe57c04bd08d7b241451a6b6b1acc42c6da267dc89bda6359",
+    "rev": 1
+  },
   "tomcat.md20-plated.2020-024b": {
     "fingerprint": "e5c9eb00ec6c1a034c2a09f52246cf0f2b86be9df82a742ed18cf209142b7345",
     "rev": 1

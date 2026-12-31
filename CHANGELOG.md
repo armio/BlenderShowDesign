@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### The library
+
+3 more approved Tomcat truss products:
+
+- Light Duty 12 in Spigoted: straights of 5, 8 and 10 ft.
+
 ## 0.1.0
 
 The first release. It has two downloads: the add-on and the library.

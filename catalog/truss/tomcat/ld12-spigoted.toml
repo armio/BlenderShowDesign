@@ -114,8 +114,7 @@ cross_positions = [566.2083, 1045.1042, 1524.0, 2002.8958, 2481.7917]
 section_braces = [693.2083, 2354.7917]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The data sheet prints no sizes for the forks, tongues, cross tubes and uprights, which are measured on its drawing, and no wall for the cross tubes and uprights, which is assumed."
+status = "approved"
 rev = 1
 notes = "Brace panels, frames and the two braces inside the truss are measured on the data sheet's drawing of this length (page 1). The length is between the pin holes; the tongues reach about 30 mm (1 3/16 in) and the forks about 24 mm (15/16 in) further. The picture on the product page shows the truss upside down, with the two inner braces about 50 mm (2 in) nearer the ends; the drawings on the data sheet and in the catalogue agree with each other and are used. The data sheet's drawing shows the cross tubes and end posts cut off flat about 16 mm (5/8 in) from the centre line of the main tubes; the product pictures show them coming to a point on that line, as here. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 9.567 lbs/ft; the data sheet's 92 lbs is used."
 
@@ -151,8 +150,7 @@ cross_positions = [537.1042, 986.8958]
 section_braces = [698.5]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture."
+status = "approved"
 rev = 1
 notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 12.052 lbs/ft; the data sheet's 61 lbs is used."
 
@@ -188,8 +186,7 @@ cross_positions = [653.2562, 1219.2, 1785.1437]
 section_braces = [729.4562, 1708.9437]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture."
+status = "approved"
 rev = 1
 notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 0.7 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 9.966 lbs/ft; the data sheet's 80 lbs is used."
 
@@ -224,7 +221,7 @@ diagonal_spans = [[109.4085, 301.754], [307.846, 500.1915]]
 cross_positions = []
 omit_gussets = true
 status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
+status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
 rev = 1
 notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no frame between the ends and no brace inside the truss. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 19.18 lbs/ft; not used to work out a total."
 
@@ -259,7 +256,7 @@ diagonal_spans = [[112.1392, 266.4795], [278.033, 432.3733], [482.0267, 636.367]
 cross_positions = [457.2]
 omit_gussets = true
 status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
+status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
 rev = 1
 notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no brace inside the truss, and the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 15.593 lbs/ft; not used to work out a total."
 
@@ -296,9 +293,46 @@ section_braces = [482.6]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
+status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
 rev = 1
 notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1.5 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 13.07 lbs/ft; not used to work out a total."
+
+[[source]]
+key = "web072"
+url = "https://www.tomcatglobal.com/products/tc-12x12-light-duty-truss-6ft-w-spigots-1212-072s"
+title = "12x12 Light Duty Truss 6ft w/Spigots, TC 1212-072S"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+# For TC 1212-072S use the 3840 x 2160 main image on web072.
+# Calibrate perspective on the chords and end frames, taking the
+# published length between pins. Check the visible outlines against
+# the projected cylinder tangents. Across 6433 samples the median
+# absolute residual is under 0.12 px and the 95th percentile under
+# 0.78 px. Fitting each side tube independently puts the axes within
+# 0.7 mm of the equal-gap layout, except the first brace on the near
+# side: on the centre lines of the main tubes the image has it 5.0 mm
+# nearer the tongues at the bottom and 4.2 mm nearer the forks at the
+# top. Its twin on the far side fits.
+[[product]]
+id = "tomcat.ld12-spigoted.1212-072s"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["TC 1212-072S"]
+length = { mm = 1828.8, published = "6 ft", published_alt = "1828.8 mm", source = "web072", page = "Dimensions, length" }
+not_published = ["weight"]
+brace_panels = 8
+first_diagonal = "up"
+diagonal_spans = [[110.2872, 290.1596], [298.0091, 477.8815], [523.831, 703.7034], [711.5529, 891.4253], [937.3747, 1117.2471], [1125.0966, 1304.969], [1350.9185, 1530.7909], [1538.6404, 1718.5128]]
+cross_positions = [500.8562, 914.4, 1327.9437]
+section_braces = [577.0562, 1251.7437]
+first_section_brace = "down"
+omit_gussets = true
+status = "draft"
+status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
+rev = 1
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. On the side that faces the viewer it shows the first brace from the tongues about 4 to 5 mm (3/16 in) out of place at its top and its bottom; the same brace on the far side is in place, as here. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 11.6 lbs/ft; not used to work out a total."
 
 [[source]]
 key = "web144"
@@ -337,6 +371,6 @@ section_braces = [936.3982, 2708.5018]
 first_section_brace = "down"
 omit_gussets = true
 status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture. No drawing confirms that its frames and braces sit about 6 mm (1/4 in) off centre. The maker prints no total weight for this length."
+status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
 rev = 1
-notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the truss upside down, as the picture of the 10 ft length does; the model stands the same way up as the data sheet's drawing of the 10 ft length. All braces and frames between the end frames sit about 6 mm (1/4 in) nearer the tongues than evenly centred ones would. The two inner braces stand 140 mm (5.5 in) nearer the ends than the second and the fifth frame between the end frames. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 9.1 lbs/ft; not used to work out a total."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the truss upside down, as the picture of the 10 ft length does; the model stands the same way up as the data sheet's drawing of the 10 ft length. All braces and frames between the end frames sit about 6 mm (1/4 in) nearer the tongues than evenly centred ones would; no drawing of this length confirms that. The two inner braces stand 140 mm (5.5 in) nearer the ends than the second and the fifth frame between the end frames. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 9.1 lbs/ft; not used to work out a total."
