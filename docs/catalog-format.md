@@ -179,6 +179,7 @@ round both.
 | `locator_radius` | inside radius of each recessed shoulder | with `cable-ladder` | quantity in `mm` |
 | `lower_tie_od` | diameter of the lower ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
 | `upper_tie_od` | diameter of the upper ties between full frames | with `paired-frames` and horizontal pins | quantity in `mm` |
+| `intermediate_post_od` | outside diameter of the narrower posts at interior frames | optional with `full-frames` | quantity in `mm`, smaller than `chord_od` and greater than twice `cross_wall` |
 | `section_brace_od` | diameter of the internal diagonals | required with `rolling-frames`, optional with `paired-frames` or `full-frames` | quantity in `mm`, defaults to `brace_od` |
 | `receiver_rings` | recessed bands that identify the welded receiver | with receivers | 1 or 2, or 0 for a smooth measured profile |
 | `receiver_length` | depth from the end face to the chord | with receivers | quantity in `mm` |
@@ -487,10 +488,16 @@ support and end cuts in the record.
 `cross_tubes = "full-frames"` and `pin_layout = "horizontal"`.
 Keep the same pin planes, fork sizes and inboard end gussets. Every
 station in `cross_positions` now has two posts and two rails. Use
-`cross_od` for all four tubes and omit both `lower_tie_od` and `upper_tie_od`. Measure each
-frame from the tongue pins. Both side saddles in each bay must leave
-room for the posts and the end gussets. Give `frame_cutback` for the
-joint flats and explain the measured layout in `notes`.
+`cross_od` for the ties and the end posts. Omit both `lower_tie_od` and
+`upper_tie_od`. Measure each frame from the tongue pins. Both side
+saddles in each bay must leave room for the posts and any end gussets.
+
+For equal tubes give `frame_cutback` for the joint flats. For narrower
+intermediate posts with round saddles, give `intermediate_post_od` and
+omit `frame_cutback`. Those posts meet both the tie and the chord.
+If a particular length lacks the end gussets shown on the other
+lengths, set `omit_gussets = true` for it. Explain the evidence and
+any inferred cuts in `notes`. The sheet marks absent gussets as an estimate.
 
 Where the drawing shows no internal diagonals, omit `section_braces`
 and `first_section_brace` together and explain the absence in `notes`.
@@ -859,7 +866,8 @@ All of these are needed.
 | `diagonal_spans` | estimated ends of each diagonal along x from the start end | required for `sides-and-top`, `top-ladder`, `alternating-frames` or `plan_brace_od`, optional on `all-rotated` or `sides` with `cross_positions` | one `[start, end]` pair in mm per panel, with `brace_panels` and `notes` |
 | `top_spans` | estimated ends of each top diagonal along x from the start end | required with `sides-and-top`, `top-ladder` or `plan_brace_od` with receivers | one `[start, end]` pair in mm per panel |
 | `bottom_spans` | estimated ends of each bottom diagonal from the start end | on castor sections only when they differ from `top_spans` | one `[start, end]` pair in mm per panel |
-| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, `alternating-frames`, `paired-frames`, `full-frames` or `cable-ladder` | estimated quantity in `mm` |
+| `omit_gussets` | omit all eight inboard end gussets on this length | optional with `full-frames`, explain in `notes` | boolean, defaults to false |
+| `frame_cutback` | distance from each chord axis to the flat cut on the tube | with gusseted or sloped frames, required with castors on receiver boxes, `alternating-frames`, `paired-frames`, `full-frames` without `intermediate_post_od` or `cable-ladder` | estimated quantity in `mm` |
 | `internal_frames` | centres of plain internal frames or pairs of ladder supports | required with `cable-ladder`, optional on other castor sections | strictly increasing estimated x positions in mm |
 | `castor_diameter` | outside diameter of one wheel | with `castors` | quantity in `mm`, estimated on receiver boxes |
 | `castor_tie_wall` | wall thickness of the full-width castor tie | required with `cable-ladder`, optional on other paired castors at the same x | quantity in `mm`, estimated on receiver boxes |
@@ -900,7 +908,7 @@ A straight may not have `ways`, `size` or `extent`. A junction may not have
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`
 or `first_section_brace`.
@@ -1362,7 +1370,7 @@ The names a product may list in either are `part_numbers`, `finish`, `length`, `
 `side_hole_diameter`, `side_hole_inset`, `side_hole_pitch`,
 `side_hole_last_pitch`, `side_hole_bore`, `panel_run`,
 `opposed_panel_offset`, `opposite_spans`, `diagonal_spans`, `top_spans`, `bottom_spans`,
-`internal_frames`, `frame_cutback`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
+`internal_frames`, `frame_cutback`, `omit_gussets`, `castor_diameter`, `castor_tie_wall`, `castor_stud_height`, `castor_trail`, `rolling_height`, `castors`,
 `plan_spans`, `side_offsets`, `diagonal_directions`,
 `cross_positions`, `diagonal_cut`, `first_diagonal`, `first_top_diagonal`, `frame_centres`, `section_braces`, `section_directions`,
 `first_section_brace`, `weight` and `power`.
@@ -1378,7 +1386,7 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 `castor_bar_height`, `fork_crown_offset`, `far_frame_inset`, `lower_tie_drop`,
 `castor_bar_width`, `support_width`, `support_thickness`, `support_run`,
 `locator_width`, `locator_drop`, `locator_radius`,
-`lower_tie_od`, `upper_tie_od`, `section_brace_od`, `diagonal_run`,
+`lower_tie_od`, `upper_tie_od`, `intermediate_post_od`, `section_brace_od`, `diagonal_run`,
 `brace_inset`, `diagonal_faces`, `cross_tubes`, `receiver_rings`,
 `receiver_length`, `receiver_od`, `receiver_bore`, `pin_offset`, `pin_hole`,
 `pin_exit`, `pin_layout`,

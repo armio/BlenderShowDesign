@@ -61,6 +61,7 @@ _WORDS = {
     "bottom_spans": "start and end positions of the bottom diagonals",
     "internal_frames": "positions of the internal frames",
     "castors": "castor positions, directions, mounting details and single joining orientation",
+    "omit_gussets": "absence of end gussets",
     "frame_cutback": "distance from each chord axis to the frame tube cut",
     "castor_diameter": "wheel diameter",
     "castor_tie_wall": "wall thickness of the full-width castor tie",
@@ -227,6 +228,7 @@ _WORDS = {
     "locator_width": "width along x of each stacking locator",
     "locator_drop": "height of the locator under the end rail",
     "locator_radius": "radius of the recess on each locator end",
+    "intermediate_post_od": "diameter of the intermediate posts",
     "section_brace_od": "diameter of the internal diagonals",
     "diagonal_run": "distance a diagonal runs along the truss",
     "brace_inset": "distance from each end to the brace panels",
@@ -347,6 +349,10 @@ def _header(series: Series, products: list[Product]) -> list[tuple[str, int, boo
         key = ("Length runs from the four tongue pins to the four fork pins. The tongues project farther. "
                "Single lines mark complete frames. Rectangles show the two castor bars. "
                "All wheels trail towards the tongues. Rolling height includes the wheels.")
+    elif series.intermediate_post_od is not None:
+        key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
+               "Each line across the plan marks two posts and two rails. Interior posts are narrower. "
+               "Where present, end gussets face inwards.")
     elif series.cross_tubes == "full-frames":
         key = ("Key: four tongues at the start and four forks at the far end. Length runs between horizontal pin axes. "
                "Each line across the plan marks two posts and two rails. The end gussets face inwards. "
@@ -428,7 +434,7 @@ def _series_facts(series: Series) -> list[tuple[str, bool]]:
                  *SLOPED_FRAME_SIZES, "bolt_centres", "bolt_centres_vertical", "bolt_hole",
                  *END_INSERT_SIZES, *RECEIVER_SIZES, *INSERT_CAP_SIZES, *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES,
                  *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
-                 "cross_od", "lower_tie_od", "upper_tie_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                 "cross_od", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
                  "frame_post_inset", "section_brace_span", "cross_wall", "centre_frame_setback", "section_brace_rise"):
         quantity = getattr(series, name)
         if quantity is not None:
@@ -626,6 +632,8 @@ def _facts(product: Product) -> list[tuple[str, bool]]:
         lines.append((f"section_braces: {places} from the start end", measured))
     elif product.series.cross_tubes == "full-frames":
         lines.append(("section_braces: none in the model", True))
+    if product.omit_gussets:
+        lines.append(("omit_gussets: no end gussets on this length", True))
     if product.first_section_brace:
         lines.append((f"first_section_brace: {product.first_section_brace}", False))
     if product.section_directions:

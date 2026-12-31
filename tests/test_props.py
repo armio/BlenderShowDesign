@@ -380,7 +380,7 @@ def test_the_fields_of_one_kind():
                                  "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
                                               "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                                               "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                                              "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback",
+                                              "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "omit_gussets",
                                               "leg_bore", "leg_front", "leg_rear",
                                               "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                                               "bolt_edge_bevel", "plate_return_radius",

@@ -6,7 +6,7 @@ from itertools import product as pairs
 from ..model import Product, Series
 from . import Connection, Generated, joint_turns, rectangle, section_outside
 from .corner_foot import corner_foot, foot_plan
-from .fork_frame import corner_frame, cross_tube
+from .fork_frame import corner_frame, cross_tube, slender_post
 from .horizontal_fork import horizontal_chord
 from .inset import _close_brace, fitted_tube
 from .mesh import MeshData, merge, tube
@@ -227,7 +227,7 @@ def generate_stacked_box(product: Product) -> Generated:
         for x in blocks:
             parts.append(stacking_block(series, x, False))
             simple.append(stacking_block(series, x, True))
-    cutback = product.frame_cutback.value / 1000 if framed else 0.
+    cutback = product.frame_cutback.value / 1000 if framed and product.frame_cutback is not None else 0.
     small_tie_z = None
     if framed:
         if series.lower_tie_od is not None:
@@ -235,9 +235,14 @@ def generate_stacked_box(product: Product) -> Generated:
         elif series.upper_tie_od is not None:
             small_tie_z = rise
         # Only the paired layout omits the posts at odd stations.
-        # Interior frames have the same mitres as the ends but no gussets.
         for i, x in enumerate(ties, 1):
-            if not full and i % 2:
+            if series.intermediate_post_od is not None:
+                post = series.intermediate_post_od.value / 2000
+                for y in (-half, half):
+                    parts.append(slender_post(x, y, rise, post, radius, _SIDES))
+                for z in (-rise, rise):
+                    parts.append(cross_tube(x, half, z, radius, radius, chord_sides=_SIDES))
+            elif not full and i % 2:
                 for z, size in ((-rise, series.lower_tie_od), (rise, series.upper_tie_od)):
                     diameter = size.value / 1000 if size is not None else 2 * radius
                     parts.append(fitted_tube((x, -half, z), (x, half, z), diameter, _SIDES,
@@ -256,6 +261,8 @@ def generate_stacked_box(product: Product) -> Generated:
     for x, sign in zip(frames, (-1, 1)):
         frame, _ = corner_frame(x, half, radius, cutback, _SIDES, rise=rise)
         parts.append(frame)
+        if product.omit_gussets:
+            continue
         # Frames with all tongues at one end carry the strips inside.
         centre = x + (-sign if uniform_ends else sign) * (radius + series.gusset_plate.value / 2000)
         parts.extend(_gussets(series, centre, half, rise))
@@ -290,5 +297,7 @@ def generate_stacked_box(product: Product) -> Generated:
                      Connection(end, (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(-reach, -width / 2, -height / 2 - depth),
         expected_hi=(length + reach, width / 2, height / 2),
-        estimated=("diagonal_spans", "cross_positions") + (() if backbone or series.alternating_forks else ("section_braces",)),
+        estimated=(("diagonal_spans", "cross_positions")
+                   + (() if backbone or series.alternating_forks else ("section_braces",))
+                   + (("omit_gussets",) if product.omit_gussets else ())),
     )

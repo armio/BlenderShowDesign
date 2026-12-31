@@ -545,6 +545,42 @@ def test_every_station_has_posts_and_full_diameter_ties(stacked, full_frames, as
     assert [(c.name, c.turns) for c in gen.connections] == [("tongue", 1), ("fork", 1)]
 
 
+def test_narrow_posts_keep_full_ties_and_allow_bare_ends(stacked, full_frames, assert_closed_and_outwards):
+    s = full_frames.series
+    series = replace(s, intermediate_post_od=replace(s.cross_od, value=26))
+    part = replace(full_frames, series=series, frame_cutback=None)
+    bare = replace(part, omit_gussets=True, notes="The short assembly omits all eight corner strips.")
+    assert _errors(stacked, part) == _errors(stacked, bare) == []
+    plated, gen = generate(part), generate(bare)
+    assert not size_errors(gen)
+    assert_closed_and_outwards(gen.standard)
+    assert_closed_and_outwards(gen.simple)
+    assert gen.simple == plated.simple
+    assert len(plated.standard.vertices) - len(gen.standard.vertices) == 8 * 8
+    pts = {tuple(round(c, 7) for c in p) for p in gen.standard.vertices}
+    for x in (.096, .55, 1., 1.45, 1.904):
+        for sign in (-1, 1):
+            assert (round(x + .03, 7), 0., sign * .23) in pts
+            if x in (.096, 1.904):
+                assert (round(x + .03, 7), sign * .12, 0.) in pts
+            else:
+                # Both rims of each 26 mm post meet a 60 mm chord.
+                for z in (-.2, .2):
+                    assert (round(x + .013, 7), sign * .12, z) in pts
+    estimates = json.loads(build_props(bare, gen, "test")["bsd_estimated"])
+    assert "intermediate_post_od" in estimates
+    assert not {"gusset_width", "gusset_setback", "gusset_plate"}.intersection(estimates)
+
+
+def test_narrow_posts_and_bare_ends_need_full_frames(stacked, vertical_fork, full_frames):
+    round_frames = replace(full_frames, frame_cutback=None)
+    for part, size in ((round_frames, 8), (round_frames, 60), (vertical_fork, 26)):
+        series = replace(part.series, intermediate_post_od=replace(part.series.cross_od, value=size))
+        assert any("intermediate_post_od" in e for e in _errors(stacked, replace(part, series=series)))
+    for part in (vertical_fork, replace(full_frames, notes=None)):
+        assert any("omit_gussets" in e for e in _errors(stacked, replace(part, omit_gussets=True)))
+
+
 @pytest.mark.parametrize("lengths", [
     ((155, 530), (600, 940)), ((155, 500), (570, 940)),
 ])

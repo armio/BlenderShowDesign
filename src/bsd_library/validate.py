@@ -63,13 +63,13 @@ _SERIES_FACTS = ("profile", "connection_system", "connection_system_published", 
                  *_CHAMFERED_END, "end_plate_return_height", *SLOPED_FRAME_SIZES, *END_INSERT_SIZES, *_RECEIVER, *RECEIVER_PROFILES,
                  "pin_layout", *INSERT_CAP_SIZES,
                  "bolt_centres", "bolt_centres_vertical", "bolt_hole", "cross_od", "diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
-                 "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "section_brace_od", "frame_post_inset", "section_brace_span",
+                 "diagonal_faces", "cross_tubes", "lower_tie_od", "upper_tie_od", "intermediate_post_od", "section_brace_od", "frame_post_inset", "section_brace_span",
                  "cross_wall", "centre_frame_setback", "section_brace_rise", *FRAME_PLATE_SIZES, *GUSSET_SIZES, *CABLE_SIZES, *ROLLING_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES, "frame_edge_radius",
                  *FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES, "load_document")
 _PRODUCT_FACTS = ("part_numbers", "finish", "length", "size", "extent", "ways", "brace_panels", "panel_nodes",
                   "top_panel_nodes", "panel_run", "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
                   "bottom_spans", "internal_frames", "castors", "castor_diameter",
-                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "rail_starts", "rail_counts", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
+                  "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback", "omit_gussets", "rail_starts", "rail_counts", *SOCKET_LAYOUT, *PLATE_EDGE_SIZES,
                   *CORNER_PLATE_SIZES, "plan_spans", "side_offsets",
                   "diagonal_directions", "cross_positions", "diagonal_cut", "first_diagonal", "first_top_diagonal", "frame_centres", "section_braces",
                   "first_section_brace", "section_directions", "end_fitting", *INSERT_CAP_SIZES, "insert_cap_layout",
@@ -250,6 +250,7 @@ def _check_series(subject: _Subject, series: Series) -> None:
     _check_quantity(subject, series, "cross_od", series.cross_od)
     _check_quantity(subject, series, "lower_tie_od", series.lower_tie_od)
     _check_quantity(subject, series, "upper_tie_od", series.upper_tie_od)
+    _check_quantity(subject, series, "intermediate_post_od", series.intermediate_post_od)
     _check_quantity(subject, series, "section_brace_od", series.section_brace_od)
     _check_quantity(subject, series, "diagonal_run", series.diagonal_run)
     _check_quantity(subject, series, "brace_inset", series.brace_inset)
@@ -409,6 +410,15 @@ def _check_cross(subject: _Subject, series: Series) -> None:
         for field in ("lower_tie_od", "upper_tie_od"):
             if getattr(series, field) is not None:
                 subject.error(f"{field} needs paired-frames with horizontal pins")
+    if series.intermediate_post_od is not None:
+        if series.cross_tubes != "full-frames":
+            subject.error("intermediate_post_od needs full-frames")
+        if _usable(series.intermediate_post_od):
+            diameter = series.intermediate_post_od.value
+            if _usable(series.chord_od) and diameter >= series.chord_od.value:
+                subject.error("intermediate_post_od must be smaller than chord_od")
+            if _usable(series.cross_wall) and 2 * series.cross_wall.value >= diameter:
+                subject.error("cross_wall must be less than half intermediate_post_od")
     if series.section_brace_od is not None and series.cross_tubes not in ("paired-frames", "full-frames", "rolling-frames"):
         subject.error("section_brace_od needs paired-frames, full-frames or rolling-frames")
     if (series.cross_tubes == "alternating" or _paired_posts(series)) and series.cross_wall is not None:
@@ -874,7 +884,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     ties, spans, sections = product.cross_positions, product.diagonal_spans, product.section_braces
     full = series.cross_tubes == "full-frames"
     framed = full or series.cross_tubes == "paired-frames"
-    if framed and product.frame_cutback is None:
+    if framed and product.frame_cutback is None and series.intermediate_post_od is None:
         subject.error("frames with paired ties need frame_cutback")
     if not spans or not product.first_diagonal or len(spans) % 2:
         subject.error(f"{kind} need an even number of diagonal_spans and first_diagonal")
@@ -900,7 +910,7 @@ def _check_stacked_layout(subject: _Subject, product: Product) -> tuple[float, f
     width, rise = series.width.value - chord, series.height.value - chord
     inboard = vertical and series.pin_layout != "horizontal-mixed"
     if vertical or bare:
-        edge = start + chord / 2 + (series.gusset_plate.value if inboard else 0.)
+        edge = start + chord / 2 + (series.gusset_plate.value if inboard and not product.omit_gussets else 0.)
     elif short:
         edge = start + 2 * position.value + series.stack_width.value / math.sqrt(2)
     else:
@@ -1772,7 +1782,14 @@ def _check_product(subject: _Subject, product: Product) -> None:
             _check_opposite_spans(subject, product, series, frames)
         if product.cross_positions is not None:
             _check_cross_positions(subject, product)
+        if product.omit_gussets:
+            if series.cross_tubes != "full-frames":
+                subject.error("omit_gussets needs full-frames")
+            if not product.notes:
+                subject.error("explain omit_gussets in notes")
         if product.frame_cutback is not None:
+            if series.intermediate_post_od is not None:
+                subject.error("frame_cutback cannot be used with intermediate_post_od")
             if series.end_frame_wall is not None:
                 paired_feet = series.stack_plate is not None and series.end_plate is not None
                 paired = paired_feet or _paired_posts(series)

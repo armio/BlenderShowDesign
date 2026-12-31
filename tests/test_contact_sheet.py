@@ -550,6 +550,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'locator_width = { mm = 25, estimated = true, basis = "walk" }\n'
          'locator_drop = { mm = 25, estimated = true, basis = "walk" }\n'
          'locator_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'intermediate_post_od = { mm = 24, estimated = true, basis = "walk" }\n'
          'section_brace_od = { mm = 32, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
          'brace_inset = { mm = 61.0, estimated = true, basis = "walk" }\n'
@@ -597,6 +598,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'bottom_spans = [[152, 461], [510, 812]]\n'
          'internal_frames = [651.125, 1826]\n'
          'castors = [[326, -92.7, -4.625], [825, 93, 174]]\n'
+         'omit_gussets = true\n'
          'frame_cutback = { mm = 14, estimated = true, basis = "walk" }\n'
          'plate_corner_cut = { mm = 56, estimated = true, basis = "walk" }\n'
          'plate_edge_radius = { mm = 2, estimated = true, basis = "walk" }\n'
@@ -691,6 +693,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.locator_width": "locator_width: 25 mm, estimated, basis: walk",
         "Series.locator_drop": "locator_drop: 25 mm, estimated, basis: walk",
         "Series.locator_radius": "locator_radius: 25 mm, estimated, basis: walk",
+        "Series.intermediate_post_od": "intermediate_post_od: 24 mm, estimated, basis: walk",
         "Series.section_brace_od": "section_brace_od: 32 mm, estimated, basis: walk",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 61 mm, estimated, basis: walk",
@@ -737,6 +740,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.bottom_spans": "bottom_spans: 152–461 mm, 510–812 mm from the start end",
         "Product.internal_frames": "internal_frames: 651.125 mm, 1826 mm from the start end",
         "Product.castors": "castors: (326 mm, -92.7 mm, -4.625°), (825 mm, 93 mm, 174°)",
+        "Product.omit_gussets": "omit_gussets: no end gussets on this length",
         "Product.frame_cutback": "frame_cutback: 14 mm, estimated, basis: walk",
         "Product.plate_corner_cut": "plate_corner_cut: 56 mm, estimated, basis: walk",
         "Product.plate_edge_radius": "plate_edge_radius: 2 mm, estimated, basis: walk",
@@ -801,7 +805,7 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     assert expected["Product.side_offsets"] in marked(svg)
     assert expected["Product.plan_spans"] in marked(svg)
     assert expected["Product.top_spans"] in marked(svg)
-    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail", "frame_cutback",
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail", "frame_cutback", "omit_gussets",
                   "leg_bore", "leg_front", "leg_rear", "rail_starts", "rail_counts",
                   "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
                   "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
@@ -851,6 +855,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "bottom_spans": "start and end positions of the bottom diagonals",
         "internal_frames": "positions of the internal frames",
         "castors": "castor positions, directions, mounting details and single joining orientation",
+        "omit_gussets": "absence of end gussets",
         "frame_cutback": "distance from each chord axis to the frame tube cut",
         "plate_corner_cut": "corner cut on this straight",
         "plate_edge_radius": "radius around the front edge of the plate",
@@ -1035,6 +1040,7 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "locator_width": "width along x of each stacking locator",
         "locator_drop": "height of the locator under the end rail",
         "locator_radius": "radius of the recess on each locator end",
+        "intermediate_post_od": "diameter of the intermediate posts",
         "section_brace_od": "diameter of the internal diagonals",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",

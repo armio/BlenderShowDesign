@@ -250,3 +250,60 @@ def open_frame(x, half, rise, radius, sides, *, hole=0., pitch=0.):
     mesh = _rails(x, half, rise, radius, radius, _FRAME_RAILS, _profile(sides), top,
                   extra=((posts, bottom),))
     return _drill_top(mesh, x, rise, hole, pitch) if hole else mesh
+
+
+def slender_post(x, y, rise, radius, stock, sides):
+    """Seat both rims of a narrow post against the chord and the transverse tie.
+
+    In local coordinates v points inward along the tie. The chord limits
+    the rim on the outside and where v < |u|. Elsewhere the tie does.
+    Split the caps on these bisectors and at every change of stock facet.
+    """
+    step = math.tau / sides
+    diagonal = radius / math.sqrt(2)
+    stops = {0., diagonal, radius}
+    for i in range(1, sides // 4):
+        for size in (radius, stock):
+            t = size * math.sin(i * step)
+            if t < radius and all(abs(t - a) > 1e-10 for a in stops):
+                stops.add(t)
+    vertices, faces, rim = {}, [], set()
+    sign = 1 if y < 0 else -1
+
+    def vertex(u, v, height):
+        p = (x + sign * u, y + sign * v, height)
+        return vertices.setdefault(p, len(vertices))
+
+    def strips(direction, section):
+        # One half of each planar cap patch. Successive strips share
+        # an edge except at the two tips, where it collapses to a point.
+        previous = None
+        for t in sorted(stops):
+            if section != "outside" and t > diagonal:
+                break
+            extent = math.sqrt(max(0., radius ** 2 - t ** 2)) if t != diagonal else t
+            a = (math.floor(math.asin(t / stock) / step) + .5) * step
+            height = rise - (stock * math.cos(step / 2) - t * math.sin(a)) / math.cos(a)
+            if section == "outside":
+                start, end = (0., -t), (direction * extent, -t)
+            elif section == "chord":
+                start, end = (direction * t, t), (direction * extent, t)
+            else:
+                start, end = (direction * t, t), (direction * t, extent)
+            # Always traverse a strip in the same sense about +Z.
+            rim.add((*end, height))
+            row = [(vertex(*start, z), vertex(*end, z)) for z in (-height, height)]
+            if previous:
+                for top, ((u, v), (w, h)) in enumerate(zip(previous, row)):
+                    face = tuple(dict.fromkeys((u, v, h, w)))
+                    forward = (direction > 0) == (section == "chord")
+                    faces.append(face if forward == bool(top) else face[::-1])
+            previous = row
+
+    for direction in (-1, 1):
+        for section in ("outside", "chord", "tie"):
+            strips(direction, section)
+    loop = sorted(rim, key=lambda p: math.atan2(p[1], p[0]))
+    for (u, v, a), (w, t, b) in pairwise([*loop, loop[0]]):
+        faces.append((vertex(u, v, -a), vertex(w, t, -b), vertex(w, t, b), vertex(u, v, a)))
+    return MeshData(tuple(vertices), tuple(faces))
