@@ -167,11 +167,19 @@ def generate_corner_box(product):
         parts.append(fitted_tube(start, end, diameter, _SIDES, radius, chord_sides=_SIDES, cutback=cut))
 
     pitch = (length - 2 * inset) / product.brace_panels
-    for i in range(product.brace_panels + 1):
-        x = inset + i * pitch
+    estimated = ("diagonal_spans", "section_braces", "frame_centres")
+    if product.cross_positions is None:
+        stations = [inset + i * pitch for i in range(product.brace_panels + 1)]
+    else:
+        stations = [inset, *(x / 1000 for x in product.cross_positions), length - inset]
+        estimated += ("cross_positions",)
+    for i, x in enumerate(stations):
         plan.append(((x, -half), (x, half)))
         if i % 2:
-            web((x, -half, rise), (x, half, rise))
+            if series.upper_tie_od is None:
+                web((x, -half, rise), (x, half, rise))
+            else:
+                web((x, -half, rise), (x, half, rise), series.upper_tie_od.value / 1000, flat)
             web((x, -half, -rise), (x, half, -rise), 2 * radius, flat)
         else:
             frame, seat = corner_frame(x, half, radius, flat, _SIDES, rise=rise)
@@ -212,5 +220,5 @@ def generate_corner_box(product):
         connections=(Connection("end_a", (0., 0., 0.), (-1., 0., 0.), up, turns),
                      Connection("end_b", (length, 0., 0.), (1., 0., 0.), up, turns)),
         expected_lo=(0., -width / 2, -height / 2), expected_hi=(length, width / 2, height / 2),
-        estimated=("diagonal_spans", "section_braces", "frame_centres"),
+        estimated=estimated,
     )
