@@ -1,0 +1,145 @@
+schema = 1
+
+[series]
+id = "tyler.sd16-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x16 Standard Duty Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "sd16-fv"
+connection_system_published = "Vertical Fork Ended"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16"', source = "cat27", page = "12, Standard 16x16 heading and 26, 826 series" }
+height = { mm = 406.4, published = '16"', source = "cat27", page = "12, Standard 16x16 heading and 26, 826 series" }
+chord_od = { mm = 50.8, estimated = true, source = "cad60", basis = "A 1 in radius on each of the four chord cylinders gives 16 in outside at a 14 in pitch in both directions. Cad96 and cad120 agree." }
+chord_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "The spigot files have solid cylinders. Assume the .125 in wall of the 2 in Standard Bolt chords in item 1 on page 1." }
+cross_od = { mm = 50.8, estimated = true, source = "cad60", basis = "All ties and the four end posts have 1 in radius in each assembly." }
+intermediate_post_od = { mm = 25.4, estimated = true, source = "cad60", basis = "The two upright cylinders at each interior station have .5 in radius in cad60, cad96 and cad120." }
+cross_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "Use the .125 in wall of the 1 in posts and 2 in ties in items 2 and 3 on page 1. Assume tie stock for the round 2 in end posts." }
+brace_od = { mm = 25.4, estimated = true, source = "cad60", basis = "Side and internal diagonal cylinders have .5 in radius at all three lengths." }
+brace_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "Items 4 and 5 on page 1 give .125 in walls on the same diameter side and internal diagonals in the bolted version." }
+diagonal_faces = "sides"
+cross_tubes = "full-frames"
+pin_layout = "horizontal"
+gusset_plate = { mm = 6.35, estimated = true, source = "cad96", basis = "Corner strips span 4.1877 to 4.4377 in from the tongue pins and 4.1875 to 4.4375 in from the fork pins. Cad120 agrees. Cad60 has none." }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "The first and last post axes are 3.1875 in from the pin planes. Fit the end ties to the posts at all lengths." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad60", basis = "Both blocks have a .375 in radius through bore running along Y in the assembly." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad60", basis = "Tips extend .9375 in beyond the pin planes for an overall length of 61.875 in." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "The chord cylinders run from 1.8125 to 58.1875 in between pin planes at 0 and 60 in." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "Cheek flats lie .34375 in either side of the chord centre." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "The centre of the round closing the slot lies 1.21875 in behind the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "The semicircular end of the slot has radius .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "Inner cheek rounds have radius .1875 in. The outside torus has the same minor radius on a major radius of .8125 in." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "The .5625 in radius recess faces outwards on each fork. Only the pin bore crosses the inner cheek." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The spotface floor lies .8125 in from the shaft axis." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad60", basis = "Parallel tongue faces lie .3125 in either side of the shaft axis." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "The two shoulder cylinders are centred 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "Each shoulder cylinder has a .5 in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "The nose torus has a .375 in minor radius on a .625 in major radius. The round starts .5625 in beyond the pin." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad96", basis = "The nearer edge of each 45 degree strip cuts the frame axes about 1.41421 in from their intersection. Fit a perpendicular setback of 1 in." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad96", basis = "The far edge cuts the same axes about 4.24264 in from the corner. Dividing the difference by the square root of two gives 2 in. Cad120 has the same eight inboard strips." }
+not_published = ["load_document"]
+
+# Cat24 p. 22 and cat27 p. 26 identify all three 826 codes. FV means
+# fixed vertical fork and P means semi-gloss black powder coating.
+# Cat24 p. 10 shows horizontal 826 FHPs. Web describes horizontal
+# asexual ends and lists weights under Fork Ended without a code.
+# Cat27 p. 12 and cat24 p. 10 give the size and finishes but show a
+# bolt plate load table. No vertical fork load table was identified.
+# Use bolt only for comparable tube walls. Its rectangular end members
+# differ from the round end posts in the spigot drawings.
+#
+# Match the three Standard Spigot drawings linked by web to these
+# codes by size, pin spacing and fixed vertical fork layout. The files
+# carry no order codes. Verify this match before relying on the drafts.
+# The DWG reader reported code 68 on all three. Apply the rotation
+# and extrusion direction of each of the eight inserts. Centre the
+# section on Y = 7.8125 and Z = 7 in and turn the plan 180 degrees.
+# This puts four tongues at X = 0 and four forks at the far pins.
+# The same two local end profiles occur in each file.
+#
+# Estimate each side span by projecting its cylinder axis to both
+# chord levels 14 in apart. The two sides agree. At each interior
+# frame use the mean X of the two posts and two ties. This moves
+# each tube less than .001 mm. Preserve the individual bay lengths.
+# Count transverse diagonals separately, reading from negative to
+# positive Y. The CAD tubes run to the chord axes and overlap there.
+# Saddle cuts are estimates. No shoulder flats are dimensioned.
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, 16x16 item numbers"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Standard 16x16"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/16x16/"
+title = "16×16"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "bolt"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-120-Standard-Bolt-Truss-Cut-Sheet.pdf"
+title = '16" x 16" x 120" Bolting Truss, tube wall comparison'
+edition = "Revision A, 02/11/2008"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-60-spigot-truss.dwg"
+title = "16x16 (60)(Standard Spigot) CAD"
+edition = "18 October 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-96-spigot-truss.dwg"
+title = "16x16 (96)(Standard Spigot) CAD"
+edition = "18 October 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/16-x-16-x-120-spigot-truss.dwg"
+title = "16x16 (120)(Standard Spigot) CAD"
+edition = "18 October 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd16-fv.826060-fvp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["826060-FVP"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60"', source = "cat27", page = "26, 826060-FVP" }
+not_recorded = ["weight"]
+brace_panels = 4
+diagonal_spans = [[128.70135, 392.77925], [462.90562, 726.93807], [797.063, 1061.11818], [1131.2241, 1395.27928]]
+first_diagonal = "down"
+cross_positions = [427.83562, 762.0031, 1096.17058]
+section_braces = [619.83407]
+first_section_brace = "down"
+omit_gussets = true
+status = "draft"
+status_reason = "Confirm the match of 826060-FVP to cad60, the weight, tube walls, joint cuts and absence of gussets."
+rev = 1
+notes = "Cad60 gives four panels per side at 36.594 to 36.599 degrees from vertical. One internal diagonal falls across the section 24.402916 in from the tongue pins. All 33 frame and web solids including the four chords are round. There are no corner strips. Fit the top ties .0413 mm higher at chord level and move the first pair of ties .0073 mm towards the tongues. Web gives 88 lbs for the 5 ft fork truss without specifying the fork type. Confirm the weight for 826060-FVP."
