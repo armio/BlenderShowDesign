@@ -5,7 +5,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 
-from .props import is_gear, read_float
+from .props import is_gear, read_float, read_json
+from .text import is_text
 
 RIGGING_NOTE = "Weights are totals of catalog figures. A qualified person must check any rigging."
 POUNDS_PER_KG = 2.2046226218
@@ -29,11 +30,12 @@ class Summary:
     without_weight: int
     uncounted: int
     scaled: int = 0
+    estimated_weight: int = 0
 
 
 def summarise(objs: Iterable) -> Summary:
     """The totals of `objs`: Blender objects, or anything with `.get`."""
-    count = other = without_weight = uncounted = scaled = 0
+    count = other = without_weight = uncounted = scaled = estimated_weight = 0
     # Add the same decimal figures that _rounded reads. A float sum can fall
     # just short of a half depending on the order of the pieces.
     totals = Context(prec=_DIGITS)
@@ -49,6 +51,7 @@ def summarise(objs: Iterable) -> Summary:
                 without_weight += 1
             else:
                 weight_kg = totals.add(weight_kg, Decimal(repr(weight)))
+                estimated_weight += _weight_may_be_estimated(obj)
             power = read_positive(obj, "bsd_power_w")
             if power is not None:
                 power_w = totals.add(power_w, Decimal(repr(power)))
@@ -56,7 +59,16 @@ def summarise(objs: Iterable) -> Summary:
         else:
             other += 1
         uncounted += _may_be_more(obj, gear, holding)
-    return Summary(count, other, float(weight_kg), float(power_w), without_weight, uncounted, scaled)
+    return Summary(count, other, float(weight_kg), float(power_w), without_weight, uncounted, scaled,
+                   estimated_weight)
+
+
+def _weight_may_be_estimated(obj) -> bool:
+    if obj.get("bsd_estimated") in (None, ""):
+        return False
+    names = read_texts(obj, "bsd_estimated")
+    # A list that cannot be read does not show that the weight is the maker's figure, so it counts.
+    return names is None or "weight" in names
 
 
 def is_scaled(obj) -> bool:
@@ -125,6 +137,15 @@ def read_positive(obj, key: str) -> float | None:
     """
     number = read_float(obj, key)
     return number if number is not None and number > 0 else None
+
+
+def read_texts(obj, key: str) -> list[str] | None:
+    """The list of texts in the JSON property `key`, or None if it holds anything else."""
+    default = []
+    items = read_json(obj, key, default)
+    if items is default or not all(is_text(item) for item in items):
+        return None
+    return items
 
 
 def format_number(value: float, decimals: int) -> str:

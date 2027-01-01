@@ -18,6 +18,13 @@ def _product(catalog, ident="test.box.3000"):
     return next(p for p in catalog.products if p.id == ident)
 
 
+def test_single_finish_keeps_placed_properties_with_the_part_number(fixture_catalog):
+    product = dataclasses.replace(_product(fixture_catalog), finish="black")
+    props = build_props(product, generate(product), "0.1.0")
+    assert props["bsd_finish"] == "black"
+    assert json.loads(props["bsd_finishes"]) == ["black"]
+
+
 def test_build_props(fixture_catalog):
     product = _product(fixture_catalog)
     p = build_props(product, generate(product), "0.1.0")
@@ -312,8 +319,9 @@ def test_turns_is_the_fifth_key_of_a_connection_point(fixture_catalog):
         assert points and all(list(point) == ["name", "pos", "dir", "up", "turns"] for point in points)
 
 
-@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres", "bolt_hole",
-                                  "bolt_centres_inner", "cross_od", "bay_top_od", "bay_bottom_od", "diagonal_foot"])
+@pytest.mark.parametrize("name", ["brace_pitch", "brace_wall", "end_plate", "end_plate_bar", "bolt_centres",
+                                  "bolt_centres_vertical", "bolt_centres_inner", "bolt_hole", "cross_od",
+                                  "bay_top_od", "bay_bottom_od", "diagonal_foot"])
 def test_a_new_estimated_size_of_the_series_is_named_and_not_written(fixture_catalog, name):
     product = _product(fixture_catalog)
     quantity = dataclasses.replace(product.series.brace_od, value=40.0)
@@ -334,14 +342,21 @@ def test_an_estimated_brace_pitch_is_named_on_a_straight_only(fixture_catalog, i
 
 
 @pytest.mark.parametrize(("ident", "names"), [
-    ("test.box.3000", ["brace_panels", "panel_nodes", "panel_run", "section_directions", "length", "chord_wall",
-                       "weight", "power", "cross_tubes", "first_diagonal"]),
+    ("test.box.3000", ["brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "top_spans",
+                       "plan_spans", "side_offsets", "cross_positions", "cross_faces",
+                       "opposed_panel_offset", "opposite_spans", "section_directions", "receiver_outer_profile",
+                       "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
+                       "length", "chord_wall", "weight", "power", "cross_tubes", "first_diagonal", "first_top_diagonal"]),
     ("test.box.c3", ["size", "extent", "ways", "chord_wall", "weight", "power"]),
 ])
 def test_a_series_name_that_the_kind_cannot_hold_is_left_out(fixture_catalog, ident, names):
     product = _product(fixture_catalog, ident)
-    listed = ("brace_panels", "panel_nodes", "panel_run", "section_directions", "size", "extent", "ways",
-              "length", "chord_wall", "weight", "cross_tubes", "first_diagonal")
+    listed = ("brace_panels", "panel_nodes", "top_panel_nodes", "panel_run", "diagonal_spans", "top_spans",
+              "plan_spans", "side_offsets", "cross_positions", "cross_faces",
+              "section_directions", "opposed_panel_offset", "opposite_spans", "receiver_outer_profile",
+              "receiver_inner_profile", "pin_layout", "end_fitting", "bend_radius", "end_bend",
+              "size", "extent", "ways", "length", "chord_wall", "weight", "cross_tubes", "first_diagonal",
+              "first_top_diagonal")
     series = dataclasses.replace(product.series, not_published=listed)
     # The product's own names are its own to list, and a name the series lists too appears once.
     own = dataclasses.replace(product, series=series, not_published=("power", "weight"))
@@ -364,8 +379,24 @@ def test_not_published_names_of_lists_that_could_not_be_read(fixture_catalog):
 
 def test_the_fields_of_one_kind():
     assert OTHER_KIND_FIELDS == {"straight": ("ways", "size", "extent", "through", "side_braces"),
-                                 "junction": ("length", "brace_panels", "panel_nodes", "panel_run", "first_diagonal",
-                                              "section_braces", "first_section_brace", "section_directions")}
+                                 "junction": ("length", "brace_panels", "panel_nodes", "top_panel_nodes", "panel_run",
+                                              "opposed_panel_offset", "opposite_spans", "diagonal_spans", "top_spans",
+                                              "bottom_spans", "internal_frames", "castors", "castor_diameter",
+                                              "castor_tie_wall", "castor_stud_height", "castor_trail", "rolling_height", "frame_cutback",
+                                              "second_section_brace_od", "omit_gussets",
+                                              "leg_bore", "leg_front", "leg_rear",
+                                              "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                                              "bolt_edge_bevel", "plate_return_radius",
+                                              "corner_plate_offset", "corner_plate_radius", "corner_plate_gap",
+                                              "plan_spans", "side_offsets",
+                                              "diagonal_directions", "cross_positions", "cross_faces", "rail_starts", "rail_counts",
+                                              "diagonal_cut", "first_diagonal", "first_top_diagonal",
+                                              "frame_centres", "section_braces", "first_section_brace", "section_directions",
+                                              "end_fitting", "insert_cap_offset", "insert_cap_diameter", "insert_cap_layout",
+                                              "insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle",
+                                              "insert_pin_hole", "insert_pin_shank",
+                                              "side_hole_diameter", "side_hole_inset", "side_hole_pitch",
+                                              "side_hole_last_pitch", "side_hole_bore", "bend_radius", "end_bend")}
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
@@ -398,7 +429,10 @@ def test_the_estimates_and_sources_of_a_plate_are_written(fixture_catalog):
 
 @pytest.mark.parametrize("ident", ["test.box.3000", "test.box.c3"])
 @pytest.mark.parametrize("sizes,setting", [
+    ({"end_plate_return_height", "bolt_centres_vertical", "end_frame_setback", "end_frame_wall", "end_frame_cut",
+      "end_insert_bore", "end_insert_depth", "end_insert_lip", "end_insert_clearance"}, "cross_tubes"),
     ({"receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}, "receiver_rings"),
+    ({"insert_cap_offset", "insert_cap_diameter"}, "insert_cap_layout"),
 ])
 def test_receiver_facts_apply_to_straights_only(fixture_catalog, ident, sizes, setting):
     product = _product(fixture_catalog, ident)
@@ -467,24 +501,94 @@ def test_cross_od_is_a_fact_of_straights_alone(fixture_catalog, ident, named):
 
 
 @pytest.mark.parametrize(("ident", "named"), [("test.box.3000", True), ("test.box.c3", False)])
-@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset"])
+@pytest.mark.parametrize("name", ["diagonal_run", "brace_inset", "frame_inset", "chord_pitch",
+                                  "frame_post_inset", "section_brace_span", "cross_wall",
+                                  "centre_frame_setback", "section_brace_rise", "frame_edge_radius", *props.FRAME_PLATE_SIZES, *props.GUSSET_SIZES,
+                                  *props.FORK_SIZES, *props.STACK_SIZES, *props.PLAN_BRACE_SIZES])
 def test_panel_sizes_are_facts_of_straights_alone(fixture_catalog, ident, named, name):
     product = _product(fixture_catalog, ident)
     guess = dataclasses.replace(product.series.chord_wall, value=250.0)
     estimated = dataclasses.replace(product, series=dataclasses.replace(product.series, **{name: guess}))
-    written = json.loads(build_props(estimated, generate(estimated), "0.1.0")["bsd_estimated"])
+    written = json.loads(build_props(estimated, generate(product), "0.1.0")["bsd_estimated"])
     assert (name in written) is named
     listed = dataclasses.replace(product, series=dataclasses.replace(product.series, not_published=(name,)))
     assert (name in not_published_names(listed)) is named
 
 
+def test_bend_radius_estimate_is_named_only_on_its_product(fixture_catalog):
+    product = _product(fixture_catalog)
+    radius = dataclasses.replace(product.series.chord_wall, value=19.4)
+    changed = dataclasses.replace(product, bend_radius=radius)
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {"bend_radius"}
+
+
+def test_end_fitting_uses_the_product_estimates_and_cites_its_drawing(fixture_catalog):
+    product = _product(fixture_catalog)
+    drawing = dataclasses.replace(product.series.sources["ds"], key="fit", title="Short fitting")
+    series = dataclasses.replace(product.series, sources={**product.series.sources, "fit": drawing})
+    sizes = {"frame_inset", "receiver_length", "receiver_od", "receiver_bore", "pin_offset", "pin_hole", "pin_exit"}
+    fitting = dict.fromkeys(sizes, dataclasses.replace(series.chord_wall, source="fit"))
+    fitting["chord_wall"] = dataclasses.replace(series.chord_wall, published="3 mm", estimated=False, source="ds")
+    record = dataclasses.replace(product, series=series, end_fitting=fitting)
+    values = build_props(record, generate(product), "0.1.0")
+    estimates = set(json.loads(values["bsd_estimated"]))
+    assert sizes <= estimates and "chord_wall" not in estimates
+    assert "Short fitting" in [s["title"] for s in json.loads(values["bsd_sources"])]
+
+
+@pytest.mark.parametrize("slotted", [False, True])
+def test_insert_cap_estimates_and_source_follow_the_model(fixture_catalog, slotted):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    series = product.series
+    drawing = dataclasses.replace(series.sources["ds"], key="caps", title="Insert detail")
+    sizes = dict(receiver_length=80, receiver_od=46, receiver_bore=36, pin_offset=48, pin_hole=9, pin_exit=7,
+                 frame_inset=100, insert_cap_offset=154, insert_cap_diameter=16)
+    figures = {key: dataclasses.replace(series.chord_wall, value=mm, source="caps" if key.startswith("insert_cap") else "ds")
+               for key, mm in sizes.items()}
+    if slotted:
+        product = dataclasses.replace(product, insert_cap_offset=figures.pop("insert_cap_offset"),
+                                      insert_cap_diameter=figures.pop("insert_cap_diameter"),
+                                      insert_cap_inner_diameter=dataclasses.replace(series.chord_wall, value=6.5),
+                                      insert_cap_slot_angle=12.5, insert_cap_bevel_angle=18)
+    series = dataclasses.replace(series, sources={**series.sources, "caps": drawing}, receiver_rings=1, **figures)
+    product = dataclasses.replace(product, series=series, insert_cap_layout="negative-y-vertical")
+    values = build_props(product, generate(product), "0.1.0")
+    expected = {"insert_cap_diameter", "insert_cap_offset", "insert_cap_layout"}
+    if slotted:
+        expected.update(("insert_cap_inner_diameter", "insert_cap_slot_angle", "insert_cap_bevel_angle"))
+    assert {name for name in json.loads(values["bsd_estimated"]) if name.startswith("insert_cap_")} == expected
+    assert "Insert detail" in [source["title"] for source in json.loads(values["bsd_sources"])]
+
+
+def test_castor_estimates_and_published_height_are_separate(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    measured = dataclasses.replace(product.series.chord_wall, value=73)
+    changed = dataclasses.replace(product, castor_diameter=measured, frame_cutback=measured,
+                                  castor_tie_wall=dataclasses.replace(measured, value=3.6),
+                                  rolling_height=product.series.height)
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {
+        "castor_diameter", "castor_tie_wall", "frame_cutback"}
+
+
+def test_insert_pin_sizes_are_estimated_only_on_the_pierced_straight(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    hole = dataclasses.replace(product.series.chord_wall, value=13)
+    changed = dataclasses.replace(product, insert_pin_hole=hole, insert_pin_shank=dataclasses.replace(hole, value=12))
+    assert props.estimated_quantities(changed) == props.estimated_quantities(product) | {
+        "insert_pin_hole", "insert_pin_shank"}
+
+
 def test_panel_nodes_are_named_as_estimated_only_when_given(fixture_catalog):
-    product = dataclasses.replace(_product(fixture_catalog), brace_panels=2)
+    record = _product(fixture_catalog)
+    series = dataclasses.replace(record.series, diagonal_faces="all-opposed")
+    product = dataclasses.replace(record, series=series, brace_panels=2)
     for nodes in ((), (35.0, 975.0, 2950.5)):
-        record = dataclasses.replace(product, panel_nodes=nodes, panel_run=900.0 if nodes else None)
+        record = dataclasses.replace(product, panel_nodes=nodes, panel_run=900.0 if nodes else None,
+                                     opposed_panel_offset=0.0 if nodes else None)
         written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
         assert ("panel_nodes" in written) is bool(nodes)
         assert ("panel_run" in written) is bool(nodes)
+        assert ("opposed_panel_offset" in written) is bool(nodes)
 
 
 def test_braces_inside_the_truss_are_named_as_estimated(fixture_catalog):
@@ -531,3 +635,33 @@ def test_the_depth_of_the_strips_behind_corner_parts_is_a_fact_of_blocks_too(fix
         assert ("end_plate_return" in estimated_quantities(record)) is named
         listed = dataclasses.replace(series, end_plate_return=None, not_published=("end_plate_return",))
         assert ("end_plate_return" in not_published_names(dataclasses.replace(product, series=listed))) is named
+
+
+def test_estimated_front_plate_dimensions_are_written_for_one_length(fixture_catalog):
+    product = _product(fixture_catalog, "test.boxb.2000")
+    guess = product.series.chord_wall
+    rounded = dataclasses.replace(product, plate_corner_cut=dataclasses.replace(guess, value=56),
+                                  plate_edge_radius=dataclasses.replace(guess, value=2),
+                                  bolt_edge_radius=dataclasses.replace(guess, value=1),
+                                  bolt_edge_bevel=dataclasses.replace(guess, value=2),
+                                  plate_return_radius=dataclasses.replace(guess, value=3),
+                                  corner_plate_offset=dataclasses.replace(guess, value=28),
+                                  corner_plate_radius=dataclasses.replace(guess, value=4),
+                                  corner_plate_gap=dataclasses.replace(guess, value=8))
+    model = generate(product)
+    original = build_props(product, model, "0.1.0")
+    written = build_props(rounded, model, "0.1.0")
+    assert set(json.loads(written["bsd_estimated"])) - set(json.loads(original["bsd_estimated"])) == {
+        "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+        "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"}
+
+
+@pytest.mark.parametrize(("places", "named"), [((1500.0,), True), ((), False)])
+def test_the_places_of_ties_are_an_estimate_only_where_there_are_ties(fixture_catalog, places, named):
+    product = _product(fixture_catalog)
+    guess = dataclasses.replace(product.series.chord_wall, value=20.0)
+    series = dataclasses.replace(product.series, intermediate_post_od=guess)
+    record = dataclasses.replace(product, series=series, cross_positions=places)
+    written = json.loads(build_props(record, generate(record), "0.1.0")["bsd_estimated"])
+    assert ("cross_positions" in written, "intermediate_post_od" in written) == (named, named)
+    assert ("intermediate_post_od" in estimated_quantities(record)) is named

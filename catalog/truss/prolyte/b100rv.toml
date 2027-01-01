@@ -1,0 +1,389 @@
+schema = 1
+
+[series]
+id = "prolyte.b100rv"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "B100RV Rectangular"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-b100rv"
+connection_system_published = "CCS7"
+joint_hardware = "CCS7-700 conical couplers, CCS7-703 tapered pins and CCS7-705 R-springs (brochure p. 88, manual p. 7, figure 1)"
+cross_section_reference = "centres"
+width = { mm = 520, published = "520 mm", source = "b100", page = "7, table 1, centre to centre" }
+height = { mm = 950, published = "950 mm", source = "b100", page = "7, table 1, centre to centre" }
+chord_od = { mm = 60, published = "60 mm", source = "b100", page = "7, table 1, main chord 60x6" }
+chord_wall = { mm = 6, published = "6 mm", source = "b100", page = "7, table 1, main chord 60x6" }
+brace_od = { mm = 48, published = "48 mm", source = "b100", page = "7, table 1, diagonals 48x3" }
+brace_wall = { mm = 3, published = "3 mm", source = "b100", page = "7, table 1, diagonals 48x3" }
+diagonal_faces = "all"
+plan_brace_od = { mm = 30, estimated = true, source = "drawings", basis = "The top and bottom diagonals have a 15 mm radius in the DWGs and matching STEP files. Table 1 groups all diagonals under 48x3. Apply that nominal size only to the sides, which measure about 48.3 mm across. Neither solid shows the wall of the 30 mm tubes." }
+cross_od = { mm = 48.3, estimated = true, source = "drawings", basis = "Measured a 24.15 mm radius on the posts and ties of both end frames in each DWG." }
+frame_inset = { mm = 104.15, estimated = true, source = "drawings", basis = "The four tube axes in each end frame lie 104.15 mm from the nearest joint face in the DWG and STEP files." }
+corner_gusset_leg = { mm = 100, estimated = true, source = "drawings", basis = "The four right triangles per end frame extend from 24.15 to 124.15 mm inwards from the chord axis along both frame tubes." }
+corner_gusset_thickness = { mm = 5, estimated = true, source = "drawings", basis = "The two faces of each gusset lie 101.65 and 106.65 mm from the nearest end, centred on the frame." }
+insert_cap_offset = { mm = 92, estimated = true, source = "drawings", basis = "Each DWG places eight split ends 92 mm from the nearest joint face on the outward sides of the chords, parallel to the pin axes." }
+insert_cap_diameter = { mm = 8.92820323, estimated = true, source = "drawings", basis = "The planar face of each split end extends 4.464101615 mm from the axis. The chord surface closes the centre. Only the outward detail is visible in the solids." }
+pin_layout = "horizontal"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "drawings", basis = "In each DWG the 36 degree bevel runs from a 29.4 mm radius at 63.94392 mm to a 25 mm radius at the tube joint 70 mm from the face." }
+receiver_od = { mm = 58.8, estimated = true, source = "drawings", basis = "The DWG and STEP collars measure 29.4 mm in radius. The bare chords set the 580 by 1010 mm envelope on sheet p. 1. The side view shows one band omitted in the solids." }
+receiver_bore = { mm = 46, estimated = true, source = "sheet", basis = "In the end view on p. 1 the mouth spans 3.912 points inside a 5.102 point circle. Scaling that outer circle to the nominal 60 mm gives 46 mm. The 520 mm centre pitch scales slightly differently. The drawing solids omit the bore." }
+pin_offset = { mm = 29.3, estimated = true, source = "drawings", basis = "Measured all eight pin axes from the nearest end face in each DWG. All four chords have horizontal pins, as in the sheet end view. Assume entry from outside as in manual p. 17, figure 9." }
+pin_hole = { mm = 17, estimated = true, source = "brochure", basis = "Use the 17 mm large end of the CCS7-703 pin on p. 88. The DWG and STEP holes are straight 10 mm cylinders. The single circle on sheet p. 1 spans 1.382 points, about 15.5 mm at the scale of the 70 mm collar." }
+pin_exit = { mm = 14, estimated = true, source = "s66r", basis = "The S66R CCS7 side view on p. 1 shows two diameters in a 1.003 to 1.212 ratio. Estimate a similar 14 mm exit for the 17 mm pin entrance. Assume linear taper and omit any countersinks." }
+
+# Axial positions and radii in mm. The band edges in the sheet side
+# view lie 0.209 and 1.255 points from the face on a 6.275 point collar.
+# Estimate 0.5 mm relief with 0.1 mm breaks. Use the square DWG rim.
+# The CCS7-700 waist on brochure p. 88 scales to about 45 mm. Take
+# the seat radius of 19.65 mm about 13 mm past the lip from the
+# separate CCS7-751 socket and allow a 0.5 mm entry bevel. Interpret
+# the 1.870 point circle inside the 5.102 point outline as a 22 mm
+# passage. Estimate a step 60 mm in to clear half the 105 mm coupler
+# and use the 135 mm insert depth of ccs7_example 111110061.stp.
+# The B100RV drawings do not confirm the seat or internal fixing.
+receiver_outer_profile = [[0, 29.4], [2.3, 29.4], [2.4, 28.9], [13.9, 28.9], [14, 29.4], [63.94392, 29.4], [70, 25]]
+receiver_inner_profile = [[0, 23], [0.5, 22.5], [13.5, 19.65], [60, 19.65], [60, 11], [135, 11]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes", "plan_brace_wall", "section_braces", "first_section_brace"]
+
+# Rotate the drawing 90 degrees about +X, then centre the section.
+# Extend each diagonal axis to the chord axes. Opposite faces match.
+# The DWG suffix identifies the article, so check it against the STEP
+# item number and actual overall length before mapping to a web code.
+# The sheet and B100RV manual p. 8 also list L160 and L320. Neither
+# has a current item row and matching solid in these archives.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/rectangular-truss/b100rv-l100-rectangle-100-length-100-cm"
+title = "B100RV Rectangular Truss, standard lengths and item numbers"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/9d5c6f80-7ace-4382-bc05-338331241d91/Product-Data-Sheet-B100RV.pdf.aspx"
+title = "B100RV Rectangular Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/B100RV-(1).zip.aspx?lang=en-US"
+title = "B100RV drawing symbols, DWG files by article suffix"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "step"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/B100RV-(2).zip.aspx?lang=en-US"
+title = "B100RV drawing symbols, STEP files by item number"
+edition = "11 May 2015 (111110008 and 111110010 file headers)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "b100"
+url = "https://www.prolyte.com/getmedia/314e6435-6c9b-41f5-a909-f6df393957ae/13Prolyte_Trusses_B100_User_manual_Part_2_issue-1_July-2023.pdf.aspx"
+title = "B100RV Truss user manual, Part 2, product-specific instructions"
+edition = "DN00176 Issue 1, July 2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, general instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "brochure"
+url = "https://www.prolyte.com/getmedia/60785ec4-b3e7-4436-9a89-4e538126f999/Prolyte-Brochure-2023-LQ.pdf.aspx"
+title = "Prolyte brochure, Couplers CCS7, printed p. 88 (PDF page 86)"
+edition = "2023"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "ccs7_example"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V drawing symbols, 111110061.stp, comparison of CCS7 insert depths"
+edition = "7 September 2015 (file header)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "s66r"
+url = "https://www.prolyte.com/getmedia/b86bd1c5-b080-4300-858d-83490bc710bc/Product-Data-Sheet-S66R.pdf.aspx"
+title = "S66R Rectangular Serie Truss, comparison of CCS7 pin openings"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "prolyte.b100rv.l074"
+kind = "straight"
+name = "74 cm straight"
+part_numbers = ["B100RV-L074", "111110008"]
+length = { mm = 740, published = "0,74 m", published_alt = "2,43 ft", source = "web", page = "B100RV-L074, item 111110008" }
+weight = { kg = 21.40, published = "21,40 kg", published_alt = "47.18 lbs", source = "web", page = "B100RV-L074, item 111110008" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L008.dwg and 111110008.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline." }
+brace_panels = 1
+diagonal_spans = [[182.892524, 557.107476]]
+top_spans = [[151.834096, 588.165904]]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L008.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors."
+rev = 1
+notes = "B100RV-L008.dwg and 111110008.stp both span 740 mm. Each shows one diagonal per face and gusseted end frames at 104.15 and 635.85 mm. The side diagonals rise along X and both 30 mm diagonals run from negative to positive Y. The slot edges lie 7.2 degrees either side of the direction towards midspan, giving an estimated 14.4 degree gap. The outer cone widens about 0.268 mm per mm of depth, giving an estimated 15 degree bevel. The web and sheet describe standard castors and the sheet shows 1137 mm overall with them. Both solids for this item omit the wheels and mounts, so model the bare 1010 mm height."
+
+[[product]]
+id = "prolyte.b100rv.l080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["B100RV-L080", "111110010"]
+length = { mm = 800, published = "0,80 m", published_alt = "2,62 ft", source = "web", page = "B100RV-L080, item 111110010" }
+weight = { kg = 21.80, published = "21,80 kg", published_alt = "48.06 lbs", source = "web", page = "B100RV-L080, item 111110010" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L010.dwg and 111110010.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline." }
+brace_panels = 1
+diagonal_spans = [[163.173736, 636.826264]]
+top_spans = [[140.0, 660.0]]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L010.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+status = "draft"
+status_reason = "Verify the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and whether this short item ships without castors."
+rev = 1
+notes = "B100RV-L010.dwg and 111110010.stp both span 800 mm. Each shows one diagonal per face and gusseted end frames at 104.15 and 695.85 mm. The side diagonals rise along X and both 30 mm diagonals run from negative to positive Y. The slot edges lie 7.2 degrees either side of the direction towards midspan, giving an estimated 14.4 degree gap. The outer cone widens about 0.268 mm per mm of depth, giving an estimated 15 degree bevel. The web and sheet describe standard castors and the sheet shows 1137 mm overall with them. Both solids for this item omit the wheels and mounts, so model the bare 1010 mm height."
+
+# Wheeled straights
+#
+# Measured the castors in the STEP files named below and checked each
+# DWG against its item number and length. Extend the web axes to the
+# chord centres as above. Both sides match throughout. The L300 and
+# L400 bottom panels around the centre tie differ from the top panels.
+# Only the end frames have gussets. Dimensions taken from the solids
+# are estimates. Extra decimals preserve intersections and yaw angles.
+#
+# The sheet p. 1 end view gives 1137 mm including castors. The solids
+# give 950 + 30 + 107.15 + 50 = 1137.15 mm from top chord tangent to
+# tread. Keep the 1010 mm body and the connector axes in place. Measure
+# each pivot at the centre of the 83.8 mm turntable and yaw from +X
+# towards +Y along the 41 mm offset to the wheel centre. This records
+# one swivel position. The wheel axis is 107.15 mm below the lower
+# chord axis. The 44.4 mm tread and 51 mm fork form one display solid.
+# The 16 mm axle projects 9.5 and 4.8 mm beyond the two cheeks.
+#
+# The common profile follows 111110011.stp, faces 5616 to 5633. In
+# the wheel plane, measure u from the swivel axis towards the wheel
+# and h up from axle height, in mm. The fork runs from h = -11.05
+# to 59 with a 37.5 mm rear radius. The two inclined cuts follow
+# h = 22.29374 - 0.946788u and h = 354.84209 - 6.612182u. The swivel
+# plate spans h = 59 to 78. Two 40 mm bosses meet the 48.3 mm rail
+# with small flats 19.15 mm above and below the rail axis.
+# The upper fastener steps from 24 to about 21.94 mm diameter. No
+# separate tyre, hub or internal bearing is resolved in these solids.
+# Each outside arm runs 176 mm inwards from the chord centre to its
+# flat end, with its pivot 126 mm inboard. Keep the two shoulders
+# 23 mm from the chord axis at the saddle as drawn, adjusting the
+# curved contact to the facets of the chord and arm. The
+# two central castors on each of L300 and L400 share a bottom tie.
+
+[[product]]
+id = "prolyte.b100rv.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["B100RV-L100", "111110011"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "B100RV-L100, item 111110011" }
+weight = { kg = 31.70, published = "31,70 kg", published_alt = "69.89 lbs", source = "web", page = "B100RV-L100, item 111110011" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L111.dwg and 111110011.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 2
+diagonal_spans = [[165.102452, 473.776163], [526.223837, 834.897548]]
+top_spans = [[155.691234, 486.967769], [513.032231, 844.308766]]
+first_diagonal = "up"
+first_top_diagonal = "down"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L111.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110011.stp (19 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[227, -134, 0], [359, 134, 0], [641, 134, 180], [773, -134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L111.dwg and 111110011.stp both span 1000 mm. Estimated the 2 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards negative Y. The first swivel is 227 mm from the end, on the negative Y side. The two centre-facing pairs have no intermediate frame. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l120"
+kind = "straight"
+name = "120 cm straight"
+part_numbers = ["B100RV-L120", "111110012"]
+length = { mm = 1200, published = "1,20 m", published_alt = "3,94 ft", source = "web", page = "B100RV-L120, item 111110012" }
+weight = { kg = 34.40, published = "34,40 kg", published_alt = "75.84 lbs", source = "web", page = "B100RV-L120, item 111110012" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L112.dwg and 111110012.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 2
+diagonal_spans = [[175.860289, 569.363173], [630.636827, 1024.139711]]
+top_spans = [[158.760248, 587.415169], [612.584831, 1041.239752]]
+first_diagonal = "up"
+first_top_diagonal = "down"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L112.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110012.stp (20 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[317.15, -134, 0], [424.15, 134, 0], [775.85, 134, 180], [882.85, -134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L112.dwg and 111110012.stp both span 1200 mm. Estimated the 2 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards negative Y. The first swivel is 317.15 mm from the end on the negative Y side. The second is 107 mm farther along X. There is no intermediate frame. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["B100RV-L200", "111110013"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "B100RV-L200, item 111110013" }
+weight = { kg = 52.60, published = "52,60 kg", published_alt = "115.96 lbs", source = "web", page = "B100RV-L200, item 111110013" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L213.dwg and 111110013.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end and internal frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 4
+diagonal_spans = [[156.627108, 530.84206], [573.307941, 947.522893], [1052.477107, 1426.692059], [1469.15794, 1843.372892]]
+top_spans = [[141.438748, 547.707274], [556.442726, 962.711252], [1037.288748, 1443.557274], [1452.292726, 1858.561252]]
+internal_frames = [1000]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L213.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110013.stp (20 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[299.15, 134, -1.371489], [406.15, -134, 2.112488], [1593.85, -134, 177.887512], [1700.85, 134, -178.628511]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L213.dwg and 111110013.stp both span 2000 mm. Estimated the 4 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards positive Y. The 299 and 406 mm pivot dimensions in the sheet top view agree with 299.15 and 406.15 mm here when rounded. There is a plain frame at 1000 mm. Estimated the 4 castor positions and angles from the swivel and tread axes. Retain measured yaw deviations of 1.3715 and 2.1125 degrees from the length axis. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l240"
+kind = "straight"
+name = "240 cm straight"
+part_numbers = ["B100RV-L240", "111110014"]
+length = { mm = 2400, published = "2,40 m", published_alt = "7,87 ft", source = "web", page = "B100RV-L240, item 111110014" }
+weight = { kg = 57.80, published = "57,80 kg", published_alt = "127.43 lbs", source = "web", page = "B100RV-L240, item 111110014" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L214.dwg and 111110014.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end and internal frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 4
+diagonal_spans = [[157.705725, 631.358252], [672.791748, 1146.444275], [1253.555725, 1727.208252], [1768.641748, 2242.294275]]
+top_spans = [[133.745599, 653.745599], [650.404401, 1170.404401], [1229.595599, 1749.595599], [1746.254401, 2266.254401]]
+internal_frames = [1200]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L214.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110014.stp (21 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[339.15, 134, 0], [446.15, -134, 0], [1953.85, -134, 180], [2060.85, 134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L214.dwg and 111110014.stp both span 2400 mm. Estimated the 4 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards positive Y. The projected axes overlap by 3.341 mm at the first and last plan nodes. The saddle cuts separate those tubes. There is a plain frame at 1200 mm. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["B100RV-L250", "111110015"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "B100RV-L250, item 111110015" }
+weight = { kg = 58.40, published = "58,40 kg", published_alt = "128.75 lbs", source = "web", page = "B100RV-L250, item 111110015" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L215.dwg and 111110015.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end and internal frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms share this cut." }
+brace_panels = 4
+diagonal_spans = [[174.372392, 648.024919], [706.125081, 1179.777609], [1320.222391, 1793.874919], [1851.975081, 2325.627608]]
+top_spans = [[150.412266, 670.412266], [683.737734, 1203.737734], [1296.262266, 1816.262266], [1829.587734, 2349.587734]]
+internal_frames = [1250]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L215.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 4 castors in 111110015.stp (22 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[389.15, 134, 0], [496.15, -134, 0], [2003.85, -134, 180], [2110.85, 134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L215.dwg and 111110015.stp both span 2500 mm. Estimated the 4 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards positive Y. The first two pivots are 389.15 and 496.15 mm from the end. The plain frame is at 1250 mm. Estimated the 4 castor positions and angles from the swivel and tread axes. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["B100RV-L300", "111110017"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "B100RV-L300, item 111110017" }
+weight = { kg = 75.10, published = "75,10 kg", published_alt = "165.57 lbs", source = "web", page = "B100RV-L300, item 111110017" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L317.dwg and 111110017.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end and internal frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms and central tie share this cut." }
+brace_panels = 6
+diagonal_spans = [[155.626956, 549.129839], [590.17016, 983.673044], [1086.193622, 1479.696506], [1520.303494, 1913.806378], [2016.326956, 2409.82984], [2450.870161, 2844.373044]]
+top_spans = [[138.526915, 567.181836], [572.118164, 1000.773085], [1069.526915, 1498.181836], [1501.818164, 1930.473085], [1999.226915, 2427.881836], [2432.818164, 2861.473085]]
+bottom_spans = [[138.526915, 567.181836], [572.118164, 1000.773085], [1090.09604, 1454.20396], [1545.79604, 1909.90396], [1999.226915, 2427.881836], [2432.818164, 2861.473085]]
+internal_frames = [1035.15, 1964.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L317.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 6 castors in 111110017.stp (22 May 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+castor_tie_wall = { mm = 3, estimated = true, source = "step", basis = "The central tie in 111110017.stp has concentric faces #9052 and #9054 at radii 24.15 and 21.15 mm. Their difference gives the wall at the two open saddles." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[323.15, 134, -1.371489], [429.15, -134, 2.112488], [1500, -94.5, -177.887512], [1500, 94.5, 2.112488], [2570.85, -134, 177.887512], [2676.85, 134, -178.628511]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L317.dwg and 111110017.stp both span 3000 mm. Estimated the 6 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards positive Y. Plain frames at 1035.15 and 1964.85 mm flank the full bottom tie at 1500 mm. Its pivots are 94.5 mm either side of centre. The two adjacent bottom diagonals have shorter runs than the top pair. The 3 mm wall leaves a small opening above and below each chord cut. Include the internal shanks of radius 10.96966 mm at #8576 and #8582 in Standard. Simple keeps the solid envelope. Estimated the 6 castor positions and angles from the swivel and tread axes. Retain measured yaw deviations of 1.3715 and 2.1125 degrees from the length axis. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."
+
+[[product]]
+id = "prolyte.b100rv.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["B100RV-L400", "111110019"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "B100RV-L400, item 111110019" }
+weight = { kg = 87.40, published = "87,40 kg", published_alt = "192.68 lbs", source = "web", page = "B100RV-L400, item 111110019" }
+frame_cutback = { mm = 23, estimated = true, source = "drawings", basis = "B100RV-L419.dwg and 111110019.stp place the flat shoulders of the posts and ties 23 mm in from each chord axis on the end and internal frames. In the end view each flat meets the saddle about 19.261 mm from the rail centreline. The lower castor arms and central tie share this cut." }
+brace_panels = 6
+diagonal_spans = [[164.356326, 712.839082], [759.460918, 1307.943674], [1428.387177, 1976.869933], [2023.522621, 2572.005376], [2692.056326, 3240.539082], [3287.160918, 3835.643674]]
+top_spans = [[189.795599, 709.795599], [762.504401, 1282.504401], [1453.695599, 1973.695599], [2026.304401, 2546.304401], [2717.495599, 3237.495599], [3290.204401, 3810.204401]]
+bottom_spans = [[189.795599, 709.795599], [762.504401, 1282.504401], [1424.075, 1944.075], [2055.925, 2575.925], [2717.495599, 3237.495599], [3290.204401, 3810.204401]]
+internal_frames = [1368.15, 2631.85]
+first_diagonal = "up"
+first_top_diagonal = "up"
+insert_cap_layout = "horizontal"
+insert_cap_inner_diameter = { mm = 6, estimated = true, source = "drawings", basis = "B100RV-L419.dwg shows a 3 mm inner radius on the split face at each of the eight insert axes." }
+insert_cap_slot_angle = 14.4
+insert_cap_bevel_angle = 15
+castor_diameter = { mm = 100, estimated = true, source = "step", basis = "Measured a 50 mm tread radius on each of the 6 castors in 111110019.stp (1 June 2015, file header). The axle centres lie 107.15 mm below the lower chords, giving 1137.15 mm overall." }
+rolling_height = { mm = 1137, published = "1137 mm", source = "sheet", page = "1, end view including castors" }
+castors = [[350.15, 134, -1.371489], [456.15, -134, 1.465615], [2000, -94.5, -178.534385], [2000, 94.5, 1.465615], [3543.85, -134, 180], [3649.85, 134, 180]]
+status = "draft"
+status_reason = "Check the estimated CCS7 seat, band, insert depth and pin taper against a dimensioned B100RV cutaway. Confirm the 30 mm web wall and castor assembly details on this item."
+rev = 1
+notes = "B100RV-L419.dwg and 111110019.stp both span 4000 mm. Estimated the 6 spans per face by projecting each diagonal axis to the chord axes. Both sides rise first. Both plans start towards positive Y. Plain frames at 1368.15 and 2631.85 mm flank the full bottom tie at 2000 mm. Its pivots are 94.5 mm either side of centre. This tie has no internal detail in either solid. The two adjacent bottom diagonals shift outwards from midspan relative to the top pair. Keep the different left and right swivel angles and the measured offset of the centre side panels. Estimated the 6 castor positions and angles from the swivel and tread axes. Retain measured yaw deviations of 1.3715 and 1.4656 degrees from the length axis. The STEP shows a 44.4 mm wide tread trailing each pivot by 41 mm, a 51 mm fork with sloping faces and an 83.8 mm swivel. Model the fused silhouette and the exposed ends of the 16 mm axle. The four 48.3 mm arms end 50 mm beyond their pivots. The 40 mm bosses have flats 19.15 mm from the arm axes. These profiles are estimates from the solid. The eight horizontal split ends have slots facing midspan, with edges 7.2 degrees either side of centre and a 15 degree bevel from the cone slope. Use one estimated joining orientation to keep the castors on the same side. This is an alignment convention and does not establish a mechanical restriction."

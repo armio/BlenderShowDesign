@@ -10,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from bsd_library.model import Catalog, Problem, Product, Quantity, Series, SideBrace, Source
+from bsd_library.props import (CABLE_SIZES, ROLLING_SIZES, SPIGOT_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, END_FITTING_SIZES, FORK_SIZES, PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES,
+                               RECEIVER_PROFILES, SIDE_HOLE_SIZES, STACK_SIZES)
 
 APPROVED_FILENAME = "approved.json"
 # The order of the brands, for the coverage page: the one .toml file that is no series.
@@ -153,10 +155,11 @@ class _Table:
         page = table.take("page", _text)
         estimated = table.take("estimated", _flag, False)
         basis = table.take("basis", _text)
+        per_length = table.take("per_length", _text)
         table.close()
         if value is None:
             return None
-        return Quantity(value, _UNITS[si_key], published, published_alt, source, page, estimated, basis)
+        return Quantity(value, _UNITS[si_key], published, published_alt, source, page, estimated, basis, per_length)
 
     def quantities(self, key: str, si_key: str, names: tuple[str, ...]) -> dict[str, Quantity] | None:
         """Read a table of quantities, leaving out those that cannot be read."""
@@ -202,6 +205,21 @@ def _numbers(value):
         numbers = tuple(map(_number, value))
         if None not in numbers:
             return numbers
+    return None
+
+
+def _counts(value):
+    if isinstance(value, list) and value and all(_whole(n) is not None and n > 0 for n in value):
+        return tuple(value)
+    return None
+
+
+def _spans(value, count=2):
+    """A nonempty list of fixed-length measurement rows."""
+    if isinstance(value, list) and value:
+        spans = tuple(map(_numbers, value))
+        if all(row is not None and len(row) == count for row in spans):
+            return spans
     return None
 
 
@@ -312,9 +330,17 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         end_plate_height=table.quantity("end_plate_height", "mm"),
         end_plate_chamfer=table.quantity("end_plate_chamfer", "mm"),
         end_plate_return=table.quantity("end_plate_return", "mm"),
+        end_plate_return_height=table.quantity("end_plate_return_height", "mm"),
         end_frame_depth=table.quantity("end_frame_depth", "mm"),
         end_frame_width=table.quantity("end_frame_width", "mm"),
+        end_frame_setback=table.quantity("end_frame_setback", "mm"),
+        end_frame_wall=table.quantity("end_frame_wall", "mm"),
+        end_frame_cut=table.quantity("end_frame_cut", "mm"),
         end_frame_alignment=table.take("end_frame_alignment", _text),
+        end_insert_bore=table.quantity("end_insert_bore", "mm"),
+        end_insert_depth=table.quantity("end_insert_depth", "mm"),
+        end_insert_lip=table.quantity("end_insert_lip", "mm"),
+        end_insert_clearance=table.quantity("end_insert_clearance", "mm"),
         receiver_rings=table.take("receiver_rings", _whole),
         receiver_length=table.quantity("receiver_length", "mm"),
         receiver_od=table.quantity("receiver_od", "mm"),
@@ -322,19 +348,46 @@ def _read_series(file: _File, data: dict, sources: dict[str, Source]) -> Series:
         pin_offset=table.quantity("pin_offset", "mm"),
         pin_hole=table.quantity("pin_hole", "mm"),
         pin_exit=table.quantity("pin_exit", "mm"),
+        pin_layout=table.take("pin_layout", _text),
+        insert_cap_offset=table.quantity("insert_cap_offset", "mm"),
+        insert_cap_diameter=table.quantity("insert_cap_diameter", "mm"),
+        receiver_outer_profile=table.take("receiver_outer_profile", _spans) or (),
+        receiver_inner_profile=table.take("receiver_inner_profile", _spans) or (),
         bolt_centres=table.quantity("bolt_centres", "mm"),
+        bolt_centres_vertical=table.quantity("bolt_centres_vertical", "mm"),
+        bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
         bolt_hole=table.quantity("bolt_hole", "mm"),
         cross_od=table.quantity("cross_od", "mm"),
+        lower_tie_od=table.quantity("lower_tie_od", "mm"),
+        upper_tie_od=table.quantity("upper_tie_od", "mm"),
+        **{name: table.quantity(name, "mm") for name in (*CABLE_SIZES, *ROLLING_SIZES, *SPIGOT_SIZES, *SOCKET_SIZES, *CAPTURE_SIZES, *VIDEO_SIZES, *SQUARE_SIZES)},
+        intermediate_post_od=table.quantity("intermediate_post_od", "mm"),
+        section_brace_od=table.quantity("section_brace_od", "mm"),
         diagonal_run=table.quantity("diagonal_run", "mm"),
         frame_every=table.take("frame_every", _whole),
         bay_top_od=table.quantity("bay_top_od", "mm"),
         bay_bottom_od=table.quantity("bay_bottom_od", "mm"),
         diagonal_foot=table.quantity("diagonal_foot", "mm"),
-        bolt_centres_inner=table.quantity("bolt_centres_inner", "mm"),
         brace_inset=table.quantity("brace_inset", "mm"),
         block_frame_depth=table.quantity("block_frame_depth", "mm"),
         block_frame_width=table.quantity("block_frame_width", "mm"),
         block_end_chamfer=table.quantity("block_end_chamfer", "mm"),
+        frame_inset=table.quantity("frame_inset", "mm"),
+        corner_gusset_leg=table.quantity("corner_gusset_leg", "mm"),
+        corner_gusset_thickness=table.quantity("corner_gusset_thickness", "mm"),
+        frame_plate_thickness=table.quantity("frame_plate_thickness", "mm"),
+        frame_plate_size=table.quantity("frame_plate_size", "mm"),
+        frame_opening_width=table.quantity("frame_opening_width", "mm"),
+        frame_opening_height=table.quantity("frame_opening_height", "mm"),
+        frame_corner_radius=table.quantity("frame_corner_radius", "mm"),
+        frame_edge_radius=table.quantity("frame_edge_radius", "mm"),
+        chord_pitch=table.quantity("chord_pitch", "mm"),
+        frame_post_inset=table.quantity("frame_post_inset", "mm"),
+        section_brace_span=table.quantity("section_brace_span", "mm"),
+        cross_wall=table.quantity("cross_wall", "mm"),
+        centre_frame_setback=table.quantity("centre_frame_setback", "mm"),
+        section_brace_rise=table.quantity("section_brace_rise", "mm"),
+        **{name: table.quantity(name, "mm") for name in (*FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)},
     )
     table.close()
     return one_series
@@ -358,6 +411,17 @@ def _read_side_braces(product: _Table) -> tuple[SideBrace, ...]:
     return tuple(braces)
 
 
+def _read_end_fitting(table: _Table) -> dict | None:
+    data = table.take("end_fitting", _table)
+    if data is None:
+        return None
+    fitting = table.child("end_fitting", data)
+    sizes = {name: fitting.quantity(name, "mm") for name in (*END_FITTING_SIZES, *PLATE_FITTING_SIZES)}
+    profiles = {name: fitting.take(name, _spans) for name in RECEIVER_PROFILES}
+    fitting.close()
+    return {name: value for name, value in (sizes | profiles).items() if value is not None}
+
+
 def _read_product(file: _File, data, number: int, series: Series) -> Product | None:
     if not isinstance(data, dict):
         file.error(None, f"product {number} is not a table")
@@ -379,17 +443,61 @@ def _read_product(file: _File, data, number: int, series: Series) -> Product | N
         kind=table.take("kind", _text, ""),
         name=table.take("name", _text, ""),
         part_numbers=table.take("part_numbers", _texts, ()),
+        finish=table.take("finish", _text),
         length=table.quantity("length", "mm"),
         size=table.quantities("size", "mm", _AXES),
         extent=table.quantities("extent", "mm", _FACES),
         ways=table.take("ways", _texts, ()),
         brace_panels=table.take("brace_panels", _whole),
+        frame_centres=table.take("frame_centres", _numbers) or (),
         panel_nodes=table.take("panel_nodes", _numbers) or (),
+        top_panel_nodes=table.take("top_panel_nodes", _numbers) or (),
         panel_run=table.take("panel_run", _number),
+        opposed_panel_offset=table.take("opposed_panel_offset", _number),
+        bend_radius=table.quantity("bend_radius", "mm"),
+        end_bend=table.take("end_bend", _flag, False),
+        end_fitting=_read_end_fitting(table),
+        insert_cap_offset=table.quantity("insert_cap_offset", "mm"),
+        insert_cap_diameter=table.quantity("insert_cap_diameter", "mm"),
+        insert_cap_layout=table.take("insert_cap_layout", _text),
+        insert_cap_inner_diameter=table.quantity("insert_cap_inner_diameter", "mm"),
+        insert_cap_slot_angle=table.take("insert_cap_slot_angle", _number),
+        insert_cap_bevel_angle=table.take("insert_cap_bevel_angle", _number),
+        **{name: table.quantity(name, "mm") for name in SIDE_HOLE_SIZES},
+        insert_pin_hole=table.quantity("insert_pin_hole", "mm"),
+        insert_pin_shank=table.quantity("insert_pin_shank", "mm"),
+        opposite_spans=table.take("opposite_spans", _spans) or (),
+        diagonal_spans=table.take("diagonal_spans", _spans) or (),
+        top_spans=table.take("top_spans", _spans) or (),
+        bottom_spans=table.take("bottom_spans", _spans) or (),
+        omit_gussets=table.take("omit_gussets", _flag, False),
+        frame_cutback=table.quantity("frame_cutback", "mm"),
+        second_section_brace_od=table.quantity("second_section_brace_od", "mm"),
+        **{name: table.quantity(name, "mm") for name in PLATE_EDGE_SIZES},
+        corner_plate_offset=table.quantity("corner_plate_offset", "mm"),
+        corner_plate_radius=table.quantity("corner_plate_radius", "mm"),
+        corner_plate_gap=table.quantity("corner_plate_gap", "mm"),
+        internal_frames=table.take("internal_frames", _numbers) or (),
+        castors=table.take("castors", lambda values: _spans(values, 3)) or (),
+        castor_diameter=table.quantity("castor_diameter", "mm"),
+        castor_tie_wall=table.quantity("castor_tie_wall", "mm"),
+        **{name: table.quantity(name, "mm") for name in SOCKET_LAYOUT},
+        castor_trail=table.quantity("castor_trail", "mm"),
+        castor_stud_height=table.quantity("castor_stud_height", "mm"),
+        rolling_height=table.quantity("rolling_height", "mm"),
+        plan_spans=table.take("plan_spans", _spans) or (),
+        side_offsets=table.take("side_offsets", _spans) or (),
+        rail_starts=table.take("rail_starts", _numbers) or (),
+        rail_counts=table.take("rail_counts", _counts) or (),
+        cross_positions=table.take("cross_positions", lambda values: () if values == [] else _numbers(values)),
+        cross_faces=table.take("cross_faces", lambda values: _texts(values) or None) or (),
+        diagonal_cut=table.take("diagonal_cut", _text),
         first_diagonal=table.take("first_diagonal", _text),
+        first_top_diagonal=table.take("first_top_diagonal", _text),
         section_braces=table.take("section_braces", _numbers) or (),
         first_section_brace=table.take("first_section_brace", _text),
         section_directions=table.take("section_directions", lambda values: _texts(values) or None) or (),
+        diagonal_directions=table.take("diagonal_directions", lambda values: _texts(values) or None) or (),
         weight=table.quantity("weight", "kg"),
         power=table.quantity("power", "w"),
         status=table.take("status", _text, ""),

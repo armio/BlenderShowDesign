@@ -1,0 +1,360 @@
+schema = 1
+
+[series]
+id = "trusst.ct290"
+brand = "Trusst"
+brand_id = "trusst"
+name = "CT-290"
+category = "truss"
+profile = "box"
+connection_system = "trusst-ct290"
+connection_system_published = "CT-CONKIT"
+joint_hardware = "Four conical connectors, eight spigots and eight cotter pins per joint (guide, pp. 2–3)"
+cross_section_reference = "outside"
+width = { mm = 290, published = "290 mm", published_alt = "11.42 in", source = "web402", page = "Dimensions" }
+height = { mm = 290, published = "290 mm", published_alt = "11.42 in", source = "web402", page = "Dimensions" }
+chord_pitch = { mm = 239, estimated = true, source = "cad402", basis = "The guide gives h = 290 mm on p. 4. The end view measures 239 mm between axes plus a 50 mm chord for 289 mm overall. Use 290 mm as the nominal outside size. All eight length drawings agree on the grid." }
+chord_od = { mm = 50, published = "50 mm", source = "web402", page = "Outer diameter tube" }
+chord_wall = { mm = 2, published = "2 mm", source = "guide", page = "4, Rung" }
+brace_od = { mm = 20, published = "20 mm", source = "guide", page = "4, Diagonal" }
+brace_wall = { mm = 2, published = "2 mm", source = "guide", page = "4, Diagonal" }
+diagonal_faces = "all-rotated"
+receiver_rings = 0
+# Axial positions and radii in mm. The inserted shank is part of
+# the chord mesh. Keep the internal shoulder at 45 mm depth.
+frame_inset = { mm = 80, estimated = true, source = "cad402", basis = "Measured the centre of each perimeter tube from the end face." }
+receiver_length = { mm = 50, estimated = true, source = "cad402", basis = "Distance to the start of the 50 mm chord. Omit the hidden shank surface inside the chord." }
+receiver_od = { mm = 49.5, estimated = true, source = "cad402", basis = "Twice the radius at the through hole. The bevel at the mouth starts at 24.25 mm radius." }
+receiver_bore = { mm = 35.2, estimated = true, source = "cad402", basis = "Twice the measured lip radius. The bore tapers to 30.3 mm and steps down to 30 mm at 45 mm depth." }
+pin_offset = { mm = 23.002, estimated = true, source = "cad402", basis = "Axial distance from each end to the radial pin axis. The four pin axes point to the centre of the square." }
+pin_hole = { mm = 11.8, estimated = true, source = "cad402", basis = "Diameter of the cone at the outward end of the pin axis on the receiver surface." }
+pin_exit = { mm = 9.2, estimated = true, source = "cad402", basis = "Diameter at the inward end of the same axis, measured from the taper." }
+receiver_outer_profile = [[0, 24.25], [0.5, 24.75], [45, 24.75], [50, 22.9]]
+receiver_inner_profile = [[0, 17.6], [0.3, 17.3], [10.867588, 15.15], [45, 15.15], [45, 15], [80, 15]]
+load_document = { source = "guide", page = "4" }
+not_published = ["finishes", "section_braces", "first_section_brace"]
+
+# The web pages round 50 mm to 2 in and 20 mm to 0.75 in. CT290 Load
+# Data p. 1 gives 1.97 in and 0.79 in. Follow the metric figures in the
+# guide, confirmed on the chord and brace surfaces in the drawings.
+# Each DWG shows an open frame at both ends. Count the diagonals in
+# the length-specific solid. The 1 m page reuses the 1.5 m photograph.
+# Use the matching CAD in preference to product images across the series.
+
+[[source]]
+key = "guide"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/TRUSST_Sticks_QRG_Rev6_ML_WO.pdf"
+title = "TRUSST Quick Reference Guide, English"
+edition = "Rev. 6 ML, 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "data"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/load-rating-chart.pdf"
+title = "CT290 Load Data"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web402"
+url = "https://www.chauvetdj.com/products/straight-truss-0-25m/"
+title = "TRUSST CT290-402S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad402"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290402S_CAD_4-11-13.dwg_.zip"
+title = "TRUSST CT290-402S, CT290402S_CAD_4-11-13.dwg"
+edition = "2025-03-19 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web405"
+url = "https://www.chauvetdj.com/products/straight-truss-0-5m/"
+title = "TRUSST CT290-405S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad405"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290405S.dwg_.zip"
+title = "TRUSST CT290-405S, CT290-405S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web407"
+url = "https://www.chauvetdj.com/products/straight-truss-0-75m/"
+title = "TRUSST CT290-407S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad407"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290-407S-DWG.dwg_.zip"
+title = "TRUSST CT290-407S, CT290-407S DWG.dwg"
+edition = "2016-03-07 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web410"
+url = "https://www.chauvetdj.com/products/straight-truss-1m/"
+title = "TRUSST CT290-410S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad410"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290410S.dwg_.zip"
+title = "TRUSST CT290-410S, CT290-410S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web415"
+url = "https://www.chauvetdj.com/products/straight-truss-1-5m/"
+title = "TRUSST CT290-415S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad415"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290415S.dwg_.zip"
+title = "TRUSST CT290-415S, CT290-415S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web420"
+url = "https://www.chauvetdj.com/products/straight-truss-2m/"
+title = "TRUSST CT290-420S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad420"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290420S.dwg_.zip"
+title = "TRUSST CT290-420S, CT290-420S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web425"
+url = "https://www.chauvetdj.com/products/straight-truss-2-5m/"
+title = "TRUSST CT290-425S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad425"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290425S.dwg_.zip"
+title = "TRUSST CT290-425S, CT290-425S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web430"
+url = "https://www.chauvetdj.com/products/straight-truss-3m/"
+title = "TRUSST CT290-430S, Straight Truss"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad430"
+url = "https://www.chauvetdj.com/wp-content/uploads/2025/03/CT290430S.dwg_.zip"
+title = "TRUSST CT290-430S, CT290-430S.dwg"
+edition = "2017-08-15 (ZIP member date)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "trusst.ct290.ct290-402s"
+kind = "straight"
+name = "0.25 m straight"
+part_numbers = ["CT290-402S"]
+length = { mm = 250, published = "0.25 m", published_alt = "0.82 ft", source = "web402", page = "Length" }
+weight = { kg = 3.7, published = "3.7 kg", published_alt = "8 lbs", source = "web402", page = "Weight" }
+brace_panels = 0
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted the tubes in cad402. The two perimeter frames are the only tubes across the chords. Neither the drawing nor the product view shows a diagonal."
+
+[[product]]
+id = "trusst.ct290.ct290-405s"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["CT290-405S"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web405", page = "Length" }
+weight = { kg = 5, published = "5 kg", published_alt = "11 lbs", source = "web405", page = "Weight" }
+brace_panels = 1
+first_diagonal = "up"
+diagonal_spans = [
+    [129.64, 368.64],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 1 diagonals per face in cad405. Estimated each span from the intersections of the brace and chord axes. The single run starts at 129.64 mm and ends at 368.64 mm. The product image appears to have two panels."
+
+[[product]]
+id = "trusst.ct290.ct290-407s"
+kind = "straight"
+name = "0.75 m straight"
+part_numbers = ["CT290-407S"]
+length = { mm = 750, published = "0.75 m", published_alt = "2.46 ft", source = "web407", page = "Length" }
+weight = { kg = 6.3, published = "6.3 kg", published_alt = "13.9 lb", source = "web407", page = "Weight" }
+brace_panels = 3
+first_diagonal = "up"
+diagonal_spans = [
+    [104.6264, 271.976],
+    [291.3208, 458.6704],
+    [478.0154, 645.365],
+]
+end_fitting.chord_wall = { mm = 2, published = "2 mm", source = "guide", page = "4, Rung" }
+end_fitting.frame_inset = { mm = 70, estimated = true, source = "cad407", basis = "Measured the centre of each perimeter tube from the end face." }
+end_fitting.receiver_length = { mm = 40, estimated = true, source = "cad407", basis = "Distance to the start of the 50 mm chord. Omit the hidden shank surface inside the chord." }
+end_fitting.receiver_od = { mm = 50, estimated = true, source = "cad407", basis = "Twice the radius at the through hole. The bevel at the mouth starts at 23 mm radius." }
+end_fitting.receiver_bore = { mm = 34.8, estimated = true, source = "cad407", basis = "Twice the measured lip radius. The bore tapers to 30.3 mm." }
+end_fitting.pin_offset = { mm = 22.6, estimated = true, source = "cad407", basis = "Axial distance from each end to the radial pin axis. The four pin axes point to the centre of the square." }
+end_fitting.pin_hole = { mm = 11.65, estimated = true, source = "cad407", basis = "Diameter of the cone at the outward end of the pin axis on the receiver surface." }
+end_fitting.pin_exit = { mm = 9.031408, estimated = true, source = "cad407", basis = "Diameter at the inward end of the same axis, measured from the taper." }
+end_fitting.receiver_outer_profile = [[0, 23], [2, 25], [36.36, 25], [40, 22.9]]
+end_fitting.receiver_inner_profile = [[0, 17.4], [11.059103, 15.15], [54.5, 15.15]]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 3 diagonals per face in cad407. Estimated each span from the intersections of the brace and chord axes. Measured a shorter receiver with the chord starting 40 mm from the face. The frames sit 70 mm in. The short runs leave gaps of about 19.345 mm."
+
+[[product]]
+id = "trusst.ct290.ct290-410s"
+kind = "straight"
+name = "1 m straight"
+part_numbers = ["CT290-410S"]
+length = { mm = 1000, published = "1 m", published_alt = "3.28 ft", source = "web410", page = "Length" }
+weight = { kg = 7.2, published = "7.2 kg", published_alt = "15.87 lbs", source = "web410", page = "Weight" }
+brace_panels = 3
+first_diagonal = "up"
+diagonal_spans = [
+    [121.2157, 360.2157],
+    [380.5, 619.5],
+    [639.7843, 878.7843],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 3 diagonals per face in cad410. Estimated each span from the intersections of the brace and chord axes. The 1 m page points to a CT290-415S product image. The three runs in the drawing each span 239 mm."
+
+[[product]]
+id = "trusst.ct290.ct290-415s"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["CT290-415S"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web415", page = "Length" }
+weight = { kg = 9.6, published = "9.6 kg", published_alt = "21.16 lbs", source = "web415", page = "Weight" }
+brace_panels = 5
+first_diagonal = "up"
+diagonal_spans = [
+    [116.718, 355.718],
+    [373.602, 612.602],
+    [630.486, 869.486],
+    [887.37, 1126.37],
+    [1144.254, 1383.254],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 5 diagonals per face in cad415. Estimated each span from the intersections of the brace and chord axes. The five measured runs leave gaps of about 17.884 mm. The image appears to show six panels."
+
+[[product]]
+id = "trusst.ct290.ct290-420s"
+kind = "straight"
+name = "2 m straight"
+part_numbers = ["CT290-420S"]
+length = { mm = 2000, published = "2 m", published_alt = "6.56 ft", source = "web420", page = "Length" }
+weight = { kg = 12, published = "12 kg", published_alt = "26.45 lbs", source = "web420", page = "Weight" }
+brace_panels = 7
+first_diagonal = "down"
+diagonal_spans = [
+    [114.6521, 353.6518],
+    [369.9361, 608.9358],
+    [625.22, 864.2197],
+    [880.504, 1119.5037],
+    [1135.7879, 1374.7876],
+    [1391.0719, 1630.0716],
+    [1646.3558, 1885.3555],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 7 diagonals per face in cad420. Estimated each span from the intersections of the brace and chord axes. The first run descends on the near side. The drawing has seven panels while the image appears to show nine."
+
+[[product]]
+id = "trusst.ct290.ct290-425s"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["CT290-425S"]
+length = { mm = 2500, published = "2.5 m", published_alt = "8.2 ft", source = "web425", page = "Length" }
+weight = { kg = 15, published = "15 kg", published_alt = "33 lbs", source = "web425", page = "Weight" }
+brace_panels = 9
+diagonal_directions = ["down", "up", "down", "up", "down", "up", "down", "down", "down"]
+diagonal_spans = [
+    [114.652, 353.652],
+    [369.9359, 608.9359],
+    [625.2199, 864.2199],
+    [880.5038, 1119.5038],
+    [1135.7878, 1374.7878],
+    [1391.0717, 1630.0717],
+    [1646.3557, 1885.3557],
+    [1901.6396, 2140.6396],
+    [2156.9236, 2395.9236],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the repeated brace direction."
+rev = 1
+notes = "Counted 9 diagonals per face in cad425. Estimated each span from the intersections of the brace and chord axes. On all four faces the last three braces lean the same way. Preserved the drawing even though the product image suggests eleven alternating panels. Confirm against a physical piece."
+
+[[product]]
+id = "trusst.ct290.ct290-430s"
+kind = "straight"
+name = "3 m straight"
+part_numbers = ["CT290-430S"]
+length = { mm = 3000, published = "3 m", published_alt = "9.84 ft", source = "web430", page = "Length" }
+weight = { kg = 17.5, published = "17.5 kg", published_alt = "38.58 lbs", source = "web430", page = "Weight" }
+brace_panels = 11
+first_diagonal = "up"
+diagonal_spans = [
+    [114.1837, 353.1837],
+    [367.4259, 606.4259],
+    [620.7482, 859.7482],
+    [873.9904, 1112.9904],
+    [1127.3126, 1366.3126],
+    [1380.5549, 1619.5549],
+    [1633.8771, 1872.8771],
+    [1887.1194, 2126.1194],
+    [2140.4416, 2379.4416],
+    [2393.6839, 2632.6839],
+    [2647.0061, 2886.0061],
+]
+status = "draft"
+status_reason = "Check the 289 mm model against the nominal 290 mm section and confirm the socket and frame layout on this length."
+rev = 1
+notes = "Counted 11 diagonals per face in cad430. Estimated each span from the intersections of the brace and chord axes. Averaged the four face stations after aligning the chord axes. Used the printed 2 mm wall for braces. The bore radius in the drawing is about 7.96 mm. The image appears to show thirteen panels."

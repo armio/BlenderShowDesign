@@ -1,0 +1,490 @@
+schema = 1
+
+[series]
+id = "global-truss.f44p"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F44P"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f44p"
+connection_system_published = "DMS-01-2C / DMS-01-3"
+joint_hardware = "Four DMS-01-3 connectors, eight pins (DMS-01-4 on p. 26 and DMS-01-4B on pp. 25 and 27–34) and eight DMS-01-1 clips (report, pp. 25–34)"
+finishes = ["Aluminium", "Stage Black"]
+cross_section_reference = "outside"
+width = { mm = 400, published = "40 cm", source = "f44025p", page = "1, Außenmaß and Kantenmaß" }
+height = { mm = 400, published = "40 cm", source = "f44025p", page = "1, Außenmaß and Kantenmaß" }
+chord_od = { mm = 50, published = "50 mm", source = "f44025p", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 3, published = "3 mm", source = "f44025p", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 25, published = "25 mm", source = "f44025p", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 3, published = "3 mm", source = "f44025p", page = "1, Wandstärke Brace" }
+diagonal_faces = "all"
+receiver_rings = 2
+frame_inset = { mm = 80, estimated = true, source = "cad", basis = "Measured each frame centre from the end face. The 67.5 mm callout on report p. 25 is to the near edge of a 25 mm tube." }
+receiver_length = { mm = 50, estimated = true, source = "report", basis = "On pp. 25–34 each chord cut is 100 mm shorter than the finished piece. The 50 mm exposed ends and about 30 mm of inserted shank match the elevation on p. 25." }
+receiver_od = { mm = 50, estimated = true, source = "report", basis = "The collar lies flush with the 50 mm chord except for the end chamfer, grip grooves and weld bevel. The DWG cylinder omits the surface relief." }
+receiver_bore = { mm = 37, estimated = true, source = "socket", basis = "Assumed the entry of the 5019 through socket, 37 mm tapering to 30.3 mm with R3 at the throat. The 5003F section shows the same entry. Leave the welded tube open behind the shank." }
+pin_offset = { mm = 22.98, estimated = true, source = "socket", basis = "The 45 degree pin is fitted to DMS-01-2C on report p. 25. The 5019 and 5003F drawings give 22.98 mm and the male connector gives 22.9 mm. The simplified straight DWGs put the axis at 25 mm." }
+pin_hole = { mm = 12.12, estimated = true, source = "socket", basis = "Use the 5019 outer diameter at the 45 degree radial pin. The 5003F entry is 12.02 mm. The simplified straight drawings measure about 11.735 mm." }
+pin_exit = { mm = 9.5, estimated = true, source = "socket", basis = "Use the inward opening on 5019 and 5003F. This gives the pin taper of about 1.5 degrees. The straight DWGs measure 9.085 mm." }
+# Estimated axial section in mm. The product views show two bands,
+# one on each side of the pin. On grip p. 1, view A, the four R1.2 grooves have
+# centres at 2.7, 11.9, 32.1 and 41.3 mm. Sample each 0.7 mm deep
+# arc about 25.5 mm radius. Omit the crosshatching on the two lands.
+# The last bevel follows the shoulder on report p. 25. Weld beads,
+# buried contact faces and lettering are omitted.
+receiver_outer_profile = [
+    [0, 24], [1, 25],
+    [1.60913, 25.0], [1.79391, 24.71323], [2.05193, 24.49005], [2.36232, 24.34849],
+    [2.7, 24.3], [3.03768, 24.34849], [3.34807, 24.49005],
+    [3.60609, 24.71323], [3.79087, 25.0],
+    [10.80913, 25.0], [10.99391, 24.71323], [11.25193, 24.49005], [11.56232, 24.34849],
+    [11.9, 24.3], [12.23768, 24.34849], [12.54807, 24.49005],
+    [12.80609, 24.71323], [12.99087, 25.0],
+    [31.00913, 25.0], [31.19391, 24.71323], [31.45193, 24.49005], [31.76232, 24.34849],
+    [32.1, 24.3], [32.43768, 24.34849], [32.74807, 24.49005],
+    [33.00609, 24.71323], [33.19087, 25.0],
+    [40.20913, 25.0], [40.39391, 24.71323], [40.65193, 24.49005], [40.96232, 24.34849],
+    [41.3, 24.3], [41.63768, 24.34849], [41.94807, 24.49005],
+    [42.20609, 24.71323], [42.39087, 25.0],
+    [46.36, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.93, 17.3], [11.201568, 15.210226],
+    [11.499108, 15.165094], [11.799672, 15.15], [80, 15.15],
+]
+load_document = { source = "system", page = "1, F44P system, report covers 500–5000 mm only" }
+not_published = ["section_braces", "first_section_brace"]
+
+# German product numbers. The factory drawings match the 350 mm grid
+# and the hardware kit. The separate straight DWGs supply the brace
+# axes and directions but have blank end caps. The socket is an estimate.
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8ca6de6d979040c7a0c013f8750388c5"
+title = "F44P System Data Sheet"
+edition = "9 December 2026 (download listing)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=bea4d9b536a644e4929e8a0f98d6dbd8"
+title = "Abstract of Structural Report F44-P"
+edition = "21 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=9d990d2b78ea4492ab6c03cd45239aef"
+title = "F44P DWG"
+edition = "9 September 2026 (download listing)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b11c7eff55c44328b9d499868ab97cc4"
+title = "Global Truss 5019, through socket, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "grip"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e391000bbbfa49b08bea7222ee8fea82"
+title = "Global Truss 5003F, Anschraubhülse female für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "male"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=e231fc04a45642daa615574ac29c7574"
+title = "Global Truss 5009, Konusverbinder für F31 - F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f4c137b6ae914a089b55ed59c608f460"
+title = "Global Truss 5004P, Konischer Stift inkl. R-Clip für F31-F45, p. 1"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F44-P-25cm/F44025P"
+title = "F44025P, product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44025p"
+url = "https://globaltruss.de/detail/b33922c30fb74f16b76e0d5d6097f717/datasheet"
+title = "F44025P · F44 P 25cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44025p-b"
+url = "https://globaltruss.de/detail/9b8bf0ae1baf4ba3ad0562b64eb53d65/datasheet"
+title = "F44025P-B · F44 P 25cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44050p"
+url = "https://globaltruss.de/detail/413de6b6ed8341e8a79ba88cf5e74880/datasheet"
+title = "F44050P · F44 P 50cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44050p-b"
+url = "https://globaltruss.de/detail/919e41b4165f48cd8c068f946014733a/datasheet"
+title = "F44050P-B · F44 P 50cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44100p"
+url = "https://globaltruss.de/detail/ca458720db324652bcf0833dcb187af1/datasheet"
+title = "F44100P · F44 P 100cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44100p-b"
+url = "https://globaltruss.de/detail/db8aae4fb6cf496991f2cb3ef639ad29/datasheet"
+title = "F44100P-B · F44 P 100cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44150p"
+url = "https://globaltruss.de/detail/f61a3b220ec844d88e2cad296ba587f0/datasheet"
+title = "F44150P · F44 P 150cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44150p-b"
+url = "https://globaltruss.de/detail/942b925d4c334e628e254413efaf1bb8/datasheet"
+title = "F44150P-B · F44 P 150cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44200p"
+url = "https://globaltruss.de/detail/c7435abca4b040a882a7a844f923d1a2/datasheet"
+title = "F44200P · F44 P 200cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44200p-b"
+url = "https://globaltruss.de/detail/60335315b1c341fe88718528a94f4f4f/datasheet"
+title = "F44200P-B · F44 P 200cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44250p"
+url = "https://globaltruss.de/detail/bc976e8cb6bf4e9aaaabaa69e753660c/datasheet"
+title = "F44250P · F44 P 250cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44250p-b"
+url = "https://globaltruss.de/detail/dc077f69f64941979afa496298d32674/datasheet"
+title = "F44250P-B · F44 P 250cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44300p"
+url = "https://globaltruss.de/detail/c260347357f240d5842dbba3fb5cd8d3/datasheet"
+title = "F44300P · F44 P 300cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44300p-b"
+url = "https://globaltruss.de/detail/e19b6a84465b4ae0a8bfd824ed44f638/datasheet"
+title = "F44300P-B · F44 P 300cm stage black"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44350p"
+url = "https://globaltruss.de/detail/f78231d5dcf44d68a79e660320c736e6/datasheet"
+title = "F44350P · F44 P 350cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44400p"
+url = "https://globaltruss.de/detail/fd3a783a0b174d4b9a6600dc9d17c36a/datasheet"
+title = "F44400P · F44 P 400cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44450p"
+url = "https://globaltruss.de/detail/790ef95b0fa7408f9c3e6544b4598b01/datasheet"
+title = "F44450P · F44 P 450cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f44500p"
+url = "https://globaltruss.de/detail/b790944ecd244c16845cdbdfc0cf173b/datasheet"
+title = "F44500P · F44 P 500cm"
+edition = "Stand: 28.12.2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f44p.f44025p"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F44025P"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f44025p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 5.73, published = "5,73 kg", source = "f44025p", page = "1, Hardware" }
+brace_panels = 0
+finish = "Aluminium"
+status = "draft"
+status_reason = "Check the unbraced frame and the socket against a current part. Verify both finish weights."
+rev = 1
+notes = "Counted two perimeter frames and no diagonals in Global Truss F44P-025 Straight.dwg. The report starts at 50 cm. Assumed the same connection hardware. Recorded F44025P-B separately. Its hardware table gives 3,50 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44025p-b"
+kind = "straight"
+name = "25 cm straight, Stage Black"
+part_numbers = ["F44025P-B"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f44025p-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.5, published = "3,50 kg", source = "f44025p-b", page = "1, Hardware" }
+brace_panels = 0
+finish = "Stage Black"
+status = "draft"
+status_reason = "Check the unbraced frame and the socket against a current part. Verify both finish weights."
+rev = 1
+notes = "Counted two perimeter frames and no diagonals in Global Truss F44P-025-B Straight__DWG.dwg. The report starts at 50 cm. Assumed the same connection hardware. Recorded F44025P separately. Its hardware table gives 5,73 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44050p"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F44050P", "F44050P-B"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f44050p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.5, published = "6,50 kg", source = "f44050p", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [94.99876, 405.00126]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 1 diagonal per face on report p. 25, F44050P, edition 1. Measured chord-axis intersections in Global Truss F44P-050 Straight.dwg after a -90 degree roll about X. F44050P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44100p"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F44100P", "F44100P-B"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f44100p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 9.5, published = "9,50 kg", source = "f44100p", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [84.99418, 500.0, 915.00582]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 2 diagonals per face on report p. 26, F44100P, edition 1. Measured chord-axis intersections in Global Truss F44P-100 Straight.dwg after a -90 degree roll about X. The title block gives 9.12 kg. Used the current product table. The parts list names DMS-01-4 pins. Other lengths use DMS-01-4B. F44100P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44150p"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F44150P"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f44150p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.4, published = "12,40 kg", source = "f44150p", page = "1, Hardware" }
+brace_panels = 3
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 542.4971, 957.50292, 1420]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P. Verify both finish weights."
+rev = 1
+notes = "Counted 3 diagonals per face on report p. 27, F44150P, edition 1. Measured chord-axis intersections in Global Truss F44P-150 Straight.dwg after a -90 degree roll about X. Recorded F44150P-B separately. Its hardware table gives 14,20 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44150p-b"
+kind = "straight"
+name = "150 cm straight, Stage Black"
+part_numbers = ["F44150P-B"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f44150p-b", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 14.2, published = "14,20 kg", source = "f44150p-b", page = "1, Hardware" }
+brace_panels = 3
+finish = "Stage Black"
+first_diagonal = "up"
+panel_nodes = [80, 542.4971, 957.50292, 1420]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P. Verify both finish weights."
+rev = 1
+notes = "Counted 3 diagonals per face on report p. 27, F44150P, edition 1. Measured chord-axis intersections in Global Truss F44P-150-B Straight__DWG.dwg after a -90 degree roll about X. Recorded F44150P separately. Its hardware table gives 12,40 kg despite identical outer geometry."
+
+[[product]]
+id = "global-truss.f44p.f44200p"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F44200P", "F44200P-B"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f44200p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 15.8, published = "15,80 kg", source = "f44200p", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [80, 377.49128, 792.4971, 1207.50292, 1622.50874, 1920]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 5 diagonals per face on report p. 28, F44200P, edition 2. Measured chord-axis intersections in Global Truss F44P-200 Straight.dwg after a -90 degree roll about X. The older drawing shows 51.4 degrees at the end. Followed the current DWG at 49.636 degrees. F44200P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44250p"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F44250P", "F44250P-B"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f44250p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 18.6, published = "18,60 kg", source = "f44250p", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [80, 419.98837, 834.99419, 1250.00001, 1665.00583, 2080.01165, 2420]
+opposite_spans = [
+    [80.69464, 420.68300],
+    [419.14047, 834.14629],
+    [835.84209, 1250.84791],
+    [1249.15211, 1664.15793],
+    [1665.85373, 2080.85955],
+    [2079.31702, 2419.30538],
+]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 6 diagonals per face on report p. 29, F44250P, edition 2. Measured chord-axis intersections in Global Truss F44P-250 Straight.dwg after a -90 degree roll about X. The bottom and +Y spans shift up to 0.848 mm from the other faces. Kept each measured pair. The older drawing shows 47.2 degrees at the end. Followed the current DWG at 45.831 degrees. The title block gives 19.08 kg. Used the current product table. F44250P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44300p"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F44300P", "F44300P-B"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f44300p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 21.7, published = "21,70 kg", source = "f44300p", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "up"
+panel_nodes = [80, 462.48546, 877.49128, 1292.4971, 1707.50292, 2122.50874, 2537.51456, 2920]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 7 diagonals per face on report p. 30, F44300P, edition 1. Measured chord-axis intersections in Global Truss F44P-300 Straight.dwg after a -90 degree roll about X. The older drawing shows 43.6 degrees at the end. Followed the current DWG at 42.461 degrees. F44300P-B has the same model geometry and hardware weight."
+
+[[product]]
+id = "global-truss.f44p.f44350p"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F44350P"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f44350p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 24.6, published = "24,60 kg", source = "f44350p", page = "1, Hardware" }
+brace_panels = 8
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 504.98253, 919.98835, 1334.99417, 1749.99999, 2165.00581, 2580.01163, 2995.01746, 3420]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 8 diagonals per face on report p. 31, F44350P, edition 1. Measured chord-axis intersections in Global Truss F44P-350 Straight.dwg after a -90 degree roll about X. The title block gives 26.55 kg. Used the current product table."
+
+[[product]]
+id = "global-truss.f44p.f44400p"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F44400P"]
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f44400p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 27.6, published = "27,60 kg", source = "f44400p", page = "1, Hardware" }
+brace_panels = 9
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 547.47962, 962.48544, 1377.49126, 1792.49708, 2207.5029, 2622.50872, 3037.51455, 3452.52037, 3920]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 9 diagonals per face on report p. 32, F44400P, edition 1. Measured chord-axis intersections in Global Truss F44P-400 Straight.dwg after a -90 degree roll about X. The title block gives 29.96 kg. Used the current product table."
+
+[[product]]
+id = "global-truss.f44p.f44450p"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F44450P"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f44450p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 30.5, published = "30,50 kg", source = "f44450p", page = "1, Hardware" }
+brace_panels = 10
+finish = "Aluminium"
+first_diagonal = "up"
+panel_nodes = [80, 589.97671, 1004.98253, 1419.98835, 1834.99417, 2249.99999, 2665.00581, 3080.01163, 3495.01746, 3910.02328, 4420]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 10 diagonals per face on report p. 33, F44450P, edition 1. Measured chord-axis intersections in Global Truss F44P-450 Straight.dwg after a -90 degree roll about X. The title block gives 33.37 kg. Used the current product table."
+
+[[product]]
+id = "global-truss.f44p.f44500p"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F44500P"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f44500p", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 33.9, published = "33,90 kg", source = "f44500p", page = "1, Hardware" }
+brace_panels = 12
+finish = "Aluminium"
+first_diagonal = "down"
+panel_nodes = [80, 424.97089, 839.97671, 1254.98253, 1669.98835, 2084.99417, 2499.99999, 2915.00581, 3330.01163, 3745.01746, 4160.02328, 4575.0291, 4920]
+opposite_spans = [
+    [80.65101, 425.62190],
+    [424.18771, 839.19353],
+    [840.75989, 1255.76571],
+    [1254.19935, 1669.20517],
+    [1670.77153, 2085.77735],
+    [2084.21099, 2499.21681],
+    [2500.78317, 2915.78900],
+    [2914.22263, 3329.22845],
+    [3330.79482, 3745.80064],
+    [3744.23427, 4159.24010],
+    [4160.80646, 4575.81228],
+    [4574.37808, 4919.34898],
+]
+status = "draft"
+status_reason = "Verify the pin location and welded receiver profile on a physical F44P."
+rev = 1
+notes = "Counted 12 diagonals per face on report p. 34, F44500P, edition 2. Measured chord-axis intersections in Global Truss F44P-500 Straight.dwg after a +90 degree roll about X. The bottom and +Y spans shift up to 0.783 mm from the other faces. Kept each measured pair. The older drawing shows 46.8 degrees at the end. Followed the current DWG at 45.415 degrees. The title block gives 37.15 kg. Used the current product table."

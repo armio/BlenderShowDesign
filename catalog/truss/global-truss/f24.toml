@@ -1,0 +1,461 @@
+schema = 1
+
+[series]
+id = "global-truss.f24"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F24 Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f24"
+connection_system_published = "F24"
+joint_hardware = "Conical connectors, pins and clips (system sheet and report drawings, pp. 22–27)"
+cross_section_reference = "outside"
+width = { mm = 220, published = "220 mm", source = "web", page = "External dimension" }
+height = { mm = 220, published = "220 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 35, published = "35 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 1.6, estimated = true, source = "cad50", basis = "The US table lists 2 mm for all lengths. Eight item drawings measure 35 mm outside and 31.8 mm inside. The system sheet also gives 1.6 mm. The other three drawings have 2 mm walls and their own end fittings." }
+brace_od = { mm = 8, published = "8 mm", source = "web", page = "Braces" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 50, estimated = true, source = "cad50", basis = "Measured from the face to the axis of each transverse rod. The report drawings show 46 mm to the near edge of the 8 mm rod." }
+receiver_rings = 0
+receiver_length = { mm = 31.8, estimated = true, source = "cad50", basis = "The smooth socket has a 30 mm land and a bevel running to the chord joint at 31.8 mm." }
+receiver_od = { mm = 35, estimated = true, source = "cad50", basis = "Measured 17.5 mm radius over the land behind a 0.5 mm bevel." }
+receiver_bore = { mm = 31, estimated = true, source = "cad50", basis = "A 15.5 mm mouth radius tapers to 12.5 mm, including a rounded transition to the throat." }
+pin_offset = { mm = 17.35, estimated = true, source = "cad50", basis = "Measured from the end face to the pin axis. The larger opening faces out along the section diagonal." }
+pin_hole = { mm = 6.87556, estimated = true, source = "cad50", basis = "Measured the pin cone at the outside surface. The radial half angle is 0.7 degrees." }
+pin_exit = { mm = 6.02031, estimated = true, source = "cad50", basis = "Measured the small opening at the opposite side of the 35 mm socket." }
+# Axial distances and radii in mm from sections through the individual DWGs.
+# Omit clearance behind the shoulder and the bevel on the buried shank.
+receiver_outer_profile = [[0, 17], [0.5, 17.5], [30, 17.5], [31.8, 15.75]]
+receiver_inner_profile = [
+    [0, 15.5], [0.48876, 14.89458], [11.27825, 12.56744],
+    [11.59272, 12.51691], [11.91076, 12.5], [55, 12.5],
+]
+not_published = ["finishes", "brace_wall", "section_braces", "first_section_brace", "load_document"]
+
+# All four faces have a single bent 8 mm rod. The US item drawings determine
+# the shape. Use the European F24 references to cross-check only. A load
+# table for the European system cannot be assumed to cover the US lengths.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/f24-square-truss/straight-segments-2"
+title = "F24 Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f19174d2378d4330b48fc3423f9a957b"
+title = "F24 System data sheet, European range"
+edition = "December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f9ceec789f8d4a06bcd00ab1f6838575"
+title = "F24 Abstract of the Structural Report, system drawings on PDF pp. 22–27"
+edition = "24 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-50"
+url = "https://www.globaltruss.com/sq-f24-50"
+title = "SQ-F24-50, SKU F240014"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad50"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10889/SQ-F24050.dwg"
+title = "SQ-F24-50, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-75"
+url = "https://www.globaltruss.com/sq-f24-75"
+title = "SQ-F24-75, SKU F240144"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad75"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12167/SQ-F24-75.dwg"
+title = "SQ-F24-75, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-875"
+url = "https://www.globaltruss.com/sq-f24-875"
+title = "SQ-F24-875, SKU F240157"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad875"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12168/SQ-F24-875.dwg"
+title = "SQ-F24-875, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-100"
+url = "https://www.globaltruss.com/sq-f24-100"
+title = "SQ-F24-100, SKU F240027"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad100"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10888/SQ-F24-100.dwg"
+title = "SQ-F24-100, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-150"
+url = "https://www.globaltruss.com/sq-f24-150"
+title = "SQ-F24-150, SKU F240040"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad150"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10887/SQ-F24-150.dwg"
+title = "SQ-F24-150, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-200"
+url = "https://www.globaltruss.com/sq-f24-200"
+title = "SQ-F24-200, SKU F240053"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad200"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10886/SQ-F24-200.dwg"
+title = "SQ-F24-200, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-215"
+url = "https://www.globaltruss.com/sq-f24-215"
+title = "SQ-F24-215, SKU F240066"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad215"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10811/SQ-F24-215.dwg"
+title = "SQ-F24-215, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-250"
+url = "https://www.globaltruss.com/sq-f24-250"
+title = "SQ-F24-250, SKU F240092"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad250"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10885/SQ-F24-250.dwg"
+title = "SQ-F24-250, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-275"
+url = "https://www.globaltruss.com/sq-f24-275"
+title = "SQ-F24-275, SKU F240105"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad275"
+url = "https://www.globaltruss.com/pub/media/globaltrdownloads/downloads/f/2/f24_square_truss_cad_files_1.zip"
+title = "F24 Square Truss CAD Files, SQ-F24275.dwg"
+edition = "February 2017 (archive entry)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "outline"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10810/SQ-F24-275.dwg"
+title = "SQ-F24-275, simplified individual DWG"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-300"
+url = "https://www.globaltruss.com/sq-f24-300"
+title = "SQ-F24-300, SKU F240118"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad300"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10884/SQ-F24-300.dwg"
+title = "SQ-F24-300, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-f24-350"
+url = "https://www.globaltruss.com/sq-f24-350"
+title = "SQ-F24-350, SKU F240131"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad350"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10883/SQ-F24-350.dwg"
+title = "SQ-F24-350, DWG linked on the item page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f24.sq-f24-50"
+kind = "straight"
+name = "0.5 m straight"
+part_numbers = ["SQ-F24-50", "F240014"]
+length = { mm = 500, published = "0.5 m", published_alt = "1.64 ft", source = "web", page = "SQ-F24-50" }
+weight = { kg = 2.72, published = "2.72 kg", published_alt = "6 lbs", source = "web", page = "SQ-F24-50" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [77.562, 250.0, 422.438]
+bend_radius = { mm = 10, estimated = true, source = "cad50", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad50. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The item page gives 1.65 ft. The series table gives 1.64 ft, matching the 500 mm solid. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-75"
+kind = "straight"
+name = "0.75 m straight"
+part_numbers = ["SQ-F24-75", "F240144"]
+length = { mm = 750, published = "0.75 m", published_alt = "2.46 ft", source = "web", page = "SQ-F24-75" }
+weight = { kg = 3.18, published = "3.18 kg", published_alt = "7 lbs", source = "web", page = "SQ-F24-75" }
+brace_panels = 4
+first_diagonal = "down"
+panel_nodes = [72.896, 223.0, 375.0, 527.0, 677.104]
+bend_radius = { mm = 14, estimated = true, source = "cad75", basis = "Measured the centreline radius of the bends around the 10 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Confirm this length uses the smaller receiver and verify the bend centres."
+rev = 1
+notes = "Counted the spans on all faces in cad75. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The 31 mm chord bore and smaller socket in this drawing determine the fitting below."
+
+[product.end_fitting]
+chord_wall = { mm = 2, published = "2 mm", source = "web", page = "Tubes" }
+frame_inset = { mm = 44, estimated = true, source = "cad75", basis = "Frame axes 44 mm inside both faces." }
+receiver_length = { mm = 30.5, estimated = true, source = "cad75", basis = "The shoulder starts at 28.8 mm and meets the tube at 30.5 mm." }
+receiver_od = { mm = 34.45, estimated = true, source = "cad75", basis = "The land radius in axial section is 17.225 mm." }
+receiver_bore = { mm = 30.4, estimated = true, source = "cad75", basis = "The 15.2 mm mouth radius narrows to 12.5 mm over 12.25 mm." }
+pin_offset = { mm = 17, estimated = true, source = "cad75", basis = "The radial pin axis crosses the chord axis 17 mm from the face." }
+pin_hole = { mm = 6.78636, estimated = true, source = "cad75", basis = "Fitted a cone through the opening edges. The larger opening faces outwards." }
+pin_exit = { mm = 5.93864, estimated = true, source = "cad75", basis = "Diameter of the fitted cone at the inward surface." }
+receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
+receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-875"
+kind = "straight"
+name = "0.875 m straight"
+part_numbers = ["SQ-F24-875", "F240157"]
+length = { mm = 875, published = "0.875 m", published_alt = "2.87 ft", source = "web", page = "SQ-F24-875" }
+weight = { kg = 3.63, published = "3.63 kg", published_alt = "8 lbs", source = "web", page = "SQ-F24-875" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [60.159, 234.728, 380.49, 526.297, 672.104, 817.91]
+bend_radius = { mm = 10, estimated = true, source = "cad875", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+end_bend = true
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad875. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The last turn ends parallel to the chord at 817.91 mm. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-100"
+kind = "straight"
+name = "1 m straight"
+part_numbers = ["SQ-F24-100", "F240027"]
+length = { mm = 1000, published = "1 m", published_alt = "3.28 ft", source = "web", page = "SQ-F24-100" }
+weight = { kg = 4.09, published = "4.09 kg", published_alt = "9 lbs", source = "web", page = "SQ-F24-100" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [64.533, 208.341, 354.147, 499.954, 645.76, 791.567, 935.466]
+bend_radius = { mm = 10, estimated = true, source = "cad100", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad100. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-150"
+kind = "straight"
+name = "1.5 m straight"
+part_numbers = ["SQ-F24-150", "F240040"]
+length = { mm = 1500, published = "1.5 m", published_alt = "4.92 ft", source = "web", page = "SQ-F24-150" }
+weight = { kg = 4.99, published = "4.99 kg", published_alt = "11 lbs", source = "web", page = "SQ-F24-150" }
+brace_panels = 9
+first_diagonal = "up"
+panel_nodes = [65.159, 239.728, 385.49, 531.297, 677.104, 822.91, 968.717, 1114.523, 1260.286, 1434.842]
+bend_radius = { mm = 10, estimated = true, source = "cad150", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad150. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-200"
+kind = "straight"
+name = "2 m straight"
+part_numbers = ["SQ-F24-200", "F240053"]
+length = { mm = 2000, published = "2 m", published_alt = "6.56 ft", source = "web", page = "SQ-F24-200" }
+weight = { kg = 6.36, published = "6.36 kg", published_alt = "14 lbs", source = "web", page = "SQ-F24-200" }
+brace_panels = 13
+first_diagonal = "up"
+panel_nodes = [64.341, 198.05, 343.847, 489.654, 635.46, 781.267, 927.073, 1072.88, 1218.687, 1364.493, 1510.3, 1656.725, 1803.138, 1935.68]
+bend_radius = { mm = 10, estimated = true, source = "cad200", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad200. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-215"
+kind = "straight"
+name = "2.15 m straight"
+part_numbers = ["SQ-F24-215", "F240066"]
+length = { mm = 2150, published = "2.15 m", published_alt = "7.05 ft", source = "web", page = "SQ-F24-215" }
+weight = { kg = 7.26, published = "7.26 kg", published_alt = "16 lbs", source = "web", page = "SQ-F24-215" }
+brace_panels = 13
+first_diagonal = "down"
+panel_nodes = [91.448, 241.546, 393.546, 545.546, 697.546, 849.546, 1001.546, 1153.546, 1305.546, 1454.176, 1606.176, 1758.176, 1910.176, 2062.176]
+bend_radius = { mm = 14, estimated = true, source = "cad215", basis = "Measured the centreline radius of the bends around the 10 mm inner radius of the 8 mm rod." }
+end_bend = true
+status = "draft"
+status_reason = "Confirm this length uses the smaller receiver and verify the bend centres."
+rev = 1
+notes = "Counted the spans on all faces in cad215. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The two pieces in the DWG duplicate one span near 1380 mm. Counted it once. The last turn ends parallel to the chord at 2062.176 mm. The 31 mm chord bore and smaller socket in this drawing determine the fitting below."
+
+[product.end_fitting]
+chord_wall = { mm = 2, published = "2 mm", source = "web", page = "Tubes" }
+frame_inset = { mm = 44, estimated = true, source = "cad215", basis = "Frame axes 44 mm inside both faces." }
+receiver_length = { mm = 30.5, estimated = true, source = "cad215", basis = "The shoulder starts at 28.8 mm and meets the tube at 30.5 mm." }
+receiver_od = { mm = 34.45, estimated = true, source = "cad215", basis = "The land radius in axial section is 17.225 mm." }
+receiver_bore = { mm = 30.4, estimated = true, source = "cad215", basis = "The 15.2 mm mouth radius narrows to 12.5 mm over 12.25 mm." }
+pin_offset = { mm = 17, estimated = true, source = "cad215", basis = "The radial pin axis crosses the chord axis 17 mm from the face." }
+pin_hole = { mm = 6.78636, estimated = true, source = "cad215", basis = "Fitted a cone through the opening edges. The larger opening faces outwards." }
+pin_exit = { mm = 5.93864, estimated = true, source = "cad215", basis = "Diameter of the fitted cone at the inward surface." }
+receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
+receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-250"
+kind = "straight"
+name = "2.5 m straight"
+part_numbers = ["SQ-F24-250", "F240092"]
+length = { mm = 2500, published = "2.5 m", published_alt = "8.20 ft", source = "web", page = "SQ-F24-250" }
+weight = { kg = 7.72, published = "7.72 kg", published_alt = "17 lbs", source = "web", page = "SQ-F24-250" }
+brace_panels = 16
+first_diagonal = "up"
+panel_nodes = [64.945, 229.354, 375.14, 520.947, 666.754, 812.56, 958.367, 1104.173, 1249.98, 1395.787, 1541.593, 1687.4, 1833.207, 1979.013, 2124.82, 2270.606, 2435.054]
+bend_radius = { mm = 10, estimated = true, source = "cad250", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad250. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-275"
+kind = "straight"
+name = "2.75 m straight"
+part_numbers = ["SQ-F24-275", "F240105"]
+length = { mm = 2750, published = "2.75 m", published_alt = "9.02 ft", source = "web", page = "SQ-F24-275" }
+weight = { kg = 10.9, published = "10.9 kg", published_alt = "24 lbs", source = "web", page = "SQ-F24-275" }
+brace_panels = 17
+first_diagonal = "down"
+panel_nodes = [91.448, 241.546, 393.546, 545.546, 697.546, 849.546, 1001.546, 1153.546, 1305.546, 1454.176, 1606.176, 1758.176, 1910.176, 2062.176, 2214.176, 2366.176, 2518.176, 2668.285]
+bend_radius = { mm = 14, estimated = true, source = "cad275", basis = "Measured the centreline radius of the bends around the 10 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Confirm this length uses the smaller receiver and verify the bend centres."
+rev = 1
+notes = "Counted the spans on all faces in cad275. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. Used SQ-F24275.dwg in the US archive. The separate page download is a simplified envelope. Two rod groups duplicate one span near 1380 mm. Counted it once. The 31 mm chord bore and smaller socket in this drawing determine the fitting below."
+
+[product.end_fitting]
+chord_wall = { mm = 2, published = "2 mm", source = "web", page = "Tubes" }
+frame_inset = { mm = 44, estimated = true, source = "cad275", basis = "Frame axes 44 mm inside both faces." }
+receiver_length = { mm = 30.5, estimated = true, source = "cad275", basis = "The shoulder starts at 28.8 mm and meets the tube at 30.5 mm." }
+receiver_od = { mm = 34.45, estimated = true, source = "cad275", basis = "The land radius in axial section is 17.225 mm." }
+receiver_bore = { mm = 30.4, estimated = true, source = "cad275", basis = "The 15.2 mm mouth radius narrows to 12.5 mm over 12.25 mm." }
+pin_offset = { mm = 17, estimated = true, source = "cad275", basis = "The radial pin axis crosses the chord axis 17 mm from the face." }
+pin_hole = { mm = 6.78636, estimated = true, source = "cad275", basis = "Fitted a cone through the opening edges. The larger opening faces outwards." }
+pin_exit = { mm = 5.93864, estimated = true, source = "cad275", basis = "Diameter of the fitted cone at the inward surface." }
+receiver_outer_profile = [[0, 17.05], [0.5, 17.225], [28.8, 17.225], [30.5, 15.5]]
+receiver_inner_profile = [[0, 15.2], [12.25, 12.5], [55, 12.5]]
+
+[[product]]
+id = "global-truss.f24.sq-f24-300"
+kind = "straight"
+name = "3 m straight"
+part_numbers = ["SQ-F24-300", "F240118"]
+length = { mm = 3000, published = "3 m", source = "web", page = "SQ-F24-300" }
+weight = { kg = 11.8, published = "11.8 kg", published_alt = "26 lbs", source = "web", page = "SQ-F24-300" }
+brace_panels = 20
+first_diagonal = "up"
+panel_nodes = [64.148, 187.16, 332.929, 478.735, 624.542, 770.349, 916.155, 1061.962, 1207.768, 1353.575, 1499.382, 1645.188, 1790.995, 1936.801, 2082.608, 2228.415, 2374.221, 2520.028, 2665.216, 2810.375, 2935.809]
+bend_radius = { mm = 10, estimated = true, source = "cad300", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad300. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. Web omits the unit after 9.84. Used the metric length from the same row. The product page confirms feet. The drawing has a thinner chord wall than the US table."
+
+[[product]]
+id = "global-truss.f24.sq-f24-350"
+kind = "straight"
+name = "3.5 m straight"
+part_numbers = ["SQ-F24-350", "F240131"]
+length = { mm = 3500, published = "3.5 m", published_alt = "11.48 ft", source = "web", page = "SQ-F24-350" }
+weight = { kg = 12.71, published = "12.71 kg", published_alt = "28 lbs", source = "web", page = "SQ-F24-350" }
+brace_panels = 23
+first_diagonal = "up"
+panel_nodes = [64.738, 218.988, 364.79, 510.597, 656.404, 802.21, 948.017, 1093.823, 1239.63, 1385.437, 1531.243, 1677.05, 1822.857, 1968.663, 2114.47, 2260.276, 2406.083, 2551.89, 2697.696, 2843.503, 2989.309, 3135.116, 3280.918, 3435.26]
+bend_radius = { mm = 10, estimated = true, source = "cad350", basis = "Measured the centreline radius of the bends around the 6 mm inner radius of the 8 mm rod." }
+status = "draft"
+status_reason = "Verify the continuous bends and the 1.6 mm wall against a current US piece."
+rev = 1
+notes = "Counted the spans on all faces in cad350. Measured the x positions at the inner chord surfaces and the circular bend centres. Fitted tangent arcs to the straight runs where a bend is a spline. The drawing has a thinner chord wall than the US table."

@@ -9,6 +9,7 @@ import zlib
 
 import pytest
 
+from bsd_library import contact_sheet
 from bsd_library.cli import main
 from bsd_library.contact_sheet import render_contact_sheet
 from bsd_library.geometry import generate
@@ -434,6 +435,14 @@ def test_a_long_note_wraps_and_the_cell_grows(fixture_catalog, tmp_path):
     assert all(float(t.get("y")) < height(long) for t in long.findall(f"{SVG}text"))
 
 
+def test_an_empty_list_of_cross_positions_shows_no_pairs(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    straight = one(products, "test.box.3000")
+    record = dataclasses.replace(straight, cross_positions=())
+    assert "cross_positions: none" in texts(render_contact_sheet(series, [record], {}, {}))
+    assert "cross_positions: none" not in texts(render_contact_sheet(series, [straight], {}, {}))
+
+
 def test_extent_power_and_brace_panels_are_shown(fixture_catalog, tmp_path):
     series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
     corner, straight = one(products, "test.box.c3"), one(products, "test.box.3000")
@@ -468,6 +477,21 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
     """A field added to Series or Product later fails here until it is shown or named above."""
     box = "truss/test/box.toml"
     power = 'power = { w = 150.0, published = "150 W", source = "ds", page = "6" }'
+    fork = dict(fork_slot=19, tongue_thickness=16, fork_reach=28, fork_nose_radius=14, fork_root=33,
+                fork_root_radius=7, fork_pin=13, fork_spotface=31, fork_fillet=1.75, fork_outer_floor=19.75,
+                fork_inner_floor=22.75, fork_shank=45, plan_brace_od=27, plan_brace_wall=2.5,
+                tongue_root=34, tongue_root_radius=12, tongue_nose_radius=9,
+                gusset_setback=26, gusset_width=39, gusset_plate=7, stack_inset=138,
+                stack_width=49, stack_depth=48, stack_plate=6, stack_bevel=9, stack_lip=2, stack_foot=14,
+                stack_hole_pitch=130, stack_hole=8, stack_countersink=16, stack_sink_depth=4.5,
+                backbone_od=55, backbone_wall=4, backbone_rise=88, backbone_inset=3, stack_offset=48, stack_counterbore=32, stack_counterbore_depth=38,
+                stack_saddle_drop=7, stack_block_hole=9, stack_hole_shift=2,
+                fork_od=52, chord_corner=6, leg_height=341, capture_reach=42, capture_clip=15,
+                capture_tab=7, gusset_wall=3, gusset_run=138, bumper_width=40, bumper_height=339,
+                bumper_depth=8, bumper_bevel=6, bumper_neck=20, bumper_notch=18, bumper_outer=155,
+                bumper_inner=79, bumper_hole=6, bumper_recess=11, rail_hole=14, rail_pitch=51,
+                tie_hole=13, tie_offset=94, tie_shift=1, post_hole=5, post_offset=110,
+                end_hole=17, end_offset=39, gusset_inner=231, gusset_outer=352, tie_pitch=179)
     catalog = mutate(
         tmp_path / "cat",
         (box, 'brand = "Test Brand"', 'brand = "Walk Brand"'),
@@ -483,20 +507,56 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'end_plate_height = { mm = 264.0, estimated = true, basis = "walk" }\n'
          'end_plate_chamfer = { mm = 58.0, estimated = true, basis = "walk" }\n'
          'end_plate_return = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_plate_return_height = { mm = 232.0, estimated = true, basis = "walk" }\n'
          'end_frame_depth = { mm = 50.0, estimated = true, basis = "walk" }\n'
          'end_frame_width = { mm = 25.0, estimated = true, basis = "walk" }\n'
+         'end_frame_setback = { mm = 1.25, estimated = true, basis = "walk" }\n'
+         'end_frame_wall = { mm = 3, estimated = true, basis = "walk" }\n'
+         'end_frame_cut = { mm = 11, estimated = true, basis = "walk" }\n'
          'end_frame_alignment = "outside"\n'
+         'end_insert_bore = { mm = 31.0, estimated = true, basis = "walk" }\n'
+         'end_insert_depth = { mm = 73.0, estimated = true, basis = "walk" }\n'
+         'end_insert_lip = { mm = 5.0, estimated = true, basis = "walk" }\n'
+         'end_insert_clearance = { mm = 2.5, estimated = true, basis = "walk" }\n'
          'receiver_rings = 2\n'
+         'pin_layout = "top-vertical"\n'
+         'receiver_outer_profile = [[0, 23], [68, 23], [80, 21.5]]\n'
+         'receiver_inner_profile = [[0, 18], [20, 14], [106, 14]]\n'
          'receiver_length = { mm = 80, estimated = true, basis = "walk" }\n'
          'receiver_bore = { mm = 36, estimated = true, basis = "walk" }\n'
          'pin_offset = { mm = 48, estimated = true, basis = "walk" }\n'
          'pin_hole = { mm = 9, estimated = true, basis = "walk" }\n'
          'receiver_od = { mm = 46, estimated = true, basis = "walk" }\n'
          'pin_exit = { mm = 7, estimated = true, basis = "walk" }\n'
+         'insert_cap_offset = { mm = 154, estimated = true, basis = "walk" }\n'
+         'insert_cap_diameter = { mm = 16, estimated = true, basis = "walk" }\n'
          'bolt_centres = { mm = 181.0, estimated = true, basis = "walk" }\n'
-         'bolt_centres_inner = { mm = 141.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres_vertical = { mm = 147.0, estimated = true, basis = "walk" }\n'
+         'bolt_centres_inner = { mm = 81.0, estimated = true, basis = "walk" }\n'
          'bolt_hole = { mm = 17.0, estimated = true, basis = "walk" }\n'
          'cross_od = { mm = 41.0, estimated = true, basis = "walk" }\n'
+         'lower_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
+         'upper_tie_od = { mm = 23, estimated = true, basis = "walk" }\n'
+         'castor_bar_height = { mm = 25, estimated = true, basis = "walk" }\n'
+         'far_frame_inset = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_inset = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_plate = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_hole = { mm = 25, estimated = true, basis = "walk" }\n'
+         'leg_hole_pitch = { mm = 25, estimated = true, basis = "walk" }\n'
+         'lower_tie_drop = { mm = 25, estimated = true, basis = "walk" }\n'
+         'fork_outer_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'tongue_reach = { mm = 25, estimated = true, basis = "walk" }\n'
+         'fork_crown_offset = { mm = 25, estimated = true, basis = "walk" }\n'
+         'castor_bar_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_thickness = { mm = 25, estimated = true, basis = "walk" }\n'
+         'support_run = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_width = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_drop = { mm = 25, estimated = true, basis = "walk" }\n'
+         'locator_radius = { mm = 25, estimated = true, basis = "walk" }\n'
+         'intermediate_post_od = { mm = 24, estimated = true, basis = "walk" }\n'
+         'section_brace_od = { mm = 32, estimated = true, basis = "walk" }\n'
          'diagonal_run = { mm = 251.0, estimated = true, basis = "walk" }\n'
          'frame_every = 3\n'
          'bay_top_od = { mm = 21.0, estimated = true, basis = "walk" }\n'
@@ -505,13 +565,82 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
          'brace_inset = { mm = 62.0, estimated = true, basis = "walk" }\n'
          'block_frame_depth = { mm = 43.0, estimated = true, basis = "walk" }\n'
          'block_frame_width = { mm = 23.0, estimated = true, basis = "walk" }\n'
-         'block_end_chamfer = { mm = 53.0, estimated = true, basis = "walk" }'),
+         'block_end_chamfer = { mm = 53.0, estimated = true, basis = "walk" }\n'
+         'frame_post_inset = { mm = 88, estimated = true, basis = "walk" }\n'
+         'section_brace_span = { mm = 186, estimated = true, basis = "walk" }\n'
+         'cross_wall = { mm = 3, estimated = true, basis = "walk" }\n'
+         'centre_frame_setback = { mm = 11, estimated = true, basis = "walk" }\n'
+         'section_brace_rise = { mm = 218, estimated = true, basis = "walk" }\n'
+         'chord_pitch = { mm = 249, estimated = true, basis = "walk" }\n'
+         'corner_gusset_leg = { mm = 45, estimated = true, basis = "walk" }\n'
+         'corner_gusset_thickness = { mm = 4, estimated = true, basis = "walk" }\n'
+         'frame_plate_thickness = { mm = 5, estimated = true, basis = "walk" }\n'
+         'frame_plate_size = { mm = 191, estimated = true, basis = "walk" }\n'
+         'frame_opening_width = { mm = 145, estimated = true, basis = "walk" }\n'
+         'frame_opening_height = { mm = 145.134, estimated = true, basis = "walk" }\n'
+         'frame_corner_radius = { mm = 30.5, estimated = true, basis = "walk" }\n'
+         'frame_edge_radius = { mm = 3, estimated = true, basis = "walk" }\n'
+         'frame_inset = { mm = 119, estimated = true, basis = "walk" }'
+         + ''.join(f'\n{name} = {{ mm = {mm}, estimated = true, basis = "walk" }}' for name, mm in fork.items())),
         (box, 'not_published = ["brace_panels"]', 'not_published = ["walk_series_fact"]'),
         (box, 'name = "3 way corner"',
          'name = "3 way corner"\nthrough = "x"\nside_braces = [{ side = "-y", low = 71.5, high = -72.0 }]'),
-        (box, 'name = "3 m straight"', 'name = "3 m straight"\nbrace_panels = 7\nfirst_diagonal = "down"\n'
+        (box, 'name = "3 m straight"', 'name = "3 m straight"\nfinish = "black"\nbrace_panels = 7\ndiagonal_cut = "flat"\nfirst_diagonal = "down"\n'
          'panel_nodes = [25, 411, 834, 1280, 1720, 2166, 2589, 2974.5]\n'
+         'top_panel_nodes = [31, 411, 834, 1280, 1720, 2166, 2589, 2969]\n'
+         'first_top_diagonal = "up"\n'
+         'insert_cap_layout = "negative-y-vertical"\n'
+         'insert_cap_offset = { mm = 164, estimated = true, basis = "walk" }\n'
+         'insert_cap_diameter = { mm = 12, estimated = true, basis = "walk" }\n'
+         'insert_cap_inner_diameter = { mm = 6.5, estimated = true, basis = "walk" }\n'
+         'insert_cap_slot_angle = 12.5\n'
+         'insert_cap_bevel_angle = 18\n'
+         'side_hole_diameter = { mm = 12, estimated = true, basis = "walk" }\n'
+         'side_hole_inset = { mm = 234, estimated = true, basis = "walk" }\n'
+         'side_hole_pitch = { mm = 30, estimated = true, basis = "walk" }\n'
+         'side_hole_last_pitch = { mm = 22, estimated = true, basis = "walk" }\n'
+         'side_hole_bore = { mm = 5, estimated = true, basis = "walk" }\n'
+         'insert_pin_hole = { mm = 14.5, estimated = true, basis = "walk" }\n'
+         'insert_pin_shank = { mm = 14, estimated = true, basis = "walk" }\n'
          'panel_run = 381.2\nsection_directions = ["down"]\n'
+         'frame_centres = [48.1728, 2951.8272]\n'
+         'opposed_panel_offset = -8.5\n'
+         'opposite_spans = [[152.5, 490], [482, 813]]\n'
+         'diagonal_directions = ["down", "down"]\n'
+         'diagonal_spans = [[151, 487.5], [470, 815]]\n'
+         'top_spans = [[148.5, 476], [482, 801]]\n'
+         'bottom_spans = [[152, 461], [510, 812]]\n'
+         'internal_frames = [651.125, 1826]\n'
+         'castors = [[326, -92.7, -4.625], [825, 93, 174]]\n'
+         'omit_gussets = true\n'
+         'frame_cutback = { mm = 14, estimated = true, basis = "walk" }\n'
+         'second_section_brace_od = { mm = 17, estimated = true, basis = "walk" }\n'
+         'plate_corner_cut = { mm = 56, estimated = true, basis = "walk" }\n'
+         'plate_edge_radius = { mm = 2, estimated = true, basis = "walk" }\n'
+         'bolt_edge_radius = { mm = 1, estimated = true, basis = "walk" }\n'
+         'bolt_edge_bevel = { mm = 2, estimated = true, basis = "walk" }\n'
+         'plate_return_radius = { mm = 3, estimated = true, basis = "walk" }\n'
+         'corner_plate_offset = { mm = 28, estimated = true, basis = "walk" }\n'
+         'corner_plate_radius = { mm = 4, estimated = true, basis = "walk" }\n'
+         'corner_plate_gap = { mm = 8, estimated = true, basis = "walk" }\n'
+         'castor_diameter = { mm = 73, estimated = true, basis = "walk" }\n'
+         'castor_tie_wall = { mm = 3.6, estimated = true, basis = "walk" }\n'
+         'rail_starts = [133, 719]\nrail_counts = [5, 6]\n'
+         'leg_bore = { mm = 6, estimated = true, basis = "walk" }\n'
+         'leg_front = { mm = 6, estimated = true, basis = "walk" }\n'
+         'leg_rear = { mm = 6, estimated = true, basis = "walk" }\n'
+         'castor_trail = { mm = 6, estimated = true, basis = "walk" }\n'
+         'castor_stud_height = { mm = 6, estimated = true, basis = "walk" }\n'
+         'rolling_height = { mm = 388, published = "388 mm", source = "ds", page = "3" }\n'
+         'side_offsets = [[2.5, 0], [0, -2.5]]\n'
+         'plan_spans = [[173.5, 633], [715, 1082]]\n'
+         'cross_positions = [313, 2050.5]\n'
+         'cross_faces = ["top", "bottom"]\n'
+         'end_fitting.pin_offset = { mm = 39, estimated = true, basis = "detail", source = "ds" }\n'
+         'bend_radius = { mm = 19.4, estimated = true, basis = "detail" }\n'
+         'end_bend = true\n'
+         'end_fitting.receiver_inner_profile = [[0, 17.5], [14, 13], [92, 13]]\n'
+         'end_fitting.receiver_outer_profile = [[0, 24], [62, 24], [72, 21]]\n'
          'section_braces = [957]\nfirst_section_brace = "up"\n' + power
          + '\nstatus_reason = "walk reason"\ndiscontinued = true\nnot_published = ["walk_product_fact"]'
          + '\nnotes = "walk note"\nnot_recorded = ["walk_unused_fact"]'),
@@ -533,32 +662,85 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Series.cross_tubes": "cross_tubes: alternating",
         "Series.end_plate": "end_plate: 12 mm", "Series.end_plate_bars": "end_plate_bars: sides",
         "Series.end_plate_bar": "end_plate_bar: 81 mm", "Series.bolt_centres": "bolt_centres: 181 mm",
+        "Series.bolt_centres_vertical": "bolt_centres_vertical: 147 mm",
+        "Series.bolt_centres_inner": "bolt_centres_inner: 81 mm",
         "Series.end_plate_recess": "end_plate_recess: 9 mm, estimated, basis: walk",
         "Series.end_plate_inset": "end_plate_inset: 18 mm, estimated, basis: walk",
         "Series.end_plate_height": "end_plate_height: 264 mm, estimated, basis: walk",
         "Series.end_plate_chamfer": "end_plate_chamfer: 58 mm, estimated, basis: walk",
         "Series.end_plate_return": "end_plate_return: 25 mm, estimated, basis: walk",
+        "Series.end_plate_return_height": "end_plate_return_height: 232 mm, estimated, basis: walk",
         "Series.end_frame_depth": "end_frame_depth: 50 mm, estimated, basis: walk",
         "Series.end_frame_width": "end_frame_width: 25 mm, estimated, basis: walk",
+        "Series.end_frame_setback": "end_frame_setback: 1.25 mm, estimated, basis: walk",
+        "Series.end_frame_wall": "end_frame_wall: 3 mm, estimated, basis: walk",
+        "Series.end_frame_cut": "end_frame_cut: 11 mm, estimated, basis: walk",
         "Series.end_frame_alignment": "end_frame_alignment: outside",
+        "Series.end_insert_bore": "end_insert_bore: 31 mm, estimated, basis: walk",
+        "Series.end_insert_depth": "end_insert_depth: 73 mm, estimated, basis: walk",
+        "Series.end_insert_lip": "end_insert_lip: 5 mm, estimated, basis: walk",
+        "Series.end_insert_clearance": "end_insert_clearance: 2.5 mm, estimated, basis: walk",
         "Series.receiver_rings": "receiver_rings: 2",
+        "Series.pin_layout": "pin_layout: top-vertical",
+        "Series.insert_cap_offset": "insert_cap_offset: 154 mm, estimated, basis: walk",
+        "Series.insert_cap_diameter": "insert_cap_diameter: 16 mm, estimated, basis: walk",
+        "Series.receiver_outer_profile": "receiver_outer_profile: (0, 23), (68, 23), (80, 21.5)",
+        "Series.receiver_inner_profile": "receiver_inner_profile: (0, 18), (20, 14), (106, 14)",
         "Series.receiver_length": "receiver_length: 80 mm, estimated, basis: walk",
         "Series.receiver_bore": "receiver_bore: 36 mm, estimated, basis: walk",
         "Series.pin_offset": "pin_offset: 48 mm, estimated, basis: walk",
         "Series.pin_hole": "pin_hole: 9 mm, estimated, basis: walk",
         "Series.receiver_od": "receiver_od: 46 mm, estimated, basis: walk",
         "Series.pin_exit": "pin_exit: 7 mm, estimated, basis: walk",
-        "Series.bolt_centres_inner": "bolt_centres_inner: 141 mm",
         "Series.bolt_hole": "bolt_hole: 17 mm", "Series.cross_od": "cross_od: 41 mm",
+        "Series.lower_tie_od": "lower_tie_od: 23 mm, estimated, basis: walk",
+        "Series.upper_tie_od": "upper_tie_od: 23 mm, estimated, basis: walk",
+        "Series.castor_bar_height": "castor_bar_height: 25 mm, estimated, basis: walk",
+        "Series.far_frame_inset": "far_frame_inset: 25 mm, estimated, basis: walk",
+        "Series.leg_inset": "leg_inset: 25 mm, estimated, basis: walk",
+        "Series.leg_radius": "leg_radius: 25 mm, estimated, basis: walk",
+        "Series.leg_plate": "leg_plate: 25 mm, estimated, basis: walk",
+        "Series.leg_hole": "leg_hole: 25 mm, estimated, basis: walk",
+        "Series.leg_hole_pitch": "leg_hole_pitch: 25 mm, estimated, basis: walk",
+        "Series.lower_tie_drop": "lower_tie_drop: 25 mm, estimated, basis: walk",
+        "Series.fork_outer_radius": "fork_outer_radius: 25 mm, estimated, basis: walk",
+        "Series.tongue_reach": "tongue_reach: 25 mm, estimated, basis: walk",
+        "Series.fork_crown_offset": "fork_crown_offset: 25 mm, estimated, basis: walk",
+        "Series.castor_bar_width": "castor_bar_width: 25 mm, estimated, basis: walk",
+        "Series.support_width": "support_width: 25 mm, estimated, basis: walk",
+        "Series.support_thickness": "support_thickness: 25 mm, estimated, basis: walk",
+        "Series.support_run": "support_run: 25 mm, estimated, basis: walk",
+        "Series.locator_width": "locator_width: 25 mm, estimated, basis: walk",
+        "Series.locator_drop": "locator_drop: 25 mm, estimated, basis: walk",
+        "Series.locator_radius": "locator_radius: 25 mm, estimated, basis: walk",
+        "Series.intermediate_post_od": "intermediate_post_od: 24 mm, estimated, basis: walk",
+        "Series.section_brace_od": "section_brace_od: 32 mm, estimated, basis: walk",
         "Series.diagonal_run": "diagonal_run: 251 mm",
         "Series.brace_inset": "brace_inset: 62 mm, estimated, basis: walk",
         "Series.frame_every": "frame_every: 3",
         "Series.bay_top_od": "bay_top_od: 21 mm", "Series.bay_bottom_od": "bay_bottom_od: 42 mm",
         "Series.diagonal_foot": "diagonal_foot: 61 mm",
+        "Series.corner_gusset_leg": "corner_gusset_leg: 45 mm, estimated, basis: walk",
+        "Series.corner_gusset_thickness": "corner_gusset_thickness: 4 mm, estimated, basis: walk",
+        "Series.frame_plate_thickness": "frame_plate_thickness: 5 mm, estimated, basis: walk",
+        "Series.frame_plate_size": "frame_plate_size: 191 mm, estimated, basis: walk",
+        "Series.frame_opening_width": "frame_opening_width: 145 mm, estimated, basis: walk",
+        "Series.frame_opening_height": "frame_opening_height: 145.134 mm, estimated, basis: walk",
+        "Series.frame_corner_radius": "frame_corner_radius: 30.5 mm, estimated, basis: walk",
+        "Series.frame_edge_radius": "frame_edge_radius: 3 mm, estimated, basis: walk",
+        **{f"Series.{name}": f"{name}: {mm} mm, estimated, basis: walk" for name, mm in fork.items()},
+        "Series.frame_inset": "frame_inset: 119 mm, estimated, basis: walk",
+        "Series.chord_pitch": "chord_pitch: 249 mm, estimated, basis: walk",
+        "Series.frame_post_inset": "frame_post_inset: 88 mm, estimated, basis: walk",
+        "Series.section_brace_span": "section_brace_span: 186 mm, estimated, basis: walk",
+        "Series.cross_wall": "cross_wall: 3 mm, estimated, basis: walk",
+        "Series.centre_frame_setback": "centre_frame_setback: 11 mm, estimated, basis: walk",
+        "Series.section_brace_rise": "section_brace_rise: 218 mm, estimated, basis: walk",
         "Series.diagonal_faces": "diagonal_faces: all", "Series.load_source": "load tables: Test Box 300 data sheet",
         "Series.load_page": "2026-01, page 2", "Series.not_published": "walk_series_fact",
         "Series.sources": "[ds] Test Box 300 data sheet, edition 2026-01",
         "Product.id": "test.box.3000", "Product.kind": "kind: straight", "Product.name": "3 m straight",
+        "Product.finish": "finish: black",
         "Product.part_numbers": "part numbers: TB-3000", "Product.length": "length: 3000 mm",
         "Product.size": "x: 320 mm", "Product.extent": "extent +x: 160 mm",
         "Product.ways": "ways: +x, -x, +y", "Product.through": "through: x",
@@ -570,7 +752,61 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         "Product.panel_nodes": "panel_nodes: 25 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
                                "2974.5 mm from the start end",
         "Product.first_diagonal": "first_diagonal: down",
+        "Product.diagonal_cut": "diagonal_cut: flat",
+        "Product.first_top_diagonal": "first_top_diagonal: up",
+        "Product.top_panel_nodes": "top_panel_nodes: 31 mm, 411 mm, 834 mm, 1280 mm, 1720 mm, 2166 mm, 2589 mm, "
+                                   "2969 mm from the start end",
+        "Product.frame_centres": "frame_centres: 48.1728 mm, 2951.8272 mm from the start end",
         "Product.panel_run": "panel_run: 381.2 mm",
+        "Product.opposed_panel_offset": "opposed_panel_offset: -8.5 mm",
+        "Product.side_offsets": "side_offsets: (2.5, 0), (0, -2.5) mm along y",
+        "Product.plan_spans": "plan_spans: 173.5–633 mm, 715–1082 mm from the start end",
+        "Product.opposite_spans": "opposite_spans: 152.5–490 mm, 482–813 mm from the start end",
+        "Product.diagonal_directions": "diagonal_directions: down, down",
+        "Product.diagonal_spans": "diagonal_spans: 151–487.5 mm, 470–815 mm from the start end",
+        "Product.top_spans": "top_spans: 148.5–476 mm, 482–801 mm from the start end",
+        "Product.bottom_spans": "bottom_spans: 152–461 mm, 510–812 mm from the start end",
+        "Product.internal_frames": "internal_frames: 651.125 mm, 1826 mm from the start end",
+        "Product.castors": "castors: (326 mm, -92.7 mm, -4.625°), (825 mm, 93 mm, 174°)",
+        "Product.omit_gussets": "omit_gussets: no end gussets on this length",
+        "Product.frame_cutback": "frame_cutback: 14 mm, estimated, basis: walk",
+        "Product.second_section_brace_od": "second_section_brace_od: 17 mm, estimated, basis: walk",
+        "Product.plate_corner_cut": "plate_corner_cut: 56 mm, estimated, basis: walk",
+        "Product.plate_edge_radius": "plate_edge_radius: 2 mm, estimated, basis: walk",
+        "Product.bolt_edge_radius": "bolt_edge_radius: 1 mm, estimated, basis: walk",
+        "Product.bolt_edge_bevel": "bolt_edge_bevel: 2 mm, estimated, basis: walk",
+        "Product.plate_return_radius": "plate_return_radius: 3 mm, estimated, basis: walk",
+        "Product.corner_plate_offset": "corner_plate_offset: 28 mm, estimated, basis: walk",
+        "Product.corner_plate_radius": "corner_plate_radius: 4 mm, estimated, basis: walk",
+        "Product.corner_plate_gap": "corner_plate_gap: 8 mm, estimated, basis: walk",
+        "Product.castor_diameter": "castor_diameter: 73 mm, estimated, basis: walk",
+        "Product.castor_tie_wall": "castor_tie_wall: 3.6 mm, estimated, basis: walk",
+        "Product.rail_starts": "rail_starts: 133, 719 mm from the start pin plane",
+        "Product.rail_counts": "rail_counts: 5, 6",
+        "Product.leg_bore": "leg_bore: 6 mm, estimated, basis: walk",
+        "Product.leg_front": "leg_front: 6 mm, estimated, basis: walk",
+        "Product.leg_rear": "leg_rear: 6 mm, estimated, basis: walk",
+        "Product.castor_trail": "castor_trail: 6 mm, estimated, basis: walk",
+        "Product.castor_stud_height": "castor_stud_height: 6 mm, estimated, basis: walk",
+        "Product.rolling_height": "rolling_height: 388 mm",
+        "Product.cross_positions": "cross_positions: 313 mm, 2050.5 mm from the start end",
+        "Product.cross_faces": "cross_faces: top, bottom",
+        "Product.end_fitting": "end_fitting.pin_offset: 39 mm, estimated, basis: detail [ds]",
+        "Product.insert_cap_layout": "insert_cap_layout: negative-y-vertical",
+        "Product.insert_cap_offset": "insert_cap_offset: 164 mm, estimated, basis: walk",
+        "Product.insert_cap_diameter": "insert_cap_diameter: 12 mm, estimated, basis: walk",
+        "Product.insert_cap_inner_diameter": "insert_cap_inner_diameter: 6.5 mm, estimated, basis: walk",
+        "Product.insert_cap_slot_angle": "insert_cap_slot_angle: 12.5°",
+        "Product.insert_cap_bevel_angle": "insert_cap_bevel_angle: 18°",
+        "Product.side_hole_diameter": "side_hole_diameter: 12 mm, estimated, basis: walk",
+        "Product.side_hole_inset": "side_hole_inset: 234 mm, estimated, basis: walk",
+        "Product.side_hole_pitch": "side_hole_pitch: 30 mm, estimated, basis: walk",
+        "Product.side_hole_last_pitch": "side_hole_last_pitch: 22 mm, estimated, basis: walk",
+        "Product.side_hole_bore": "side_hole_bore: 5 mm, estimated, basis: walk",
+        "Product.insert_pin_hole": "insert_pin_hole: 14.5 mm, estimated, basis: walk",
+        "Product.insert_pin_shank": "insert_pin_shank: 14 mm, estimated, basis: walk",
+        "Product.bend_radius": "bend_radius: 19.4 mm, estimated, basis: detail",
+        "Product.end_bend": "end_bend: yes",
         "Product.section_directions": "section_directions: down",
         "Product.section_braces": "section_braces: 957 mm from the start end",
         "Product.first_section_brace": "first_section_brace: up",
@@ -586,7 +822,28 @@ def test_every_field_of_the_record_is_on_the_sheet(mutate, tmp_path):
         kind, field = name.split(".")
         records = [series] if kind == "Series" else products
         assert any(getattr(record, field) not in (None, "", (), {}, False) for record in records), f"{name} is empty"
-    shown = " ".join(texts(render_contact_sheet(series, products, {}, {})))
+    svg = render_contact_sheet(series, products, {}, {})
+    shown = " ".join(texts(svg))
+    for name in ("Series.receiver_outer_profile", "Series.receiver_inner_profile"):
+        assert f"{expected[name]} (distance from the end, radius) in mm, estimated" in marked(svg)
+    assert expected["Product.end_fitting"] in marked(svg)
+    for name, text in expected.items():
+        if ".insert_cap_" in name:
+            assert text in marked(svg)
+    assert expected["Product.bend_radius"] in marked(svg)
+    assert expected["Product.opposed_panel_offset"] in marked(svg)
+    assert expected["Product.side_offsets"] in marked(svg)
+    assert expected["Product.plan_spans"] in marked(svg)
+    assert expected["Product.top_spans"] in marked(svg)
+    for field in ("bottom_spans", "internal_frames", "castors", "castor_diameter", "castor_tie_wall", "castor_stud_height", "castor_trail", "frame_cutback", "omit_gussets",
+                  "leg_bore", "leg_front", "leg_rear", "rail_starts", "rail_counts",
+                  "plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
+        assert expected[f"Product.{field}"] in marked(svg)
+    assert "rolling_height:" not in marked(svg)
+    assert shown.count("end_bend:") == 1
+    assert "end_fitting.receiver_inner_profile: (0, 17.5), (14, 13), (92, 13)" in marked(svg)
+    assert "end_fitting.receiver_outer_profile: (0, 24), (62, 24), (72, 21)" in marked(svg)
     assert [name for name, text in expected.items() if text not in shown] == []
 
 
@@ -618,7 +875,95 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     words = {
         "brace_panels": "number of brace panels",
         "panel_nodes": "positions of the brace panel boundaries",
+        "top_panel_nodes": "positions of the top and bottom panel boundaries",
         "panel_run": "distance each panel diagonal runs along the truss",
+        "opposed_panel_offset": "shift of the bottom and +y face diagonals along x",
+        "opposite_spans": "start and end positions of the bottom and +y face diagonals",
+        "diagonal_directions": "directions of individual face diagonals",
+        "diagonal_spans": "start and end positions of the diagonals",
+        "top_spans": "start and end positions of the top diagonals",
+        "bottom_spans": "start and end positions of the bottom diagonals",
+        "internal_frames": "positions of the internal frames",
+        "castors": "castor positions, directions, mounting details and single joining orientation",
+        "omit_gussets": "absence of end gussets",
+        "frame_cutback": "distance from each chord axis to the frame tube cut",
+        "plate_corner_cut": "corner cut on this straight",
+        "plate_edge_radius": "radius around the front edge of the plate",
+        "bolt_edge_radius": "radius at the mouth of each bolt hole",
+        "bolt_edge_bevel": "width of the 45 degree bevel at each bolt mouth",
+        "plate_return_radius": "radius on the free edge of each plate return",
+        "corner_plate_offset": "distance from the chord axis to the nearer diagonal edge of the corner plate",
+        "corner_plate_radius": "radius on the two diagonal edges of each corner plate",
+        "corner_plate_gap": "clear gap between the flats of adjacent corner plates",
+        "castor_diameter": "wheel diameter",
+        "castor_tie_wall": "wall thickness of the full-width castor tie",
+        "leg_bore": "inside diameter of each leg socket",
+        "leg_front": "distance to the socket bore towards negative Y",
+        "leg_rear": "distance to the socket bore towards positive Y",
+        "castor_trail": "distance along the truss from swivel axis to wheel axle",
+        "castor_stud_height": "fastener height above the castor bar",
+        "rolling_height": "overall height including castors",
+        "tongue_root": "distance from the pin to the start of the tongue shoulder",
+        "tongue_root_radius": "radius at the tongue shoulder",
+        "tongue_nose_radius": "radius of the rounded tongue tip",
+        "gusset_setback": "perpendicular distance from the chord axis to the near edge of the diagonal gusset",
+        "gusset_width": "width across the diagonal gusset",
+        "gusset_plate": "thickness of the diagonal gusset",
+        "stack_inset": "distance from the pin to the stacking block centre",
+        "stack_width": "length of the stacking block along the truss",
+        "stack_depth": "projection of the stacking block below the chords",
+        "stack_plate": "thickness of the seat above the stacking block",
+        "stack_bevel": "horizontal run of the bevel on each side of the seat",
+        "stack_lip": "projection of the lip beyond the chord axis",
+        "stack_foot": "height of the straight side below the lower round",
+        "stack_hole_pitch": "distance between the stacking plate hole centres",
+        "stack_hole": "diameter of each stacking plate hole",
+        "stack_countersink": "outside diameter of the stacking plate countersink",
+        "stack_sink_depth": "depth of the stacking plate countersink",
+        "backbone_od": "outside diameter of the lower centre rail",
+        "backbone_rise": "height of the centre rail axis above the lower chord axes",
+        "backbone_inset": "distance from the pin plane to each open rail end",
+        "backbone_wall": "wall thickness of the lower centre rail",
+        "stack_offset": "inward distance to the foot centre from each corner tube axis",
+        "stack_hole_shift": "bore shift towards the end and the centre plane on each axis",
+        "stack_counterbore": "diameter of the lower recess in each foot",
+        "stack_counterbore_depth": "depth of the recess from the underside of each foot",
+        "stack_block_hole": "diameter of the through bore in each foot",
+        "stack_saddle_drop": "distance from the base to the lower saddle axis below it",
+        "fork_slot": "clear width of the fork slot",
+        "tongue_thickness": "thickness of the tongue",
+        "fork_reach": "distance from the pin centre to the fitting tip",
+        "fork_nose_radius": "radius of the rounded fitting tip",
+        "fork_root": "distance from the pin centre to the start of the root curve",
+        "fork_root_radius": "radius at the root of the fork and tongue",
+        "fork_pin": "diameter of the pin holes in the fork and tongue",
+        "fork_spotface": "diameter of the flat recess around each fork pin hole",
+        "fork_fillet": "fillet radius at the bottom of each recess",
+        "fork_outer_floor": "distance from the chord axis to the outer recess floor",
+        "fork_inner_floor": "distance from the chord axis to the inner recess floor",
+        "fork_shank": "distance from the pin centre to the chord joint",
+        "plan_brace_od": "diameter of the top and bottom diagonals",
+        "plan_brace_wall": "wall thickness of the top and bottom diagonals",
+        "side_offsets": "lateral offsets of the side diagonals",
+        "plan_spans": "start and end positions of the top and bottom diagonals",
+        "cross_positions": "positions of the cross tube pairs",
+        "cross_faces": "faces carrying the cross tubes at each position",
+        "corner_gusset_leg": "length of each equal leg of the triangular corner gussets",
+        "corner_gusset_thickness": "thickness of the corner gussets along the truss",
+        "frame_plate_thickness": "thickness of each end frame plate",
+        "frame_plate_size": "side length of the square frame plate before cutting the chord notches",
+        "frame_opening_width": "width of the opening in the frame plate",
+        "frame_opening_height": "height of the opening in the frame plate",
+        "frame_corner_radius": "corner radius of the opening in the frame plate",
+        "frame_edge_radius": "radius of the rolled outer edge of the frame plate",
+        "frame_centres": "positions of the two end frames",
+        "frame_inset": "distance from each end to the centre of the end frame",
+        "chord_pitch": "distance between adjacent chord centres in the model",
+        "frame_post_inset": "distance from each end to the vertical frame posts",
+        "section_brace_span": "width across the section between the brace intersections with the cross tube axes",
+        "cross_wall": "wall thickness of the frame tubes",
+        "centre_frame_setback": "distance from a chord axis to the flat cut on each frame member",
+        "section_brace_rise": "vertical distance between the section brace intersections with the post axes",
         "section_directions": "directions of the braces inside the truss",
         "brace_pitch": "brace panel spacing",
         "brace_wall": "brace wall",
@@ -627,6 +972,8 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "chord_wall": "chord wall",
         "diagonal_faces": "faces with diagonals",
         "first_diagonal": "direction of the first diagonal",
+        "diagonal_cut": "cut at the ends of the side diagonals",
+        "first_top_diagonal": "direction of the first diagonal on top and underneath",
         "cross_tubes": "arrangement of cross tubes",
         "end_plate": "connection plate thickness and shape (drawn as a plain ring)",
         "end_plate_bar": "width of the connection plate's bars",
@@ -635,11 +982,38 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "end_plate_height": "height of the side bars",
         "end_plate_chamfer": "cut at the outer corners of the side bars",
         "end_plate_return": "depth of the returns on the side bars",
+        "end_plate_return_height": "height of the returns on the side bars",
         "end_frame_depth": "depth of the end frame",
         "end_frame_width": "width of an end frame member",
+        "end_frame_setback": "inward offset of the frame members from the outside of the section",
+        "end_frame_wall": "wall thickness of the end frame tube",
+        "end_frame_cut": "change in length across each end of a frame tube",
         "end_frame_alignment": "alignment of the end frame",
+        "end_insert_bore": "inside diameter of the chord insert",
+        "end_insert_depth": "depth of the chord insert",
+        "end_insert_lip": "exposed length of the chord insert",
+        "end_insert_clearance": "radial gap between the insert and the chord",
+        "end_insert_profile": "shape of the chord insert and its bevels",
         "receiver_rings": "number of identification rings on the receiver",
+        "pin_layout": "orientation of the receiver pin holes",
+        "insert_cap_offset": "distance from each end to the insert cap centres",
+        "insert_cap_diameter": "diameter of the insert caps",
+        "insert_cap_layout": "orientation of the insert caps",
+        "insert_cap_inner_diameter": "inside diameter of the slotted insert caps",
+        "insert_cap_slot_angle": "opening angle of the insert cap slots",
+        "insert_cap_bevel_angle": "bevel angle of the insert caps",
+        "side_hole_diameter": "diameter of the transverse chord holes",
+        "side_hole_inset": "distance from the pin plane to the first transverse hole",
+        "side_hole_pitch": "spacing between the two transverse holes",
+        "side_hole_last_pitch": "spacing from the second to the third retaining pin",
+        "side_hole_bore": "inside diameter of the retaining pins",
+        "insert_pin_hole": "diameter of the insert pin holes",
+        "insert_pin_shank": "shank diameter of the insert pins",
         "receiver_profile": "shape of the receiver and its identification rings",
+        "end_fitting": "plate or receiver and end frame dimensions",
+        "bend_radius": "bend radius of the diagonal braces",
+        "receiver_outer_profile": "outer profile of the receiver",
+        "receiver_inner_profile": "inner profile of the receiver",
         "receiver_length": "length of the receiver",
         "receiver_bore": "diameter of the receiver opening",
         "pin_offset": "distance from the end to the pin centre",
@@ -647,8 +1021,64 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
         "pin_hole": "diameter of the pin hole at the entrance",
         "pin_exit": "diameter of the pin hole at the exit",
         "bolt_centres": "distance between bolt hole centres",
+        "bolt_centres_vertical": "vertical distance between bolt hole centres",
+        "bolt_centres_inner": "horizontal distance between inner bolt hole centres",
         "bolt_hole": "bolt hole diameter",
         "cross_od": "diameter of cross tubes and end frames",
+        "lower_tie_od": "diameter of the lower ties between frames",
+        "upper_tie_od": "diameter of the upper ties between frames",
+        "castor_bar_height": "height of the rectangular castor bars",
+        "far_frame_inset": "distance from the fork pins to the far frame",
+        "fork_od": "turned diameter of the cylindrical fork and tongue blanks",
+        "chord_corner": "outside corner radius of the square chords",
+        "leg_height": "overall height of a barrel including both captures",
+        "capture_reach": "distance from the socket axis to each free edge of its capture",
+        "capture_clip": "setback of the diagonal cut on both edges touching the frame",
+        "capture_tab": "width of the two opposed flush tabs at each receiver end",
+        "gusset_wall": "wall of the rectangular upper gusset tubes",
+        "gusset_run": "distance across the tie from the post face to the inner tip of the gusset",
+        "bumper_width": "full bumper width along X",
+        "bumper_height": "full bumper height",
+        "bumper_depth": "projection of each bumper beyond the chord face",
+        "bumper_bevel": "edge setback on the outer bumper face",
+        "bumper_neck": "width across the bumper at the outer mounting holes",
+        "bumper_notch": "height of each narrow section of a bumper",
+        "bumper_outer": "vertical distance from centre to the outer mounting holes",
+        "bumper_inner": "vertical distance from centre to the inner mounting holes",
+        "bumper_hole": "diameter of each bumper mounting hole",
+        "bumper_recess": "diameter of the recess at each bumper mounting hole",
+        "rail_hole": "diameter of each vertical hole along the upper centre rail",
+        "rail_pitch": "spacing of successive holes in each length of centre rail",
+        "tie_hole": "diameter of the tie holes and any matching post holes",
+        "tie_offset": "distance to each vertical hole from the centre of its tie pattern",
+        "tie_shift": "shift of the intermediate tie pattern towards negative Y",
+        "post_hole": "diameter of the small holes through the posts",
+        "post_offset": "vertical distance from centre to each small axial hole in a post",
+        "end_hole": "diameter of the larger axial holes in the end posts and ties",
+        "end_offset": "vertical distance from centre to the larger axial holes in an end post",
+        "rail_starts": "first hole positions along the upper centre rail",
+        "rail_counts": "hole counts along each centre rail section",
+        "gusset_inner": "clear gap between the inner gusset edges at the upper tie",
+        "gusset_outer": "span over the outer gusset edges at the upper tie",
+        "tie_pitch": "distance between the two holes in an intermediate tie",
+        "leg_inset": "distance from pin plane to socket axis",
+        "leg_radius": "outside radius of each leg socket",
+        "leg_plate": "thickness of each socket flange",
+        "leg_hole": "diameter of each transverse socket hole",
+        "leg_hole_pitch": "vertical spacing of the socket holes",
+        "lower_tie_drop": "distance below the lower chord axes to the lower rails",
+        "fork_outer_radius": "outside rounding radius of each fork cheek",
+        "tongue_reach": "distance from the pin to the rounded tongue tip",
+        "fork_crown_offset": "distance from the pin to the centre of the fork tip arc",
+        "castor_bar_width": "width along x of the castor bars",
+        "support_width": "width along x of each inclined support",
+        "support_thickness": "outside depth across each inclined support",
+        "support_run": "inward run of the inclined support to the bar top",
+        "locator_width": "width along x of each stacking locator",
+        "locator_drop": "height of the locator under the end rail",
+        "locator_radius": "radius of the recess on each locator end",
+        "intermediate_post_od": "diameter of the intermediate posts",
+        "section_brace_od": "diameter of the internal diagonals",
         "extent": "extent (see its lines)",
         "extent_default": "centre taken as the middle where no extent is given",
         "frame_layout": "layout and member sizes of frame and bracing (simplified)",
@@ -658,13 +1088,25 @@ def test_the_marked_line_prints_each_name_in_plain_words(fixture_catalog, tmp_pa
     record = dataclasses.replace(one(products, "test.box.3000"), kind="", not_published=tuple(words))
     series = dataclasses.replace(series, not_published=())
     record = dataclasses.replace(record, series=series)
-    left_out = words | {"end_plate": "connection plate thickness (no plate is drawn)"}
+    left_out = words | {"end_plate": "connection plate thickness (no plate is drawn)",
+                        "bolt_centres_inner": "distance between inner bolt hole centres"}
     assert cell_marks(series, record, {}) == (
         f"! Not published: {', '.join(left_out.values())}; estimated: chord wall")
     model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=tuple(words))
     record = dataclasses.replace(record, not_published=())
     assert cell_marks(series, record, {record.id: model}) == (
         f"! estimated: {', '.join(words[name] for name in sorted(words))}")
+
+
+def test_frame_centres_describe_the_type_of_end_frame(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    model = dataclasses.replace(generate(p), estimated=("frame_centres",))
+    p = dataclasses.replace(p, frame_centres=(105, 2896))
+    assert "positions of the two end frame plates" not in cell_marks(series, p, {p.id: model})
+    series = dataclasses.replace(series, frame_plate_thickness=series.chord_wall)
+    p = dataclasses.replace(p, series=series)
+    assert "positions of the two end frame plates" in cell_marks(series, p, {p.id: model})
 
 
 def test_a_plate_that_is_not_published_is_not_called_drawn(fixture_catalog, tmp_path):
@@ -834,13 +1276,115 @@ def test_the_key_begins_with_what_a_straights_symbol_shows(fixture_catalog, tmp_
         "a connection on +z or -z.")
 
 
-def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path):
+@pytest.mark.parametrize("rings", [0, 1])
+def test_receiver_key_names_the_two_end_tubes(fixture_catalog, tmp_path, rings):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
-    series = dataclasses.replace(series, receiver_rings=1)
+    series = dataclasses.replace(series, receiver_rings=rings)
     record = dataclasses.replace(one(products, "test.box.3000"), series=series)
-    shown = key(render_contact_sheet(series, [record], {}, {}))
+    svg = render_contact_sheet(series, [record], {}, {})
+    assert f"receiver_rings: {rings}" in texts(svg)
+    shown = key(svg)
     assert "top tubes of the end frames" in shown
     assert "receiver details" in shown
+    if rings == 0:
+        model = dataclasses.replace(generate(one(products, "test.box.3000")), estimated=("receiver_profile",))
+        assert "identification rings" not in cell_marks(series, record, {record.id: model})
+
+
+def test_plan_brace_sheet_links_the_horizontal_faces_and_separates_the_sides(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=1, plan_brace_od=dataclasses.replace(series.chord_wall, value=20),
+                                 plan_brace_wall=series.chord_wall, corner_gusset_leg=series.chord_wall)
+    record = dataclasses.replace(p, series=series, diagonal_spans=((166, 2834),), top_spans=((152, 2848),))
+    estimates = ("diagonal_spans", "top_spans", "first_diagonal", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "bottom diagonals follow the same spans" in key(svg)
+    assert "triangular corner gussets" in key(svg)
+    assert "diagonal_spans: 166–2834 mm" in marked(svg)
+    assert "top_spans: 152–2848 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the top and bottom diagonals" in words
+    assert "positions of the side diagonals" in words
+    assert "direction of the first side diagonal" in words
+
+
+def test_castor_sheet_distinguishes_the_two_heights_and_the_lower_web(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=1, plan_brace_od=series.chord_wall)
+    record = dataclasses.replace(p, series=series, castors=((210.4, -87, -9.125), (2750, 87, 173.25)),
+                                 rolling_height=dataclasses.replace(series.height, value=392),
+                                 castor_diameter=dataclasses.replace(series.chord_wall, value=74),
+                                 top_spans=((171, 2829),), bottom_spans=((225, 2775),), internal_frames=(1480,))
+    model = dataclasses.replace(generate(p), estimated=("castors", "top_spans", "bottom_spans", "internal_frames"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "bottom diagonals follow the same spans" not in key(svg)
+    assert "projected treads" in key(svg) and "rolling_height" in key(svg)
+    assert "castors: (210.4 mm, -87 mm, -9.125°), (2750 mm, 87 mm, 173.25°)" in marked(svg)
+    words = cell_marks(series, record, {record.id: model})
+    for item in ("top diagonals", "bottom diagonals", "internal frames"):
+        assert f"positions of the {item}" in words
+
+
+def test_bottom_rails_are_distinct_from_top_bracing_in_the_plan_key_and_estimates(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=2, cross_tubes="bottom", diagonal_faces="sides-and-top")
+    record = dataclasses.replace(p, series=series, diagonal_spans=((151, 2849),), top_spans=((144, 2856),),
+                                 cross_positions=(132, 2868))
+    estimates = ("diagonal_spans", "top_spans", "cross_positions", "cross_od", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "top diagonals and top tubes of the end frames" in key(svg)
+    assert "bottom rails, inner diagonals and receiver details appear only in the standard model" in key(svg)
+    assert "diagonal_spans: 151–2849 mm" in marked(svg)
+    assert "cross_positions: 132 mm, 2868 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for phrase in ("positions of the bottom rails", "diameter of the bottom rails", "positions of the side diagonals",
+                   "positions of the top diagonals", "direction of the first diagonal on top"):
+        assert phrase in words
+    assert "pairs" not in words and "underneath" not in words
+
+
+def test_ladder_sheet_distinguishes_rung_sizes_and_preserves_section_stations(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=2, cross_tubes="ladder", diagonal_faces="sides-and-top",
+                                 cross_wall=series.chord_wall)
+    stations = (95, 1234.567891, 2905)
+    record = dataclasses.replace(p, series=series, section_braces=stations, cross_positions=stations)
+    model = dataclasses.replace(generate(p), estimated=("cross_od", "cross_positions"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "ladder rungs, inner diagonals and receiver details appear only in the standard model" in key(svg)
+    assert "cross_positions: 95 mm, 1234.567891 mm" in marked(svg)
+    assert "section_braces: 95 mm, 1234.567891 mm" in marked(svg)
+    words = cell_marks(series, record, {record.id: model})
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the ladder rungs" in words
+    assert "wall thickness of the frame tubes" not in words
+
+
+def test_top_ladder_sheet_names_the_visible_rungs_and_the_three_matching_faces(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, receiver_rings=0, cross_tubes="top-ladder", diagonal_faces="all")
+    record = dataclasses.replace(p, series=series, diagonal_spans=((151, 2849),), top_spans=((165, 2835),),
+                                 cross_positions=(132, 2868))
+    estimates = ("diagonal_spans", "top_spans", "cross_positions", "cross_od", "cross_wall", "first_top_diagonal")
+    models = {record.id: dataclasses.replace(generate(p), estimated=estimates)}
+    svg = render_contact_sheet(series, [record], models, {})
+    assert "top diagonals and ladder rungs" in key(svg)
+    assert "side and bottom diagonals, posts, lower end tubes" in key(svg)
+    assert "diagonal_spans: 151–2849 mm" in marked(svg)
+    assert "cross_positions: 132 mm, 2868 mm" in marked(svg)
+    words = cell_marks(series, record, models)
+    for noun in ("positions", "diameter", "wall thickness"):
+        assert f"{noun} of the top ladder rungs" in words
+    assert "positions of the side and bottom diagonals" in words
+    assert "positions of the top diagonals" in words
 
 
 def test_a_block_without_a_model_still_brings_the_key(fixture_catalog, tmp_path):
@@ -1003,6 +1547,18 @@ def test_a_through_axis_is_printed_for_a_block_alone_and_not_marked(fixture_cata
     assert texts(svg).count("through: x") == 1 and "through" not in marked(svg)
 
 
+@pytest.mark.parametrize("changes", [
+    {"cross_tubes": "raised-backbone"}, {"cross_tubes": "full-frames"}, {"pin_layout": "horizontal-mixed"},
+    {"stack_offset": 1, "end_plate": 1}])
+def test_the_words_for_one_series_do_not_change_those_of_the_next(fixture_catalog, tmp_path, changes):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    before = dict(contact_sheet._WORDS), dict(contact_sheet._WORDS_TWO_BARS)
+    figures = {name: series.chord_wall if value == 1 else value for name, value in changes.items()}
+    changed = dataclasses.replace(series, **figures)
+    cell_marks(changed, dataclasses.replace(one(products, "test.box.3000"), series=changed), {})
+    assert (contact_sheet._WORDS, contact_sheet._WORDS_TWO_BARS) == before
+
+
 def test_inner_holes_that_are_not_published_are_named_in_words(fixture_catalog, tmp_path):
     series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
     series = dataclasses.replace(series, not_published=("bolt_centres_inner",))
@@ -1094,3 +1650,110 @@ def test_a_block_with_cut_plates_says_in_words_what_is_estimated(fixture_catalog
                   "cut at the outer corners of the bars between the tube ends of a corner block"):
         assert words in shown
     assert "side bars" not in shown
+
+
+def test_fork_lengths_are_measured_between_pin_planes(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, fork_reach=series.chord_wall)
+    assert "between the fork and tongue pin centres" in key(render_contact_sheet(series, [], {}, {}))
+
+
+def test_stacked_forks_use_the_start_pin_plane_and_staggered_ties(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, fork_reach=series.chord_od, stack_inset=series.chord_od)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "two forks and two tongues" in legend
+    assert "start pin plane" in legend
+    assert "alternate" in legend
+
+
+def test_corner_feet_get_a_key_for_paired_ties_and_the_lower_rail(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, stack_offset=series.chord_od, stack_plate=series.chord_wall)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "lower centre rail" in legend
+
+
+def test_through_drilled_feet_have_alternating_ties_and_no_centre_rail(fixture_catalog):
+    series = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(series, stack_offset=series.chord_od, stack_plate=series.chord_wall,
+                                 stack_block_hole=series.chord_wall)
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "alternate" in legend and "centre rail" not in legend
+
+
+def test_key_identifies_triangular_gussets_in_the_standard_model(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    series = dataclasses.replace(series, corner_gusset_leg=series.chord_od, corner_gusset_thickness=series.chord_wall)
+    svg = render_contact_sheet(series, products, generated, thumbs)
+    assert "triangular corner gussets" in svg
+
+
+def test_corner_plate_sheet_marks_the_stations_and_joint_orientation(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, end_plate_bars="clipped-corners", cross_tubes="alternating-frames",
+                                 diagonal_faces="sides", end_plate_return=series.chord_wall)
+    record = dataclasses.replace(p, series=series, section_braces=(825.123456,), diagonal_spans=((100, 610),))
+    model = dataclasses.replace(generate(p), estimated=("frame_centres", "diagonal_spans", "section_braces"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "corner plates, frames and ties" in key(svg)
+    assert "section_braces: 825.123456 mm" in marked(svg)
+    assert "diagonal_spans: 100–610 mm" in marked(svg)
+    words = cell_marks(series, record, {record.id: model})
+    assert "depth of the returns on the corner plates" in words
+    assert "frame and tie positions and single joining orientation" in words
+
+
+def test_corner_plate_sheet_with_independent_ties(fixture_catalog, tmp_path):
+    series, products, _, _ = sheet_inputs(fixture_catalog, tmp_path)
+    p = one(products, "test.box.3000")
+    series = dataclasses.replace(series, end_plate_bars="clipped-corners", diagonal_faces="sides")
+    record = dataclasses.replace(p, series=series, section_braces=(825.123456,),
+                                 cross_positions=(1000.5,), diagonal_spans=((100, 610),))
+    model = dataclasses.replace(generate(p), estimated=("cross_positions", "diagonal_spans", "section_braces"))
+    svg = render_contact_sheet(series, [record], {record.id: model}, {})
+    assert "pair of upper and lower ties" in key(svg)
+    assert "section_braces: 825.123456 mm" in marked(svg)
+    assert "diagonal_spans: 100–610 mm" in marked(svg)
+    assert "cross_positions: 1000.5 mm" in marked(svg)
+    without = dataclasses.replace(record, cross_positions=())
+    svg = render_contact_sheet(series, [without], {record.id: model}, {})
+    assert "cross_positions: none" in texts(svg) and "cross_positions: none" not in marked(svg)
+    assert "single joining orientation" not in cell_marks(series, record, {record.id: model})
+    staggered = dataclasses.replace(record, cross_positions=(410, 1000.5, 1730),
+                                   cross_faces=("top", "both", "bottom"))
+    model = dataclasses.replace(model, estimated=(*model.estimated, "cross_faces"))
+    svg = render_contact_sheet(series, [staggered], {record.id: model}, {})
+    assert "end frames and upper ties" in key(svg)
+    assert "cross_faces: top, both, bottom" in marked(svg)
+    words = cell_marks(series, staggered, {record.id: model})
+    assert "faces carrying the cross tubes" in words and "cross tube pairs" not in words
+
+
+def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
+    box = next(s for s in fixture_catalog.series if s.id == "test.box")
+    series = dataclasses.replace(box, stack_offset=box.chord_od, stack_plate=box.chord_wall,
+                                 end_plate=box.chord_wall, end_plate_bars="sides")
+    legend = key(render_contact_sheet(series, [], {}, {}))
+    assert "four feet" in legend and "paired ties" in legend and "plate faces" in legend
+    corners = dataclasses.replace(series, cross_tubes="alternating", end_plate_bars="clipped-corners")
+    assert "upper ties of the alternating layout and four feet" in key(render_contact_sheet(corners, [], {}, {}))
+    assert "fork" not in legend and "centre rail" not in legend
+
+
+def test_a_weight_worked_out_from_the_weight_per_length_says_so(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    straight = one(products, "test.box.3000")
+    weight = dataclasses.replace(straight.weight, value=21.0, published=None, published_alt=None, estimated=True,
+                                 basis="worked out", per_length="7 kg/m")
+    record = dataclasses.replace(straight, weight=weight)
+    cell = cells(render_contact_sheet(series, [record], generated, thumbs))[record.id]
+    shown = " ".join(t.text for t in cell.findall(f"{SVG}text"))
+    line = "weight: 21 kg, estimated, worked out from 7 kg/m, basis: worked out [ds p. 1]"
+    assert line in shown
+    marked = " ".join(t.text for t in cell.findall(f"{SVG}text") if t.get("class") == "marked")
+    assert line in marked
+    # The line of the estimates names the weight too.
+    summary = shown[shown.index("! "):]
+    assert "weight" in summary[summary.index("estimated:"):]

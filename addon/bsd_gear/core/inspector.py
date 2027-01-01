@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from .compat import read_connections
 from .index import differs
 from .props import read_json, read_str
-from .summary import format_number, format_power, format_weight, read_positive
+from .summary import format_number, format_power, format_weight, read_positive, read_texts
 from .text import is_text
 
 _UNREADABLE = "unreadable"
@@ -34,7 +34,7 @@ def inspector_rows(obj, entry: dict | None, editable: bool) -> list[Row]:
         *_status(obj),
         *_list(obj, "Part numbers", "bsd_part_numbers"),
         *_size(obj),
-        *_quantity(obj, "Weight", "bsd_weight_kg", format_weight),
+        *_weight(obj),
         *_quantity(obj, "Power", "bsd_power_w", format_power),
         *_finish(obj),
         *_connection(obj),
@@ -90,6 +90,14 @@ def _quantity(obj, label: str, key: str, write) -> list[Row]:
     return _unreadable(label) if number is None else [Row(label, write(number))]
 
 
+def _weight(obj) -> list[Row]:
+    rows = _quantity(obj, "Weight", "bsd_weight_kg", format_weight)
+    # A list that cannot be read is already flagged in the Estimated row.
+    if not rows or rows[0].alert or "weight" not in (read_texts(obj, "bsd_estimated") or ()):
+        return rows
+    return [Row("Weight", f"{rows[0].value}, estimated")]
+
+
 def _size(obj) -> list[Row]:
     if not any(_present(obj, key) for key in _SIZE_KEYS):
         return []
@@ -99,26 +107,17 @@ def _size(obj) -> list[Row]:
     return [Row("Size", " × ".join(format_number(side, 1) for side in sides) + " mm")]
 
 
-def _read_texts(obj, key: str) -> list[str] | None:
-    """The list of texts in the JSON property `key`, or None if it holds anything else."""
-    default = []
-    items = read_json(obj, key, default)
-    if items is default or not all(is_text(item) for item in items):
-        return None
-    return items
-
-
 def _list(obj, label: str, key: str) -> list[Row]:
     if not _present(obj, key):
         return []
-    items = _read_texts(obj, key)
+    items = read_texts(obj, key)
     if items is None:
         return _unreadable(label)
     return [Row(label, ", ".join(items))] if items else []
 
 
 def _finish(obj) -> list[Row]:
-    if _present(obj, "bsd_finishes") and _read_texts(obj, "bsd_finishes") is None:
+    if _present(obj, "bsd_finishes") and read_texts(obj, "bsd_finishes") is None:
         return _unreadable("Finish")
     return _text(obj, "Finish", "bsd_finish")
 

@@ -1,0 +1,163 @@
+schema = 1
+
+[series]
+id = "tyler.standard12x18-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x18 Standard Bolt"
+category = "truss"
+profile = "box"
+connection_system = "standard-bolt-12x18"
+connection_system_published = "Bolt"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 457.2, published = '18.000"', published_alt = "457.200 mm", source = "cut120", page = "1, end view" }
+height = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 1" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, items 2, 4 and 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2, 4 and 5" }
+brace_verticals = true
+diagonal_faces = "sides"
+diagonal_run = { mm = 254.0, estimated = true, source = "cad120", basis = "Project the side axes to the two chord axes. The first runs from 6.5625 to 16.5625 in. Each runs 10 in along the length for a 10 in rise or fall." }
+brace_inset = { mm = 47.625, estimated = true, source = "cad120", basis = "Subtract the 19.375 in upright pitch from the first station at 21.25 in to locate the outer panel node 1.875 in from the end. Use the same inset at both ends." }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 3" }
+end_plate = { mm = 9.525, published = '.375"', source = "cut120", page = "1, item 7" }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 85.725, estimated = true, source = "cad120", basis = "Each bar spans 4.895 to 8.27 in from the centre plane, giving 3.375 in including the return." }
+end_plate_inset = { mm = 18.542, estimated = true, source = "cad120", basis = "Subtract the 8.27 in outer bar position from the 9 in half width. The end view of cut120 also shows about 10 pixels of inset at 13.64 pixels per inch." }
+end_plate_height = { mm = 273.05, estimated = true, source = "cut120", basis = "The end view spans about 146.6 pixels across the bar height and 164 across the 12 in section. Fit 10.75 in. The square ends of the 10 in CAD bars would intersect the chords." }
+end_plate_chamfer = { mm = 58.42, estimated = true, source = "cut120", basis = "The four outer cuts run about 31 pixels along each axis at 13.64 pixels per inch in the end view. Estimate 2.3 in at 45 degrees." }
+end_plate_return = { mm = 25.4, estimated = true, source = "cad120", basis = "The flange along each inner edge ends 1.375 in from the face. Subtract the .375 in plate for 1 in behind it. The return spans the 10 in between chord axes." }
+end_frame_depth = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 6" }
+end_frame_width = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 6" }
+end_frame_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, item 6" }
+end_frame_cut = { mm = 12.7, estimated = true, source = "cut120", basis = "The sloping edge of the top rail in the end view runs about 7 pixels across a 14 pixel frame width. Fit .5 in across 1 in, tangent to the chord. Use the same slope for the posts." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 323.85, published = '12.750"', published_alt = "323.850 mm", source = "cut120", page = "1, end view" }
+bolt_centres_vertical = { mm = 171.45, published = '6.750"', source = "cut120", page = "1, end view" }
+bolt_hole = { mm = 17.4625, estimated = true, source = "cad120", basis = "The four bores at each end have radius .34375 in. Double this for an 11/16 in through hole." }
+load_document = { source = "cut120", page = "1" }
+
+# Cat p. 13 calls this the Standard 12H x 18W or Ballroom truss and
+# lists the finishes. On p. 27 the Standard heading covers 818 codes
+# with AV PLUS descriptions. Use the Standard drawing and CAD names.
+# The item key on p. 27 assigns semi-gloss black powder coating to P.
+# Cut120 item 7 calls the plates small camlocks. Its heading, four
+# drilled holes, catalog codes and CAD support bolted ends. Confirm.
+#
+# Use inches along +X from the lower X end of each inserted block.
+# The DWG reader reported code 68. Treat measurements as estimates.
+# The CAD solids run to the chord axes with square cuts. Use the
+# visible chamfers, sloped frame ends, tie shoulders and flat side
+# diagonal tips on cut120. Its native raster is 3297 by 2533 pixels.
+# Roll the CAD half a turn about X to put the first side diagonal up
+# as in the elevation. This preserves the slopes in the end plane.
+# The vertical bolt pitch converts to 171.450 mm from inches and
+# agrees with CAD. Cut120 prints 171.452 mm, .002 mm larger.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12x18/"
+title = "12×18"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-18-x-120-Standard-Truss-Cut-Sheet.pdf"
+title = '12" x 18" x 120" Standard Truss'
+edition = "Revision A, 03/10/2008"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/12x18-120standard-truss-cad/"
+title = "12x18 (120)(Standard Truss) - CAD"
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/12x18-60standard-truss-cad/"
+title = "12x18 (60)(Standard Truss) - CAD"
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/12x18-96standard-truss-cad/"
+title = "12x18 (96)(Standard Truss) - CAD"
+edition = "download updated April 4, 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.standard12x18-bolt.818120p"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["818120P"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, elevation" }
+weight = { kg = 32.659, published = "72 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_cut = "flat"
+section_braces = [955.675, 2092.325]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The plan shows about 5 pixels of shoulder beyond the chord tangent at 13.64 pixels per inch. Take .375 in from the 1 in radius and use .625 in on both faces." }
+status = "draft"
+status_reason = "Confirm the small camlock wording, Standard and AV PLUS naming, plate chamfers, frame and tie cuts, and vertical bolt spacing."
+rev = 1
+notes = "Cad120 has five pairs of ties and posts at 21.25, 40.625, 60, 79.375 and 98.75 in. The first tie clears the end frame by 17.875 in and the ties clear each other by 17.375 in as marked on cut120. The section diagonals fall then rise at 37.625 and 82.375 in. The vertical bolt pitch reads 6.750 in and 171.452 mm. Use 171.45 mm from inches and CAD. Cat p. 13 gives 72 without a unit. Use the 72 lbs on cut120. Web leaves the weights blank."
+
+[[product]]
+id = "tyler.standard12x18-bolt.818060p"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["818060P"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60"', source = "cat", page = "27" }
+not_published = ["weight"]
+brace_panels = 4
+first_diagonal = "up"
+diagonal_cut = "flat"
+section_braces = [914.4]
+first_section_brace = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "Cad60 and cad120 both take the 2 in ties to the chord axes. Estimate the same .625 in cutback from cut120. Subtract the .375 in shoulder from the 1 in radius." }
+status = "draft"
+status_reason = "Confirm 818060P, weight, and the plate and tube cuts estimated from the 120 in sheet."
+rev = 1
+notes = "Cad60 has paired ties and posts at 15.9375, 30 and 44.0625 in. The 14.0625 in pitch leaves 1.875 in at each end of the grid. One section diagonal rises at 36 in. The 10 in side runs, .6875 in bores and square-ended bars match cad120. Use the tube walls and end profiles from cut120, including the flat side diagonal cuts. No sheet for this length was found. Web leaves the weight blank and cat p. 13 gives only the 10 ft weight."
+
+[[product]]
+id = "tyler.standard12x18-bolt.818096p"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["818096P"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat", page = "27" }
+not_published = ["weight"]
+brace_panels = 6
+first_diagonal = "up"
+diagonal_cut = "flat"
+section_braces = [633.4125, 1804.9875]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "Cad96 and cad120 both take the 2 in ties to the chord axes. Estimate the same .625 in cutback from cut120. Subtract the .375 in shoulder from the 1 in radius." }
+status = "draft"
+status_reason = "Confirm 818096P, weight, and the plate and tube cuts estimated from the 120 in sheet."
+rev = 1
+notes = "Cad96 has paired ties and posts at 17.25, 32.625, 48, 63.375 and 78.75 in. The 15.375 in pitch leaves 1.875 in at each end of the grid. The section diagonals fall then rise at 24.9375 and 71.0625 in. The 10 in side runs, .6875 in bores and square-ended bars match cad120. Use the tube walls and end profiles from cut120, including the flat side diagonal cuts. No sheet for this length was found. Web leaves the weight blank and cat p. 13 gives only the 10 ft weight."

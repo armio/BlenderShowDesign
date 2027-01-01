@@ -35,6 +35,14 @@ def test_fingerprint_follows_facts_not_status(product, mutate, tmp_path):       
     cat = mutate(tmp_path, (BOX, '[[source]]\nkey = "ds"', extra))                         # a source nothing cites
     assert fingerprint(next(p for p in cat.products if p.id == "test.box.3000")) == fingerprint(product)
 
+def test_a_weight_per_length_is_part_of_the_fingerprint_only_where_there_is_one(product):
+    def with_(per_length):
+        return dataclasses.replace(product, weight=dataclasses.replace(product.weight, per_length=per_length))
+
+    assert fingerprint(with_(None)) == fingerprint(product)
+    assert fingerprint(with_("7 kg/m")) != fingerprint(product)
+    assert fingerprint(with_("7 kg/m")) != fingerprint(with_("8 kg/m"))
+
 def test_edit_after_approval_is_an_error(mutate, tmp_path):
     cat = mutate(tmp_path, NEW_WEIGHT)
     assert any("changed since it was approved at revision 1" in p.message and p.id == "test.box.3000" for p in validate(cat))
@@ -66,6 +74,8 @@ def _box(cat):
 
 
 FACTS = [  # one edit of box.toml that must change the fingerprint of test.box.3000
+    ('name = "3 m straight"', 'name = "3 m straight"\ncross_positions = []'),  # explicitly no cross tubes
+    ('name = "3 m straight"', 'name = "3 m straight"\ncross_faces = ["top"]'),
     ('part_numbers = ["TB-3000"]', 'part_numbers = ["TB-3001"]'),                      # a product fact
     ('joint_hardware = "4 bolt sets per joint"', 'joint_hardware = "pins"'),           # a series fact
     ('published = "20 kg"', 'published = "20.0 kg"'),                                  # a published figure
@@ -146,6 +156,29 @@ def test_a_source_that_nothing_cites_moves_the_asset_and_not_the_fingerprint(fix
     product = next(p for p in fixture_catalog.products if p.id == "test.box.3000")
     _, mark = both(product, {**product.series.sources, "aaa": added})
     assert mark == fixture_catalog.approved["test.box.3000"]["fingerprint"]
+
+
+def test_only_an_explicit_end_bend_changes_the_old_fingerprint(product, fixture_catalog):
+    old = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(dataclasses.replace(product, end_bend=False)) == old
+    assert fingerprint(dataclasses.replace(product, end_bend=True)) != old
+
+
+def test_end_fitting_figures_profiles_and_their_sources_affect_only_this_product(product):
+    source = Source("fit", "https://example.invalid/fitting", "Fitting", "1", "2026-12-26", "open")
+    series = dataclasses.replace(product.series, sources={**product.series.sources, "fit": source})
+    plain = dataclasses.replace(product, series=series)
+    assert fingerprint(plain) == fingerprint(product)
+    fitting = {"pin_hole": dataclasses.replace(series.chord_wall, source="fit"),
+               "receiver_inner_profile": ((0, 17), (95, 13))}
+    fitted = dataclasses.replace(plain, end_fitting=fitting)
+    newer = dataclasses.replace(series, sources={**series.sources, "fit": dataclasses.replace(source, edition="2")})
+    assert fingerprint(fitted) != fingerprint(plain)
+    assert fingerprint(fitted) != fingerprint(dataclasses.replace(fitted, series=newer))
+    assert fingerprint(plain) == fingerprint(dataclasses.replace(plain, series=newer))
+    for change in ({"receiver_inner_profile": ((0, 17), (96, 13))},
+                   {"pin_hole": dataclasses.replace(fitting["pin_hole"], value=6)}):
+        assert fingerprint(fitted) != fingerprint(dataclasses.replace(fitted, end_fitting=fitting | change))
 
 
 def test_the_order_of_size_tables_does_not_count(product):
@@ -544,3 +577,43 @@ def test_the_through_axis_is_part_of_the_fingerprint(fixture_catalog):
     marks = [fingerprint(corner)] + [fingerprint(dataclasses.replace(corner, through=axis)) for axis in "xyz"]
     assert len(set(marks)) == 4
     assert marks[0] == "e5b063b89c8abbd440666f52e3a4a3aa42ade4af559bd1d76c335a81a86b2685"
+
+
+def test_only_recorded_top_spans_change_the_fingerprint(product):
+    marks = [fingerprint(dataclasses.replace(product, top_spans=spans))
+             for spans in ((), ((120.0, 970.0),), ((120.5, 970.0),))]
+    assert marks[0] == fingerprint(product) and len(set(marks)) == 3
+
+
+def test_only_recorded_castor_and_frame_details_change_the_fingerprint(product, fixture_catalog):
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(product) == original
+    for name, value in (("castors", ((276, -85.5, 11),)), ("internal_frames", (948,)),
+                        ("bottom_spans", ((338, 652),)), ("rolling_height", product.series.height),
+                        ("castor_diameter", product.series.chord_wall), ("castor_tie_wall", product.series.chord_wall),
+                        ("frame_cutback", product.series.chord_wall)):
+        assert fingerprint(dataclasses.replace(product, **{name: value})) != original
+
+
+def test_only_recorded_fork_sizes_and_plan_spans_change_the_fingerprint(product, fixture_catalog):
+    from bsd_library.props import FORK_SIZES, PLAN_BRACE_SIZES, STACK_SIZES
+
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    sizes = (*FORK_SIZES, *STACK_SIZES, *PLAN_BRACE_SIZES)
+    empty = dataclasses.replace(product.series, **dict.fromkeys(sizes))
+    assert fingerprint(dataclasses.replace(product, series=empty, plan_spans=())) == original
+    for name in sizes:
+        series = dataclasses.replace(empty, **{name: product.series.chord_wall})
+        assert fingerprint(dataclasses.replace(product, series=series)) != original
+    assert fingerprint(dataclasses.replace(product, plan_spans=((173.5, 633),))) != original
+
+
+def test_each_frame_cut_and_plate_radius_changes_the_fingerprint_only_when_present(product, fixture_catalog):
+    original = fixture_catalog.approved[product.id]["fingerprint"]
+    assert fingerprint(product) == original
+    for name in ("end_frame_wall", "end_frame_cut"):
+        series = dataclasses.replace(product.series, **{name: product.series.chord_wall})
+        assert fingerprint(dataclasses.replace(product, series=series)) != original
+    for name in ("plate_corner_cut", "plate_edge_radius", "bolt_edge_radius",
+                  "bolt_edge_bevel", "plate_return_radius", "corner_plate_offset", "corner_plate_radius", "corner_plate_gap"):
+        assert fingerprint(dataclasses.replace(product, **{name: product.series.chord_wall})) != original

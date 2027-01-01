@@ -1,0 +1,438 @@
+schema = 1
+
+[series]
+id = "global-truss.f24-de"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F24 Germany"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f24-de"
+connection_system_published = "DMS-09-2A / DMS-09-3"
+joint_hardware = "Four DMS-09-3 connectors, eight DMS-09-4 pins and eight DMS-01-1C clips (report pp. 22–30 and kit 5014)"
+finishes = ["Aluminium"]
+cross_section_reference = "outside"
+width = { mm = 220, published = "22 cm", source = "f24400", page = "1, Kantenmaß" }
+height = { mm = 220, published = "22 cm", source = "f24400", page = "1, Kantenmaß" }
+chord_od = { mm = 35, published = "35 mm", source = "f24400", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 1.6, published = "1,60 mm", source = "f24400", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 8, published = "8 mm", source = "f24400", page = "1, Durchmesser Brace" }
+diagonal_faces = "all-rotated"
+frame_inset = { mm = 48.5, estimated = true, source = "cad", basis = "On F24400 the two faces of each plate are 46 and 51 mm from the end. Use the individual plate centres where they differ." }
+frame_plate_thickness = { mm = 5, published = "5 mm", source = "certificate", page = "3, Endrahmen" }
+frame_plate_size = { mm = 191, estimated = true, source = "cad", basis = "The outer flats are 191 mm apart on both axes. Centre the plate on the 185 mm chord grid. Cut the corners against the 35 mm chords. The drawing placements vary by fractions of a millimetre. The opening centre on F24100 is about 0.666 mm low." }
+frame_opening_width = { mm = 145, estimated = true, source = "cad", basis = "Measured 84 mm between centres of the opening corner arcs across Y plus two 30.5 mm radii." }
+frame_opening_height = { mm = 145.1334, estimated = true, source = "cad", basis = "Measured about 84.1334 mm between arc centres in Z plus the same two radii. The longer opening dimension is vertical." }
+frame_corner_radius = { mm = 30.5, estimated = true, source = "cad", basis = "Measured the quarter circles at the four inside corners of each plate. The outer corners wrap around the chords." }
+receiver_rings = 0
+receiver_length = { mm = 31.8, estimated = true, source = "report", basis = "The cuts on pp. 22–30 leave 63.6 mm for the pair of DMS-09-2A sockets. The detailed SQ-F24-50 drawing shows a 30 mm land ahead of the weld bevel." }
+receiver_od = { mm = 35, estimated = true, source = "cad", basis = "The capped German solids keep the 35 mm tube diameter to each face. The related US fitting adds a small chamfer." }
+receiver_bore = { mm = 31, estimated = true, source = "socket", basis = "Estimated from the related US SQ-F24-50 socket. Its 31 mm mouth tapers to a 25 mm throat, with a radius at the transition. No section through the current German fitting was found." }
+pin_offset = { mm = 17.35, estimated = true, source = "socket", basis = "The US socket, report drawing and 5015 half cone support mirrored holes about 17.35 mm in. F24400 measures 17.381 mm at both ends. Other German drawings put the far hole at about 14.42 mm, close to 31.8 minus 17.38. Check the actual insertion depth and orientation." }
+pin_hole = { mm = 6.87556, estimated = true, source = "socket", basis = "Used the detailed US pin opening. The 5015 and ST5008-1 drawings show a 0.7 degree taper and 6.76 to 6.16 mm across 24.5 mm. Extrapolation to a 35 mm collar gives about 6.88 mm on the outside." }
+pin_exit = { mm = 6.02031, estimated = true, source = "socket", basis = "Measured the smaller opening on SQ-F24-50. The 0.7 degree taper gives about 6.04 mm from the companion sections. The simplified German solids narrow to about 5 mm instead." }
+# Estimated profile in mm from SQ-F24-50. Omit buried mating faces,
+# welds, lettering, connectors, pins and clips. The separate US catalog
+# series uses transverse rods in place of the two German plate frames.
+receiver_outer_profile = [[0, 17], [0.5, 17.5], [30, 17.5], [31.8, 15.75]]
+receiver_inner_profile = [
+    [0, 15.5], [0.48876, 14.89458], [11.27825, 12.56744],
+    [11.59272, 12.51691], [11.91076, 12.5], [55, 12.5],
+]
+load_document = { source = "system", page = "1, European F24 system" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+# The archived report drawings show eight transverse rods. The later
+# certificate and the individual DWGs show 5 mm plates. The web members
+# are solid 8 mm rods. The 250 and 400 mm items are outside the certificate.
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f9ceec789f8d4a06bcd00ab1f6838575"
+title = "Abstract of the Structural Report F24, earlier frame design"
+edition = "24 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=47ebe0502a754b1bb2859b6679d57290"
+title = "F24 TÜV NORD certificate 44 780 13013515"
+edition = "5 November 2026"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=d403becdddaa463b8af097acfbbfb28f"
+title = "F24 DWG, German silver straight sections by part number"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=f19174d2378d4330b48fc3423f9a957b"
+title = "F24 System data sheet"
+edition = "December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "socket"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/10889/SQ-F24050.dwg"
+title = "SQ-F24-50, US DWG, socket section only"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "half"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=89f15dc87a7146bdb8e9002441a45cb7"
+title = "5015, F22 and F24 half cone"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=ba403c20743940faa86044c9c320db6e"
+title = "ST5008-1, F22 and F24 end fitting"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "kit"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=1976f1a09ee84b4d975202645a723adb"
+title = "5014, DMS-09-3 kit"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8ebe8439499847f5b4408760c12f51b7"
+title = "5016, DMS-09-4 pin and clip"
+edition = "undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24400"
+url = "https://globaltruss.de/detail/5c7d3d4500c649dc998591c3754bbc44/datasheet"
+title = "F24400 · F24 400cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24025"
+url = "https://globaltruss.de/detail/5fa34e05a67c4fae8cc9a8ddc9de5d65/datasheet"
+title = "F24025 · F24 25cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24040"
+url = "https://globaltruss.de/detail/7fd64eb67fd74df7bf0424ecfa688e93/datasheet"
+title = "F24040 · F24 40cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24450"
+url = "https://globaltruss.de/detail/db20721d60a44833819e124706cfcaa0/datasheet"
+title = "F24450 · F24 450cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24500"
+url = "https://globaltruss.de/detail/092c5b538fb3402fba7adac433107f5a/datasheet"
+title = "F24500 · F24 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24050"
+url = "https://globaltruss.de/detail/767661ea1c5f423286351f43618db08b/datasheet"
+title = "F24050 · F24 50cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24075"
+url = "https://globaltruss.de/detail/c5629a85fb72491a9bfc74b963641dc0/datasheet"
+title = "F24075 · F24 75cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24100"
+url = "https://globaltruss.de/detail/20e9f5a577464c9cab65544318a61891/datasheet"
+title = "F24100 · F24 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24150"
+url = "https://globaltruss.de/detail/45df4c19344f4347bf0688b51d90bcaa/datasheet"
+title = "F24150 · F24 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24200"
+url = "https://globaltruss.de/detail/2bfa686dd4e94bc4a1b69af6b35d1420/datasheet"
+title = "F24200 · F24 200cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24250"
+url = "https://globaltruss.de/detail/68eebc64c89b4b32b86469e05e50da65/datasheet"
+title = "F24250 · F24 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24300"
+url = "https://globaltruss.de/detail/fc03091029ee4d2f9f21e92e070264d0/datasheet"
+title = "F24300 · F24 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "f24350"
+url = "https://globaltruss.de/detail/dc985fbee387461699a04ba2f25d9148/datasheet"
+title = "F24350 · F24 350cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "global-truss.f24-de.f24400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F24400"]
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f24400", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 11.4, published = "11,40 kg", source = "f24400", page = "1, Hardware" }
+brace_panels = 26
+first_diagonal = "up"
+panel_nodes = [65.3836, 250.4153, 396.1403, 541.9471, 687.7537, 833.5603, 979.3669, 1125.1735, 1270.9797, 1416.7867, 1562.5933, 1708.3999, 1854.2065, 2000.0131, 2145.8197, 2291.6264, 2437.433, 2583.2396, 2729.0462, 2874.8524, 3020.6594, 3166.466, 3312.2726, 3458.0792, 3603.8858, 3749.6111, 3934.617]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24400. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Check the socket section and pin taper against current German hardware."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-400 Straight.dwg. Counted 26 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 28 gives 10.9 kg. Used the current Hardware figure for the plate version. The DWG pin axes are symmetric. Its holes measure about 6.775 and 5.056 mm at the collar surfaces."
+
+[[product]]
+id = "global-truss.f24-de.f24025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["F24025"]
+length = { mm = 250, published = "250 mm", published_alt = "25 cm", source = "f24025", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.5, published = "2,50 kg", source = "f24025", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "up"
+panel_nodes = [59.67277, 189.67277]
+frame_centres = [48.1728, 201.1728]
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-025 Straight.dwg. One straight rod crosses each face. Extended its axis to the chord centres. At the inner chord surfaces the contacts are 71.97 and 177.38 mm. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24040"
+kind = "straight"
+name = "40 cm straight"
+part_numbers = ["F24040"]
+length = { mm = 400, published = "400 mm", published_alt = "40 cm", source = "f24040", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.6, published = "2,60 kg", source = "f24040", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [72.27742, 200.0189, 327.72258]
+frame_centres = [47.5, 352.5]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24040. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-040 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. First contacts differ by up to 0.076 mm between faces. The product sheet gives no TÜV certificate. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F24450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f24450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 12.7, published = "12,70 kg", source = "f24450", page = "1, Hardware" }
+brace_panels = 30
+first_diagonal = "up"
+panel_nodes = [64.5403, 208.7402, 354.5466, 500.3536, 646.1602, 791.9668, 937.7734, 1083.58, 1229.3862, 1375.1932, 1520.9999, 1666.8065, 1812.6131, 1958.4197, 2104.2263, 2250.0329, 2395.8395, 2541.6461, 2687.4527, 2833.2589, 2979.0659, 3124.8725, 3270.6792, 3416.4858, 3562.2924, 3708.0986, 3853.9208, 3999.7199, 4145.5188, 4291.3256, 4435.4609]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24450. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-450 Straight.dwg. Counted 30 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The older rod-frame drawing on report p. 29 gives 12.25 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F24500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f24500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 14.0, published = "14 kg", source = "f24500", page = "1, Hardware" }
+brace_panels = 33
+first_diagonal = "up"
+panel_nodes = [65.1648, 240.0335, 385.7899, 531.5971, 677.4037, 823.2103, 969.0169, 1114.8235, 1260.6297, 1406.4367, 1552.2433, 1698.0499, 1843.8565, 1989.6631, 2135.4697, 2281.2764, 2427.083, 2572.8896, 2718.6962, 2864.5024, 3010.3094, 3156.116, 3301.9226, 3447.7292, 3593.5358, 3739.342, 3885.149, 4030.9557, 4176.7623, 4322.5685, 4468.3755, 4614.1821, 4759.7883, 4934.8277]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24500. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-500 Straight.dwg. Counted 33 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 4759.788 mm lies 70.811 mm from centre in the drawing. Seated the rod at 71 mm. The older rod-frame drawing on report p. 30 gives 12.11 kg. Used the current Hardware figure for the plate version. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F24050"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f24050", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 2.1, published = "2,10 kg", source = "f24050", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "up"
+panel_nodes = [78.4615, 250.9, 423.3385]
+frame_centres = [47.5, 452.5]
+bend_radius = { mm = 9.929, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24050. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-050 Straight.dwg. Counted 2 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The measured peak is 71.51 mm from centre. Used 71 mm for tangency. The listed weight is below the two shorter pieces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["F24075"]
+length = { mm = 750, published = "750 mm", published_alt = "75 cm", source = "f24075", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.0, published = "4 kg", source = "f24075", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+panel_nodes = [61, 218, 375, 532, 689]
+bend_radius = { mm = 10.445, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24075. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-075 Straight.dwg. Counted 4 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The three measured bends per face align on a 157 mm pitch. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F24100"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f24100", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 3.5, published = "3,50 kg", source = "f24100", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [64.5327, 208.3402, 354.1466, 499.9537, 645.7602, 791.5667, 935.4655]
+frame_centres = [47.5, 952.2848]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24100. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-100 Straight.dwg. Counted 6 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F24150"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f24150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 4.8, published = "4,80 kg", source = "f24150", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "up"
+panel_nodes = [65.1585, 239.7327, 385.4899, 531.2971, 677.1037, 822.9103, 968.7169, 1114.524, 1260.2813, 1434.8418]
+frame_centres = [47.5, 1452.4072]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24150. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-150 Straight.dwg. Counted 9 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F24200"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f24200", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 6.1, published = "6,10 kg", source = "f24200", page = "1, Hardware" }
+brace_panels = 13
+first_diagonal = "up"
+panel_nodes = [64.6346, 195.9205, 341.6724, 487.8263, 633.9801, 780.134, 926.2878, 1072.4417, 1218.5955, 1364.7494, 1510.9032, 1657.0571, 1802.809, 1934.0949]
+frame_centres = [46.8648, 1951.8648]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24200. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-200 Straight.dwg. Counted 13 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. Measured peaks vary by up to 0.75 mm from the 71 mm tangent position. The DWG pin offsets are 17.380 and 14.429 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F24250"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f24250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 7.4, published = "7,40 kg", source = "f24250", page = "1, Hardware" }
+brace_panels = 16
+first_diagonal = "up"
+panel_nodes = [64.9454, 229.3575, 375.14, 520.9471, 666.7537, 812.5603, 958.3669, 1104.1735, 1249.9797, 1395.7867, 1541.5933, 1687.3999, 1833.2065, 1979.0131, 2124.8202, 2270.6026, 2435.0538]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24250. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-250 Straight.dwg. Counted 16 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F24300"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f24300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 8.8, published = "8,80 kg", source = "f24300", page = "1, Hardware" }
+brace_panels = 20
+first_diagonal = "up"
+panel_nodes = [64.1476, 187.1546, 332.9285, 478.7353, 624.5419, 770.3485, 916.1551, 1061.9618, 1207.768, 1353.575, 1499.3816, 1645.1882, 1790.9948, 1936.8014, 2082.608, 2228.4146, 2374.2212, 2520.028, 2665.216, 2810.3794, 2935.8094]
+frame_centres = [50.0007, 2950]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24300. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-300 Straight.dwg. Counted 20 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The turn near 2665.216 mm lies 70.374 mm from centre in the drawing. Seated the rod at 71 mm. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."
+
+[[product]]
+id = "global-truss.f24-de.f24350"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F24350"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f24350", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 10.1, published = "10,10 kg", source = "f24350", page = "1, Hardware" }
+brace_panels = 23
+first_diagonal = "up"
+panel_nodes = [64.7384, 218.9904, 364.7901, 510.5971, 656.4037, 802.2103, 948.0169, 1093.8235, 1239.6297, 1385.4367, 1531.2433, 1677.0499, 1822.8565, 1968.6631, 2114.4697, 2260.2764, 2406.083, 2551.8896, 2697.6962, 2843.5024, 2989.3094, 3135.1163, 3280.9159, 3435.2597]
+frame_centres = [47.5, 3452.5]
+bend_radius = { mm = 10, estimated = true, source = "cad", basis = "Fitted circles to the centreline around the turns in F24350. Measured the peaks on all four faces and seated the rod against each chord." }
+status = "draft"
+status_reason = "Verify the unequal DWG pin offsets, taper and estimated bore on a physical unit."
+rev = 1
+notes = "Measured the two plate centres in Global Truss F24-350 Straight.dwg. Counted 23 panels per face. Used the mean positions of the four swept rod axes, with end contacts at the inner chord surfaces. The DWG pin offsets are 17.380 and 14.420 mm with 6.8 and 4.998 mm openings. Used the symmetric fitting estimate."

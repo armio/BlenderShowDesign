@@ -442,5 +442,5 @@ def _across_tubes(
             point = list(start)
             point[axis] = place
             points.append(tuple(point[k] for k in order))
-        part = fitted_tube(*points, od, CROSS_SIDES, od / 2, cut)
+        part = fitted_tube(*points, od, CROSS_SIDES, od / 2, cut=cut)
         yield MeshData(tuple(tuple(v[order.index(k)] for k in range(3)) for v in part.vertices), part.faces)

@@ -1,0 +1,341 @@
+schema = 1
+
+[series]
+id = "prolyte.s36r"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "S36R Rectangular"
+category = "truss"
+profile = "box"
+connection_system = "ccs7-s36r"
+connection_system_published = "CCS7"
+joint_hardware = "Conical connectors, pins and R-clips (sheet p. 1, manual p. 7 figure 1)"
+cross_section_reference = "centres"
+width = { mm = 207, published = "207 mm", source = "sheet", page = "1, end view" }
+height = { mm = 299, published = "299 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 50, published = "50 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 4, published = "4 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 25, published = "25 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "sides"
+cross_tubes = "alternating"
+cross_od = { mm = 25, estimated = true, source = "symbols", basis = "Measured 12.5 mm radii on the transverse cylinders in the twelve matching item drawings. Each inner station has one cross tube, alternating bottom and top." }
+pin_layout = "top-vertical"
+receiver_rings = 1
+receiver_length = { mm = 70, estimated = true, source = "symbols", basis = "Measured the collar to the start of the chord. Its outside shoulder starts 66.3 mm from the joint face." }
+receiver_od = { mm = 60, estimated = true, source = "sheet", basis = "359 mm overall minus 299 mm centres in the end view gives 60 mm. The older symbols measure 58.8 mm. Keep the published overall size." }
+receiver_bore = { mm = 45, estimated = true, source = "square", basis = "The product photo on web shows about three quarters of the collar width. The S36V sheet end view gives 5.95 points against 7.82 on the same CCS7 connection. The symbols omit the bore." }
+pin_offset = { mm = 29.3, estimated = true, source = "symbols", basis = "Measured on all four chords at both ends of each available size. With the sheet end view upright the upper pin axes are vertical and the lower ones horizontal." }
+pin_hole = { mm = 17, estimated = true, source = "square", basis = "The larger opening on the S36V sheet CCS7 detail scales to about 17 mm from 1.51 points over a 26.69 point chord pitch of 299 mm. The symbols simplify the pin to a straight 10 mm hole." }
+pin_exit = { mm = 14, estimated = true, source = "square", basis = "The inner opening spans about 1.25 points on the same scale. The larger entry faces outward as in manual p. 17 figure 9." }
+# Axial distance and radius in mm. The S36V sheet places one band
+# at about 4 to 14 mm. Estimate 0.5 mm relief and 0.1 mm edge breaks.
+# The older CAD shoulder drops to radius 24.403 before its bevel to 22.
+# Estimate the 36 mm throat from the 4.76 point circle in the end view.
+# The taper ends before the pin. The S36V-L100 shank reaches x = 135 mm.
+receiver_outer_profile = [[0, 30], [4, 30], [4.1, 29.5], [13.9, 29.5], [14, 30], [66.2, 30], [66.3, 24.403], [70, 22]]
+receiver_inner_profile = [[0, 22.5], [19, 18], [135, 18]]
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# The sheet and Table 1 of the S36 manual agree on a 207 by 299 mm grid.
+# Turn each symbol 90 degrees about +x to compare with the sheet.
+# Omit the buried shank clearance, small fasteners and loose connectors.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/rectangular-truss/s36r-l100-rectangle-36-length-100-cm"
+title = "S36R Rectangular Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/0ca765e7-3f5f-46c6-987c-a87f16a39a8d/Product-Data-Sheet-S36R.pdf.aspx"
+title = "S36R Rectangular Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36R-(2).zip.aspx?lang=en-US"
+title = "S36R drawing symbols, STEP files by item number"
+edition = "September 2016 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36R-(1).zip.aspx?lang=en-US"
+title = "S36R drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "s36"
+url = "https://www.prolyte.com/getmedia/b2cd7de0-8a85-4457-931d-5360a80412f7/7Prolyte_Trusses_S36_User_manual_Part_2_issue-1_July-2023_1.pdf.aspx"
+title = "S36 truss user manual, Part 2, Table 1"
+edition = "DN00170 Issue 1, July 2023"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "square"
+url = "https://www.prolyte.com/getmedia/2e463295-c4bb-4ded-9f62-86c5784d611a/Product-Data-Sheet-S36V_1.pdf.aspx"
+title = "S36V Square Serie Truss, CCS7 end and side views, page 1"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "square_drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/S36V-(2).zip.aspx?lang=en-US"
+title = "S36V STEP symbols, comparison of side panels with S36R and CCS7 receiver profiles"
+edition = "September 2015 to December 2016 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.s36r.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["S36R-L050", "111110041"]
+length = { mm = 500, published = "0,50 m", published_alt = "1,64 ft", source = "web", page = "S36R-L050, item 111110041" }
+weight = { kg = 8.300, published = "8,30 kg", published_alt = "18.30 lbs", source = "web", page = "S36R-L050, item 111110041" }
+not_published = ["brace_panels"]
+panel_nodes = [114.256, 250.0, 385.744]
+panel_run = 108.827
+first_diagonal = "down"
+section_braces = [92.5, 407.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "No S36R-L050 drawing found. Verify the two estimated side panels and single bottom cross tube. Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Estimated from S36V-L050, square_drawings 111110057.stp. All 13 common CAD sizes have matching side runs, centres and section diagonals in the two series. Applied the S36R alternating cross pattern to the one inner node. Only length, codes and weight are specific to the L050 listing."
+
+[[product]]
+id = "prolyte.s36r.l060"
+kind = "straight"
+name = "60 cm straight"
+part_numbers = ["S36R-L060", "111110042"]
+length = { mm = 600, published = "0,60 m", published_alt = "1,97 ft", source = "web", page = "S36R-L060, item 111110042" }
+weight = { kg = 8.900, published = "8,90 kg", published_alt = "19.62 lbs", source = "web", page = "S36R-L060, item 111110042" }
+brace_panels = 2
+panel_nodes = [114.464, 300.0, 485.536]
+panel_run = 165.738
+first_diagonal = "down"
+section_braces = [92.5, 507.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 1 alternating cross tubes in symbols 111110042.stp (2016-09-12) and drawings S36R-L060.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l080"
+kind = "straight"
+name = "80 cm straight"
+part_numbers = ["S36R-L080", "111110043"]
+length = { mm = 800, published = "0,80 m", published_alt = "2,62 ft", source = "web", page = "S36R-L080, item 111110043" }
+weight = { kg = 10.400, published = "10,40 kg", published_alt = "22.93 lbs", source = "web", page = "S36R-L080, item 111110043" }
+brace_panels = 2
+panel_nodes = [120.141, 400.0, 679.859]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 707.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 1 alternating cross tubes in symbols 111110043.stp (2016-09-12) and drawings S36R-L080.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["S36R-L100", "111110045"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "S36R-L100, item 111110045" }
+weight = { kg = 12.400, published = "12,40 kg", published_alt = "27.34 lbs", source = "web", page = "S36R-L100, item 111110045" }
+brace_panels = 4
+panel_nodes = [117.357, 308.679, 500.0, 691.321, 882.643]
+panel_run = 165.738
+first_diagonal = "down"
+section_braces = [92.5, 907.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 3 alternating cross tubes in symbols 111110045.stp (2016-09-12) and drawings S36R-L100.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l120"
+kind = "straight"
+name = "120 cm straight"
+part_numbers = ["S36R-L120", "111110046"]
+length = { mm = 1200, published = "1,20 m", published_alt = "3,94 ft", source = "web", page = "S36R-L120, item 111110046" }
+weight = { kg = 13.900, published = "13,90 kg", published_alt = "30.64 lbs", source = "web", page = "S36R-L120, item 111110046" }
+brace_panels = 4
+panel_nodes = [116.425, 358.212, 600.0, 841.788, 1083.575]
+panel_run = 225.313
+first_diagonal = "down"
+section_braces = [92.5, 1107.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 3 alternating cross tubes in symbols 111110046.stp (2016-09-09) and drawings S36R-L120.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["S36R-L150", "111110047"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "S36R-L150, item 111110047" }
+weight = { kg = 16.400, published = "16,40 kg", published_alt = "36.16 lbs", source = "web", page = "S36R-L150, item 111110047" }
+brace_panels = 6
+panel_nodes = [117.826, 328.551, 539.275, 750.0, 960.725, 1171.449, 1382.174]
+panel_run = 186.836
+first_diagonal = "down"
+section_braces = [92.5, 1407.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 5 alternating cross tubes in symbols 111110047.stp (2016-09-14) and drawings S36R-L150.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l160"
+kind = "straight"
+name = "160 cm straight"
+part_numbers = ["S36R-L160", "111110048"]
+length = { mm = 1600, published = "1,60 m", published_alt = "5,25 ft", source = "web", page = "S36R-L160, item 111110048" }
+weight = { kg = 14.370, published = "14,37 kg", published_alt = "31.68 lbs", source = "web", page = "S36R-L160, item 111110048" }
+brace_panels = 6
+panel_nodes = [124.969, 349.979, 574.99, 800.0, 1025.01, 1250.021, 1475.031]
+panel_run = 186.836
+first_diagonal = "down"
+section_braces = [92.5, 1507.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size. Confirm the weight against L150."
+rev = 1
+notes = "Measured both sides, section diagonals and 5 alternating cross tubes in symbols 111110048.stp (2016-09-14) and drawings S36R-L160.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom. The table gives 14,37 kg here and 16,40 kg for the shorter L150. Kept both printed weights."
+
+[[product]]
+id = "prolyte.s36r.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["S36R-L200", "111110049"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "S36R-L200, item 111110049" }
+weight = { kg = 20.500, published = "20,50 kg", published_alt = "45.19 lbs", source = "web", page = "S36R-L200, item 111110049" }
+brace_panels = 8
+panel_nodes = [122.19, 341.643, 561.095, 780.548, 1000.0, 1219.452, 1438.905, 1658.357, 1877.81]
+panel_run = 186.836
+first_diagonal = "down"
+section_braces = [92.5, 1907.5]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 7 alternating cross tubes in symbols 111110049.stp (2016-09-14) and drawings S36R-L200.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l240"
+kind = "straight"
+name = "240 cm straight"
+part_numbers = ["S36R-L240", "111110050"]
+length = { mm = 2400, published = "2,40 m", published_alt = "7,87 ft", source = "web", page = "S36R-L240, item 111110050" }
+weight = { kg = 23.300, published = "23,30 kg", published_alt = "51.37 lbs", source = "web", page = "S36R-L240, item 111110050" }
+brace_panels = 8
+panel_nodes = [115.743, 386.807, 657.872, 928.936, 1200.0, 1471.064, 1742.128, 2013.193, 2284.257]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 1200.0, 2307.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 7 alternating cross tubes in symbols 111110050.stp (2016-09-14) and drawings S36R-L240.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["S36R-L250", "111110051"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "S36R-L250, item 111110051" }
+weight = { kg = 23.680, published = "23,68 kg", published_alt = "52.20 lbs", source = "web", page = "S36R-L250, item 111110051" }
+brace_panels = 8
+panel_nodes = [121.299, 403.474, 685.649, 967.825, 1250.0, 1532.175, 1814.351, 2096.526, 2378.701]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 1250.0, 2407.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 7 alternating cross tubes in symbols 111110051.stp (2016-09-14) and drawings S36R-L250.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["S36R-L300", "111110052"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "S36R-L300, item 111110052" }
+weight = { kg = 28.300, published = "28,30 kg", published_alt = "62.39 lbs", source = "web", page = "S36R-L300, item 111110052" }
+brace_panels = 10
+panel_nodes = [118.374, 394.699, 671.024, 947.35, 1223.675, 1500.0, 1776.325, 2052.65, 2328.976, 2605.301, 2881.626]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 1500.0, 2907.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 9 alternating cross tubes in symbols 111110052.stp (2016-09-15) and drawings S36R-L300.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l320"
+kind = "straight"
+name = "320 cm straight"
+part_numbers = ["S36R-L320", "111110053"]
+length = { mm = 3200, published = "3,20 m", published_alt = "10,50 ft", source = "web", page = "S36R-L320, item 111110053" }
+weight = { kg = 30.100, published = "30,10 kg", published_alt = "66.36 lbs", source = "web", page = "S36R-L320, item 111110053" }
+brace_panels = 12
+panel_nodes = [118.952, 365.793, 612.634, 859.476, 1106.317, 1353.159, 1600.0, 1846.841, 2093.683, 2340.524, 2587.366, 2834.207, 3081.048]
+panel_run = 225.313
+first_diagonal = "down"
+section_braces = [92.5, 1600.0, 3107.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 11 alternating cross tubes in symbols 111110053.stp (2016-09-15) and drawings S36R-L320.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."
+
+[[product]]
+id = "prolyte.s36r.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["S36R-L400", "111110055"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "S36R-L400, item 111110055" }
+weight = { kg = 36.600, published = "36,60 kg", published_alt = "80.69 lbs", source = "web", page = "S36R-L400, item 111110055" }
+brace_panels = 14
+panel_nodes = [114.864, 384.169, 653.474, 922.779, 1192.084, 1461.39, 1730.695, 2000.0, 2269.305, 2538.61, 2807.916, 3077.221, 3346.526, 3615.831, 3885.136]
+panel_run = 259.917
+first_diagonal = "down"
+section_braces = [92.5, 2000.0, 3907.5]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the collar diameter and the CCS7 profile estimates against a current part. The older symbols and sheet differ on overall size."
+rev = 1
+notes = "Measured both sides, section diagonals and 13 alternating cross tubes in symbols 111110055.stp (2016-09-15) and drawings S36R-L400.dwg. Frames are 92.5 mm in. The first inner cross tube is at the bottom."

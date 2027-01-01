@@ -43,6 +43,38 @@
     "fingerprint": "3d8f558e9251f4c3c2c82db60cd91ceabee7fc8105fa036d0d2e47d4921366bb",
     "rev": 2
   },
+  "tomcat.ld12-spigoted.1212-024s": {
+    "fingerprint": "2a6ac3ae317d75260860fcfc200c6214dab34faaba6e09f585a3a0f62e64c5e0",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-036s": {
+    "fingerprint": "8a2186e4c6f1bf9afa3c7312b1a22e25e4b9891742c4831007e5e89cd46d9f15",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-048s": {
+    "fingerprint": "ab4cb185f9a293b0b45e75586958ff77d7d6241cae19638043dfcfa94c9e1269",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-060s": {
+    "fingerprint": "343e6d0c3c36f45cac2b39ce6196d007d7bc077dd157ec047817b4a121a1c63f",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-072s": {
+    "fingerprint": "ef24ebb862cc9b6363acd7f0e9003de8ff327741d9fc7eb19b52813abf02bd09",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-096s": {
+    "fingerprint": "4fcbc12e2dc275a30690fbc78fbb135f54beed6a767a201bcc732c45e58651cc",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-120s": {
+    "fingerprint": "f4cc2cc38445d58fe57c04bd08d7b241451a6b6b1acc42c6da267dc89bda6359",
+    "rev": 1
+  },
+  "tomcat.ld12-spigoted.1212-144s": {
+    "fingerprint": "b83765c24f8b72d7cc3c6ca2a930a62530499a73b23516908c10ea7b66034a83",
+    "rev": 1
+  },
   "tomcat.md20-plated.2020-024b": {
     "fingerprint": "e5c9eb00ec6c1a034c2a09f52246cf0f2b86be9df82a742ed18cf209142b7345",
     "rev": 1

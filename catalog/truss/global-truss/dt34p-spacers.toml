@@ -1,0 +1,216 @@
+schema = 1
+
+[series]
+id = "global-truss.dt34p-spacers"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT34P Spacers"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt34p"
+connection_system_published = "DT34P"
+joint_hardware = "One conical coupler, two tapered pins and two R-clips per chord (loads, S1.0)"
+cross_section_reference = "outside"
+width = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+height = { mm = 290, published = "290 mm", source = "web", page = "External dimension" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 2, estimated = true, source = "sq-2921p", basis = "The spacer DWGs give 50 mm outside and 46 mm inside. The inserted shank measures 45.8 mm across. The family table gives a 3 mm chord wall and the product pages give 3 mm without identifying the tube." }
+brace_od = { mm = 25, published = "25mm", source = "item21", page = "Diagonal Bracing" }
+brace_wall = { mm = 3, estimated = true, source = "sq-2921p", basis = "Both frame tubes and section diagonals measure 25 mm outside and 19 mm inside. The US family table gives 20 x 2 mm for the longer straights." }
+diagonal_faces = "all"
+frame_inset = { mm = 67.5, estimated = true, source = "sq-2921p", basis = "The frame axes and the section diagonals lie 67.5 mm from the respective end faces in the item drawings." }
+receiver_rings = 2
+receiver_length = { mm = 50, estimated = true, source = "sq-2921p", basis = "The socket shoulder meets the chord 50 mm from the face on the DT34P spacers. The side view on S1.0 scales to about 50.1 mm. The shank extends another 30 mm inside the chord." }
+receiver_od = { mm = 50, estimated = true, source = "sq-2921p", basis = "Measured across the land at the pin. The mouth has a 47 mm outside lip with a 1.5 mm bevel up to the land." }
+receiver_bore = { mm = 37, estimated = true, source = "sq-2921p", basis = "The mouth measures 18.5 mm in radius. After the entrance bevel the cone continues to a 3 mm radius fillet into the 15.15 mm throat." }
+pin_offset = { mm = 23.23, estimated = true, source = "sq-2921p", basis = "Measured 23.23 mm from the end face along each chord in the spacer drawings. The pin axes point towards the section centre. S1.0 scales to about 23.4 mm." }
+pin_hole = { mm = 12.118592, estimated = true, source = "sq-2921p", basis = "The outer opening faces away from the section centre. The 1.5 degree half angle adds about 2.619 mm across the 50 mm diameter." }
+pin_exit = { mm = 9.5, estimated = true, source = "sq-2921p", basis = "Measured the small diameter on the inner surface along the pin axis." }
+# Estimated axial section from the individual spacer DWGs, in mm.
+# The grooves and inner fillet are sampled as arcs. Continue the bore
+# through the inserted shank and omit the hidden contact faces, the
+# 0.1 mm radial gap under the chord wall and the rear bevel.
+receiver_outer_profile = [
+    [0, 23.5], [1.5, 25.0], [2.5, 24.541], [3.5, 24.283],
+    [4.493, 24.2], [5.6, 24.303], [6.673, 24.61], [7.7, 24.903],
+    [8.747, 25.0], [9.8, 24.902], [10.82, 24.61], [11.9, 24.302],
+    [13, 24.2], [14, 24.284], [15, 24.543], [15.993, 25.0],
+    [46.363, 25], [50, 22.9],
+]
+receiver_inner_profile = [
+    [0, 18.5], [0.924735, 17.3], [11.196303, 15.210226],
+    [11.493843, 15.165094], [11.794407, 15.15], [80, 15.15],
+]
+load_document = { source = "loads", page = "1, S1.0, family joint only. No spacer-specific rating." }
+not_published = ["finishes"]
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt34p-square-truss/straight-segments-2"
+title = "DT34P Square Truss, Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt34p_load_tables.pdf"
+title = "F34P Truss Load Span Tables, Global Truss America, 20.104.03"
+edition = "22 January 2020, revision A"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2921p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13034/SQ-2921P.dwg"
+title = "DT34P SQ-2921P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item21"
+url = "https://www.globaltruss.com/sq-2921p"
+title = "SQ-2921P, SKU F341522"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2922p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13035/SQ-2922P.dwg"
+title = "DT34P SQ-2922P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item22"
+url = "https://www.globaltruss.com/sq-2922p"
+title = "SQ-2922P, SKU F341548"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2923p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13036/SQ-2923P.dwg"
+title = "DT34P SQ-2923P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item23"
+url = "https://www.globaltruss.com/sq-2923p"
+title = "SQ-2923P, SKU F341574"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2924p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13037/SQ-2924P.dwg"
+title = "DT34P SQ-2924P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item24"
+url = "https://www.globaltruss.com/sq-2924p"
+title = "SQ-2924P, SKU F341600"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sq-2925p"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/13038/SQ-2925P.dwg"
+title = "DT34P SQ-2925P spacer, DWG linked from the product page"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "item25"
+url = "https://www.globaltruss.com/sq-2925p"
+title = "SQ-2925P, SKU F341626"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2921p"
+kind = "straight"
+name = "210 mm spacer"
+part_numbers = ["SQ-2921P", "F341522"]
+length = { mm = 210, published = "210mm", published_alt = "0.69ft", source = "item21", page = "Overall Length" }
+weight = { kg = 4.89, published = "4.89kg", published_alt = "10.78lbs", source = "web", page = "SQ-2921P" }
+brace_panels = 0
+section_braces = [67.5, 142.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
+rev = 1
+notes = "SQ-2921P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2922p"
+kind = "straight"
+name = "220 mm spacer"
+part_numbers = ["SQ-2922P", "F341548"]
+length = { mm = 220, published = "220mm", published_alt = "0.72ft", source = "item22", page = "Overall Length" }
+weight = { kg = 4.94, published = "4.94kg", published_alt = "10.89lbs", source = "web", page = "SQ-2922P" }
+brace_panels = 0
+section_braces = [67.5, 152.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
+rev = 1
+notes = "SQ-2922P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2923p"
+kind = "straight"
+name = "230 mm spacer"
+part_numbers = ["SQ-2923P", "F341574"]
+length = { mm = 230, published = "230mm", published_alt = "0.75ft", source = "item23", page = "Overall Length" }
+weight = { kg = 4.99, published = "4.99kg", published_alt = "11lbs", source = "web", page = "SQ-2923P" }
+brace_panels = 0
+section_braces = [67.5, 162.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the conflicting pounds on the item page and confirm the chord wall."
+rev = 1
+notes = "SQ-2923P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes. The item page gives 10.89 lb, also printed on SQ-2922P. The table gives 11 lb. Both sources give 4.99 kg."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2924p"
+kind = "straight"
+name = "240 mm spacer"
+part_numbers = ["SQ-2924P", "F341600"]
+length = { mm = 240, published = "240mm", published_alt = "0.78ft", source = "item24", page = "Overall Length" }
+weight = { kg = 5.04, published = "5.04kg", published_alt = "11.11lbs", source = "web", page = "SQ-2924P" }
+brace_panels = 0
+section_braces = [67.5, 172.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
+rev = 1
+notes = "SQ-2924P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes. Use the millimetres. The length in feet is rounded down. The table gives 9.44 inches and the item page 9.45 inches. Both give 240 mm."
+
+[[product]]
+id = "global-truss.dt34p-spacers.sq-2925p"
+kind = "straight"
+name = "250 mm spacer"
+part_numbers = ["SQ-2925P", "F341626"]
+length = { mm = 250, published = "250mm", published_alt = "0.82ft", source = "item25", page = "Overall Length" }
+weight = { kg = 5.09, published = "5.09kg", published_alt = "11.22lbs", source = "web", page = "SQ-2925P" }
+brace_panels = 0
+section_braces = [67.5, 182.5]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the 2 mm chord wall in the drawing against the 3 mm in the family table."
+rev = 1
+notes = "SQ-2925P.dwg shows no diagonals along the length. Both end frames have a diagonal. Measured from the near face, the first rises with Y and the second falls. Follow the spacer DWG for the chord wall and the frame tubes."

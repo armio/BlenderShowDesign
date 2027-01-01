@@ -1,0 +1,113 @@
+schema = 1
+
+[series]
+id = "tyler.centerline16x20-bolt"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "16x20 Centerline Bolt"
+category = "truss"
+profile = "box"
+connection_system = "centerline16x20-bolt"
+connection_system_published = "Bolt"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 406.4, published = '16.000"', published_alt = "406.400 mm", source = "cut", page = "1, end view" }
+height = { mm = 508.0, published = '20.000"', published_alt = "508.000 mm", source = "cut", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 1" }
+chord_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, items 2 and 3" }
+backbone_od = { mm = 50.8, published = '2"', source = "cut", page = "1, item 4" }
+backbone_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 4" }
+brace_od = { mm = 25.4, published = '1"', source = "cut", page = "1, item 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut", page = "1, item 5" }
+diagonal_faces = "sides"
+end_plate = { mm = 9.525, published = '.375"', source = "cut", page = "1, item 7, large camlocks" }
+end_plate_bars = "clipped-corners"
+end_plate_bar = { mm = 85.725, estimated = true, source = "cut", basis = "At 4.8 points per inch the two 45 degree edges cross a frame axis about 1.575 and 6.375 in from the corner. Divide the difference by the square root of two and fit a 3.375 in strip." }
+bolt_centres = { mm = 254.0, published = '10.000"', source = "cut", page = "1, end view, horizontal" }
+bolt_centres_vertical = { mm = 355.6, published = '14.000"', source = "cut", page = "1, end view, vertical" }
+bolt_hole = { mm = 20.6375, estimated = true, source = "cut", basis = "The end view gives about 3.88 points across each bore at 4.8 points per inch. Fit a plain 13/16 in through hole." }
+stack_plate = { mm = 6.35, published = '.250"', source = "cut", page = "1, item 6" }
+stack_offset = { mm = 48.514, estimated = true, source = "cut", basis = "The plan places the plate bore about 3.27 in from the end and 5.09 in from the middle. Fit 1.91 in from the adjacent rail and chord axes. Forkcad gives 1.90977 in." }
+stack_width = { mm = 50.8, estimated = true, source = "forkcad", basis = "The two edges on the fork assembly meet the tube axes about 2.82843 in apart. Assume the same 2 in diagonal strip under each bolted corner." }
+stack_depth = { mm = 44.45, estimated = true, source = "cut", basis = "Subtract the 20.000 in body depth from 21.750 in (552.450 mm) overall in the end view. The four pads are below the bottom chords." }
+stack_lip = { mm = 1.5875, estimated = true, source = "forkcad", basis = "The pad extends .0625 in beyond each tube axis in the fork assembly. Assume the same saddle overhang on the bolted version." }
+stack_foot = { mm = 15.875, estimated = true, source = "forkcad", basis = "Use the .625 in from the lower saddle centre to the underside of the fork assembly pad. The two scallops in the bolted end view appear to have the same 1 in radius." }
+stack_hole = { mm = 10.31875, estimated = true, source = "cut", basis = "The inner plan circle measures about .423 in. Use .40625 in from the forkcad plate bore and carry it through the pad. The forkcad pad bore is .00005 in wider." }
+stack_countersink = { mm = 23.01875, estimated = true, source = "cut", basis = "The larger plan circle measures about .906 in. Fit a .90625 in countersink at the top of the plate. The .750 in rim in forkcad would be smaller than drawn." }
+stack_sink_depth = { mm = 5.32841, estimated = true, source = "cut", basis = "The taper is hidden. Assume 100 degrees included, giving about .20978 in depth for a .25 in radial change. The 82 degree taper on the fork version would exceed the plate thickness." }
+stack_counterbore = { mm = 28.575, estimated = true, source = "forkcad", basis = "Assume the recess below each black UHMW pad matches the .5625 in radius on the fork assembly." }
+stack_counterbore_depth = { mm = 38.1, estimated = true, source = "forkcad", basis = "Use the 1.5 in depth from the underside to the shoulder of the pad bore in the fork assembly." }
+load_document = { source = "cut", page = "1" }
+not_published = ["section_braces", "first_section_brace"]
+
+# Cat p. 10 lists the finish choices and bolt connection. Page 25 gives
+# 845120-FHP and 845120-INP for other connections. Use the unsuffixed
+# number printed on the bolted sheet. The 120 in DWG is a fork assembly.
+# Use it only for estimates of the stacking hardware.
+#
+# The 10 and 14 in pitches leave the bore centres 2 in inside each chord
+# axis. Prefer the primary inch dimensions. The printed metric equivalents
+# read 253.998 and 355.599 mm, differing by .002 and .001 mm.
+# Both differ by at least one step of the last printed digit.
+# Keep the conflicting metric figures here. The diagonal plates stop on the frame axes.
+# No return, counterbore or front edge round is visible on these plates.
+#
+# Fit the first frame axis .375 + 1 in from the end. For the first pair
+# of ties add 2 in and the 12.203 in clear gap. Reflect the fourth pair
+# and divide into three equal pitches for a 27.615 in clear gap. The
+# lower backbone runs between all six lower rails. No interior posts.
+# Extend both edges of each side tube to the chord axes at +/-9 in.
+# Fit 18 in runs to their midlines at 36/11 points per inch in elevation.
+# Preserve the unequal spaces between the six runs. The drawing grid is
+# about .055 in. Decimal places retain the fit and imply no tolerance.
+
+[[source]]
+key = "cut"
+url = "https://tylertruss.com/wp-content/uploads/2025/07/845120-16x20x120_Bolting_Centerline_Cut_Sheet.pdf"
+title = "845120, 16x20x120 Bolting Centerline Truss"
+edition = "Revision A, 07/05/2015"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/centerline-16x20/"
+title = "Centerline 16x20"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Centerline 16x20"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "forkcad"
+url = "https://tylertruss.com/download/centerline-16x20-120-cad/"
+title = "Centerline 16x20 (120) CAD, fork assembly for foot comparison"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.centerline16x20-bolt.845120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["845120"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut", page = "1, elevation between plate faces" }
+weight = { kg = 42.184, published = "93 lbs", source = "cut", page = "1, title block" }
+corner_plate_offset = { mm = 28.575, estimated = true, source = "cut", basis = "The nearer diagonal reaches the frame axes about 1.575 in from the chord centre. Divide by the square root of two and fit a perpendicular offset of 1.125 in." }
+brace_panels = 6
+diagonal_spans = [[75.59675, 532.79675], [563.84825, 1021.04825], [1051.7505, 1508.9505], [1539.3035, 1996.5035], [2027.20575, 2484.40575], [2513.0125, 2970.2125]]
+first_diagonal = "down"
+cross_positions = [395.68438, 1147.89479, 1900.10521, 2652.31562]
+status = "draft"
+status_reason = "Confirm the part number, weight, chord wall, plate outline, bores, brace axes and stacking hardware for the bolted version."
+rev = 1
+notes = "Use the 16 by 20 in end dimensions and title. Use 10 by 14 in for the bolt pitch. The printed 253.998 and 355.599 mm differ by .002 and .001 mm. The table heading says 16x16. Confirm applicability with Tyler. The title block gives 93 lbs. Web gives 121 lbs for bolting and cat p. 10 gives 128 lbs without specifying the connection. Use the .125 in chord wall in item 1. The plotted opening suggests .1875 in. Fit six 45 degree bays on each side, falling first, and four tie pairs from the plan. The pad bores, joint cuts and foot profiles need confirmation."

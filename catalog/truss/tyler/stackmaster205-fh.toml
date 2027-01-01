@@ -1,0 +1,211 @@
+schema = 1
+
+[series]
+id = "tyler.stackmaster205-fh"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x20.5 Stackmaster Horizontal Fork"
+category = "truss"
+profile = "box"
+connection_system = "stackmaster205-fh"
+connection_system_published = "Horizontal, Asexual Fork"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.500"', published_alt = "520.700 mm", source = "cut60", page = "1, end view" }
+height = { mm = 520.7, published = '20.500"', published_alt = "520.700 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, items 2 and 3" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, items 4 and 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, items 4 and 5" }
+diagonal_faces = "sides"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut60", page = "1, item 7" }
+stack_plate = { mm = 6.35, published = '.250"', source = "cut60", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "The end rails and posts share an axis 3.1875 in from the pin plane in the DWG." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad60", basis = "Double the .375 in cylindrical bore radius in both 12L14 steel ends. The pins run vertically." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut60", basis = "Half the difference between 61.875 in (1571.625 mm) overall in plan and the 60 in pin spacing in elevation. Both tips agree in the DWG." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "From the pin axis to the round joint face, 1.8125 in in the solid." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "Opposed cheek flats at .34375 in each side of the chord centre in the solid." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "From pin axis to centre of the semicircular slot end, 1.21875 in in the solid." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "Radius of the slot end, half the measured .6875 in opening." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "Use the .1875 in outside round and matching mouth relief measured at the fork tip." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "Double the .5625 in radius at the upper entrance of each fork bore. The lower cheek has no step." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The recess floor is .8125 in above the chord centre in the DWG, including on the bottom chords." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad60", basis = "Parallel faces at .3125 in either side of centre in the DWG." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "Shoulder curve starts 1.0625 in inboard of the pin in the solid." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "The upper and lower shoulder cylinders both measure .5 in in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "The tongue nose rounds from the full diameter at .5625 in beyond the pin to the tip at .9375 in." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad60", basis = "A 45 degree edge crosses both rail axes about 1.41421 in from the corner in the solid. The perpendicular distance is 1 in." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The second edge meets both rail axes about 4.24264 in from the corner. The two edges are 2 in apart. The plate sits 1.9375 to 2.1875 in from the pin." }
+stack_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The diagonal plate and pad span 2 in between parallel edges at 45 degrees to each rail." }
+stack_depth = { mm = 25.4, estimated = true, source = "cut60", basis = "Subtract the 20.500 in body from the 21.500 in (546.100 mm) overall height in the end view. The feet project below the lower tubes." }
+stack_offset = { mm = 50.0957, estimated = true, source = "cad60", basis = "Place the hole 1.97227 in inward from both rail axes. The centres in all three solids agree within .0005 in." }
+stack_hole = { mm = 9.525, estimated = true, source = "cad60", basis = "Double the .1875 in radius in the last .016 in of the plate. Use the same hole on all four corners." }
+stack_countersink = { mm = 19.8374, estimated = true, source = "cad60", basis = "The opening at the upper surface has a .3905 in radius in the plate insert." }
+stack_sink_depth = { mm = 5.9436, estimated = true, source = "cad60", basis = "The taper narrows from .781 to .375 in over .234 in, about 82 degrees included. Plate underside at the lower chord axis." }
+stack_block_hole = { mm = 10.32002, estimated = true, source = "cad60", basis = "The black UHMW below the plate has a straight hole with a .20315 in radius through the 2 in block." }
+stack_saddle_drop = { mm = 6.35, estimated = true, source = "cad60", basis = "The lower 1 in saddle radius is centred 2.25 in below the chord axis. The flat base is 2 in below that axis." }
+load_document = { source = "cut60", page = "1" }
+
+# Cat p. 25 and cat24 pp. 8 and 21 give the connection, finishes, masses and order codes.
+# FH denotes fixed horizontal forks. The P suffix is for semi-gloss black.
+# Web confirms the arrangement and materials. Use one joining orientation
+# to keep all four black UHMW feet below. The joint datum is the pin plane.
+#
+# Read each CAD file in inches, from the left pins in the side view.
+# Extend each diagonal axis to the two chord axes. Record single ties,
+# alternating top then bottom, and the section diagonals separately.
+# Retain four decimal places in mm to keep the axes aligned after conversion.
+# These are measurements, not manufacturing tolerances. The DWG reader
+# reported warning 68. Check each fit against its own sheet and render.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Stackmaster 20.5x20.5"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/stackmaster-20-5x20-5/"
+title = "Stackmaster 20.5x20.5"
+edition = "product page, undated"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog, Stackmaster 20.5x20.5"
+edition = "2024"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-20.5-x-60-Stackmaster-Truss-Cut-Sheet-1.pdf"
+title = "20.5x20.5x60 Stackmaster cut sheet"
+edition = "revision A, 11 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-560-cad/"
+title = "Stackmaster 20.5x20.5 (60) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view60"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/20.5X20.5X60-SPIGOT-STACKMASTER.jpg"
+title = "Stackmaster 20.5x20.5x60 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-20.5-x-96-Stackmaster-Truss-Cut-Sheet-1.pdf"
+title = "20.5x20.5x96 Stackmaster cut sheet"
+edition = "revision A, 11 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-596-cad/"
+title = "Stackmaster 20.5x20.5 (96) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view96"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/20.5X20.5X96-SPIGOT-STACKMASTER.jpg"
+title = "Stackmaster 20.5x20.5x96 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-20.5-x-120-Stackmaster-Truss-Cut-Sheet.pdf"
+title = "20.5x20.5x120 Stackmaster cut sheet"
+edition = "revision A, 11 November 2014"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/stackmaster-20-5x20-5120-cad/"
+title = "Stackmaster 20.5x20.5 (120) CAD"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-29"
+access = "open"
+
+[[source]]
+key = "view120"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/20.5X20.5X120-SPIGOT-STACKMASTER.jpg"
+title = "Stackmaster 20.5x20.5x120 product view"
+edition = "March 2022 upload"
+retrieved = "2026-12-29"
+access = "open"
+
+[[product]]
+id = "tyler.stackmaster205-fh.831060-fhp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["831060-FHP"]
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1, pin centres in elevation" }
+weight = { kg = 34.473, published = "76 lbs", source = "cut60", page = "1, title block" }
+brace_panels = 4
+diagonal_spans = [[117.6927, 422.8494], [445.6324, 750.789], [773.211, 1078.3676], [1101.1506, 1406.3073]]
+first_diagonal = "up"
+cross_positions = [434.2409, 762.0584, 1089.7582]
+section_braces = [906.6011]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the horizontal fork option against the vertical forks in the drawing and check the lower tie clearance."
+rev = 1
+notes = "Cut60 shows vertical fork cheeks. Follow the horizontal inserts in cad60, view60 and the fixed FH ordering option in cat. Four panels rise first at 33 degrees from vertical. The section brace rises across Y at 35.6930 in. The central lower tie is at 30.0023 in. Its first clear gap is 24.8148 in against 24.812 in printed. Align the far posts with the rail. They sit .117 mm farther out in the DWG. The gussets differ from symmetry by up to .025 mm. Use cad60 for pin centres, ties and diagonal axes. Compare with cut60 and view60. Keep all four feet underneath."
+
+[[product]]
+id = "tyler.stackmaster205-fh.831096-fhp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["831096-FHP"]
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in plan" }
+weight = { kg = 49.442, published = "109 lbs", source = "cut96", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[121.1345, 462.5369], [492.0766, 833.479], [863.0285, 1204.4309], [1233.9707, 1575.373], [1604.9212, 1946.3236], [1975.8633, 2317.2657]]
+first_diagonal = "up"
+cross_positions = [477.3067, 848.2538, 1219.2004, 1590.1471, 1961.0941]
+section_braces = [682.3287, 1756.072]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Check the deduplicated lower tubes, stacking feet and brace stations."
+rev = 1
+notes = "Overall 97.875 in (2486.025 mm). The 27.208 and 28.208 in gaps agree with cad96 within .001 in. Use each lower chord and each of the four bottom ties once. All six solids are duplicated in cad96. Six panels rise first at 36 degrees from vertical. Across Y, section braces fall at 26.8633 in and rise at 69.1367 in. The far posts differ from the rail by .001 mm. Use cad96 for pin centres, ties and diagonal axes. Compare with cut96 and view96. Keep all four feet underneath."
+
+[[product]]
+id = "tyler.stackmaster205-fh.831120-fhp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["831120-FHP"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 54.431, published = "120 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[107.6868, 577.5868], [580.2304, 1050.1304], [1052.7741, 1522.6741], [1525.3178, 1995.2178], [1997.8589, 2467.7589], [2470.4026, 2940.3026]]
+first_diagonal = "up"
+cross_positions = [578.9086, 1051.4523, 1523.9953, 1996.5383, 2469.082]
+section_braces = [943.2686, 2104.7217]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm the measured brace stations, feet and end details."
+rev = 1
+notes = "Overall 121.875 in (3095.625 mm). The 35.208 and 36.208 in gaps agree with cad120 within .001 in. Six panels rise first at 45 degrees from vertical. Across Y, section braces fall at 37.1366 in and rise at 82.8631 in. Align the far posts with the rail, a .009 mm difference. Use cad120 for pin centres, ties and diagonal axes. Compare with cut120 and view120. Keep all four feet underneath."

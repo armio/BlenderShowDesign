@@ -1,0 +1,111 @@
+schema = 1
+
+[series]
+id = "tyler.sd12-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x12 Standard Spigot"
+category = "truss"
+profile = "box"
+connection_system = "sd12-fv"
+connection_system_published = "Standard Spigot"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12"', source = "web", page = "12x12 (120)(Standard Spigot) download heading" }
+height = { mm = 304.8, published = '12"', source = "web", page = "12x12 (120)(Standard Spigot) download heading" }
+chord_od = { mm = 50.8, estimated = true, source = "cad", basis = "All four chord cylinders have a 1 in radius and 10 in pitch, giving 12 in outside." }
+chord_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "The spigot drawing has solid cylinders. Assume the .125 in wall of the 2 in Standard Bolt chords in item 1 on page 1." }
+cross_od = { mm = 50.8, estimated = true, source = "cad", basis = "Both end posts on each end and all fourteen transverse ties have radius 1 in." }
+intermediate_post_od = { mm = 25.4, estimated = true, source = "cad", basis = "The ten posts at the five interior stations have a .5 in radius." }
+cross_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "Use the .125 in wall of the 1 in posts and 2 in ties in items 2 and 3 on page 1. Assume tie stock for the round 2 in end posts." }
+brace_od = { mm = 25.4, estimated = true, source = "cad", basis = "The side diagonals and both transverse diagonals have .5 in radii." }
+brace_wall = { mm = 3.175, estimated = true, source = "bolt", basis = "Items 4 and 5 on page 1 give .125 in walls on the same diameter side and internal diagonals in the bolted version." }
+diagonal_faces = "sides"
+cross_tubes = "full-frames"
+pin_layout = "horizontal"
+gusset_plate = { mm = 6.35, estimated = true, source = "cad", basis = "The eight strips span 4.1877 to 4.4377 in from the tongue pins and 4.1875 to 4.4375 in from the fork pins." }
+frame_inset = { mm = 80.96504, estimated = true, source = "cad", basis = "Average the two measured end frame insets of 3.1877 and 3.1875 in from the pins. Move the strips with their frames." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad", basis = "Both fittings have a .375 in radius through bore running along Y in the assembly." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad", basis = "Tips extend .9375 in beyond the pin planes for an overall length of 121.875 in." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad", basis = "The chord cylinders run from 1.8125 to 118.1875 in between pin planes at 0 and 120 in." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad", basis = "Cheek flats lie .34375 in either side of the chord centre." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad", basis = "The centre of the round closing the slot lies 1.21875 in behind the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad", basis = "The semicircular end of the slot has radius .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad", basis = "Inner cheek rounds have radius .1875 in. Fit the same outer round between the .75 in shoulder and the .9375 in tip." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad", basis = "The .5625 in radius recess faces outwards on each fork. Only the pin bore crosses the inner cheek." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad", basis = "The spotface floor lies .8125 in from the shaft axis." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad", basis = "Parallel tongue faces lie .3125 in either side of the shaft axis." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad", basis = "The two shoulder cylinders are centred 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad", basis = "Each shoulder cylinder has a .5 in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad", basis = "Fit a .375 in round from the .5625 in shoulder to the .9375 in tip. The tip corners lie .54127 in above and below the axis." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad", basis = "The nearer edge of each 45 degree strip cuts the frame axes about 1.41421 in from their intersection. Fit a perpendicular setback of 1 in." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad", basis = "The far edge cuts the same axes about 4.24264 in from the corner. Dividing the difference by the square root of two gives 2 in." }
+not_published = ["load_document"]
+
+# Use the 120 in Standard Spigot download on web. The separate Tower
+# Spigot and the bolted 820120P on page 26 of cat are other assemblies.
+# Page 12 lists the family finishes. Web and cat give 62 lb for the
+# 10 ft bolted version. No mass or order code was found for this spigot.
+# Use bolt only for comparable walls, not the end frames or plates.
+#
+# The saved point and cylinder extraction has 62 solids, including all
+# eight fittings in assembly coordinates. Rotate the plan 180 degrees
+# about Z to put the four tongues at the start. In inches this gives
+# X = 120 - x, Y = 5.8125 - y, Z = z - 5. The large recess faces out
+# on all four forks. Fit the tip rounds between the measured edges.
+# Plate thicknesses and tube radii are solid measurements, hence estimates.
+#
+# Project the side cylinder axes to Z = +/-5. The sides agree. Preserve
+# the individual projected X coordinates. Average the two ties and two
+# upright centres at each intermediate station. Snap Y and Z to the
+# chord axes. The shifts are under .001 mm. End frames and strips move
+# .00254 mm each. The CAD tubes overlap at the axes. Estimate saddles.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12x12-standard/"
+title = "12×12 Standard, CAD downloads"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-standard-truss-spigot.dwg"
+title = "12x12 (120)(Standard Spigot) CAD"
+edition = "April 2022 upload, archived solid measurements"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Standard 12x12"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "bolt"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/12-x-12-x-120-Standard-Truss-Cut-Sheet.pdf"
+title = '12" x 12" x 120" Standard Truss, bolted wall comparison'
+edition = "Revision A, 02/27/2014"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd12-fv.120in"
+kind = "straight"
+name = "10 ft straight"
+not_published = ["part_numbers", "weight"]
+length = { mm = 3048.0, published = '120"', source = "cad", page = "filename in inches, checked between pin axes" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [[205.0542, 459.0542], [681.8376, 935.8376], [1158.61084, 1412.61084], [1635.39424, 1889.39424], [2112.16748, 2366.16748], [2588.95088, 2842.95088]]
+cross_positions = [570.44563, 1047.22449, 1524.00227, 2000.78059, 2477.55945]
+section_braces = [971.02422, 2076.98086]
+first_section_brace = "down"
+status = "draft"
+status_reason = "Confirm availability, ordering code, mass, wall thicknesses, end rounds and saddle cuts on this vertical fork model."
+rev = 1
+notes = "With the tongues first, both sides rise first through six 45 degree panels. Two transverse braces fall then rise from negative to positive Y at 38.2293 and 81.7709 in. Each end has four inboard strips. Use the measured 120 in pin pitch and 121.875 in overall length. Verify the solid extraction against the original spigot drawing before relying on the geometry. The published 62 lb weight is for bolted ends."

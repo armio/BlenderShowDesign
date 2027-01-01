@@ -1,0 +1,118 @@
+schema = 1
+
+[series]
+id = "tyler.sd12x30-fh"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "12x30 Super Duty Horizontal Fork"
+category = "truss"
+profile = "box"
+connection_system = "sd12x30-fh"
+connection_system_published = "Horizontal Asexual Forkend"
+finishes = ["mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 304.8, published = '12.000"', published_alt = "304.800 mm", source = "cut120", page = "1, end view" }
+height = { mm = 762.0, published = '30.000"', published_alt = "762.000 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut120", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 2 and 3" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 2 and 3" }
+brace_od = { mm = 38.1, estimated = true, source = "cut120", basis = "Items 4 and 5 list 1 in, but the six side diagonals scale to 1.4995 to 1.5030 in normal to the edges. The two internal braces scale to 1.482 to 1.506 in across plan and elevation. Model the drawn 1.5 in diameter pending confirmation." }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut120", page = "1, items 4 and 5" }
+diagonal_faces = "sides"
+cross_tubes = "paired-frames"
+gusset_plate = { mm = 6.35, published = '.250"', source = "cut120", page = "1, item 7" }
+stack_plate = { mm = 6.35, published = '.250"', source = "cut120", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cut120", basis = "End post and rail axes lie about 38.6 pixels from the pin centres. Fit 3.1875 in as in cad60." }
+fork_pin = { mm = 19.05, estimated = true, source = "cut120", basis = "The vertical pin bores in plan are about 9 pixels across. Fit .75 in as in cad60." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cut120", basis = "Split the difference between 121.875 in (3095.625 mm) overall in elevation and 120.000 in between pins in plan equally across both ends." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cut120", basis = "The pin axis to joint face measures about 22 pixels in plan. Fit 1.8125 in as in cad60." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. Opposed cheek flats at .34375 in each side of the chord centre in the solid." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. From pin axis to centre of the semicircular slot end, 1.21875 in in the solid." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. Radius of the slot end, half the measured .6875 in opening." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. Use the .1875 in outside round and matching mouth relief measured at the fork tip." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cut120", basis = "The fork recess scales to about 13.5 pixels across in plan. Fit the 1.125 in upper recess of cad60 and assume an unstepped lower cheek." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. The recess floor is .8125 in above the chord centre in the DWG, including on the bottom chords." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cut120", basis = "Parallel flats are about 7.5 pixels apart in elevation. Fit .625 in as in cad60." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. Shoulder curve starts 1.0625 in inboard of the pin in the solid." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. The upper and lower shoulder cylinders both measure .5 in in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. The tongue nose rounds from the full diameter at .5625 in beyond the pin to the tip at .9375 in." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cut120", basis = "In the end view the near edge at 45 degrees meets each rail axis about 17 pixels from the corner. This gives 1 in normal to the edge." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut120", basis = "The far edge meets each rail axis about 51 pixels from the corner, 3 in normal to the edge. Fit a 2 in strip against the outside of each frame, 1.9375 to 2.1875 in from the pin." }
+stack_inset = { mm = 138.1125, estimated = true, source = "cut120", basis = "Plate and block centres lie about 66 pixels inboard of each pin in plan and elevation. Fit 5.4375 in as in cad60." }
+stack_width = { mm = 50.8, estimated = true, source = "cut120", basis = "The black UHMW block and its plate each span about 24 pixels along the chord. Fit 2 in as in cad60." }
+stack_depth = { mm = 44.45, estimated = true, source = "cut120", basis = "Subtract the 30.000 in body from the 31.750 in (806.450 mm) overall height. Both blocks are below the chords." }
+stack_bevel = { mm = 7.56764, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. The seat narrows from 4.30731 to 4.00937 in either side of centre over .25 in thickness. Fit a 40 degree slope." }
+stack_lip = { mm = 1.5875, estimated = true, source = "cad60", basis = "Assume the Stackmaster profile. The outer edge lies at 5.0625 in. Fit the upper saddle with centres at 4.96875 and 5.0625 in. Clip to the chord facets where the arcs meet." }
+stack_foot = { mm = 15.875, estimated = true, source = "cut120", basis = "The end view shows a base about 97 pixels wide with a shoulder about 7.5 pixels above it. Fit the 8 in flat and .625 in drop of cad60." }
+stack_hole_pitch = { mm = 152.4, estimated = true, source = "cut120", basis = "The two ring centres on each plate are about 72 pixels apart in plan. Use 6 in centred across the section. The comparison seats in cad60 lack these holes." }
+stack_hole = { mm = 9.525, estimated = true, source = "cut120", basis = "Allowing for line width the small rings scale to about 4.9 pixels across. Fit 3/8 in openings through the plate only. No evidence for hole depth in the UHMW." }
+stack_countersink = { mm = 19.8374, estimated = true, source = "cut120", basis = "Outer rings are about 9.6 pixels across between line centres in plan. Estimate .781 in and assume a recessed head." }
+stack_sink_depth = { mm = 5.9436, estimated = true, source = "cut120", basis = "The rings do not resolve the recess profile. Assume an 82 degree included angle from .781 to .375 in, about .234 in deep within the .250 in plate." }
+load_document = { source = "cut120", page = "1" }
+
+# Cat pp. 14 and 26 give the finishes and order code. Web lists the fixed
+# horizontal ends as standard and indexable ends as an upgrade. Keep the
+# black UHMW blocks underneath, with vertical pins and a fork at the near
+# upper left corner. Cut120 items 8 and 9 specify 12L14 steel.
+#
+# Cut120 has a 3297 x 2533 pixel raster. Use the 1450 pixel pin spacing
+# for scale (12.0833 pixels per inch). Fit both outline edges of each web
+# separately in elevation and extend the axes to the chord centres.
+# Extra digits preserve symmetry after conversion, not cutting tolerances.
+#
+# Cad60 is a different truss. Its 2 in chords, 12L14 ends, matching tip
+# extension, bore, shank and tongue fit support using its hidden joint
+# details as estimates. The same width, block outline and plate thickness
+# support a similar seat bevel and saddle. The DWG reader gave warning 68.
+
+[[source]]
+key = "cat"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, Super Duty 12W x 30H"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/12x30/"
+title = "12×30"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/download/12x30-120super-duty-spigoted-truss-cut-sheet/"
+title = "12x30x120 Super Duty Truss"
+edition = "revision A, 13 September 2013"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/stackmaster-12x1260-cad/"
+title = "Stackmaster 12x12 (60) CAD, fork and block comparison"
+edition = "DWG download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd12x30-fh.94122-001"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["94122-001"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in plan" }
+weight = { kg = 63.503, published = "140 lbs", source = "cut120", page = "1, title block" }
+brace_panels = 6
+diagonal_spans = [[139.24329, 541.88311], [582.06689, 984.70671], [1101.26829, 1503.90811], [1544.09189, 1946.73171], [2063.29329, 2465.93311], [2506.11689, 2908.75671]]
+first_diagonal = "up"
+cross_positions = [561.975, 1042.9875, 1524.0, 2005.0125, 2486.025]
+section_braces = [896.874, 2151.126]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cut120", basis = "The flats extend about 4.4 pixels into the chord outline in plan and elevation. Fit a .375 in shoulder, leaving .625 in to the chord centre." }
+status = "draft"
+status_reason = "Check the drawn 1.5 in diagonals against the listed 1 in, confirm mass, fork cuts, plate recesses and block profile."
+rev = 1
+notes = "Cat p. 26 identifies 94122-001. Web uses the family SKU 1230-R. Cut120 and web agree on 140 lbs while cat p. 14 gives 142 without a unit. Six side panels rise first at 29.514 to 29.518 degrees from vertical. Fit 29.516 degrees with midpoints 8.717 in each side of alternate tie axes. Five paired ties match plan within .2 pixel at 18.9375 in pitch, giving both 16.938 in (430.213 mm) clear dimensions. Add posts at ties two and four. The nearest web axis meets the chord 2.2945 in from a post, leaving about .433 in after both projected radii. Internal braces at 35.31 and 84.69 in from the left pins follow plan and elevation. The first falls from negative to positive Y in the isometric and the second rises. Hidden fork and saddle details use the Stackmaster comparison in cad60."

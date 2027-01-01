@@ -1,0 +1,154 @@
+schema = 1
+
+[series]
+id = "tyler.gts"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "14x24 GTS Square Chord Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "gts"
+connection_system_published = "Vertical Fork"
+finishes = ["mill", "semi-gloss black"]
+cross_section_reference = "outside"
+width = { mm = 609.6, published = '24.000"', published_alt = "609.6 mm", source = "cut120", page = "1, end view across chords" }
+height = { mm = 355.6, published = '14.000"', published_alt = "355.6 mm", source = "cut120", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 1, 2 x 2 square tube" }
+chord_wall = { mm = 6.35, published = '1/4"', source = "cut120", page = "1, item 1" }
+chord_corner = { mm = 6.35, estimated = true, source = "cut120", basis = "The end view rounds span about 1.17 points at 4.8 points per inch. Fit .25 in to the resulting .244 in radius. The simplified DWG has sharp corners." }
+cross_od = { mm = 50.8, published = '2"', source = "cut120", page = "1, items 2, 4 and 5, 2 x 2 square posts, horizontal ties and backbone" }
+cross_wall = { mm = 4.7625, published = '3/16"', source = "cut120", page = "1, items 2, 4 and 5" }
+brace_od = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 3, round diagonals" }
+brace_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, item 3" }
+diagonal_faces = "sides"
+cross_tubes = "square-sockets"
+pin_layout = "horizontal"
+frame_inset = { mm = 80.9625, estimated = true, source = "cad120", basis = "Subtract the end frame centres at 56.8125 in from the pin planes at 60 in on either side of midspan." }
+fork_od = { mm = 50.419, estimated = true, source = "cad120", basis = "Eight exterior cylinders measure .9925 in radius. Fit a 1.985 in turned diameter on the nominal 2 in round stock in items 11 and 12 of cut120." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad120", basis = "The eight pin cylinders along Y have .375 in radius for .75 in bores." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad120", basis = "The end planes are .9375 in beyond the pins, half the difference between 121.875 and 120 in on cut120." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad120", basis = "The square tube ends 1.8125 in behind each pin, at 58.1875 in from midspan." }
+fork_slot = { mm = 17.4752, estimated = true, source = "cad120", basis = "Each cheek starts .344 in from the chord centre plane, leaving a .688 in opening." }
+fork_root = { mm = 30.9499, estimated = true, source = "cad120", basis = "The closing semicircle centres 1.2185 in behind the pin. Its axis lies 58.7815 in from midspan." }
+fork_root_radius = { mm = 8.7376, estimated = true, source = "cad120", basis = "All four slot ends measure .344 in radius." }
+fork_spotface = { mm = 31.75, estimated = true, source = "cad120", basis = "The outside cheek has a .625 in radius recess around the pin. The inner cheek has a plain bore." }
+fork_outer_floor = { mm = 18.8595, estimated = true, source = "cad120", basis = "The recess plane lies 11.7425 in from the truss centre and .7425 in from the chord axis. The cut is .25 in deep at the crown." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad120", basis = "Both tongue flats lie .3125 in from the axis, giving .625 in between them." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad120", basis = "The shoulder bends start 1.0625 in behind the pin at 58.9375 in from midspan." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad120", basis = "Each shoulder rounds from .3125 to .8125 in off axis on a .5 in radius." }
+gusset_plate = { mm = 25.4, published = '1"', source = "cut120", page = "1, item 8, rectangular tube outside size along X" }
+gusset_width = { mm = 50.8, published = '2"', source = "cut120", page = "1, item 8, outside size normal to the slope" }
+gusset_wall = { mm = 3.175, published = '1/8"', source = "cut120", page = "1, item 8" }
+gusset_run = { mm = 133.9469, estimated = true, source = "cad120", basis = "The inner edge of each top mitre lies 4.7265 in from the centre plane. Measure 5.2735 in to the inside post face at 10 in. The slope is 30 degrees from vertical." }
+leg_inset = { mm = 146.05, estimated = true, source = "cut120", basis = "Both near socket centres project to about 5.775 in from the pin in plan. Fit 5.75 in, the CAD station that brings a capture to the end tie. Mirror at the other end." }
+leg_radius = { mm = 36.5125, estimated = true, source = "cad120", basis = "All four outer cylinders measure 1.4375 in radius, consistent with the 2-1/2 Schedule 80 pipe in item 6 of cut120." }
+leg_height = { mm = 354.0125, estimated = true, source = "cad120", basis = "The sockets and captures finish 6.96875 in above and below centre, 13.9375 in overall." }
+leg_plate = { mm = 6.35, published = '1/4"', source = "cut120", page = "1, item 7, capture" }
+leg_hole = { mm = 10.4902, estimated = true, source = "cad120", basis = "The two transverse bores per socket have .2065 in radius, or .413 in diameter." }
+leg_hole_pitch = { mm = 203.2, estimated = true, source = "cad120", basis = "The bore centres are 8 in apart. Centre the pair about Z = 0, ignoring .00025 in shifts either way." }
+capture_reach = { mm = 37.3253, estimated = true, source = "cad120", basis = "The free edges are 1.4695 in from the barrel centre. Use that radius on the free quadrant shown round in cut120. The simplified CAD leaves this corner square." }
+capture_clip = { mm = 12.7, estimated = true, source = "cad120", basis = "The 45 degree clip cuts .5 in off both contact edges where tie and chord meet." }
+capture_tab = { mm = 6.604, estimated = true, source = "cad120", basis = "The paired seams in each capture are .13 in each side of the diagonal. Fit .26 in wide flush tabs across the socket wall." }
+bumper_width = { mm = 38.1, estimated = true, source = "cad120", basis = "Each back face extends .75 in along X either side of the post axis, giving 1.5 in." }
+bumper_height = { mm = 342.9, estimated = true, source = "cad120", basis = "The pads span 13.5 in from Z = -6.75 to 6.75 in." }
+bumper_depth = { mm = 6.35, published = '1/4"', source = "cut120", page = "1, item 9 and end view, 24.500 in across both pads" }
+bumper_bevel = { mm = 6.35, estimated = true, source = "cad120", basis = "The pad tapers from 1.5 by 13.5 to 1 by 13 in. Each edge steps in .25 in over the final .14434 in of depth." }
+bumper_neck = { mm = 22.225, estimated = true, source = "cut120", basis = "In elevation the narrowed pad extends about .41 to .47 in to each side of centre near the chords. Fit .875 in across." }
+bumper_notch = { mm = 19.05, estimated = true, source = "cut120", basis = "The notch shoulders project to 5.64 and 6.35 in above and below centre. Fit a .75 in notch on the .055 in drawing grid." }
+bumper_outer = { mm = 152.4, estimated = true, source = "cut120", basis = "The outer fastener rings project to about 5.995 in above and below centre, at the 6 in chord axes." }
+bumper_inner = { mm = 76.2, estimated = true, source = "cut120", basis = "The inner rings project to Z = 2.97 and -3.025 in, matching the post drills at 3 in either side of centre." }
+bumper_hole = { mm = 4.9784, estimated = true, source = "cad120", basis = "Use the .196 in diameter of the pilot holes on the outer post faces for the pads. The smallest rings on cut120 scale to .165 in on a .055 in grid." }
+bumper_recess = { mm = 12.7, estimated = true, source = "cut120", basis = "The outside ring projects to .495 in diameter. Fit .5 in. The pads in cad120 have no rings." }
+rail_hole = { mm = 14.2875, estimated = true, source = "cad120", basis = "The 49 backbone bores parallel to Z measure .28125 in radius for .5625 in diameter." }
+rail_pitch = { mm = 50.8, estimated = true, source = "cad120", basis = "The first two backbone holes lie at X = 6.2895 and 8.2895 in. The 2 in pitch repeats within each group." }
+tie_hole = { mm = 14.3002, estimated = true, source = "cad120", basis = "The vertical bores in the top ties and transverse bores in the intermediate posts measure .2815 in radius, giving .563 in diameter." }
+tie_offset = { mm = 93.091, estimated = true, source = "cad120", basis = "The vertical holes in each top tie measure 7.33 in apart, 3.665 in either side of the local centre." }
+tie_shift = { mm = 0.762, estimated = true, source = "cad120", basis = "The four inner pairs centre on Y = -.03 in. Retain the shift in the hole rows at -3.695 and 3.635 in." }
+post_hole = { mm = 4.9784, estimated = true, source = "cad120", basis = "The small bores through both X faces and the outer Y face of each post have .098 in radius." }
+post_offset = { mm = 115.09375, estimated = true, source = "cad120", basis = "The small holes along X lie at Z = 4.53125 in above and below centre." }
+end_hole = { mm = 17.4625, estimated = true, source = "cad120", basis = "The larger X bores through both end ties and all four end posts measure .34375 in radius." }
+end_offset = { mm = 42.418, estimated = true, source = "cad120", basis = "The end post bores centre at Z = 1.67 in either side of the middle. The end tie bores lie at Y = plus and minus 3 in." }
+load_document = { source = "cut120", page = "1, 804120-F table" }
+
+# Web lists Vertical Fork as standard and gives indexable and sliding
+# options. Cut120 identifies 804120 in the title and 804120-F above
+# the table. Cat27 p. 3 lists 804120-INP for indexable forks. The GT
+# family finish options on p. 6 and powder code on p. 25 do not
+# identify the finish of this assembly. Web confirms the 10 ft weight.
+#
+# Cut120 specifies 6005A-T6 tube, 6061-T6 captures and sockets, and
+# HDPE/UHMW pads. Item 10 gives 1.595 in OD DOM receiver stock, hidden
+# in the simplified solid. Items 11 and 12 give 2 in A311 round stock.
+# Follow the turned profiles in cad120 including its square-cut tips.
+# The elevation and plan in cut120 suggest small rounds near .19 in
+# on the exposed nose edges. Confirm the production cut and hardware.
+#
+# Read the single distinct DWG solid in inches as (x + 60, -z, y).
+# Four tongues lie at X = 0, four forks at X = 120. All pin axes run
+# along Y. Six top ties leave the underside open. The intermediate
+# posts have five transverse drills at Z = 0, plus and minus 2 and 4 in.
+# The DWG puts the positive Y intermediate posts .001 in behind their
+# ties and runs the ties .06 in into the opposite chord. Use the tie
+# stations, trim to the chords and keep the offset hole positions.
+#
+# Scale cut120 plan and elevation at 36/11 points per inch. The grid
+# resolves about .055 in. Follow the sheet for the four aligned sockets,
+# capture rounds, chord corner radii, bumper notches and face rings.
+# The DWG leaves the pad faces plain. In Standard, estimate recesses
+# halfway through each pad. Omit the fine ring near .275 in, the
+# shallow edge relief near each chord and the fasteners. Simple keeps
+# the plain taper. Omit separate legs, pins and accessories.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/tyler-gts-square-chord-gtv-14x24/"
+title = "Tyler GTS Square Chord GTV 14x24"
+edition = "product page, Additional information and Cut Sheets and Load Tables"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2026/11/804120-14x24x120-GTS-Square-GT-Video-Forkend-Truss-Cut-Sheet.pdf"
+title = "804120 14x24x120 GTS Square GT Video Forkend Truss"
+edition = "Revision A, 30 September 2026"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2026/02/804120-14x24x120-Square-GTV-.25-Wall_Simplify.dwg"
+title = "804120 14x24x120 Square GTV .25 Wall Simplify"
+edition = "9 November 2026 solid header"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, GTS"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gts.804120-f"
+kind = "straight"
+name = "10 ft straight without legs"
+part_numbers = ["804120", "804120-F"]
+not_published = ["finish"]
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.0 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 85.15334921247, published = "187.731 lbmass", source = "cut120", page = "1, title block" }
+brace_panels = 8
+diagonal_spans = [[153.047856, 372.068653], [536.768747, 755.789544], [849.185656, 1068.206453], [1258.281147, 1477.301944], [1570.698056, 1789.718853], [1979.793547, 2198.814344], [2292.210456, 2511.231253], [2675.931347, 2894.952144]]
+first_diagonal = "down"
+cross_positions = [441.7441, 1163.2565, 1884.7689, 2606.2813]
+rail_starts = [159.7533, 497.7003, 1219.2127, 1940.7251, 2685.0467]
+rail_counts = [5, 13, 13, 13, 5]
+leg_bore = { mm = 59.0042, estimated = true, source = "cad120", basis = "The four receiver bores measure 1.1615 in radius or 2.323 in diameter." }
+leg_rear = { mm = 214.3125, estimated = true, source = "cad120", basis = "Both positive Y socket axes lie 8.4375 in from the centre plane." }
+leg_front = { mm = 214.3125, estimated = true, source = "cad120", basis = "Both negative Y socket axes lie 8.4375 in from the centre plane." }
+status = "draft"
+status_reason = "Check the aligned sockets against the staggered CAD, the nose edges, bumper reliefs, finish and concealed receivers on the vertical fork assembly."
+rev = 1
+notes = "Cut120 gives 121.875 in overall and 24.500 in over the bumpers. Extend each side web axis in cad120 from the flat cuts at Z = ±5 in to the chord axes at ±6 in. Eight panels per side fall first at 35.7 degrees from vertical. Use the measured intermediate tie centres. The first pitch is 14.204 in, the next three 28.406 in and the last 14.203 in. Estimate the five backbone starts from the first bore of each CAD group and count the holes in plan. Fit each aligned pair in the Rev A plan at 5.75 in from its end pin plane. The DWG moves the negative Y socket at the tongue end and the positive Y socket at the fork end to 7.82708856 in, leaving those captures clear of the ties."

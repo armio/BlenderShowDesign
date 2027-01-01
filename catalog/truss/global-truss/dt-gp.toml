@@ -1,0 +1,309 @@
+schema = 1
+
+[series]
+id = "global-truss.dt-gp"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "DT-GP Square"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-dt-gp"
+connection_system_published = "DT-GP"
+joint_hardware = "Four 5/8 in Grade 8 bolts per joint (loads, S0.0, connection detail)"
+cross_section_reference = "outside"
+width = { mm = 304.8, published = "12 in", source = "end", page = "Overall width" }
+height = { mm = 304.8, published = "12 in", source = "end", page = "Overall height" }
+chord_od = { mm = 50, published = "50 mm", source = "web", page = "Tubes" }
+chord_wall = { mm = 3, published = "3 mm", source = "web", page = "Tubes" }
+brace_od = { mm = 25, published = "25 mm", source = "web", page = "Braces" }
+brace_wall = { mm = 2, published = "2 mm", source = "web", page = "Braces" }
+diagonal_faces = "sides"
+cross_od = { mm = 50, published = "50 mm", source = "loads", page = "S0.0, top view" }
+end_plate = { mm = 10, published = "10 mm", source = "loads", page = "S0.0, angle" }
+end_plate_bars = "top-bottom"
+end_plate_bar = { mm = 90, published = "90 mm", source = "loads", page = "S0.0, angle" }
+end_plate_height = { mm = 279.908, published = "11.02 in", source = "end", page = "Width of each bar" }
+end_plate_inset = { mm = 12.446, estimated = true, source = "end", basis = "The top and bottom edges line up with the ends of the horizontal bars. Half the difference between 12 and 11.02 inches gives the inset." }
+end_plate_chamfer = { mm = 62.5, estimated = true, source = "cad4", basis = "The 45 degree corner cuts measure 62.5 mm per leg in the DWG. The end view scales to about 60 mm. Use the solid measurement to clear the chord rims." }
+end_plate_return = { mm = 25, estimated = true, source = "loads", basis = "The 35 mm leg of the angle on S0.0 includes the 10 mm face. The remaining 25 mm extends behind the plate at its inner edge." }
+end_frame_depth = { mm = 50, estimated = true, source = "cad4", basis = "The four rectangular members extend from the rear of the angle to 60 mm behind the face." }
+end_frame_width = { mm = 25, estimated = true, source = "cad4", basis = "Measured the narrow side of the frame tubes on the end elevation. Their outer faces align with the outsides of the chords." }
+end_frame_alignment = "outside"
+end_insert_bore = { mm = 29.4, estimated = true, source = "cad4", basis = "The cylindrical bore measures 14.7 mm in radius. A 1 mm bevel opens it up at the face. The outer rim and back of the shank have similar bevels." }
+end_insert_depth = { mm = 20, estimated = true, source = "cad4", basis = "Measured the ring from the flat on the front to the rear opening. Treat the insert and plate faces as flush, omitting a 0.16 mm offset." }
+end_insert_lip = { mm = 6, estimated = true, source = "cad4", basis = "The full diameter lip measures 6 mm along the axis, including its bevel. The chord starts behind the lip." }
+end_insert_clearance = { mm = 1.05, estimated = true, source = "cad4", basis = "The shank radius measures 20.95 mm inside the 22 mm chord bore." }
+bolt_centres = { mm = 169.926, published = "6.69 in", source = "end", page = "Horizontal and vertical centre distances" }
+bolt_hole = { mm = 18, published = "18 mm", source = "end", page = "Four holes, diameter callout" }
+load_document = { source = "loads", page = "S0.0" }
+not_published = ["finishes"]
+
+# On S0.0 the dimensions are rounded and the elevation calls out 10/16 in,
+# also the nominal bolt size. The end drawing linked from every product
+# gives 18 mm holes. The older drawing (S1.0) gives 11/16 in. The four
+# available solids measure 20 mm with a 100 mm leg on the angle, versus
+# 90 mm in both load sheets. Use the dimensioned end and current sheet.
+# The rectangular frame tubes are shown solid. Omit welds and loose bolts.
+
+[[source]]
+key = "web"
+url = "https://www.globaltruss.com/trussing/dt-gp-square-truss/straight-segments-2"
+title = "DT-GP Square Truss Straight Segments"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "end"
+url = "https://www.globaltruss.com/pub/media/catalog/product/e/n/end-plate-dimensions-50248.jpg"
+title = "DT-GP end plate dimensions, linked from DT-GP4"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "loads"
+url = "https://www.globaltruss.com/pub/media/cpsdownloads/downloads/d/t/dt-gpload_span_tables_global_truss_-_2024.pdf"
+title = "DT-GP Load Span Tables, project 24.149.02A"
+edition = "20 June 2024"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "earlier"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12678/2022-04-21%20DT-GP%20Load%20Span%20Tables%20CA-OH%20Stamps.pdf"
+title = "DT-GP Load Span Tables, linked from DT-GP10"
+edition = "S1.0 dated 24 February 2021"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad4"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12675/DT-GP4.dwg"
+title = "DT-GP4 drawing, solid model and end details"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp2"
+url = "https://www.globaltruss.com/dt-gp2"
+title = "DT-GP2, SKU GP0222 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp3"
+url = "https://www.globaltruss.com/dt-gp3"
+title = "DT-GP3, SKU GP0118 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp4"
+url = "https://www.globaltruss.com/dt-gp4"
+title = "DT-GP4, SKU GP0092 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp5"
+url = "https://www.globaltruss.com/dt-gp5"
+title = "DT-GP5, SKU GP0066 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad5"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12676/DT-GP5.dwg"
+title = "DT-GP5 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp6"
+url = "https://www.globaltruss.com/dt-gp6"
+title = "DT-GP6, SKU GP0040 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp8"
+url = "https://www.globaltruss.com/dt-gp8"
+title = "DT-GP8, SKU GP0014 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad8"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12677/DT-GP8.dwg"
+title = "DT-GP8 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "dt-gp10"
+url = "https://www.globaltruss.com/dt-gp10"
+title = "DT-GP10, SKU GP0248 and product illustration"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad10"
+url = "https://d295jznhem2tn9.cloudfront.net/ItemRelatedFiles/12678/DT-GP10.dwg"
+title = "DT-GP10 drawing, solid model"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp2"
+kind = "straight"
+name = "2 ft straight"
+part_numbers = ["DT-GP2", "GP0222"]
+length = { mm = 609.6, published = "2 ft", source = "web", page = "DT-GP2" }
+weight = { kg = 9.08, published = "9.08 kg", published_alt = "20 lbs", source = "web", page = "DT-GP2" }
+brace_panels = 2
+first_diagonal = "down"
+diagonal_spans = [
+    [70, 304.8], [304.8, 539.6],
+]
+cross_positions = []
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP2 image. Estimated their centres by projecting the 12 in ends and 2 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 20 lb. The two side diagonals meet near midspan. No internal cross pair or section diagonal is visible."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp3"
+kind = "straight"
+name = "3 ft straight"
+part_numbers = ["DT-GP3", "GP0118"]
+length = { mm = 914.4, published = "3 ft", source = "web", page = "DT-GP3" }
+weight = { kg = 9.99, published = "9.99 kg", published_alt = "22 lbs", source = "web", page = "DT-GP3" }
+brace_panels = 3
+first_diagonal = "down"
+diagonal_spans = [
+    [70, 330], [330, 584.4], [584.4, 844.4],
+]
+cross_positions = [457.2]
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP3 image. Estimated their centres by projecting the 12 in ends and 3 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The item page lists 0.0 lb. The table gives 22 lb. The cross pair sits halfway along the middle panel. No section diagonal is clear in the image."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp4"
+kind = "straight"
+name = "4 ft straight"
+part_numbers = ["DT-GP4", "GP0092"]
+length = { mm = 1219.2, published = "4 ft", source = "web", page = "DT-GP4" }
+weight = { kg = 13.62, published = "13.62 kg", published_alt = "30 lbs", source = "web", page = "DT-GP4" }
+brace_panels = 4
+first_diagonal = "up"
+diagonal_spans = [
+    [68.64, 330.52], [330.52, 592.41], [626.79, 888.68],
+    [888.68, 1150.56],
+]
+cross_positions = [609.6]
+section_braces = [609.6]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad4. Scaled axial positions to the nominal 4 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid is 1220 mm long. The central section diagonal shares its station with the cross pair. Trim it to both cylinders where the solid shows a small overlap."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp5"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["DT-GP5", "GP0066"]
+length = { mm = 1524.0, published = "5 ft", source = "web", page = "DT-GP5" }
+weight = { kg = 15.89, published = "15.89 kg", published_alt = "35 lbs", source = "web", page = "DT-GP5" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [
+    [71.14, 299.69], [301.9, 530.45], [533.09, 761.64],
+    [763.85, 992.4], [995.04, 1223.6], [1225.81, 1454.36],
+]
+cross_positions = [762.0]
+section_braces = [762.0]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad5. Scaled axial positions to the nominal 5 ft length and used the 12 in end drawing for the 305 mm section in the solid. The central section diagonal meets the cross pair. Trim it to both cylinders where the solid shows a small overlap."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp6"
+kind = "straight"
+name = "6 ft straight"
+part_numbers = ["DT-GP6", "GP0040"]
+length = { mm = 1828.8, published = "6 ft", source = "web", page = "DT-GP6" }
+weight = { kg = 17.03, published = "17.03 kg", published_alt = "37.5 lbs", source = "web", page = "DT-GP6" }
+brace_panels = 6
+first_diagonal = "up"
+diagonal_spans = [
+    [70, 350], [350, 630], [630, 914.4],
+    [914.4, 1198.8], [1198.8, 1478.8], [1478.8, 1758.8],
+]
+cross_positions = [630, 1198.8]
+section_braces = [914.4]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the illustrated brace positions and the conflicting weights and plate details."
+rev = 1
+notes = "Counted braces in the DT-GP6 image. Estimated their centres by projecting the 12 in ends and 6 ft length onto the view. Assumed symmetric spacing and the common end fittings in cad4. The product page gives 30 lb, the same as DT-GP4. The series table gives 37.5 lb. The two cross pairs lie near the second and fourth bends and a section diagonal appears near midspan."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp8"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["DT-GP8", "GP0014"]
+length = { mm = 2438.4, published = "8 ft", source = "web", page = "DT-GP8" }
+weight = { kg = 21.34, published = "21.34 kg", published_alt = "47 lbs", source = "web", page = "DT-GP8" }
+brace_panels = 6
+first_diagonal = "down"
+diagonal_spans = [
+    [88.15, 426.86], [472.98, 811.69], [856.65, 1195.36],
+    [1241.47, 1580.18], [1626.71, 1965.42], [2011.54, 2350.25],
+]
+cross_positions = [835.0, 1603.4]
+section_braces = [1219.16]
+section_directions = ["down"]
+status = "draft"
+status_reason = "Verify the measured brace axes, inserts and differing plate and hole dimensions."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad8. Scaled axial positions to the nominal 8 ft length and used the 12 in end drawing for the 305 mm section in the solid. The solid measures 2440 mm. The two cross pairs are offset from the single section diagonal."
+
+[[product]]
+id = "global-truss.dt-gp.dt-gp10"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["DT-GP10", "GP0248"]
+length = { mm = 3048.0, published = "10 ft", source = "web", page = "DT-GP10" }
+weight = { kg = 26.79, published = "26.79 kg", published_alt = "59 lbs", source = "web", page = "DT-GP10" }
+brace_panels = 10
+first_diagonal = "up"
+diagonal_spans = [
+    [65.92, 358.68], [356.39, 649.14], [649.14, 941.9],
+    [939.61, 1232.37], [1232.37, 1525.12], [1522.83, 1815.59],
+    [1815.59, 2108.34], [2106.05, 2398.8], [2398.8, 2691.56],
+    [2689.27, 2982.03],
+]
+cross_positions = [649.16, 1523.96, 2398.76]
+section_braces = [1000.06, 2047.94]
+section_directions = ["down", "down"]
+status = "draft"
+status_reason = "Check the conflicting brace counts on the drawing and product image, and the end plate details."
+rev = 1
+notes = "Measured side diagonals, 50 mm cross pairs and 25 mm section diagonals in cad10. Scaled axial positions to the nominal 10 ft length and used the 12 in end drawing for the 305 mm section in the solid. The product illustration and solid show ten diagonals per side. The typical 10 ft elevation on S0.0 shows twelve with a different first diagonal. Model the item-specific layout."

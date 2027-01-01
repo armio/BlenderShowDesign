@@ -63,7 +63,10 @@ Check your record against this list.
 - The SI value stands beside the figure exactly as published; for commas, points
   and spaces in it, see [the format](docs/catalog-format.md#a-quantity).
 - What the maker does not publish is listed as not published. What you had to
-  measure from a drawing or picture is marked estimated, with its basis.
+  measure from a drawing or picture is marked estimated, with its basis. A
+  weight is never measured or guessed. Only where the maker prints a weight per
+  length and no total, a straight may carry the
+  [worked out weight](docs/catalog-format.md#a-quantity), marked as estimated.
 - Nothing of the maker's is copied into the repository: no sentence, drawing,
   picture, logo, CAD file or GDTF file. Facts are free to use. Files and wording
   are not. The repository holds no photographs, your own included.
@@ -101,7 +104,8 @@ not count as your check. Before you open the pull request:
 - Hold every figure, code and weight against the maker's document.
 - Look for figures the maker does not publish. A tool may fill a gap with a
   likely number. List the fact as not published, or mark it estimated and give
-  the basis.
+  the basis. For a weight, the
+  [format](docs/catalog-format.md#a-quantity) allows one estimate only.
 - Count again what was read from a drawing or picture: the brace panels, the
   braces inside the truss, the sides that have a plate.
 - Compare the shape too, not only the figures: the outline of the plates, their
@@ -488,8 +492,8 @@ Every change goes through a pull request. Nobody pushes to main.
 3. The owner reviews the contact sheet and any close-ups. A product with
    an unresolved shape difference cannot be approved.
 4. The pull request is merged. A product that cannot be approved, for example
-   because the maker publishes no weight, stays in the file as a `draft` with its
-   reason.
+   because the maker publishes no weight and no weight per length, stays in the
+   file as a `draft` with its reason.
 5. Approved products that have a model go into the next release.
 
 No time is promised for any of these steps.

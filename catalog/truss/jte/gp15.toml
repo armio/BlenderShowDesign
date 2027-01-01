@@ -1,0 +1,128 @@
+schema = 1
+
+[series]
+id = "jte.gp15"
+brand = "James Thomas Engineering"
+brand_id = "jte"
+name = "General Purpose 15 × 15"
+category = "truss"
+profile = "box"
+connection_system = "gp15-bolt"
+connection_system_published = "Bolted connection"
+joint_hardware = "5/8” Grade 8 steel bolt and nut with steel washer (manual p. 7, figure 1)"
+cross_section_reference = "outside"
+# The end view is about seven and a half chord diameters across.
+# The outside dimension leaves a square 13 in chord grid.
+width = { mm = 381, published = "15“", source = "sheet", page = "14, heading and end view" }
+height = { mm = 381, published = "15“", source = "sheet", page = "14, heading and end view" }
+chord_od = { mm = 50.8, published = "2“", source = "sheet", page = "14" }
+chord_wall = { mm = 3.175, published = "0.125“", source = "sheet", page = "14" }
+brace_od = { mm = 25.4, published = "1“", source = "sheet", page = "14" }
+brace_wall = { mm = 3.175, published = "0.125“", source = "sheet", page = "14" }
+diagonal_faces = "sides"
+cross_tubes = "paired-from-centre"
+brace_pitch = { mm = 365.8, estimated = true, source = "sheet", basis = "The perspective on p. 14 fits the 10 ft item. Eight equal panels between the backs of the end frames give (3048 - 2 × 60.8) / 8 mm. Use this pitch only to estimate panel counts on lengths without drawings." }
+brace_inset = { mm = 60.8, estimated = true, source = "sheet", basis = "The p. 14 plan gives about 32.5 pixels from the end face to the back of the frame at 204 pixels per 381 mm. With the first and last panel boundaries there, the six panels begin and end at the frame backs. The plate and frame together span 10 + 50.8 mm." }
+cross_od = { mm = 50.8, estimated = true, source = "sheet", basis = "The interior member in plan on p. 14 is about 27 pixels wide, the same as a 2 in chord. The perspective shows a round section. Assume a matching tube below each visible one." }
+end_plate = { mm = 10, estimated = true, source = "sheet", basis = "The short step before the frame in the p. 14 side view spans about 5.3 pixels at 204 pixels per 381 mm." }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 80, estimated = true, source = "sheet", basis = "Each bar spans about 43 pixels at 204 pixels per 381 mm on the p. 14 end view. The gap between bars is about 105 pixels." }
+end_plate_inset = { mm = 12.7, estimated = true, source = "sheet", basis = "Each outside edge sits about 6.7 pixels inside the frame on p. 14, half an inch at 204 pixels per 15 in." }
+end_plate_height = { mm = 355.6, estimated = true, source = "sheet", basis = "Both bars measure about 190.4 pixels vertically at 204 pixels per 15 in, about 14 in." }
+end_plate_chamfer = { mm = 68, estimated = true, source = "sheet", basis = "All four outer corners have 45 degree cuts. Each leg spans about 36.4 pixels at 204 pixels per 381 mm." }
+end_plate_return = { mm = 15, estimated = true, source = "square", basis = "The perspective on sheet p. 14 shows a similar fold to the 12 × 12 detail. On the square p. 10 perspective the flange measures about 25 mm from the front. Subtract the 10 mm face and check against the camplate in manual figure 1." }
+end_frame_depth = { mm = 50.8, estimated = true, source = "sheet", basis = "Each end frame spans about 27 pixels along the side and plan at 204 pixels per 15 in, about 2 in." }
+end_frame_width = { mm = 25.4, estimated = true, source = "sheet", basis = "The frame lies flush with the section outside and spans about 13.6 pixels on the end view, about 1 in at 204 pixels per 15 in." }
+end_frame_alignment = "outside"
+bolt_centres = { mm = 246.2, estimated = true, source = "sheet", basis = "About 131.7 pixels between hole centres on each axis at 204 pixels per 381 mm in the p. 14 end view. This gives the same 42 mm offset from each chord axis as the 12 × 12 detail." }
+bolt_hole = { mm = 18, estimated = true, source = "sheet", basis = "The centre of the circular stroke on the end view gives a diameter of about 9.5 pixels at 204 pixels per 381 mm. The 5/8 in figure in the manual is the bolt size." }
+load_document = { source = "sheet", page = "14" }
+not_published = ["finishes"]
+
+[[source]]
+key = "sheet"
+url = "https://www.jthomaseng.com/getmedia/27670e76-e020-459a-ad25-647d024f3b25/General-Purpose-Truss-15-%C3%97-15_1.pdf.aspx?ext=.pdf"
+title = "General Purpose Truss 15 × 15, p. 14"
+edition = "November 2019 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://www.jthomaseng.com/products/aa/general-purpose-truss-15-%C3%97-15"
+title = "General Purpose Truss 15 × 15, Technical information"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "square"
+url = "https://www.jthomaseng.com/getmedia/e97bde82-6fa9-4b08-804b-23509c0806a9/General-Purpose-Truss-12-%C3%97-12_1.pdf.aspx?ext=.pdf"
+title = "General Purpose Truss 12 × 12, p. 10"
+edition = "November 2019 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.jthomaseng.com/getmedia/5b922224-f236-4b3a-a91e-d78636848034/JTE_USA_Trusses_User_manual_Part_1_issue2_June-2024_2.pdf.aspx?ext=.pdf"
+title = "JTE Trusses User manual, Part 1, figure 1"
+edition = "DN00144 Issue 2, June 2024"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "jte.gp15.b1510"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["B1510"]
+length = { mm = 3048, published = "10‘", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 27.896, published = "61.5 lbs", source = "sheet", page = "14, standard lengths and weights" }
+brace_panels = 8
+first_diagonal = "up"
+status = "draft"
+status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "The p. 14 perspective fits a 10 ft straight using the end patterns. Both sides start up. Eight panels give a 365.8 mm run, close to the median 14.44 in from projecting the edges of the sixteen side tubes. The three visible upper cross tubes match bends 2, 4 and 6. The lower ones are hidden. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp15.b1508"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["B1508"]
+length = { mm = 2438.4, published = "8‘", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 24.040, published = "53 lbs", source = "sheet", page = "14, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No length-specific drawing. Estimate six panels and one centre pair from the 10 ft pitch and the spacing in both drawn views. Assume a rising start as on B1510. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp15.b1505"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["B1505"]
+length = { mm = 1524, published = "5‘", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 17.917, published = "39.5 lbs", source = "sheet", page = "14, standard lengths and weights" }
+brace_panels = 6
+first_diagonal = "down"
+panel_nodes = [60.8, 294.53333, 528.26667, 762, 995.73333, 1229.46667, 1463.2]
+panel_run = 217.6
+status = "draft"
+status_reason = "Confirm the view identification and lower cross tubes. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "The p. 14 side view scales to about 1500 mm from 802.6 pixels at 204 pixels per 381 mm. Use the printed 5 ft and divide the space between frame backs into six panels. The slopes of the descending then rising diagonals give a mean 217.6 mm run over 330.2 mm rise. Centre each run in its panel. Plan shows one cross tube at the centre. Its lower partner is inferred. Tube sizes agree with web. Omit welds, markings and loose hardware."
+
+[[product]]
+id = "jte.gp15.b1525"
+kind = "straight"
+name = "2 ft 6 in straight"
+part_numbers = ["B1525"]
+length = { mm = 762, published = "2‘ 6“", source = "sheet", page = "14, standard lengths and weights" }
+weight = { kg = 12.474, published = "27.5 lbs", source = "sheet", page = "14, standard lengths and weights" }
+not_published = ["brace_panels", "first_diagonal"]
+status = "draft"
+status_reason = "No drawing confirms this panel count, direction or cross pattern. The outside reference, frame, bolt pattern, bores and plate profile need a dimensioned drawing."
+rev = 1
+notes = "No dedicated drawing. The 10 ft pitch suggests two panels. Assume a rising start as on B1510 and a centre pair as on the 5 ft item. Tube sizes agree with web. Omit welds, markings and loose hardware."

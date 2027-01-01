@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### The add-on
+
+- **Inspector** marks a weight that is estimated.
+- **Selection Summary** says how many of the selected pieces have an estimated
+  weight.
+- **Connect** joins a fork only to a tongue, also with **Allow mismatch** on.
+
+Update the add-on together with the library. The add-on of version 0.1.0 adds
+estimated weights to the total without saying so, and its Connect can join two
+forks or two tongues.
+
+### The library
+
+8 more approved Tomcat truss products:
+
+- Light Duty 12 in Spigoted: straights of 2, 3, 4, 5, 6, 8, 10 and 12 ft. The
+  weights of the 2, 3, 4, 6 and 12 ft straights are estimated, because Tomcat
+  prints only their weight per foot.
+
 ## 0.1.0
 
 The first release. It has two downloads: the add-on and the library.

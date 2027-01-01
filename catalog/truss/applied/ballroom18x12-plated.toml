@@ -1,0 +1,86 @@
+schema = 1
+
+[series]
+id = "applied.ballroom18x12-plated"
+brand = "Applied"
+brand_id = "applied"
+name = "18x12 Plated Ballroom"
+category = "truss"
+profile = "box"
+connection_system = "ballroom-plated-18x12"
+connection_system_published = "Plated Ballroom"
+joint_hardware = "94-800, four 5/8” Grade 8 bolts per set (web, Ordering Information)"
+finishes = ["polished aluminium", "powder coating"]
+cross_section_reference = "outside"
+width = { mm = 457.2, published = '18"', source = "web", page = "Ordering Information, 9-04-120" }
+height = { mm = 304.8, published = '12"', source = "web", page = "Ordering Information, 9-04-120" }
+chord_od = { mm = 48.26, published = "1.9”", source = "web", page = "Features" }
+chord_wall = { mm = 3.683, published = "0.145”", source = "web", page = "Features" }
+brace_od = { mm = 26.67, published = "1.05”", source = "web", page = "Features" }
+diagonal_faces = "sides"
+brace_verticals = true
+brace_pitch = { mm = 502.92, estimated = true, source = "drawing", basis = "Between the first and fifth stations the plan ties and side uprights span 990 pixels. Four intervals of 247.5 pixels at 12.5 pixels per inch give a 19.8 in pitch." }
+diagonal_run = { mm = 256.54, estimated = true, source = "drawing", basis = "The midpoints between the edges of each diagonal shift about one pixel horizontally per row in the elevation. Use a 45 degree slope between chord axes 10.1 in apart." }
+cross_od = { mm = 48.26, estimated = true, source = "drawing", basis = "The five ties in plan each span about 23.75 pixels, matching the 1.9 in chords. The 1.05 in bracing matches the uprights and diagonals." }
+end_plate = { mm = 9.525, estimated = true, source = "drawing", basis = "The far plate spans x = 2023.27 to 2027.97 pixels in plan and elevation, giving about 3/8 in. The near plate spans about 4.6 pixels." }
+end_plate_bars = "sides"
+end_plate_bar = { mm = 101.6, estimated = true, source = "drawing", basis = "The vertical bars have inner edges at x = 173.54 and 292.46 in the end view. A 9.5 in gap and 1/4 in outer insets give two 4 in bars across the 18 in section." }
+end_plate_inset = { mm = 6.35, estimated = true, source = "drawing", basis = "The outer edge of the left plate meets the upper chamfer at x about 123.6 pixels. The 18 in section starts at x about 120.5, leaving 1/4 in." }
+end_plate_height = { mm = 279.4, estimated = true, source = "drawing", basis = "The two plates run from y = 135.94 to 273.46 pixels in the end view, giving 11 in vertically." }
+end_plate_chamfer = { mm = 66.675, estimated = true, source = "drawing", basis = "Both outer corners of each bar have 45 degree cuts. The upper left cut runs between about (123.6, 168.7) and (156.4, 135.9) pixels, giving 2 5/8 in legs." }
+end_frame_depth = { mm = 50.8, estimated = true, source = "drawing", basis = "The near frame in plan and elevation spans x = 532.54 to 557.54 pixels, a depth of 2 in." }
+end_frame_width = { mm = 25.4, estimated = true, source = "drawing", basis = "The upper frame member behind the side plates spans about 13 pixels in the end view. Estimate 1 in for all four members." }
+end_frame_alignment = "outside"
+end_frame_setback = { mm = 1.27, estimated = true, source = "drawing", basis = "The frame posts span x = 121.13 to 344.87 pixels across the end view. The 18 in envelope is 225 pixels wide. Estimate 0.05 in setback per side and apply the same setback at top and bottom." }
+bolt_centres = { mm = 323.85, published = "12.75 in", source = "drawing", page = "End view, horizontal pitch" }
+bolt_centres_vertical = { mm = 171.45, published = "6.75 in", source = "drawing", page = "End view, vertical pitch" }
+bolt_hole = { mm = 17.526, published = "0.69 in", source = "drawing", page = "End view, hole diameter" }
+load_document = { source = "catalog", page = "14" }
+not_published = ["brace_wall", "section_braces", "first_section_brace"]
+
+# The drawing gives 120.00 in elevation, 18.00 across the plan
+# and 12.00 in height. The ordering table supplies the inch units.
+# Read the 2193 by 679 pixel PNG from its upper left. The 120 in
+# length spans x = 528 to 2028, giving 12.5 pixels per inch.
+# The bolt centres span about 159.4 by 84.4 pixels in the end view.
+# The web perspective shows open chords and five lower ties.
+# Neither the end view nor the plan shows returns behind the side bars.
+
+[[source]]
+key = "web"
+url = "https://www.appliednn.com/products/18-x-12-plated-ballroom/"
+title = "18″ x 12″ Plated Ballroom » Applied Electronics"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "drawing"
+url = "https://www.appliednn.com/wp-content/uploads/2018/02/18x12-Plated-Ballroom-Drawing.png"
+title = "18x12 Plated Ballroom, end, side and top views"
+edition = "undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "catalog"
+url = "https://www.appliednn.com/wp-content/uploads/2018/10/2018-AE-Catalog-11-20-19.pdf"
+title = "Applied Truss and Electronics catalog"
+edition = "2018 catalog, file dated November 20, 2019"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "applied.ballroom18x12-plated.9-04-120"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["9-04-120"]
+length = { mm = 3048.0, published = "10'", source = "web", page = "Ordering Information, 9-04-120" }
+weight = { kg = 31.751, published = "70 lbs", source = "web", page = "Ordering Information, 9-04-120" }
+brace_panels = 6
+first_diagonal = "up"
+panel_nodes = [15.24, 518.16, 1021.08, 1524.0, 2026.92, 2529.84, 3032.76]
+status = "draft"
+status_reason = "Check the scaled bar profiles, thickness, frame setback, tube sizes and web layout. Confirm that both vertical bars are flat."
+rev = 1
+notes = "The 120 in drawing shows six diagonals per side rising first. The uprights and paired ties are at 20.4, 40.2, 60, 79.8 and 99.6 in. Extend the 19.8 in pitch to 0.6 in from both ends to centre the outer diagonals at 10.5 and 109.5 in. The web image confirms lower ties. Frame edge rounds, welds and the exact saddle cuts need confirmation."

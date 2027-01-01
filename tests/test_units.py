@@ -1,6 +1,6 @@
 import pytest
 
-from bsd_library.units import UnitError, resolution, to_si
+from bsd_library.units import UnitError, resolution, to_si, weight_per_length
 
 
 @pytest.mark.parametrize("text,value,unit", [
@@ -56,12 +56,13 @@ def test_what_is_still_refused(text):
         to_si(text)
 
 
-def test_right_quotation_marks_can_stand_for_feet_and_inches():
-    for printed, plain in [("7.5’", "7.5 ft"), ("1.25”", "1.25 in"), ("7’ 3”", "7' 3\"")]:
+@pytest.mark.parametrize("foot, inch", [("’", "”"), ("‘", "“")])
+def test_quotation_marks_can_stand_for_feet_and_inches(foot, inch):
+    for printed, plain in [(f"7.5{foot}", "7.5 ft"), (f"1.25{inch}", "1.25 in"), (f"7{foot} 3{inch}", "7' 3\"")]:
         assert to_si(printed) == to_si(plain)
         assert resolution(printed) == resolution(plain)
     with pytest.raises(UnitError):
-        to_si("7” 3’")
+        to_si(f"7{inch} 3{foot}")
 
 
 def test_resolution_of_the_printed_forms():
@@ -101,3 +102,54 @@ def test_additional_invalid_forms(text):
         to_si(text)
     with pytest.raises(UnitError):
         resolution(text)
+
+
+def test_pound_mass_keeps_the_printed_resolution():
+    assert to_si("19.520 lbmass") == to_si("19.520 lb")
+    assert resolution("19.520 lbmass") == pytest.approx(.00045359237)
+    with pytest.raises(UnitError):
+        to_si("19.520 lbf")
+
+
+def test_inch_tube_wall_with_a_leading_decimal_point():
+    assert to_si('.135"') == to_si('0.135"')
+    assert resolution('.135"') == pytest.approx(.0254)
+    for text in ('.', '. in', '..7"', '-.125"', ' .125"'):
+        with pytest.raises(UnitError):
+            to_si(text)
+
+
+@pytest.mark.parametrize("printed", ['1-1/2"', '1-1/2”', '1-1/2″', '1-1/2 in', '1-1/2 inches'])
+def test_hyphenated_mixed_inches(printed):
+    assert to_si(printed) == to_si('1 1/2 in')
+    assert resolution(printed) == resolution('1 1/2 in')
+
+
+@pytest.mark.parametrize("printed", ['1-2"', '1-2/1"', '1-1/0"', '1-1/2 kg', '1-1/2 mm'])
+def test_hyphen_needs_a_proper_inch_fraction(printed):
+    with pytest.raises(UnitError):
+        to_si(printed)
+
+
+@pytest.mark.parametrize("text,kg_per_mm", [
+    ("10 lbs/ft", 10 * 0.45359237 / 304.8),
+    ("2.5 lb/ft", 2.5 * 0.45359237 / 304.8),
+    ("4 LB./ft", 4 * 0.45359237 / 304.8),
+    ("3.2 kg/m", 0.0032),
+    ("3,25 kg/m", 0.00325),
+    ("1/2 lb / in", 0.5 * 0.45359237 / 25.4),
+    ("6 lbs/'", 6 * 0.45359237 / 304.8),
+    ("6 lbs/\u2019", 6 * 0.45359237 / 304.8),
+])
+def test_weight_per_length(text, kg_per_mm):
+    assert weight_per_length(text) == pytest.approx(kg_per_mm)
+
+
+@pytest.mark.parametrize("text", [
+    "19 lbs", "lbs/ft", "ft/19 lbs", "19 lbs/2 ft", "19 lbs/ft 2", "19 lbs/kg", "19 ft/ft", "5 ft 3 in/ft",
+    "19 lbs/FT", "19 lbs/ft/ft", "19 lbs per ft", "", "1/0 lb/ft",
+])
+def test_weight_per_length_rejects(text):
+    with pytest.raises(UnitError) as error:
+        weight_per_length(text)
+    assert str(error.value) == f"cannot read figure: {text!r}"

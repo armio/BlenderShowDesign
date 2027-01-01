@@ -1,0 +1,222 @@
+schema = 1
+
+[series]
+id = "tyler.gt-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "14x24 GT Plus Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "gt-fv"
+connection_system_published = "Fixed Vertical Forkends"
+finishes = ["semi-gloss black", "mill", "colors"]
+cross_section_reference = "outside"
+width = { mm = 609.6, published = '24.000"', published_alt = "609.600 mm", source = "cut60", page = "1, end view" }
+height = { mm = 355.6, published = '14.000"', published_alt = "355.600 mm", source = "cut60", page = "1, end view" }
+chord_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, item 1" }
+chord_wall = { mm = 4.7625, published = '.1875"', source = "cut60", page = "1, item 1" }
+cross_od = { mm = 50.8, published = '2"', source = "cut60", page = "1, items 2 to 4, posts, ties and backbone" }
+cross_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, items 2 to 4" }
+brace_od = { mm = 25.4, published = '1"', source = "cut60", page = "1, item 5" }
+brace_wall = { mm = 3.175, published = '.125"', source = "cut60", page = "1, item 5" }
+diagonal_faces = "sides"
+cross_tubes = "leg-sockets"
+pin_layout = "horizontal"
+gusset_plate = { mm = 6.35, published = '.25"', source = "cut60", page = "1, item 6" }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "The first and last posts and ties share axes 3.1875 in from the pin planes." }
+fork_pin = { mm = 19.05, published = '3/4"', source = "cut60", page = "1, items 8 and 9, inches per .375 in bore radii in cad60" }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad60", basis = "Both tips extend .9375 in beyond the pin axes." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "The chord tubes stop 1.8125 in behind each pin." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "Parallel cheek faces lie .34375 in either side of the chord axis. Fit a .6875 in opening." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "The centre of the slot end cylinder lies 1.21875 in behind the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "The half round closing the slot measures .34375 in radius." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "The inner tip cylinders have .1875 in radii. Fit the same round outside." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "The recess around each bore on the outside cheek has a .5625 in radius." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The outside step sits .8125 in from the chord axis. The opposite cheek has no step." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad60", basis = "The flats on each tongue are .3125 in either side of centre." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "The two shoulder cylinders start 1.0625 in behind the pin." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "Both shoulder cylinders measure .5 in radius." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "The tip rounds over the last .375 in from .5625 to .9375 in beyond the pin." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cut60", basis = "Fit the 45 degree edge tangent to the 1 in radius chord in the end view. The leg receiver hides part of the edge." }
+gusset_width = { mm = 50.8, estimated = true, source = "cut60", basis = "The outside edge meets each rail axis about 4.24 in from its corner. At 45 degrees this puts the edge 3 in from the chord axis. Fit a 2 in strip outside the end frame." }
+leg_inset = { mm = 146.05, estimated = true, source = "cad60", basis = "The four receiver bores centre about 5.75 in from their respective pin planes." }
+leg_radius = { mm = 36.5125, estimated = true, source = "old60", basis = "Halve the 2.875 in outside diameter in item 7. This agrees with the 1.4375 in outer corner radius in cad60 and the 2-1/2 schedule 80 pipe in cut60." }
+leg_plate = { mm = 6.35, estimated = true, source = "cut60", basis = "Item 7 and the isometric show round receivers with a lip at the top. Fit .25 in plates at both ends using the stock thickness of the nearby gussets. The drawing does not dimension the lip." }
+leg_hole = { mm = 10.31748, estimated = true, source = "cad60", basis = "Each transverse cylinder in the four receivers measures .2031 in radius. Use .4062 in diameter." }
+leg_hole_pitch = { mm = 203.2, estimated = true, source = "cad60", basis = "Transverse holes run along Y at 2 and 10 in above the bottom chord axis, 8 in apart." }
+load_document = { source = "web", page = "Cut sheets, page 1 of the 5, 8 or 10 ft GT sheet matching the truss length. Confirm the revision and fork type." }
+
+# Model the older GT Plus chassis with fixed vertical forks and the
+# legs removed. Cat24 pp. 3 and 20 and cat27 pp. 7 and 24 distinguish
+# the standard finishes, weights without legs and FVP codes. Rev B
+# names FVP for the powder coated fixed vertical fork, INP for the
+# indexable version. The title blocks abbreviate the code to F.
+# Web gives the same no-leg weights for the original equipment.
+# Use the specific older weights in the notes on each sheet.
+#
+# Take stock from the parts lists. They give 6005A-T651 tubes, 6061-T6
+# receiver pipe and 12L14 ends. Old60 confirms the earlier tube sizes,
+# plate thickness and bare weight. The DWG fills the space around
+# the receiver. Follow the round barrel in both isometrics. Fit top
+# and bottom plates with the DWG corner round towards midspan and
+# the centre of the section. Trim the plates to the frame and chord
+# tangents at their depth. Treat the longer angled plates in plan
+# as part of the caster assemblies. Omit those, the legs, bumpers,
+# tabs and unconfirmed small holes. Use eight outboard gussets per
+# item 6 and the end views, including where the DWG omits them.
+#
+# Rotate the DWG plan 180 degrees about Z to follow the sheets. Put
+# four tongues at X = 0 and four forks at the far pins. Positions are
+# in inches before conversion. Measure the tube axes, extending the
+# diagonals to the chord levels 12 in apart. Interior stations have
+# two posts and a top tie only. Join the upper backbone to each tie.
+# The CAD reader reported code 68. Check geometry against the separate
+# sheet for each length. Decimal places preserve fitted intersections.
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/tyler-gt-plus-14x24-compact-leg/"
+title = "Tyler GT Plus 14x24 Compact Leg"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, GT Plus"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, GT Plus"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "old60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-Truss-Cut-Sheet-1.pdf"
+title = '14" x 24" x 60" GT Truss'
+edition = "Revision A, 12 January 2009"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut60"
+url = "https://tylertruss.com/wp-content/uploads/2026/01/800060-14-x-24-x-60-GT-Truss-Cut-Sheet.pdf"
+title = "800060-F GT Plus 14x24x60 vertical fork"
+edition = "Revision B, 14 March 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-60-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 60 GT with vertical forks"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fv.800060-fvp"
+kind = "straight"
+name = "5 ft straight without legs"
+part_numbers = ["800060-FVP"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60.000"', published_alt = "1524.000 mm", source = "cut60", page = "1, pin centres in elevation" }
+weight = { kg = 47.174, published = "104 lbs", source = "cut60", page = "1, notes for previously manufactured truss and title block without legs" }
+brace_panels = 4
+diagonal_spans = [[158.11639, 392.52635], [503.60809, 738.01805], [785.98407, 1020.39403], [1131.47577, 1365.88573]]
+first_diagonal = "down"
+cross_positions = [441.71616, 1082.28384]
+leg_bore = { mm = 62.7126, estimated = true, source = "cad60", basis = "Each of the four receiver bore cylinders measures 1.2345 in radius." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cad60", basis = "Subtract the two original low Y bore centres at 3.25004 in from the 11.8125 in centre plane. Fit 8.5625 in after rotating." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad60", basis = "The opposing bore axes at Y = 20.37504 in lie about 8.5625 in from centre." }
+status = "draft"
+status_reason = "Confirm the older fixed assembly, the eight strips absent from the 41 DWG solids and the fitted receiver backs."
+rev = 1
+notes = "Cut60 gives 23.219 in (589.768 mm) and 12.203 in (309.954 mm) clear between ties. Cad60 gives 23.2192 and 12.2029 in. Both sides have four panels falling first at 37.5625 degrees from vertical. Three backbone lengths meet the four top ties. Rev B gives 91 lbs for fixed forks made from 2025, 104 lbs for earlier truss without legs and 160 lbs with legs in the title block."
+
+[[source]]
+key = "old96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-96-GT-Truss-Cut-Sheet.pdf"
+title = '14" x 24" x 96" GT Truss'
+edition = "Revision A, 12 January 2009"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cut96"
+url = "https://tylertruss.com/wp-content/uploads/2026/01/800096-14-x-24-x-96-GT-Truss-Cut-Sheet.pdf"
+title = "800096-F 14x24x96 GT Truss"
+edition = "Revision B, 14 March 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-96-GT-with-vertical-forks-1.dwg"
+title = "14 x 24 x 96 GT with vertical forks"
+edition = "April 2022 upload, end, side and top views"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fv.800096-fvp"
+kind = "straight"
+name = "8 ft straight without legs"
+part_numbers = ["800096-FVP"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96.000"', published_alt = "2438.400 mm", source = "cut96", page = "1, pin centres in elevation" }
+weight = { kg = 58.060, published = "128 lbs", source = "cut96", page = "1, notes for previously manufactured truss and title block without legs" }
+brace_panels = 8
+diagonal_spans = [[154.80578, 367.97782], [490.05082, 703.22285], [724.67622, 937.84826], [957.94564, 1171.11768], [1267.27864, 1480.45068], [1500.54806, 1713.7201], [1735.17346, 1948.3455], [2070.4185, 2283.59053]]
+first_diagonal = "down"
+cross_positions = [441.73394, 1219.20762, 1996.68384]
+leg_bore = { mm = 62.7126, estimated = true, source = "cad96", basis = "Four top view circles measure 1.2345 in radius. Old96 item 7 gives the 2.875 in outside diameter." }
+leg_rear = { mm = 220.6625, estimated = true, source = "cad96", basis = "In plan the bore lies 3.3125 in from the lower edge. After rotation this is 8.6875 in towards positive Y, .125 in beyond the outside round centre. Retain the offset." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad96", basis = "The opposite bore sits 20.5625 in above the lower edge in plan, giving 8.5625 in towards negative Y after rotation." }
+status = "draft"
+status_reason = "Verify the offset receiver bores, flanges and eight outboard strips. Both cut sheets show strips that the DWG omits."
+rev = 1
+notes = "Cut96 gives 97.875 in (2486.025 mm) overall and 28.610 and 12.203 in clear gaps. The DWG gives 28.6092 to 28.6093 and 12.2029 to 12.2036 in. Average the two outlines of each web and extend to chord level. Eight panels per side fall first at 34.9683 degrees from vertical. Keep the middle tie at 48.0003 in and fit four backbone lengths. Old96 gives 128 lbs. Rev B distinguishes 115 lbs for fixed forks made from 2025 and 128 lbs for earlier truss without legs."
+
+[[source]]
+key = "cut120"
+url = "https://tylertruss.com/wp-content/uploads/2026/01/800120-14-x-24-x-120-GT-Truss-Cut-Sheet.pdf"
+title = "800120-F GT Plus 14x24x120 Truss"
+edition = "Revision B, 14 March 2025"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/14-x-24-x-120-GT-with-vertical-forks.dwg"
+title = "14 x 24 x 120 GT with vertical forks"
+edition = "8 June 2017 solid header, April 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.gt-fv.800120-fvp"
+kind = "straight"
+name = "10 ft straight without legs"
+part_numbers = ["800120-FVP"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120.000"', published_alt = "3048.000 mm", source = "cut120", page = "1, pin centres in elevation" }
+weight = { kg = 65.317, published = "144 lbs", source = "cut120", page = "1, notes for previously manufactured truss and title block without legs" }
+brace_panels = 8
+diagonal_spans = [[155.60554, 374.50559], [534.33428, 753.23433], [851.72556, 1070.62561], [1255.8543, 1474.75435], [1573.24304, 1792.14309], [1977.37178, 2196.27183], [2294.76306, 2513.66311], [2673.4918, 2892.39185]]
+first_diagonal = "down"
+cross_positions = [441.72378, 1163.2438, 1884.75366, 2606.28384]
+leg_bore = { mm = 62.484, estimated = true, source = "cad120", basis = "The four bores have radius 1.23 in, .0045 in less than the radii in the shorter drawings." }
+leg_rear = { mm = 217.4875, estimated = true, source = "cad120", basis = "The earlier low Y bore centres at 3.25004 in give a positive 8.5625 in offset from 11.8125 in after rotation." }
+leg_front = { mm = 217.4875, estimated = true, source = "cad120", basis = "The opposing bore centres at 20.37496 in give a negative 8.5625 in offset after rotation." }
+status = "draft"
+status_reason = "Confirm the older bore size, receiver flanges and small fastener details against the 10 ft fixed assembly."
+rev = 1
+notes = "Cut120 gives 121.875 in (3095.625 mm) overall and 26.406 and 12.203 in clear gaps. The DWG gives 26.4059 to 26.4067 and 12.2029 to 12.2032 in. Each side has eight panels falling first at 35.685 degrees from vertical. The 61 solids show all eight strips 1.9375 to 2.1875 in from the pins and a continuous backbone. Fit five lengths between ties per item 4. Rev B gives 134 lbs for fixed forks made from 2025 and 144 lbs for earlier truss without legs."

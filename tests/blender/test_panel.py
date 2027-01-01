@@ -458,6 +458,21 @@ def test_summary_panel_totals_what_has_a_weight_and_alerts_for_the_rest(bpy, add
     assert ("label", "Gear: 2", False) in log and ("label", "Power: 0 W", False) in log
 
 
+def test_panels_say_that_a_weight_is_estimated(bpy, addon, blend):
+    estimated, unweighed = place(blend, NAME), place(blend, NAME)
+    estimated["bsd_estimated"] = '["weight"]'
+    del unweighed["bsd_weight_kg"]
+    select_only(estimated, unweighed)
+    bpy.context.view_layer.objects.active = estimated
+    assert ("label", "Weight: 20 kg (44.1 lb), estimated", False) in draw(draw_inspector, bpy).log
+    log = draw(draw_summary, bpy).log
+    assert log.index(("label", "1 with estimated weight", True)) == log.index(("label", "1 without weight", True)) + 1
+    # The lines after it are not drawn as alerts.
+    assert ("label", "Gear: 2", False) in log and ("label", "Power: 0 W", False) in log
+    select_only(unweighed)
+    assert not any("estimated" in str(line) for line in draw(draw_summary, bpy).log)
+
+
 def test_inspector_lists_the_ways_of_a_placed_block(bpy, addon, blend):
     select_only(place(blend, NAME_BLOCK))
     assert "Connections: +x, -x, +y" in draw(draw_inspector, bpy).labels()

@@ -1,0 +1,365 @@
+schema = 1
+
+[series]
+id = "global-truss.f54"
+brand = "Global Truss"
+brand_id = "global-truss"
+name = "F54"
+category = "truss"
+profile = "box"
+connection_system = "global-truss-f54"
+connection_system_published = "ST-F64-PJ-A-1T / ST-F64-PJ-A-2"
+joint_hardware = "Four ST-F64-PJ-A-2 connectors, eight ST-F64-PJ-A-3 pins and eight DMS-01-1 clips (report pp. 25–34 and F52V kit)"
+finishes = ["Aluminium"]
+cross_section_reference = "centres"
+width = { mm = 470, published = "470 mm", source = "certificate", page = "3, connecting cross section" }
+height = { mm = 470, published = "470 mm", source = "certificate", page = "3, connecting cross section" }
+chord_od = { mm = 50, published = "50 mm", source = "f54050", page = "1, Durchmesser Hauptrohr" }
+chord_wall = { mm = 4, published = "4 mm", source = "f54050", page = "1, Wandstärke Hauptrohr" }
+brace_od = { mm = 30, published = "30 mm", source = "f54050", page = "1, Durchmesser Brace" }
+brace_wall = { mm = 3, published = "3 mm", source = "f54050", page = "1, Wandstärke Brace" }
+diagonal_faces = "all"
+frame_inset = { mm = 95, estimated = true, source = "cad", basis = "Measured between the end face and the axis of each perimeter frame. The 80 mm dimension on report p. 25 runs to the edge of a 30 mm tube." }
+pin_layout = "top-vertical"
+receiver_rings = 2
+receiver_length = { mm = 70.6, estimated = true, source = "cad", basis = "Trimmed collar faces run at full diameter to 63 mm and taper to the chord by 70.6 mm. The paired shoulders leave the chord cuts on report pp. 25–34." }
+receiver_od = { mm = 59, estimated = true, source = "cad", basis = "The collar radius measures 29.5 mm. This gives the 529 mm overall width on the German system sheet, rounded to 530 mm in the product tables. The chord envelope is 520 mm." }
+receiver_bore = { mm = 46.8, estimated = true, source = "report", basis = "Scaled a 39–40 mm socket and 20 mm rear passage on p. 26 against the 200 mm insert. Estimate a 12 degree entry taper over 17 mm from the related half cone, which has a 44.9 mm shoulder. The DWG seals the mouth." }
+pin_offset = { mm = 29.35, estimated = true, source = "cad", basis = "Measured all eight transverse axes per drawing. Upper holes are vertical, lower holes horizontal as in the report. The F54050 web image shows all vertical. The related half cone puts its own pin at 29.1 mm." }
+pin_hole = { mm = 17.16481, estimated = true, source = "cad", basis = "Intersected each 1.6 degree hole cone with the outward collar surface at 29.5 mm radius. Drawing 5018 gives 17.06 mm and 1.5 degrees for the separate steel pin." }
+pin_exit = { mm = 13.868771, estimated = true, source = "cad", basis = "Measured the inward opening of each cone at the opposite wall. The loose 5018 pin narrows to 13.63 mm." }
+# Estimate the mouth bevel and two shallow grip grooves from the F54050
+# close-up and report p. 26. The last shoulder meets the 50 mm chord.
+# The hidden steel retainers (10 × 50 mm at the frames), welds, surface
+# lettering and loose hardware are omitted. The report text and parts
+# lists differ on the steel grade. No material equivalence is assumed.
+receiver_outer_profile = [
+    [0, 28], [1.5, 29.5], [4, 29.5], [4.5, 29], [5, 28.8],
+    [5.5, 29], [6, 29.5], [12, 29.5], [12.5, 29], [13, 28.8],
+    [13.5, 29], [14, 29.5], [63, 29.5], [70.6, 24.99],
+]
+receiver_inner_profile = [[0, 23.4], [17, 19.8], [55, 19.8], [55, 10], [200, 10]]
+load_document = { source = "report", page = "4–5, F54 system" }
+
+# The system sheet prints 20 × 3 mm braces. Use 30 × 3 mm as given
+# in the individual product tables, certificate p. 3 and report p. 4.
+# Both end frames and all four webs measure 30 mm in the DWGs.
+
+[[source]]
+key = "system"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=672d1703a5054e2f91b5246a36b3cc47"
+title = "F54 System, German data sheet"
+edition = "7 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "report"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=057f510ba4d34890b028c524223258c3"
+title = "Abstract of the Structural Report F54"
+edition = "24 November 2014"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "certificate"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=a5798257b95d4698bfdf2c4c30dbaec3"
+title = "F54 TÜV certificate, test report 3541 1305"
+edition = "3 November 2026"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cad"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=ee0a37dd9f904951b2367de9561bfd63"
+title = "F54 DWG, silver straight sections by product code"
+edition = "September 2026 (archive dates)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "cone"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=b1265c1148594a3e923aefef59078892"
+title = "F52-HALF-CON, ST-F64-PJ-A-2S half cone"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "kit"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=8f37be1adcbe45728fd8472725e8f7ee"
+title = "F52V, ST-F64-PJ-A-2 connector, pin and clip"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "pin"
+url = "https://globaltruss.de/NetiMedia/download?mediaId=5d2fb52ca0274d40b559405f5cf12119"
+title = "5018, ST-F64-PJ-A-3 pin and R-clip"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://globaltruss.de/F54-50cm/F54050"
+title = "F54050 product view and specifications"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54050"
+url = "https://globaltruss.de/detail/db2569b31df647d4879a087752bc7107/datasheet"
+title = "F54050 · F54 50cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54100"
+url = "https://globaltruss.de/detail/ae78332f18d84305a6a908fd3d8d293f/datasheet"
+title = "F54100 · F54 100cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54150"
+url = "https://globaltruss.de/detail/751deb1a3aad4eff9dd5223ec73e4b2c/datasheet"
+title = "F54150 · F54 150cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54200"
+url = "https://globaltruss.de/detail/4ce2e96bea7e4a2f985d1aa9e0fbfa85/datasheet"
+title = "F54200 · F54 200cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54250"
+url = "https://globaltruss.de/detail/41757e80d5d5459695b5209ae365436b/datasheet"
+title = "F54250 · F54 250cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54300"
+url = "https://globaltruss.de/detail/a3cd0a5f2e5444dc866fab15a1f0573e/datasheet"
+title = "F54300 · F54 300cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54350"
+url = "https://globaltruss.de/detail/fe29f584b10a48b2aa62c21276be6985/datasheet"
+title = "F54350 · F54 350cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54400"
+url = "https://globaltruss.de/detail/d6fa9e6ac37149df82dd781a1e8ec4fb/datasheet"
+title = "F54400 · F54 400cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54450"
+url = "https://globaltruss.de/detail/16d41cef5fdb448db5f40090a0083e03/datasheet"
+title = "F54450 · F54 450cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "f54500"
+url = "https://globaltruss.de/detail/d1e89960883d4116aba6ee3e07e18c41/datasheet"
+title = "F54500 · F54 500cm"
+edition = "28 December 2026 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "global-truss.f54.f54050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["F54050"]
+length = { mm = 500, published = "500 mm", published_alt = "50 cm", source = "f54050", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 15.3, published = "15,30 kg", source = "f54050", page = "1, Hardware" }
+brace_panels = 1
+first_diagonal = "down"
+panel_nodes = [125, 375]
+section_braces = [95, 405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 1 diagonal per face and one 45 degree brace in each end frame on report p. 25. Measured all four webs and both frames in Global Truss F54-050 Straight__DWG.dwg. The report marks 61.7 degrees. The DWG measures 61.991 degrees. Used the printed 358.8 mm chord cut to close a 0.144 mm gap at the two lower DWG shoulders."
+
+[[product]]
+id = "global-truss.f54.f54100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["F54100"]
+length = { mm = 1000, published = "1000 mm", published_alt = "100 cm", source = "f54100", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 20.7, published = "20,70 kg", source = "f54100", page = "1, Hardware" }
+brace_panels = 2
+first_diagonal = "down"
+panel_nodes = [119, 500, 881]
+section_braces = [95, 905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 2 diagonals per face and one 45 degree brace in each end frame on report p. 26. Measured all four webs and both frames in Global Truss F54-100 Straight__DWG.dwg."
+
+[[product]]
+id = "global-truss.f54.f54150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["F54150"]
+length = { mm = 1500, published = "1500 mm", published_alt = "150 cm", source = "f54150", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 26.2, published = "26,20 kg", source = "f54150", page = "1, Hardware" }
+brace_panels = 3
+first_diagonal = "down"
+panel_nodes = [117.7, 539.23, 960.76, 1382.29]
+section_braces = [95, 1405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 3 diagonals per face and one 45 degree brace in each end frame on report p. 27. Measured all four webs and both frames in Global Truss F54-150 Straight__DWG.dwg. Followed the elevation and DWG chord cut of 1358.8 mm. The parts list prints 358.8 mm. The last web axis measures 1382.29 mm."
+
+[[product]]
+id = "global-truss.f54.f54200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["F54200"]
+length = { mm = 2000, published = "2000 mm", published_alt = "200 cm", source = "f54200", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 31.6, published = "31,60 kg", source = "f54200", page = "1, Hardware" }
+brace_panels = 4
+first_diagonal = "down"
+panel_nodes = [117.1, 558.55, 1000, 1441.45, 1882.9]
+section_braces = [95, 1905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 4 diagonals per face and one 45 degree brace in each end frame on report p. 28. Measured all four webs and both frames in Global Truss F54-200 Straight__DWG.dwg."
+
+[[product]]
+id = "global-truss.f54.f54250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["F54250"]
+length = { mm = 2500, published = "2500 mm", published_alt = "250 cm", source = "f54250", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 37.6, published = "37,60 kg", source = "f54250", page = "1, Hardware" }
+brace_panels = 5
+first_diagonal = "up"
+panel_nodes = [117.1, 570.26, 1023.42, 1476.58, 1929.74, 2382.9]
+first_top_diagonal = "down"
+section_braces = [95, 2405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 5 diagonals per face and one 45 degree brace in each end frame on report p. 29. Measured all four webs and both frames in Global Truss F54-250 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom."
+
+[[product]]
+id = "global-truss.f54.f54300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["F54300"]
+length = { mm = 3000, published = "3000 mm", published_alt = "300 cm", source = "f54300", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 46.0, published = "46 kg", source = "f54300", page = "1, Hardware" }
+brace_panels = 6
+first_diagonal = "down"
+panel_nodes = [117.1, 578.066667, 1039.033333, 1500, 1960.966667, 2421.933333, 2882.9]
+first_top_diagonal = "up"
+section_braces = [95, 2905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 6 diagonals per face and one 45 degree brace in each end frame on report p. 30. Measured all four webs and both frames in Global Truss F54-300 Straight__DWG.dwg. The archived side view starts down. The DWG starts down on the sides and up on the top and bottom. The entire web grid in the file is displaced by +0.251645 mm in Y and +0.401468 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 45.5 degrees. The DWG measures 45.556 degrees. The DWG Weight field gives 45.99 kg. Weight_Metric and Hardware agree on 46.00 kg."
+
+[[product]]
+id = "global-truss.f54.f54350"
+kind = "straight"
+name = "350 cm straight"
+part_numbers = ["F54350"]
+length = { mm = 3500, published = "3500 mm", published_alt = "350 cm", source = "f54350", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 53.8, published = "53,80 kg", source = "f54350", page = "1, Hardware" }
+brace_panels = 7
+first_diagonal = "down"
+panel_nodes = [122.5, 587.5, 1052.5, 1517.5, 1982.5, 2447.5, 2912.5, 3377.5]
+section_braces = [95, 3405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 7 diagonals per face and one 45 degree brace in each end frame on report p. 31. Measured all four webs and both frames in Global Truss F54-350 Straight__DWG.dwg. The report marks 45 degrees. The DWG measures 45.306 degrees."
+
+[[product]]
+id = "global-truss.f54.f54400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["F54400"]
+length = { mm = 4000, published = "4000 mm", published_alt = "400 cm", source = "f54400", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 58.9, published = "58,90 kg", source = "f54400", page = "1, Hardware" }
+brace_panels = 8
+first_diagonal = "up"
+panel_nodes = [120, 590, 1060, 1530, 2000, 2470, 2940, 3410, 3880]
+first_top_diagonal = "down"
+section_braces = [95, 3905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Check the estimated bore, grip grooves and hidden insert against a section of the fitted socket."
+rev = 1
+notes = "Counted 8 diagonals per face and one 45 degree brace in each end frame on report p. 32. Measured all four webs and both frames in Global Truss F54-400 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom. The DWG Weight field gives 58.88 kg. Weight_Metric and Hardware agree on 58.90 kg."
+
+[[product]]
+id = "global-truss.f54.f54450"
+kind = "straight"
+name = "450 cm straight"
+part_numbers = ["F54450"]
+length = { mm = 4500, published = "4500 mm", published_alt = "450 cm", source = "f54450", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 66.5, published = "66,50 kg", source = "f54450", page = "1, Hardware" }
+brace_panels = 9
+first_diagonal = "down"
+panel_nodes = [120, 598, 1070, 1542, 2014, 2486, 2958, 3430, 3902, 4374]
+top_panel_nodes = [126, 598, 1070, 1542, 2014, 2486, 2958, 3430, 3902, 4374]
+section_braces = [95, 4405]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 9 diagonals per face and one 45 degree brace in each end frame on report p. 33. Measured all four webs and both frames in Global Truss F54-450 Straight__DWG.dwg. The first side run spans 120–598 mm. The top and bottom span 126–598 mm, then all four faces run 472 mm per panel. The entire web grid in the file is displaced by +0.625491 mm in Z. Centred it on the chords, preserving the panel runs. The report marks 44.7 degrees. The DWG measures 44.517 and 44.878 degrees. The DWG Weight field gives 66.51 kg. Weight_Metric and Hardware agree on 66.50 kg."
+
+[[product]]
+id = "global-truss.f54.f54500"
+kind = "straight"
+name = "500 cm straight"
+part_numbers = ["F54500"]
+length = { mm = 5000, published = "5000 mm", published_alt = "500 cm", source = "f54500", page = "1, Hardware and Traversenlänge" }
+weight = { kg = 76.8, published = "76,80 kg", source = "f54500", page = "1, Hardware" }
+brace_panels = 10
+first_diagonal = "up"
+panel_nodes = [120, 596, 1072, 1548, 2024, 2500, 2976, 3452, 3928, 4404, 4880]
+first_top_diagonal = "down"
+section_braces = [95, 4905]
+first_section_brace = "up"
+status = "draft"
+status_reason = "Confirm the submillimetre web offset in the drawing and the estimated socket detail."
+rev = 1
+notes = "Counted 10 diagonals per face and one 45 degree brace in each end frame on report p. 34. Measured all four webs and both frames in Global Truss F54-500 Straight__DWG.dwg. The archived side view starts down. The DWG starts up on the sides and down on the top and bottom. The entire web grid in the file is displaced by +0.935162 mm in Y. Centred it on the chords, preserving the panel runs."

@@ -1,0 +1,183 @@
+schema = 1
+
+[series]
+id = "tyler.sd205x36-fv"
+brand = "Tyler Truss"
+brand_id = "tyler"
+name = "20.5x36 Super Duty Vertical Fork"
+category = "truss"
+profile = "box"
+connection_system = "sd205x36-fv"
+connection_system_published = "Vertical Forkend"
+finishes = ["mill", "semi-gloss black", "colors"]
+cross_section_reference = "outside"
+width = { mm = 520.7, published = '20.5"', source = "cat24", page = "13, upper table heading" }
+height = { mm = 914.4, published = '36"', source = "cat24", page = "13, upper table heading" }
+chord_od = { mm = 50.8, estimated = true, source = "cad60", basis = "The four chord cylinders have a 1 in radius. The 18.5 and 34 in pitches plus the diameter give the published outside dimensions." }
+chord_wall = { mm = 9.525, estimated = true, source = "cat24", basis = "Page 13 gives 0.375 for the chord wall without a unit. Assume inches as in the table heading. The CAD solids have no tube bores." }
+cross_od = { mm = 50.8, estimated = true, source = "cad60", basis = "The upper and lower ties and the two posts in each of the five frames all have a 1 in radius. Cad96 and cad120 agree." }
+cross_wall = { mm = 3.175, estimated = true, source = "ref30", basis = "The frame solids lack wall details. Estimate .125 in from items 2 and 3 on the 20.5x30 fork drawing, which has the same 2 in posts and ties." }
+brace_od = { mm = 38.1, estimated = true, source = "cad60", basis = "Each side diagonal has a .75 in radius in the three CAD files." }
+section_brace_od = { mm = 25.4, estimated = true, source = "cad60", basis = "The transverse diagonal in cad60 and both in cad96 have .5 in radius. Cad120 has no transverse diagonal solids." }
+brace_wall = { mm = 3.175, estimated = true, source = "ref30", basis = "The 20.5x36 drawings give solid bars. Estimate .125 in for both diagonal sizes from the 1.5 in side and 1 in internal tubes listed in items 5 and 6 on the 20.5x30 drawing." }
+diagonal_faces = "sides"
+cross_tubes = "full-frames"
+pin_layout = "horizontal"
+gusset_plate = { mm = 6.35, estimated = true, source = "cad60", basis = "Each near corner strip spans 4.1875 to 4.4375 in along X. The far strips also measure .25 in thick." }
+frame_inset = { mm = 80.9625, estimated = true, source = "cad60", basis = "End tie axes at 3.1875 and 56.8125 in between pin planes at 0 and 60 in give equal 3.1875 in insets." }
+fork_pin = { mm = 19.05, estimated = true, source = "cad60", basis = "Both end blocks have a .375 in radius through bore along Y after insertion." }
+fork_reach = { mm = 23.8125, estimated = true, source = "cad60", basis = "Tips at -.9375 and 60.9375 in extend .9375 in beyond each pin." }
+fork_shank = { mm = 46.0375, estimated = true, source = "cad60", basis = "The chord cylinders start at 1.8125 in and end at 58.1875 in." }
+fork_slot = { mm = 17.4625, estimated = true, source = "cad60", basis = "The cheek flats are .34375 in either side of the chord centre plane." }
+fork_root = { mm = 30.95625, estimated = true, source = "cad60", basis = "The cylindrical end of the slot is centred 1.21875 in inboard of the pin." }
+fork_root_radius = { mm = 8.73125, estimated = true, source = "cad60", basis = "The slot closes in a half circle of radius .34375 in." }
+fork_nose_radius = { mm = 4.7625, estimated = true, source = "cad60", basis = "The two tip rounds measure .1875 in radius in the fork block." }
+fork_spotface = { mm = 28.575, estimated = true, source = "cad60", basis = "The .5625 in radius recess faces outwards on each fork. The inside cheek has only the pin bore." }
+fork_outer_floor = { mm = 20.6375, estimated = true, source = "cad60", basis = "The step in the pin bore lies .8125 in from the shaft axis towards the outside face." }
+tongue_thickness = { mm = 15.875, estimated = true, source = "cad60", basis = "Opposing tongue flats are .3125 in either side of the shaft axis." }
+tongue_root = { mm = 26.9875, estimated = true, source = "cad60", basis = "The shoulders start 1.0625 in inboard of the pin axis." }
+tongue_root_radius = { mm = 12.7, estimated = true, source = "cad60", basis = "Both shoulder cylinders measure .5 in radius in the tongue block." }
+tongue_nose_radius = { mm = 9.525, estimated = true, source = "cad60", basis = "Fit a round from the straight edge .5625 in beyond the pin to the tip at .9375 in." }
+gusset_setback = { mm = 25.4, estimated = true, source = "cad60", basis = "The inner edge meets the post axis 1.41421 in from the corner. Fit a perpendicular distance of 1 in." }
+gusset_width = { mm = 50.8, estimated = true, source = "cad60", basis = "The other edge meets the post axis at 4.24264 in. The difference divided by the square root of two gives a 2 in strip on the inboard face of each end frame." }
+load_document = { source = "cat24", page = "13, upper table for 20.5x36" }
+
+# Cat24 p. 22 identifies the three lengths and decodes FV as fixed
+# vertical and P as semi-gloss black powder coating. Page 13 gives the
+# section, finishes and lengths. Cat27 p. 26 omits the three fork codes.
+# Its 8A1 codes are bolted and its 8C3 codes are for 24x36.
+# Web still offers the vertical fork family under SKU 20536-R. It labels
+# the lengths as bolt but links individual spigot drawings for all three.
+# Exclude the optional fifth chord and indexable ends. Ref30 covers a
+# different height. Use it only to estimate tube walls and frame cuts.
+#
+# The DWG reader returned code 68. Apply the rotation and extrusion
+# direction of each end insert. All three files have four tongues at
+# X = 0 and four forks at X = length. Centre the section on Y = 9.5625
+# and Z = 17 in. Extend each side axis to the two chord levels. Measure
+# transverse slopes from negative to positive Y. At every upper tie
+# axis fit a full frame with two posts and two ties. Fit the eight
+# inboard gussets symmetrically on the end frames. The DWG members
+# overlap at the joints. Treat the saddles and shoulder cuts as estimates.
+
+[[source]]
+key = "cat24"
+url = "https://tylertruss.com/wp-content/uploads/2024/06/Tyler-Truss-2024-Catalog.pdf"
+title = "Tyler Truss Product Catalog 2024, Super Duty 20.5W x 36H"
+edition = "TTS 6/2024-V1"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cat27"
+url = "https://tylertruss.com/catalog/"
+title = "Tyler Truss Product Catalog 2027, item numbers"
+edition = "TTS 11/2026-2"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "web"
+url = "https://tylertruss.com/product/20-5x36/"
+title = "20.5×36"
+edition = "product page, undated"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "view"
+url = "https://tylertruss.com/wp-content/uploads/2022/03/205x36-truss-forkend-046.jpg"
+title = "20.5x36 fork end truss, family render"
+edition = "March 2022 upload"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "ref30"
+url = "https://tylertruss.com/wp-content/uploads/2022/04/20.5-x-30-x-120-Super-Duty-Cut-Sheet.pdf"
+title = '20.5" x 30" x 120" Super Duty Truss, wall and cut comparison'
+edition = "Revision A, 28 February 2011"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad60"
+url = "https://tylertruss.com/download/20-5x36-60spigot-truss-cad/"
+title = "20.5x36 (60)(Spigot Truss) - CAD"
+edition = "7 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad96"
+url = "https://tylertruss.com/download/20-5x36-96spigot-truss-cad/"
+title = "20.5x36 (96)(Spigot Truss) - CAD"
+edition = "10 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[source]]
+key = "cad120"
+url = "https://tylertruss.com/download/20-5x36-120spigot-truss-cad/"
+title = "20.5x36 (120)(Spigot Truss) - CAD"
+edition = "10 July 2017 solid header, download updated 4 April 2022"
+retrieved = "2026-12-31"
+access = "open"
+
+[[product]]
+id = "tyler.sd205x36-fv.8c1060-fvp"
+kind = "straight"
+name = "5 ft straight"
+part_numbers = ["8C1060-FVP"]
+finish = "semi-gloss black"
+length = { mm = 1524.0, published = '60"', source = "cat24", page = "22, 8C1060-FVP" }
+not_published = ["weight"]
+brace_panels = 4
+diagonal_spans = [[145.13952, 357.30558], [485.77619, 697.94225], [826.2963, 1038.46236], [1166.93296, 1379.09902]]
+first_diagonal = "down"
+cross_positions = [421.54089, 762.11823, 1102.69557]
+section_braces = [901.75958]
+first_section_brace = "up"
+frame_cutback = { mm = 15.875, estimated = true, source = "cad60", basis = "Cad60 carries the 2 in frame tubes through to the chord axes. Estimate .625 in to the shoulder flats from the same diameters in ref30, which scales to 5 pixels at 8 pixels per inch." }
+status = "draft"
+status_reason = "Confirm 8C1060-FVP availability, weight, tube walls, end details and shoulder cuts."
+rev = 1
+notes = "Cad60 gives four panels per side descending first at 13.80285 degrees from vertical. Use the measured upper tie positions, which differ by up to .177 mm from an even pitch. The five frames fit the post axes within .002 mm. One 1 in diagonal rises across the section 35.50235 in from the tongue pins. Centring the gussets moves their corners up to .119 mm in Y. Web leaves the 5 ft weight blank."
+
+[[product]]
+id = "tyler.sd205x36-fv.8c1096-fvp"
+kind = "straight"
+name = "8 ft straight"
+part_numbers = ["8C1096-FVP"]
+finish = "semi-gloss black"
+length = { mm = 2438.4, published = '96"', source = "cat24", page = "22, 8C1096-FVP" }
+not_published = ["weight"]
+brace_panels = 6
+diagonal_spans = [[144.17137, 397.16468], [523.58626, 776.57958], [903.00008, 1155.9934], [1282.41498, 1535.4083], [1661.82326, 1914.81658], [2041.23816, 2294.23148]]
+first_diagonal = "down"
+cross_positions = [460.37547, 839.78914, 1219.20204, 1598.61494, 1978.02861]
+section_braces = [650.07941, 1788.32109]
+first_section_brace = "down"
+frame_cutback = { mm = 15.875, estimated = true, source = "cad96", basis = "Cad96 extends the posts and ties to the axes of the 2 in chords. Estimate the shoulder at .625 in from each axis as on the 2 in frame members in ref30." }
+status = "draft"
+status_reason = "Confirm 8C1096-FVP availability, weight, duplicate posts, gusset alignment and estimated walls and cuts."
+rev = 1
+notes = "Cad96 gives six panels per side descending first at 16.32805 degrees from vertical. Two pairs of posts at 33.062537 and 33.062592 in nearly coincide. Fit one pair at the upper tie axis. All seven frames fit the post axes within .005 mm. The two 1 in internal diagonals fall then rise at 25.59368 and 70.40634 in from the tongue pins. Align the upper gussets to the chord centres, about .378 mm lower than drawn. Web leaves the 8 ft weight blank."
+
+[[product]]
+id = "tyler.sd205x36-fv.8c1120-fvp"
+kind = "straight"
+name = "10 ft straight"
+part_numbers = ["8C1120-FVP"]
+finish = "semi-gloss black"
+length = { mm = 3048.0, published = '120"', source = "cat24", page = "22, 8C1120-FVP" }
+not_recorded = ["weight"]
+brace_panels = 6
+diagonal_spans = [[141.82793, 501.10897], [622.84161, 982.12265], [1103.8535, 1463.13454], [1584.86718, 1944.14822], [2065.87555, 2425.15659], [2546.88923, 2906.17027]]
+first_diagonal = "down"
+cross_positions = [561.97529, 1042.98787, 1523.99998, 2005.01209, 2486.02467]
+frame_cutback = { mm = 15.875, estimated = true, source = "cad120", basis = "Cad120 has solid frame tubes meeting the chord axes. Estimate the .625 in flat cut from the 2 in tubes on ref30 where the flats project about .375 in past the chord tangent." }
+status = "draft"
+status_reason = "Confirm whether 8C1120-FVP has transverse diagonals. Verify availability, weight unit, walls and shoulder cuts."
+rev = 1
+notes = "Cad120 gives six panels per side descending first at 22.58864 degrees from vertical. Seven full frames at the upper tie axes fit the posts within .001 mm. Centring the gussets shifts their corners up to .119 mm in Y. Follow cad120, which has no transverse diagonals. The family render shows two thin diagonals but gives no length. Fitting 28 frame corners in perspective gives 2.13 pixels RMS per coordinate for 120 in versus 5.19 for 96 in. The side webs align after a half turn about X. A line contrast fit suggests transverse braces near 46.45 and 73.10 in from the near end. Cat24 p. 13 lists 186 for 10 ft without a weight unit. Web gives question marks."

@@ -65,11 +65,11 @@ arrives with Pack:
   - **Record status** — how far the record has got, where `draft` and `checked` are earlier stages and `approved` means the project owner reviewed the record, which says nothing about whether the item is safe to use.
   - **Part numbers** — the part numbers recorded for the item, each with its label where one is recorded.
   - **Size** — the size recorded for the item.
-  - **Weight** — the weight recorded for the item, in kilograms and pounds.
+  - **Weight** — the weight recorded for the item, in kilograms and pounds. The word `estimated` follows a weight that is not the maker's figure (explained below).
   - **Power** — the electrical power recorded for the item, in watts.
   - **Finish** — the finish recorded for the item, such as its colour or coating.
   - **Connection** — the kind of connection the item makes, where one is recorded.
-  - **Connections** — the names of the item's connection points. A straight has `end_a` and `end_b`, its two ends. A corner block has the names of its faces, such as `+x` or `-z`, so `+x` is the name of a face here, not a direction after a name.
+  - **Connections** — the names of the item's connection points. A straight has `end_a` and `end_b`, or `fork` and `tongue`, its two ends. A corner block has the names of its faces, such as `+x` or `-z`, so `+x` is the name of a face here, not a direction after a name.
   - **Joint hardware** — the hardware recorded for joining the item to another item.
   - **Estimated** — the parts of the record that were estimated rather than taken from a published source, listed by their internal names (explained below).
   - **Not published** — the values the maker does not publish, where that is recorded.
@@ -78,8 +78,9 @@ arrives with Pack:
   - **Load document** — the maker's document with the load figures, named in the row, with a button that opens that document in the web browser, shown when the record has one. Nothing is loaded into Blender, and the project itself gives no load figures.
   - **Notice** — a warning about the selected item, shown at the end when there is one.
 
-  The names the **Estimated** row can show mean:
+  Some of the names the **Estimated** row can show mean:
 
+  - `weight` — the item's weight.
   - `extent` — the distance from the centre of a corner block to a face; the block's outside size is never an estimate.
   - `power` — the item's electrical power.
   - `frame_layout` — how the item's frame is laid out.
@@ -106,6 +107,7 @@ arrives with Pack:
   - `block_frame_width` — the width of a frame member in a corner block, where it differs from the straights'.
   - `block_end_chamfer` — the cut at the outer corners of the bars between the tube ends of a corner block.
   - `bolt_centres` — the distance between the centres of the bolt holes.
+  - `bolt_centres_vertical` — the vertical distance between them, where it is not the horizontal one.
   - `bolt_centres_inner` — the same distance for the inner holes of a plate with two holes in each corner.
   - `bolt_hole` — the diameter of a bolt hole.
   - `cross_od` — the diameter of the cross tubes, of the full frames inside a
@@ -126,15 +128,23 @@ arrives with Pack:
   - `pin_offset` — the distance from the end of the truss to the middle of the pin hole.
   - `pin_hole` — the diameter of the pin hole on the outside.
   - `pin_exit` — the diameter of the pin hole on the inside.
+  - `end_insert_profile` — the bevels at the mouth and back of a chord insert.
+
+  Every other name is a field of the record; `docs/catalog-format.md` of the
+  project explains it.
 
   Every model is simplified. Frame and brace layouts are marked as estimates.
   Diagonals, braces inside the truss and uprights that belong to no frame have
-  the recorded brace diameter. The round end frames, and on a straight without
-  bays the cross tubes on faces without diagonals, have the cross tube diameter
-  where the record gives one, and the brace diameter where it does not. The full
-  frames and the members inside bays, which only some straights have, are
-  described further down. A corner block has a frame drawn as twelve round tubes
-  of the chord diameter, except where its plates are inset and chamfered.
+  the recorded brace diameter, unless the record gives the top and bottom
+  diagonals or the braces inside a diameter of their own. The round end frames,
+  and on a straight without bays the cross tubes on faces without diagonals,
+  have the cross tube diameter where the record gives one, and the brace
+  diameter where it does not. Where the ties at the top and bottom between two
+  full frames differ, the thinner one has its own diameter where the record
+  gives one, and the brace diameter where it does not. The full frames and the
+  members inside bays, which only some straights have, are described further
+  down. A corner block has a frame drawn as twelve round tubes of the chord
+  diameter, except where its plates are inset and chamfered.
 
   A corner block with inset, chamfered plates has four open tubes running
   through it, a frame of flat members at each end of them, and two bars with
@@ -147,11 +157,22 @@ arrives with Pack:
   also fit around cross tubes of the same diameter as the chords. Plates
   may stand vertically or run across the top and bottom. Where present,
   rear flanges follow their inner edges. Small edge radii are omitted.
+  Where the record gives hollow inserts, the standard mesh shows their
+  exposed lips and the gap between each insert and the chord wall.
+  The bevels at the mouth and back of the insert are estimated at 1 mm
+  or smaller where space is limited.
 
   The standard mesh of a straight with welded receivers also has open
-  chords. Each receiver has a tapered bore, one or two recessed bands and
-  a pin hole running diagonally inwards. The bore taper, ring profiles and
-  shoulder are approximate. Loose connectors, pins and clips are omitted.
+  chords. Each receiver has a tapered bore, up to two recessed bands and
+  a pin hole. The pin usually runs diagonally inwards. Some receivers
+  take vertical pins at the top and horizontal pins at the bottom.
+  Where available, measured axial
+  distances and radii guide the shape of the bore, bands and shoulder.
+  These profiles are estimates. The model omits welds, hidden clearance
+  between insert and chord, loose connectors, pins and clips. A recorded
+  frame inset locates the end frames even without section braces.
+  A length with its own measured end fitting uses that wall thickness,
+  frame position and receiver shape in place of the series dimensions.
   The plan shows the top tube of each end frame. Snapping uses the nominal
   length and places the end faces together. It omits any assembly gap.
 
@@ -163,37 +184,50 @@ arrives with Pack:
   tubes end on their outside.
 
   All other tubes are solid with closed ends, also where the maker's part shows
-  an open one. The simple mesh of a straight always uses solid chords.
+  an open one. The simple mesh of a straight always uses solid chords. Where the
+  receivers stand proud of the chord, both detail levels and the plan show wider
+  ends on the same chord centres.
 
-  Tubes and bolt holes are drawn with flat sides, not smooth. A tube of the full
-  model has from 8 to 48 sides. The thin tubes of some series have 8, as do many
-  bolt holes. Blender's Line Art modifier draws every edge sharper than its
-  **Crease Threshold**, so at the default of 140° it draws lines along these
-  8-sided tubes and holes. Set the threshold to 130° to leave those lines out.
-  Edges at a right angle are still drawn, such as the outline of a plate and the
-  rim of a bolt hole; the short lines across a plate's thickness at a cut corner
-  go too.
+  Tubes and bolt holes are drawn with flat sides, not smooth. A tube of the
+  full model has from 8 to about 500 sides. The thin tubes of some series have
+  8, as do many bolt holes. Blender's Line Art modifier draws every edge
+  sharper than its **Crease Threshold**, so at the default of 140° it draws
+  lines along these 8-sided tubes and holes. Set the threshold to 130° to leave
+  those lines out. Edges at a right angle are still drawn, such as the outline
+  of a plate and the rim of a bolt hole; the short lines across a plate's
+  thickness at a cut corner go too.
 
   Line Art can leave out outlines where the camera looks square, or nearly
   square, at a piece, whatever the threshold. Turn the camera a little, both
   sideways and up or down, and check the drawing.
 
-  The panel boundaries can start further in than the end frames when the record
-  gives a brace inset or individual panel boundaries. Otherwise they start at
-  the frame centres. Panels are evenly spaced unless the record gives individual
-  panel boundaries. With opposed diagonals the first brace rises on one side and
-  falls on the other. Otherwise both sides start by rising unless the record
-  gives a downward start. On a series with alternating cross tubes, each tube
-  joins the two peaks or the two valleys at that point. Other series that have
-  diagonals on the sides only and no bays have pairs of cross tubes at every
-  bend, every second bend from the start, or every third bend counting outwards
-  from a pair in the middle. The plan symbol shows only the top tubes. A
-  diagonal runs from corner to corner of its panel unless the record gives a run
-  centred in the panel, or the distance of a diagonal's foot from a full frame.
-  A measured run can extend into the next panel at the chord axis. Braces inside
-  the truss are drawn only where the record gives their places. Of the bracing
-  of a corner block, only braces in its sides are drawn, and only where the
-  record gives their places.
+  A measured bend radius gives one continuous rod on each face. The rod curves
+  around the recorded bend centres, touching the inner sides of the chords. A
+  final half bend can end parallel to the last chord. The plan follows the
+  centreline of the upper rod.
+
+  Panels normally divide the distance between the frame centres evenly. The
+  panel boundaries can start further in than the end frames when the series
+  gives a brace inset, and the record can give individual panel boundaries. When
+  opposite faces match, the first brace can rise or fall on both sides. With
+  opposed diagonals it rises on one side and falls on the other. With rotated
+  diagonals the zigzag repeats in quarter turns around the truss. Each diagonal
+  can have its own measured span, with gaps or overlaps along the chord. On
+  straights with diagonals on the sides only, both sides start by rising unless
+  the record gives a downward start. Alternating cross tubes join the two peaks
+  or the two valleys at each bend. Where a series has diagonals on the sides only
+  and no bays, pairs of cross tubes can stand at every bend, every second bend
+  from the start, or every second, third or fourth bend counting outwards from
+  the middle. With every fourth bend there is no pair in the middle itself. A
+  record can also place pairs independently of the bends or specify no
+  pairs between the end frames. The plan symbol shows only the top tubes.
+
+  Without individual spans a diagonal runs from corner to corner of its panel
+  unless the record gives a run centred in the panel, or the distance of a
+  diagonal's foot from a full frame. A measured run can extend into the next
+  panel at the chord axis. Braces inside the truss are drawn only where the
+  record gives their places. Of the bracing of a corner block, only braces in its
+  sides are drawn, and only where the record gives their places.
 
   Where the record divides a straight into bays, a full frame stands at every
   bay boundary, and the bays are all equally long. A full frame inside the
@@ -267,32 +301,52 @@ arrives with Pack:
   rounded, so it need not agree with the one the record keeps. A number of brace
   panels may have been counted on the maker's drawing or picture; the notes of
   the piece then say so.
+
+  Where a maker prints no total weight for a piece, its weight can be worked
+  out from the weight per foot or metre that the maker prints, and is then
+  listed as estimated. Such a weight is not exact. On pieces of one maker that
+  prints both figures, it was up to 10 % too light and up to about 7 % too heavy.
 - **Selection Summary** counts the selected pieces and totals their weight and
-  power.
+  power. The total includes estimated weights, and the summary says how many
+  of the pieces have one.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
+  A fork joins only a tongue, also with **Allow mismatch** on.
 
-  Turn a piece roughly the way it should sit before you connect it. A joint has
-  two positions for truss that is not square, and for truss whose connection
-  plates have bars on two sides only, which meet bar on bar. Other square truss
-  has four. Where each row of its plates has a second, inner pair of bolt holes,
-  the inner holes of the two plates meet in two of the four positions only: the
-  same way up as the end the piece goes to, and the other way up. The outer ones
-  meet in all four. Of those positions, Connect takes the one that tips the
-  piece least from the way you placed it: a piece placed upright stays as
-  upright as the joint allows, and a piece with four positions placed on its
-  side stays on its side. A piece with two positions can only sit the way up of
-  the end it goes to, or the other way up. Where the end of the piece, or the
-  end it goes to, stands within 20° of the vertical, no side is up, and Connect
-  takes the position that turns the piece least. A piece with four positions
-  copied from the other slope of a roof leans the wrong way for the new slope:
-  turn it to the new slope before you connect it, or it can end a quarter turn
-  out. Connect does not know which positions the maker allows.
+  Turn a piece roughly the way it should sit before you connect it. Some joints
+  have one position only, because one side has to stay where it is: on a piece
+  with stacking feet, stacking blocks or castors; on truss with ladder rungs or
+  with sockets for legs or wheels; on forks whose pins lie across the truss or
+  whose cross tubes alternate; on truss that its record does not divide into
+  bays, with a full frame at every second bend of the diagonals and, between
+  those frames, a thinner tie at the top than at the bottom; and on receivers
+  with vertical pins at the top and horizontal pins at the bottom, or with
+  diagonal pins whose wide openings face upwards on all four chords. Otherwise
+  a joint has two positions for other fork ends, for receivers whose pins are
+  all horizontal, for truss whose connection plates have bars on two sides
+  only, which meet bar on bar, and for any other truss that is not square.
+  Other square truss has four. Where each row of its plates has a second, inner
+  pair of bolt holes, the inner holes of the two plates meet in two of the four
+  positions only: the same way up as the end the piece goes to, and the other
+  way up. The outer ones meet in all four. Of those positions, Connect takes
+  the one that tips the piece least from the way you placed it: a piece placed
+  upright stays as upright as the joint allows, and a piece with four positions
+  placed on its side stays on its side. A piece with two positions can only sit
+  the way up of the end it goes to, or the other way up. Where the end of the
+  piece, or the end it goes to, stands within 20° of the vertical, no side is
+  up, and Connect takes the position that turns the piece least. A piece with
+  four positions copied from the other slope of a roof leans the wrong way for
+  the new slope: turn it to the new slope before you connect it, or it can end
+  a quarter turn out. Connect does not know which positions the maker allows.
 - **Standard** and **Simple** switch between the full and the simple model. In
-  Simple a straight is its chords alone, drawn as square bars set on edge. Seen
-  from its end, a bar is as thick from corner to corner as the round tube of the
-  full model and stands nowhere outside it, so a chord can look thinner. A
+  Simple a straight without fork ends, stacking feet or blocks, a centre rail
+  or castors is its four chords alone, drawn as square bars set on edge. Other
+  straights keep more: their fork ends, stacking feet and blocks, castors and
+  centre rail where they have them, the end rails of a cable ladder, and on
+  truss with leg sockets the sockets, posts, cross tubes and side bumpers. Seen
+  from its end, a bar is as thick from corner to corner as the round tube of
+  the full model and stands nowhere outside it, so a chord can look thinner. A
   corner block is a plain box, so corner blocks with different connections look
   alike. The inspector's **Connections** row tells them apart. Both need the
   library installed.
@@ -310,6 +364,8 @@ switch detail or refresh.
 ## Limits of this version
 
 - Pieces joined into one object count as one piece.
+- A weight marked as estimated is not exact: it can be 10 % too light, or more.
+  The totals include it.
 - A piece with an Array, Mirror or Geometry Nodes modifier, a piece whose
   parent instances it on its vertices or faces, and a piece inside an instanced
   collection are flagged in the summary. The weight may be incomplete.

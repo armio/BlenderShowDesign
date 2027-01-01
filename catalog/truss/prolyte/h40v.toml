@@ -1,0 +1,253 @@
+schema = 1
+
+[series]
+id = "prolyte.h40v"
+brand = "Prolyte"
+brand_id = "prolyte"
+name = "H40V Square"
+category = "truss"
+profile = "box"
+connection_system = "ccs6-h40v"
+connection_system_published = "CCS6"
+joint_hardware = "Conical connector, pins and R-clips (sheet p. 1, manual p. 7, figure 1)"
+cross_section_reference = "outside"
+width = { mm = 387, published = "387 mm", source = "sheet", page = "1, end view" }
+height = { mm = 387, published = "387 mm", source = "sheet", page = "1, end view" }
+chord_od = { mm = 48, published = "48 mm", source = "sheet", page = "1, main chords" }
+chord_wall = { mm = 3, published = "3 mm", source = "sheet", page = "1, main chords" }
+brace_od = { mm = 20, published = "20 mm", source = "sheet", page = "1, diagonal members" }
+brace_wall = { mm = 2, published = "2 mm", source = "sheet", page = "1, diagonal members" }
+diagonal_faces = "all-opposed"
+receiver_rings = 2
+receiver_length = { mm = 40, estimated = true, source = "symbols", basis = "The shoulder at the start of each chord lies 40 mm from the end face in the item drawings. The 2 mm bevel behind the 38 mm land also appears in the symbols." }
+receiver_od = { mm = 48, estimated = true, source = "symbols", basis = "All ten older symbols use 48.3 mm for both tube and socket. Follow the sheet and H40 manual Table 1 with 48 mm chords at 339 mm centres. Keep the sockets flush, giving 387 mm overall." }
+receiver_bore = { mm = 36, estimated = true, source = "web", basis = "The mouth ellipses in the product photo measure roughly 35 to 36 mm against the 339 mm chord grid. The symbols omit this detail. Assume the same 36 mm entrance and 30 mm throat as the H30V with CCS6. See manual figure 1 for the conical connection." }
+pin_offset = { mm = 25, estimated = true, source = "symbols", basis = "The pin axes in the item drawings intersect the chord axes 25 mm from each face. They point inwards at 45 degrees in the sheet end view." }
+pin_hole = { mm = 12, estimated = true, source = "sheet", basis = "The opening spans about 1.03 points against 30.2 points between chord centres (339 mm) in the page 1 top view. Manual page 17, figure 9 places the larger opening outside." }
+pin_exit = { mm = 10, estimated = true, source = "manual", basis = "Figure 9 shows a smaller exit. Use the 10 mm diameter measured in the simplified straight pin holes in symbols for this opening only." }
+load_document = { source = "sheet", page = "2" }
+not_published = ["finishes"]
+
+# The two recessed bands span about 2–12.5 and 19–30 mm in the sheet
+# drawing. Their depth and the position of the second band around the
+# pin are estimates. The CAD symbols simplify the surface to a cylinder.
+# All brace measurements refer to intersections with the chord axes.
+
+[[source]]
+key = "web"
+url = "https://www.prolyte.com/products/aluminium-truss/square-truss/h40v-l100-square-40-length-100-cm"
+title = "H40V Square Truss, standard available lengths and codes"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "sheet"
+url = "https://www.prolyte.com/getmedia/82fa815b-85bf-4f21-a8c8-8325c14057ad/Product-Data-Sheet-H40V.pdf.aspx"
+title = "H40V Square Serie Truss, product data sheet"
+edition = "June 2022 (PDF metadata)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "symbols"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40V-(2).zip.aspx?lang=en-US"
+title = "H40V drawing symbols, STEP files by item number"
+edition = "December 2014 (file headers)"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "drawings"
+url = "https://www.prolyte.com/getattachment/Support/Drawing-Symbols/H40V-(1).zip.aspx?lang=en-US"
+title = "H40V drawing symbols, DWG files by product code"
+edition = "undated"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "h40"
+url = "https://www.prolyte.com/getmedia/e6d63b66-ef51-452e-91b4-68a7b558d393/3Prolyte_Trusses_H40_User_manual_Part_2_issue-1_July-2023_1.pdf.aspx"
+title = "Trusses user manual, Part 2, H40 series, Table 1"
+edition = "DN00168 Issue 1, July 2023"
+retrieved = "2026-12-28"
+access = "open"
+
+[[source]]
+key = "manual"
+url = "https://www.prolyte.com/getmedia/a327ff78-e7be-430a-8070-50ea677829fa/PROLYTE_Trusses_User_manual_Part_1_issue3_1.pdf.aspx"
+title = "Trusses user manual, Part 1, General instructions"
+edition = "DN00163 Issue 3, March 2025"
+retrieved = "2026-12-28"
+access = "open"
+
+[[product]]
+id = "prolyte.h40v.l025"
+kind = "straight"
+name = "25 cm straight"
+part_numbers = ["H40V-L025", "111050163"]
+length = { mm = 250, published = "0,25 m", published_alt = "0,82 ft", source = "web", page = "H40V-L025, item 111050163" }
+weight = { kg = 3.400, published = "3,40 kg", published_alt = "7.50 lbs", source = "web", page = "H40V-L025, item 111050163" }
+brace_panels = 1
+panel_nodes = [79.583, 170.417]
+panel_run = 90.835
+section_braces = [55.0, 195.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050163.stp and drawings H40V-L025.dwg. All four faces have equal runs. Measured end frames at 55 and 195 mm."
+
+[[product]]
+id = "prolyte.h40v.l050"
+kind = "straight"
+name = "50 cm straight"
+part_numbers = ["H40V-L050", "111050172"]
+length = { mm = 500, published = "0,50 m", source = "web", page = "H40V-L050, item 111050172" }
+weight = { kg = 4.700, published = "4,70 kg", published_alt = "10.36 lbs", source = "web", page = "H40V-L050, item 111050172" }
+brace_panels = 1
+panel_nodes = [80.5, 419.5]
+panel_run = 339.0
+opposed_panel_offset = 13.728
+section_braces = [60.0, 440.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050172.stp and drawings H40V-L050.dwg. All four faces have equal runs. Measured end frames at 60 and 440 mm. Bottom and right axes meet the midline at 263.728 mm in both drawings, 13.728 mm after the top and left. This could be a drawing error. Both files confirm 500 mm. The web table prints 1,90 ft and the sheet gives 1.90 ft, which disagrees with the metric length."
+
+[[product]]
+id = "prolyte.h40v.l075"
+kind = "straight"
+name = "75 cm straight"
+part_numbers = ["H40V-L075", "111050183"]
+length = { mm = 750, published = "0,75 m", published_alt = "2,46 ft", source = "web", page = "H40V-L075, item 111050183" }
+weight = { kg = 6.300, published = "6,30 kg", published_alt = "13.89 lbs", source = "web", page = "H40V-L075, item 111050183" }
+brace_panels = 2
+panel_nodes = [81.655, 375.0, 668.345]
+panel_run = 284.455
+section_braces = [60.0, 690.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050183.stp and drawings H40V-L075.dwg. All four faces have equal runs. Measured end frames at 60 and 690 mm."
+
+[[product]]
+id = "prolyte.h40v.l081"
+kind = "straight"
+name = "81 cm straight"
+part_numbers = ["H40V-L081", "111050185"]
+length = { mm = 810, published = "0,81 m", published_alt = "2,65 ft", source = "web", page = "H40V-L081, item 111050185" }
+weight = { kg = 6.700, published = "6,70 kg", published_alt = "14.77 lbs", source = "web", page = "H40V-L081, item 111050185" }
+brace_panels = 2
+panel_nodes = [83.832, 405.0, 726.168]
+panel_run = 310.636
+section_braces = [60.0, 750.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050185.stp and drawings H40V-L081.dwg. All four faces have equal runs. Measured end frames at 60 and 750 mm."
+
+[[product]]
+id = "prolyte.h40v.l100"
+kind = "straight"
+name = "100 cm straight"
+part_numbers = ["H40V-L100", "111050192"]
+length = { mm = 1000, published = "1,00 m", published_alt = "3,28 ft", source = "web", page = "H40V-L100, item 111050192" }
+weight = { kg = 8.100, published = "8,10 kg", published_alt = "17.86 lbs", source = "web", page = "H40V-L100, item 111050192" }
+brace_panels = 3
+panel_nodes = [76.237, 358.746, 641.254, 923.763]
+panel_run = 284.455
+section_braces = [60.0, 940.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050192.stp and drawings H40V-L100.dwg. All four faces have equal runs. Measured end frames at 60 and 940 mm."
+
+[[product]]
+id = "prolyte.h40v.l150"
+kind = "straight"
+name = "150 cm straight"
+part_numbers = ["H40V-L150", "111050199"]
+length = { mm = 1500, published = "1,50 m", published_alt = "4,92 ft", source = "web", page = "H40V-L150, item 111050199" }
+weight = { kg = 11.000, published = "11,00 kg", published_alt = "24.25 lbs", source = "web", page = "H40V-L150, item 111050199" }
+brace_panels = 4
+panel_nodes = [78.406, 414.203, 750.0, 1085.797, 1421.594]
+panel_run = 339.0
+section_braces = [60.0, 1440.0]
+section_directions = ["up", "up"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050199.stp and drawings H40V-L150.dwg. All four faces have equal runs. Measured end frames at 60 and 1440 mm."
+
+[[product]]
+id = "prolyte.h40v.l200"
+kind = "straight"
+name = "200 cm straight"
+part_numbers = ["H40V-L200", "111050203"]
+length = { mm = 2000, published = "2,00 m", published_alt = "6,56 ft", source = "web", page = "H40V-L200, item 111050203" }
+weight = { kg = 13.900, published = "13,90 kg", published_alt = "30.64 lbs", source = "web", page = "H40V-L200, item 111050203" }
+brace_panels = 5
+panel_nodes = [92.09, 455.254, 818.418, 1181.582, 1544.746, 1907.91]
+panel_run = 339.0
+section_braces = [60.0, 1940.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050203.stp and drawings H40V-L200.dwg. All four faces have equal runs. Measured end frames at 60 and 1940 mm."
+
+[[product]]
+id = "prolyte.h40v.l250"
+kind = "straight"
+name = "250 cm straight"
+part_numbers = ["H40V-L250", "111050207"]
+length = { mm = 2500, published = "2,50 m", published_alt = "8,20 ft", source = "web", page = "H40V-L250, item 111050207" }
+weight = { kg = 17.700, published = "17,70 kg", published_alt = "39.02 lbs", source = "web", page = "H40V-L250, item 111050207" }
+brace_panels = 7
+panel_nodes = [77.944, 412.817, 747.69, 1082.563, 1417.437, 1752.31, 2087.183, 2422.056]
+panel_run = 339.0
+section_braces = [60.0, 2440.0]
+section_directions = ["up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050207.stp and drawings H40V-L250.dwg. All four faces have equal runs. Measured end frames at 60 and 2440 mm."
+
+[[product]]
+id = "prolyte.h40v.l300"
+kind = "straight"
+name = "300 cm straight"
+part_numbers = ["H40V-L300", "111050210"]
+length = { mm = 3000, published = "3,00 m", published_alt = "9,84 ft", source = "web", page = "H40V-L300, item 111050210" }
+weight = { kg = 20.800, published = "20,80 kg", published_alt = "45.86 lbs", source = "web", page = "H40V-L300, item 111050210" }
+brace_panels = 8
+panel_nodes = [87.118, 440.339, 793.559, 1146.78, 1500.0, 1853.22, 2206.441, 2559.661, 2912.882]
+panel_run = 339.0
+section_braces = [60.0, 1500.0, 2940.0]
+section_directions = ["up", "down", "up"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050210.stp and drawings H40V-L300.dwg. All four faces have equal runs. Measured end frames at 60 and 2940 mm."
+
+[[product]]
+id = "prolyte.h40v.l400"
+kind = "straight"
+name = "400 cm straight"
+part_numbers = ["H40V-L400", "111050222"]
+length = { mm = 4000, published = "4,00 m", published_alt = "13,12 ft", source = "web", page = "H40V-L400, item 111050222" }
+weight = { kg = 26.800, published = "26,80 kg", published_alt = "59.08 lbs", source = "web", page = "H40V-L400, item 111050222" }
+brace_panels = 11
+panel_nodes = [84.632, 432.881, 781.13, 1129.378, 1477.627, 1825.876, 2174.124, 2522.373, 2870.622, 3218.87, 3567.119, 3915.368]
+panel_run = 339.0
+section_braces = [60.0, 1477.627, 2522.373, 3940.0]
+section_directions = ["up", "down", "up", "down"]
+status = "draft"
+status_reason = "Check the estimated socket bore, groove depth and tapered pin hole against a current part. Older symbols use a slightly larger tube diameter."
+rev = 1
+notes = "Counted and measured on the 339 mm chord grid in symbols 111050222.stp and drawings H40V-L400.dwg. All four faces have equal runs. Measured end frames at 60 and 3940 mm. On the +Y, +Z chord the two pin axes in the symbols are about 82.85 degrees from +Y. Follow the 45 degree pattern in the sheet end view and the other six holes. Verify on a physical piece."
