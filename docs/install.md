@@ -305,13 +305,14 @@ arrives with Pack:
   Where a maker prints no total weight for a piece, its weight can be worked
   out from the weight per foot or metre that the maker prints, and is then
   listed as estimated. Such a weight is not exact. On pieces of one maker that
-  prints both figures, it was up to 10 % too light and up to 7 % too heavy.
+  prints both figures, it was up to 10 % too light and up to about 7 % too heavy.
 - **Selection Summary** counts the selected pieces and totals their weight and
   power. The total includes estimated weights, and the summary says how many
   of the pieces have one.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
+  A fork joins only a tongue, also with **Allow mismatch** on.
 
   Turn a piece roughly the way it should sit before you connect it. Some joints
   have one position only, because one side has to stay where it is: on a piece

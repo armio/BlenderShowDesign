@@ -7,9 +7,11 @@
 - **Inspector** marks a weight that is estimated.
 - **Selection Summary** says how many of the selected pieces have an estimated
   weight.
+- **Connect** joins a fork only to a tongue, also with **Allow mismatch** on.
 
-Update the add-on together with the library. Version 0.1.0 adds estimated weights
-to the total without saying so.
+Update the add-on together with the library. The add-on of version 0.1.0 adds
+estimated weights to the total without saying so, and its Connect can join two
+forks or two tongues.
 
 ### The library
 

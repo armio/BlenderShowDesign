@@ -127,7 +127,7 @@ A worked out weight is the only estimate allowed for a weight. `kg` is
 `per_length` times `length`, to within 0.005 kg. Give `source`, `page` and
 `basis`. The sum is not exact, so do not rely on it as you would on the maker's
 figure. On pieces of one maker that prints both figures, the sum was up to 10 %
-too light and up to 7 % too heavy.
+too light and up to about 7 % too heavy.
 
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
