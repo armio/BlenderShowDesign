@@ -214,16 +214,15 @@ kind = "straight"
 name = "2 ft straight"
 part_numbers = ["TC 1212-024S"]
 length = { mm = 609.6, published = "2 ft", published_alt = "609.6 mm", source = "web024", page = "Dimensions, length" }
-not_published = ["weight"]
+weight = { kg = 17.400, estimated = true, per_length = "19.18 lbs/ft", source = "web024", page = "Weight per foot", basis = "The weight per foot times the 2 ft length. No total is printed. For 5, 8 and 10 ft the same sum gives 60, 80 and 96 lbs; the data sheet prints 61, 80 and 92 lbs." }
 brace_panels = 2
 first_diagonal = "up"
 diagonal_spans = [[109.4085, 301.754], [307.846, 500.1915]]
 cross_positions = []
 omit_gussets = true
-status = "draft"
-status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
+status = "approved"
 rev = 1
-notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no frame between the ends and no brace inside the truss. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 19.18 lbs/ft; not used to work out a total."
+notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no frame between the ends and no brace inside the truss. No corner plates are seen. Pins, clips and small fasteners are not drawn. The weight is estimated."
 
 [[source]]
 key = "web036"
@@ -249,16 +248,15 @@ kind = "straight"
 name = "3 ft straight"
 part_numbers = ["TC 1212-036S"]
 length = { mm = 914.4, published = "3 ft", published_alt = "914.4 mm", source = "web036", page = "Dimensions, length" }
-not_published = ["weight"]
+weight = { kg = 21.219, estimated = true, per_length = "15.593 lbs/ft", source = "web036", page = "Weight per foot", basis = "The weight per foot times the 3 ft length. No total is printed. For 5, 8 and 10 ft the same sum gives 60, 80 and 96 lbs; the data sheet prints 61, 80 and 92 lbs." }
 brace_panels = 4
 first_diagonal = "up"
 diagonal_spans = [[112.1392, 266.4795], [278.033, 432.3733], [482.0267, 636.367], [647.9205, 802.2608]]
 cross_positions = [457.2]
 omit_gussets = true
-status = "draft"
-status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
+status = "approved"
 rev = 1
-notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no brace inside the truss, and the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 15.593 lbs/ft; not used to work out a total."
+notes = "Brace panels and frames are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows no brace inside the truss, and the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. The weight is estimated."
 
 [[source]]
 key = "web048"
@@ -284,7 +282,7 @@ kind = "straight"
 name = "4 ft straight"
 part_numbers = ["TC 1212-048S"]
 length = { mm = 1219.2, published = "4 ft", published_alt = "1219.2 mm", source = "web048", page = "Dimensions, length" }
-not_published = ["weight"]
+weight = { kg = 23.714, estimated = true, per_length = "13.07 lbs/ft", source = "web048", page = "Weight per foot", basis = "The weight per foot times the 4 ft length. No total is printed. For 5, 8 and 10 ft the same sum gives 60, 80 and 96 lbs; the data sheet prints 61, 80 and 92 lbs." }
 brace_panels = 4
 first_diagonal = "up"
 diagonal_spans = [[106.0003, 348.8184], [348.0941, 590.9122], [628.2878, 871.1059], [870.3816, 1113.1997]]
@@ -292,10 +290,9 @@ cross_positions = [609.6]
 section_braces = [482.6]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
+status = "approved"
 rev = 1
-notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1.5 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 13.07 lbs/ft; not used to work out a total."
+notes = "Brace panels, frames and the one brace inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1.5 mm thinner than the 50.8 mm (2 in) used. No corner plates are seen. Pins, clips and small fasteners are not drawn. The weight is estimated."
 
 [[source]]
 key = "web072"
@@ -321,7 +318,7 @@ kind = "straight"
 name = "6 ft straight"
 part_numbers = ["TC 1212-072S"]
 length = { mm = 1828.8, published = "6 ft", published_alt = "1828.8 mm", source = "web072", page = "Dimensions, length" }
-not_published = ["weight"]
+weight = { kg = 31.570, estimated = true, per_length = "11.6 lbs/ft", source = "web072", page = "Weight per foot", basis = "The weight per foot times the 6 ft length. No total is printed. For 5, 8 and 10 ft the same sum gives 60, 80 and 96 lbs; the data sheet prints 61, 80 and 92 lbs." }
 brace_panels = 8
 first_diagonal = "up"
 diagonal_spans = [[110.2872, 290.1596], [298.0091, 477.8815], [523.831, 703.7034], [711.5529, 891.4253], [937.3747, 1117.2471], [1125.0966, 1304.969], [1350.9185, 1530.7909], [1538.6404, 1718.5128]]
@@ -329,10 +326,9 @@ cross_positions = [500.8562, 914.4, 1327.9437]
 section_braces = [577.0562, 1251.7437]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length."
+status = "approved"
 rev = 1
-notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. On the side that faces the viewer it shows the first brace from the tongues about 4 to 5 mm (3/16 in) out of place at its top and its bottom; the same brace on the far side is in place, as here. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 11.6 lbs/ft; not used to work out a total."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the cross tubes between the ends about 1 mm thinner than the 50.8 mm (2 in) used. On the side that faces the viewer it shows the first brace from the tongues about 4 to 5 mm (3/16 in) out of place at its top and its bottom; the same brace on the far side is in place, as here. No corner plates are seen. Pins, clips and small fasteners are not drawn. The weight is estimated."
 
 [[source]]
 key = "web144"
@@ -362,7 +358,7 @@ kind = "straight"
 name = "12 ft straight"
 part_numbers = ["TC 1212-144S"]
 length = { mm = 3657.6, published = "12 ft", published_alt = "3657.6 mm", source = "web144", page = "Dimensions, length" }
-not_published = ["weight"]
+weight = { kg = 49.532, estimated = true, per_length = "9.1 lbs/ft", source = "web144", page = "Weight per foot", basis = "The weight per foot times the 12 ft length. No total is printed. For 5, 8 and 10 ft the same sum gives 60, 80 and 96 lbs; the data sheet prints 61, 80 and 92 lbs." }
 brace_panels = 14
 first_diagonal = "up"
 diagonal_spans = [[100.59, 329.1689], [330.3239, 558.9029], [598.1579, 826.7368], [827.8918, 1056.4707], [1095.7257, 1324.3046], [1325.4596, 1554.0386], [1593.2936, 1821.8725], [1823.0275, 2051.6064], [2090.8614, 2319.4404], [2320.5954, 2549.1743], [2588.4293, 2817.0082], [2818.1632, 3046.7421], [3085.9971, 3314.5761], [3315.7311, 3544.31]]
@@ -370,7 +366,6 @@ cross_positions = [578.5304, 1076.0982, 1573.6661, 2071.2339, 2568.8018, 3066.36
 section_braces = [936.3982, 2708.5018]
 first_section_brace = "down"
 omit_gussets = true
-status = "draft"
-status_reason = "The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it."
+status = "approved"
 rev = 1
-notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the truss upside down, as the picture of the 10 ft length does; the model stands the same way up as the data sheet's drawing of the 10 ft length. All braces and frames between the end frames sit about 6 mm (1/4 in) nearer the tongues than evenly centred ones would; no drawing of this length confirms that. The two inner braces stand 140 mm (5.5 in) nearer the ends than the second and the fifth frame between the end frames. No corner plates are seen. Pins, clips and small fasteners are not drawn. Product page weight per foot: 9.1 lbs/ft; not used to work out a total."
+notes = "Brace panels, frames and the two braces inside the truss are measured on the picture of this length on its product page; forks and tongues follow the data sheet's 10 ft drawing. The picture shows the truss upside down, as the picture of the 10 ft length does; the model stands the same way up as the data sheet's drawing of the 10 ft length. All braces and frames between the end frames sit about 6 mm (1/4 in) nearer the tongues than evenly centred ones would; no drawing of this length confirms that. The two inner braces stand 140 mm (5.5 in) nearer the ends than the second and the fifth frame between the end frames. No corner plates are seen. Pins, clips and small fasteners are not drawn. The weight is estimated."

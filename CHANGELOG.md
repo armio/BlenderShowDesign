@@ -2,11 +2,22 @@
 
 ## Unreleased
 
+### The add-on
+
+- **Inspector** marks a weight that is estimated.
+- **Selection Summary** says how many of the selected pieces have an estimated
+  weight.
+
+Update the add-on together with the library. Version 0.1.0 adds estimated weights
+to the total without saying so.
+
 ### The library
 
-3 more approved Tomcat truss products:
+8 more approved Tomcat truss products:
 
-- Light Duty 12 in Spigoted: straights of 5, 8 and 10 ft.
+- Light Duty 12 in Spigoted: straights of 2, 3, 4, 5, 6, 8, 10 and 12 ft. The
+  weights of the 2, 3, 4, 6 and 12 ft straights are estimated, because Tomcat
+  prints only their weight per foot.
 
 ## 0.1.0
 

@@ -4,7 +4,7 @@
 
 | Rank | Brand | Series entered | Approved | Checked | Draft |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Tomcat | 5 | 24 | 0 | 38 |
+| 1 | Tomcat | 5 | 29 | 0 | 33 |
 | 2 | Tyler Truss | 36 | 0 | 0 | 85 |
 | 3 | Global Truss | 19 | 0 | 0 | 198 |
 | 4 | James Thomas Engineering | 3 | 0 | 0 | 12 |
@@ -48,11 +48,6 @@ Draft products:
 - `tomcat.ld12-plated.1212-144b`: The data sheet prints no total weight for this length.
 - `tomcat.ld12-plated.1212-c5b`: The data sheet gives no drawing or dimensions for this block.
 - `tomcat.ld12-plated.1212-c6b`: The data sheet gives no drawing or dimensions for this block.
-- `tomcat.ld12-spigoted.1212-024s`: The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it.
-- `tomcat.ld12-spigoted.1212-036s`: The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it.
-- `tomcat.ld12-spigoted.1212-048s`: The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it.
-- `tomcat.ld12-spigoted.1212-072s`: The data sheet does not draw this length; it is measured on the product picture. The maker prints no total weight for this length.
-- `tomcat.ld12-spigoted.1212-144s`: The maker prints no total weight for this length, so it cannot be approved. The owner has compared the shape with the maker's picture and accepts it.
 - `tomcat.md20-plated.2020-030b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-144b`: The data sheet prints no total weight for this length.
 - `tomcat.md20-plated.2020-c5b`: The data sheet gives no drawing or dimensions for this block.
@@ -72,11 +67,6 @@ Not published by the maker:
 - `tomcat.ld12-guardian.1212-c5g`: size, ways
 - `tomcat.ld12-guardian.1212-c6g`: size
 - `tomcat.ld12-plated.1212-144b`: weight
-- `tomcat.ld12-spigoted.1212-024s`: weight
-- `tomcat.ld12-spigoted.1212-036s`: weight
-- `tomcat.ld12-spigoted.1212-048s`: weight
-- `tomcat.ld12-spigoted.1212-072s`: weight
-- `tomcat.ld12-spigoted.1212-144s`: weight
 - `tomcat.md20-plated.2020-030b`: weight
 - `tomcat.md20-plated.2020-144b`: weight
 
