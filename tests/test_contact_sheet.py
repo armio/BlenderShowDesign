@@ -1740,3 +1740,20 @@ def test_bolted_feet_get_their_own_plan_key(fixture_catalog):
     corners = dataclasses.replace(series, cross_tubes="alternating", end_plate_bars="clipped-corners")
     assert "upper ties of the alternating layout and four feet" in key(render_contact_sheet(corners, [], {}, {}))
     assert "fork" not in legend and "centre rail" not in legend
+
+
+def test_a_weight_worked_out_from_the_weight_per_length_says_so(fixture_catalog, tmp_path):
+    series, products, generated, thumbs = sheet_inputs(fixture_catalog, tmp_path)
+    straight = one(products, "test.box.3000")
+    weight = dataclasses.replace(straight.weight, value=21.0, published=None, published_alt=None, estimated=True,
+                                 basis="worked out", per_length="7 kg/m")
+    record = dataclasses.replace(straight, weight=weight)
+    cell = cells(render_contact_sheet(series, [record], generated, thumbs))[record.id]
+    shown = " ".join(t.text for t in cell.findall(f"{SVG}text"))
+    line = "weight: 21 kg, estimated, worked out from 7 kg/m, basis: worked out [ds p. 1]"
+    assert line in shown
+    marked = " ".join(t.text for t in cell.findall(f"{SVG}text") if t.get("class") == "marked")
+    assert line in marked
+    # The line of the estimates names the weight too.
+    summary = shown[shown.index("! "):]
+    assert "weight" in summary[summary.index("estimated:"):]

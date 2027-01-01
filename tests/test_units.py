@@ -1,6 +1,6 @@
 import pytest
 
-from bsd_library.units import UnitError, resolution, to_si
+from bsd_library.units import UnitError, resolution, to_si, weight_per_length
 
 
 @pytest.mark.parametrize("text,value,unit", [
@@ -129,3 +129,27 @@ def test_hyphenated_mixed_inches(printed):
 def test_hyphen_needs_a_proper_inch_fraction(printed):
     with pytest.raises(UnitError):
         to_si(printed)
+
+
+@pytest.mark.parametrize("text,kg_per_mm", [
+    ("10 lbs/ft", 10 * 0.45359237 / 304.8),
+    ("2.5 lb/ft", 2.5 * 0.45359237 / 304.8),
+    ("4 LB./ft", 4 * 0.45359237 / 304.8),
+    ("3.2 kg/m", 0.0032),
+    ("3,25 kg/m", 0.00325),
+    ("1/2 lb / in", 0.5 * 0.45359237 / 25.4),
+    ("6 lbs/'", 6 * 0.45359237 / 304.8),
+    ("6 lbs/\u2019", 6 * 0.45359237 / 304.8),
+])
+def test_weight_per_length(text, kg_per_mm):
+    assert weight_per_length(text) == pytest.approx(kg_per_mm)
+
+
+@pytest.mark.parametrize("text", [
+    "19 lbs", "lbs/ft", "ft/19 lbs", "19 lbs/2 ft", "19 lbs/ft 2", "19 lbs/kg", "19 ft/ft", "5 ft 3 in/ft",
+    "19 lbs/FT", "19 lbs/ft/ft", "19 lbs per ft", "", "1/0 lb/ft",
+])
+def test_weight_per_length_rejects(text):
+    with pytest.raises(UnitError) as error:
+        weight_per_length(text)
+    assert str(error.value) == f"cannot read figure: {text!r}"

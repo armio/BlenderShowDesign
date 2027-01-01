@@ -236,6 +236,10 @@ are not copied.
 - Detail geometry the maker does not publish, such as tube sizes or the number
   of diagonal braces, may be estimated from the maker's published drawings and
   is marked `estimated`.
+- Owner's decision, 2027-01-01: a straight whose maker prints a weight per
+  length and no total may carry that figure times its length, marked
+  `estimated`. No other estimate of a weight is allowed. On the Tomcat pieces
+  with both figures the sum is between 9.9 % too light and 7.3 % too heavy.
 - A product missing a **required** fact stays `draft` with the reason recorded.
   It does not hold up its brand, the next brand or the next category.
 

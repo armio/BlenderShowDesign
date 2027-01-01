@@ -27,7 +27,7 @@ from bsd_library.props import (BAY_SIZES, BLOCK_SIZES, CHAMFERED_END_SIZES, CORN
                                FORK_FRAME_SIZES, CABLE_SIZES, ROLLING_SIZES, SPIGOT_SIZES, SOCKET_SIZES, SOCKET_LAYOUT, CAPTURE_SIZES, VIDEO_SIZES, SQUARE_SIZES, FRAME_PLATE_SIZES, GUSSET_SIZES, INSERT_CAP_SIZES, INSERT_PIN_SIZES, OTHER_KIND_FIELDS,
                                PLAN_BRACE_SIZES, PLATE_EDGE_SIZES, PLATE_FITTING_SIZES, RECEIVER_PROFILES, RECEIVER_SIZES, SLOPED_FRAME_SIZES,
                                SIDE_HOLE_SIZES, STACK_SIZES, THROUGH_FOOT_SIZES, is_chamfered, not_published_names)
-from bsd_library.units import resolution, to_si
+from bsd_library.units import resolution, to_si, weight_per_length
 
 _ID = re.compile(r"[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+")
 _MAX_ID = 40
@@ -2238,7 +2238,8 @@ def _check_product(subject: _Subject, product: Product) -> None:
         _check_quantity(subject, series, f"size.{axis}", quantity, may_estimate=False)
     for face, quantity in extent.items():
         _check_quantity(subject, series, f"extent.{face}", quantity)
-    _check_quantity(subject, series, "weight", product.weight, may_estimate=False)
+    _check_quantity(subject, series, "weight", product.weight)
+    _check_estimated_weight(subject, product)
     _check_quantity(subject, series, "power", product.power)
 
     if product.kind == "junction":
@@ -4024,10 +4025,40 @@ def _check_quantity(subject: _Subject, series: Series, field: str, quantity: Qua
         for key in ("published", "source", "page"):
             if not getattr(quantity, key):
                 subject.error(f"{field} lacks {key}")
+    if quantity.per_length is not None and not (field == "weight" and quantity.estimated):
+        subject.error(f"{field}: per_length is only for an estimated weight")
     if quantity.source and quantity.source not in series.sources:
         subject.error(f"{field} names a source that does not exist: {quantity.source!r}")
     _check_published(subject, field, quantity)
     _check_published_alt(subject, field, quantity)
+
+
+def _check_estimated_weight(subject: _Subject, product: Product) -> None:
+    """A weight may be estimated by one sum only: the maker's weight per length times the length."""
+    weight, length = product.weight, product.length
+    if weight is None or not weight.estimated:
+        return
+    for key in ("source", "page"):
+        if not getattr(weight, key):
+            subject.error(f"weight is estimated and lacks {key}")
+    if product.kind != "straight" or length is None:
+        subject.error("weight may be estimated only on a straight with a length")
+    text = weight.per_length
+    if text is None:
+        subject.error("weight may be estimated only from the maker's weight per length, given as per_length")
+        return
+    try:
+        per_mm = weight_per_length(text)
+    except (ValueError, OverflowError):
+        subject.error(f"weight: cannot read the figure {text!r}")
+        return
+    if length is None or not _is_size(length.value):
+        return
+    expected = per_mm * length.value
+    if not _is_size(expected):
+        subject.error(f"weight: {text!r} times the length is not a weight above zero")
+    elif _is_size(weight.value) and not abs(expected - weight.value) <= _TOLERANCE["kg"] + _SLACK:
+        subject.error(f"weight: {weight.value:g} kg is not {text} times the length, which is {expected:.3f} kg")
 
 
 def _is_size(value: float) -> bool:

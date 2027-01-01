@@ -541,7 +541,10 @@ def _figure(quantity: Quantity) -> str:
     if published:
         text += f" ({published})"
     if quantity.estimated:
-        text += f", estimated, basis: {quantity.basis}"
+        text += ", estimated"
+        if quantity.per_length:
+            text += f", worked out from {quantity.per_length}"
+        text += f", basis: {quantity.basis}"
     if quantity.source:
         page = f" p. {quantity.page}" if quantity.page else ""
         text += f" [{quantity.source}{page}]"

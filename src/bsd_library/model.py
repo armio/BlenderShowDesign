@@ -18,6 +18,8 @@ class Quantity:
     page: str | None
     estimated: bool
     basis: str | None
+    # The maker's weight per length, as printed, where an estimated weight is worked out from it.
+    per_length: str | None = None
 
 
 @dataclass(frozen=True)

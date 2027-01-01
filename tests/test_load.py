@@ -379,3 +379,18 @@ def test_fork_and_plan_brace_sizes_retain_the_measurement_and_source(mutate, tmp
     for i, name in enumerate((*FORK_SIZES, *PLAN_BRACE_SIZES), 1):
         q = getattr(series, name)
         assert (q.value, q.unit, q.source, q.estimated, q.basis) == (i, "mm", "ds", True, "drawing")
+
+
+def test_per_length_is_read_for_every_quantity(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'published = "9 kg", source', 'published = "9 kg", per_length = "9 kg/m", source'),
+                 (BOX, 'published = "1 m", source', 'published = "1 m", per_length = "text", source'))
+    assert not cat.problems and BOX not in cat.raw_keys
+    product = next(p for p in cat.products if p.id == "test.box.1000")
+    assert (product.weight.per_length, product.length.per_length) == ("9 kg/m", "text")
+    other = next(p for p in cat.products if p.id == "test.box.3000")
+    assert other.weight.per_length is None
+
+
+def test_per_length_needs_text(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'published = "9 kg", source', 'published = "9 kg", per_length = 9, source'))
+    assert [(p.id, p.message) for p in cat.problems] == [("test.box.1000", "weight.per_length has the wrong type")]

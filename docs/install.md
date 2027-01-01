@@ -65,7 +65,7 @@ arrives with Pack:
   - **Record status** — how far the record has got, where `draft` and `checked` are earlier stages and `approved` means the project owner reviewed the record, which says nothing about whether the item is safe to use.
   - **Part numbers** — the part numbers recorded for the item, each with its label where one is recorded.
   - **Size** — the size recorded for the item.
-  - **Weight** — the weight recorded for the item, in kilograms and pounds.
+  - **Weight** — the weight recorded for the item, in kilograms and pounds. The word `estimated` follows a weight that is not the maker's figure (explained below).
   - **Power** — the electrical power recorded for the item, in watts.
   - **Finish** — the finish recorded for the item, such as its colour or coating.
   - **Connection** — the kind of connection the item makes, where one is recorded.
@@ -80,6 +80,7 @@ arrives with Pack:
 
   Some of the names the **Estimated** row can show mean:
 
+  - `weight` — the item's weight.
   - `extent` — the distance from the centre of a corner block to a face; the block's outside size is never an estimate.
   - `power` — the item's electrical power.
   - `frame_layout` — how the item's frame is laid out.
@@ -300,8 +301,14 @@ arrives with Pack:
   rounded, so it need not agree with the one the record keeps. A number of brace
   panels may have been counted on the maker's drawing or picture; the notes of
   the piece then say so.
+
+  Where a maker prints no total weight for a piece, its weight can be worked
+  out from the weight per foot or metre that the maker prints, and is then
+  listed as estimated. Such a weight is not exact. On pieces of one maker that
+  prints both figures, it was up to 10 % too light and up to 7 % too heavy.
 - **Selection Summary** counts the selected pieces and totals their weight and
-  power.
+  power. The total includes estimated weights, and the summary says how many
+  of the pieces have one.
 - **Connect** moves selected pieces onto open ends of other pieces. Two ends
   count as a match only when both name the same maker and the same connection
   system. **Allow mismatch** lets a piece snap to another end, with a warning.
@@ -356,6 +363,8 @@ switch detail or refresh.
 ## Limits of this version
 
 - Pieces joined into one object count as one piece.
+- A weight marked as estimated is not exact: it can be 10 % too light, or more.
+  The totals include it.
 - A piece with an Array, Mirror or Geometry Nodes modifier, a piece whose
   parent instances it on its vertices or faces, and a piece inside an instanced
   collection are flagged in the summary. The weight may be incomplete.

@@ -57,6 +57,21 @@ def resolution(published: str) -> float:
     return step
 
 
+def weight_per_length(published: str) -> float:
+    """Return a published weight per length, such as "3.2 kg/m", in kilograms per millimetre."""
+    # The weight can be a fraction, so the length unit stands after the last slash.
+    weight, slash, name = published.translate(_QUOTE_MARKS).rpartition("/")
+    factor, unit = _UNITS.get(name.strip(" "), (None, None))
+    if slash and unit == "mm":
+        try:
+            value, _, weight_unit = _parse(weight.rstrip(" "))
+        except UnitError:
+            weight_unit = None
+        if weight_unit == "kg":
+            return value / factor
+    raise UnitError(f"cannot read figure: {published!r}")
+
+
 def _parse(published: str) -> tuple[float, float, str]:
     """Return value, step and SI unit."""
     # Keep typographic foot and inch marks in the catalog alongside the SI value.

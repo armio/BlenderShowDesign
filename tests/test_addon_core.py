@@ -540,6 +540,43 @@ def test_summary_works_out_a_collection_once(inside):
     assert outer.reads == 2
 
 
+@pytest.mark.parametrize("estimated, counted", [
+    (None, 0), ("", 0), ("[]", 0), ('["chord_wall"]', 0), ('["weight"]', 1), ('["chord_wall", "weight"]', 1),
+    # A list that cannot be read does not show that the weight is the maker's figure.
+    ("{broken", 1), ('["a", 2]', 1), ('"weight"', 1), (5, 1), (0, 1),
+])
+def test_summary_counts_a_weight_that_is_estimated(estimated, counted):
+    piece = {"bsd_id": "a.b.c", "bsd_weight_kg": 20.0}
+    if estimated is not None:
+        piece["bsd_estimated"] = estimated
+    summary = summarise([piece])
+    assert (summary.estimated_weight, summary.weight_kg, summary.without_weight) == (counted, 20.0, 0)
+
+
+@pytest.mark.parametrize("piece", [
+    {"bsd_id": "a.b.c"}, {"bsd_id": "a.b.c", "bsd_weight_kg": "heavy"}, {"bsd_weight_kg": 20.0},
+], ids=["no-weight", "unreadable-weight", "not-gear"])
+def test_summary_counts_no_estimate_for_what_has_no_weight_in_the_total(piece):
+    assert summarise([piece | {"bsd_estimated": '["weight"]'}]).estimated_weight == 0
+
+
+def test_the_inspector_says_that_a_weight_is_estimated():
+    rows = inspector_rows(FULL | {"bsd_weight_kg": 17.4, "bsd_estimated": '["chord_wall", "weight"]'}, {"rev": 1}, True)
+    assert Row("Weight", "17.4 kg (38.4 lb), estimated") in rows
+    assert Row("Power", "100 W") in rows and Row("Estimated", "chord_wall, weight") in rows
+
+
+@pytest.mark.parametrize("estimated", ["", "[]", '["power"]', "{broken", '["weight", 2]', 5])
+def test_the_inspector_adds_nothing_to_a_weight_not_listed_as_estimated(estimated):
+    rows = inspector_rows({"bsd_weight_kg": 20.0, "bsd_estimated": estimated}, None, True)
+    assert Row("Weight", "20 kg (44.1 lb)") in rows
+
+
+def test_an_estimated_weight_that_cannot_be_read_is_only_unreadable():
+    rows = inspector_rows({"bsd_weight_kg": "heavy", "bsd_estimated": '["weight"]'}, None, True)
+    assert Row("Weight", "unreadable", True) in rows
+
+
 class _Array(list):
     """What Blender hands back for a list: an ID property array."""
 

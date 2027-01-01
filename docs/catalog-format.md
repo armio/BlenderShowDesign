@@ -93,6 +93,13 @@ A figure that had to be measured or worked out:
 chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds page 1; no wall is printed" }
 ```
 
+A weight worked out from the maker's weight per length, where no total is
+printed:
+
+```toml
+weight = { kg = 12.501, estimated = true, per_length = "5.6 lbs/ft", source = "ds", page = "1", basis = "the maker's weight per foot times the length of 1.5 m; no total is printed" }
+```
+
 | Key | What it is | Needed | Value |
 |-----|------------|--------|-------|
 | `mm` | a length in millimetres | the one the quantity calls for | number above zero |
@@ -100,12 +107,27 @@ chord_wall = { mm = 3.0, estimated = true, basis = "measured on the end view, ds
 | `w` | power in watts | the one the quantity calls for | number above zero |
 | `published` | the figure exactly as the maker prints it; for commas, points and spaces in it, see below | unless estimated | text: a number and a unit |
 | `published_alt` | a second figure the maker prints for the same thing | no | text: a number and a unit |
-| `source` | the `key` of the document | unless estimated | text |
-| `page` | where in the document | unless estimated | text, in quotes: `"1"`; for a web page, the heading or part number where the figure stands |
+| `source` | the `key` of the document | unless estimated; always for a weight | text |
+| `page` | where in the document | unless estimated; always for a weight | text, in quotes: `"1"`; for a web page, the heading or part number where the figure stands |
 | `estimated` | the value is not the maker's figure | if so | `true`; `false` when left out |
 | `basis` | what an estimate rests on | if estimated | text |
+| `per_length` | the maker's weight per length, exactly as printed | only for an estimated weight, which needs it | text: a weight, `/` and a length unit, such as `"5.6 lbs/ft"` or `"3.2 kg/m"` |
 
 An estimated quantity has no `published` or `published_alt`.
+
+**Weight.** There are three cases:
+
+- The maker prints a total weight. Use it. Never work one out beside it.
+- The maker prints only a weight per length. A straight may carry the weight
+  worked out from it, marked as estimated.
+- The maker prints neither. List `weight` in `not_published`. The piece stays
+  a draft.
+
+A worked out weight is the only estimate allowed for a weight. `kg` is
+`per_length` times `length`, to within 0.005 kg. Give `source`, `page` and
+`basis`. The sum is not exact, so do not rely on it as you would on the maker's
+figure. On pieces of one maker that prints both figures, the sum was up to 10 %
+too light and up to 7 % too heavy.
 
 **The text of a figure** is one number and one unit, such as `"1.5 m"`,
 `"1,234 mm"`, `"17 3/8 in"`, `"1' 6\""` or `"44 lbs"`. The units are `mm`,
@@ -1151,7 +1173,7 @@ All of these are needed.
 | `section_directions` | direction as y increases, one per position in `section_braces` | required with `sides-and-top`, otherwise optional instead of `first_section_brace` | list of `"up"` or `"down"` |
 | `second_section_brace_od` | diameter of a thinner second internal diagonal | optional on a straight with two `section_braces` and `alternating-frames` | quantity in `mm` below `brace_od` |
 | `first_section_brace` | direction of the first brace inside the truss as y increases | required with `alternating-frames` or independent ties on round end frames, otherwise optional on a straight with `section_braces` | `up` or `down` |
-| `weight` | weight of the piece | yes | quantity in `kg`, never estimated |
+| `weight` | weight of the piece | yes | quantity in `kg`; estimated only when [worked out from a weight per length](#a-quantity) |
 | `power` | power it draws | no | quantity in `w` |
 | `status` | how far it has been checked | yes | `draft`, `checked` or `approved` |
 | `status_reason` | why it is a draft | give one on every draft; `validate` asks for it only where a [missing fact](#what-is-missing) needs it, and otherwise the coverage page says `no reason given` | text |
@@ -1796,7 +1818,9 @@ records, and `profile`, `connection_system`, `connection_system_published`,
 A listed name ends a warning. It excuses a fact marked "yes" only when the
 product is a `draft` with a `status_reason`. For `length`, `size`, `ways` and
 `weight` the name must stand in the list of the product itself; the list of the
-series does not excuse them. So a piece with no published weight stays a draft.
+series does not excuse them. So a piece with no weight stays a draft. Where the
+maker prints only a weight per length, a straight may carry the
+[worked out weight](#a-quantity) instead.
 A fact cannot be both given and listed.
 
 ## Status and revision

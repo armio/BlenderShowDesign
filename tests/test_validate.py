@@ -125,7 +125,8 @@ MORE_CASES = [  # edits, then a fragment expected in an error message
     ([(BOXB, 'source = "ds", page = "1" }\nweight', 'source = "ds" }\nweight')], "length lacks page"),
     ([(BOXB, 'basis = "scaled from the end view, ds p1"', 'published = "3 mm"')], "lacks basis"),
     ([(BOXB, 'basis = "scaled from the end view, ds p1"', 'basis = "seen", published = "3 mm"')], "has a published figure"),
-    ([(BOXB, 'published = "14 kg", source = "ds", page = "1"', 'estimated = true, basis = "guess"')], "may not be estimated"),
+    ([(BOXB, 'published = "14 kg", source = "ds", page = "1"', 'estimated = true, basis = "guess"')],
+     "may be estimated only from the maker's weight per length"),
     ([CENTRES, ESTIMATED_CHORD], "may not be estimated"),
     ([(BOXB, 'published = "2 m"', 'published = "2 kg"')], "kind of unit"),
     ([(BOXB, 'published = "14 kg"', 'published = "14 kg", published_alt = "about 31 lbs"')], "cannot read"),
@@ -5177,3 +5178,89 @@ def test_two_pitches_and_a_return_on_round_frames(mutate, tmp_path, changes, pro
         assert any(problem in msg for _, msg in _said(cat))
     else:
         assert _said(cat) == []
+
+
+# A weight worked out from an invented weight per length: 7 kg/m times 2 m is 14 kg.
+PRINTED_WEIGHT = 'weight = { kg = 14.0, published = "14 kg", source = "ds", page = "1" }'
+WORKED_OUT = ('weight = { kg = 14.0, estimated = true, per_length = "7 kg/m", source = "ds", page = "1", '
+              'basis = "7 kg/m times 2 m" }')
+
+
+def _worked_out(old="", new=""):
+    assert old in WORKED_OUT
+    return (BOXB, PRINTED_WEIGHT, WORKED_OUT.replace(old, new) if old else WORKED_OUT)
+
+
+def test_an_approved_straight_may_carry_a_worked_out_weight(mutate, tmp_path, fixture_catalog):
+    cat = mutate(tmp_path, _worked_out())
+    assert next(p for p in cat.products if p.id == "test.boxb.2000").status == "approved"
+    assert validate(cat) == validate(fixture_catalog)
+
+
+@pytest.mark.parametrize("kg", ["14.004", "13.996"])
+def test_a_worked_out_weight_has_the_step_of_a_published_one(mutate, tmp_path, kg):
+    assert _errors(mutate(tmp_path, _worked_out("kg = 14.0", f"kg = {kg}"))) == []
+
+
+def test_a_worked_out_weight_in_pounds_per_foot(mutate, tmp_path):
+    # 10 lb/ft times 2000 mm is 29.7633 kg.
+    edit = _worked_out('kg = 14.0, estimated = true, per_length = "7 kg/m"',
+                       'kg = 29.763, estimated = true, per_length = "10 lbs/ft"')
+    assert _errors(mutate(tmp_path, edit)) == []
+
+
+ONLY_FROM = "weight may be estimated only from the maker's weight per length, given as per_length"
+WORKED_OUT_RULES = [  # a part of the worked out weight, what stands there instead, the one message expected
+    ('per_length = "7 kg/m", ', "", ONLY_FROM),
+    ('per_length = "7 kg/m"', 'per_length = " "', "weight: cannot read the figure ' '"),
+    ('source = "ds", ', "", "weight is estimated and lacks source"),
+    ('page = "1", ', "", "weight is estimated and lacks page"),
+    (', basis = "7 kg/m times 2 m"', "", "weight is estimated and lacks basis"),
+    ("kg = 14.0", "kg = 14.006", "weight: 14.006 kg is not 7 kg/m times the length, which is 14.000 kg"),
+    ("kg = 14.0", "kg = 13.994", "weight: 13.994 kg is not 7 kg/m times the length, which is 14.000 kg"),
+    ('"7 kg/m"', '"7 kg"', "weight: cannot read the figure '7 kg'"),
+    ('"7 kg/m"', '"0 kg/m"', "weight: '0 kg/m' times the length is not a weight above zero"),
+    ('"7 kg/m"', f'"{"9" * 400} kg/m"', f"weight: '{'9' * 400} kg/m' times the length is not a weight above zero"),
+    ('"7 kg/m"', f'"{"9" * 400} 1/2 kg/m"', f"weight: cannot read the figure '{'9' * 400} 1/2 kg/m'"),
+    ("kg = 14.0", "kg = nan", "weight must be a finite number above zero"),
+    ('page = "1"', 'page = "1", published = "14 kg"', "weight is estimated and has a published figure"),
+    ('page = "1"', 'page = "1", published_alt = "14 kg"', "weight is estimated and has a published figure"),
+]
+@pytest.mark.parametrize("old,new,message", WORKED_OUT_RULES)
+def test_a_rule_of_the_worked_out_weight(mutate, tmp_path, old, new, message):
+    assert [p.message for p in _errors(mutate(tmp_path, _worked_out(old, new)))] == [message]
+
+
+def test_a_worked_out_weight_needs_a_length(mutate, tmp_path):
+    cat = mutate(tmp_path, _worked_out(), (BOXB, "\nlength =", "\n#length ="))
+    assert "weight may be estimated only on a straight with a length" in [p.message for p in _errors(cat)]
+
+
+def test_a_corner_block_may_not_carry_a_worked_out_weight(mutate, tmp_path):
+    cat = mutate(tmp_path, (BOX, 'weight = { kg = 8.0, published = "8 kg", source = "ds", page = "1" }', WORKED_OUT))
+    assert [(p.id, p.message) for p in _errors(cat)] == [
+        ("test.box.c3", "weight may be estimated only on a straight with a length")]
+
+
+def test_a_length_does_not_let_a_corner_block_carry_a_worked_out_weight(mutate, tmp_path):
+    length = 'length = { mm = 2000.0, published = "2 m", source = "ds", page = "1" }\n'
+    cat = mutate(tmp_path, (BOX, 'weight = { kg = 8.0, published = "8 kg", source = "ds", page = "1" }', length + WORKED_OUT))
+    assert ("test.box.c3", "weight may be estimated only on a straight with a length") in [
+        (p.id, p.message) for p in _errors(cat)]
+
+
+@pytest.mark.parametrize("edit,field", [
+    ((BOXB, 'published = "14 kg",', 'published = "14 kg", per_length = "7 kg/m",'), "weight"),
+    ((BOXB, 'published = "2 m",', 'published = "2 m", per_length = "7 kg/m",'), "length"),
+    ((BOXB, 'published = "50 mm",', 'published = "50 mm", per_length = "7 kg/m",'), "chord_od"),
+    ((BOXB, 'basis = "scaled from the end view, ds p1"',
+      'basis = "scaled from the end view, ds p1", per_length = "7 kg/m"'), "chord_wall"),
+])
+def test_per_length_is_only_for_an_estimated_weight(mutate, tmp_path, edit, field):
+    assert [p.message for p in _errors(mutate(tmp_path, edit))] == [
+        f"{field}: per_length is only for an estimated weight"]
+
+
+def test_a_worked_out_weight_may_not_also_be_listed_as_not_published(mutate, tmp_path):
+    cat = mutate(tmp_path, _worked_out(), (BOXB, 'status = "approved"', 'not_published = ["weight"]\nstatus = "approved"'))
+    assert [p.message for p in _errors(cat)] == ["weight is recorded and also listed in not_published"]

@@ -35,6 +35,14 @@ def test_fingerprint_follows_facts_not_status(product, mutate, tmp_path):       
     cat = mutate(tmp_path, (BOX, '[[source]]\nkey = "ds"', extra))                         # a source nothing cites
     assert fingerprint(next(p for p in cat.products if p.id == "test.box.3000")) == fingerprint(product)
 
+def test_a_weight_per_length_is_part_of_the_fingerprint_only_where_there_is_one(product):
+    def with_(per_length):
+        return dataclasses.replace(product, weight=dataclasses.replace(product.weight, per_length=per_length))
+
+    assert fingerprint(with_(None)) == fingerprint(product)
+    assert fingerprint(with_("7 kg/m")) != fingerprint(product)
+    assert fingerprint(with_("7 kg/m")) != fingerprint(with_("8 kg/m"))
+
 def test_edit_after_approval_is_an_error(mutate, tmp_path):
     cat = mutate(tmp_path, NEW_WEIGHT)
     assert any("changed since it was approved at revision 1" in p.message and p.id == "test.box.3000" for p in validate(cat))

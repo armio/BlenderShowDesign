@@ -102,6 +102,10 @@ def draw_summary(layout, context) -> None:
         line = layout.row()
         line.alert = True
         line.label(text=f"{summary.without_weight} without weight")
+    if summary.estimated_weight:
+        line = layout.row()
+        line.alert = True
+        line.label(text=f"{summary.estimated_weight} with estimated weight")
     if summary.other:
         layout.label(text=f"{summary.other} other objects not counted")
     if summary.uncounted:

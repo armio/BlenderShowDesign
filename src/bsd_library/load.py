@@ -155,10 +155,11 @@ class _Table:
         page = table.take("page", _text)
         estimated = table.take("estimated", _flag, False)
         basis = table.take("basis", _text)
+        per_length = table.take("per_length", _text)
         table.close()
         if value is None:
             return None
-        return Quantity(value, _UNITS[si_key], published, published_alt, source, page, estimated, basis)
+        return Quantity(value, _UNITS[si_key], published, published_alt, source, page, estimated, basis, per_length)
 
     def quantities(self, key: str, si_key: str, names: tuple[str, ...]) -> dict[str, Quantity] | None:
         """Read a table of quantities, leaving out those that cannot be read."""
